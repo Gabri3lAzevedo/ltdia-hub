@@ -6,6 +6,7 @@
     "semestre": "1.º Semestre",
     "cor": "#2563eb",
     "corClaro": "#1d4ed8",
+    "icone": "code",
     "ficheiro": "data/prog.json"
   },
   {
@@ -15,6 +16,7 @@
     "semestre": "1.º Semestre",
     "cor": "#ca92ff",
     "corClaro": "#7c3aed",
+    "icone": "chart",
     "ficheiro": "data/fad.json"
   },
   {
@@ -24,6 +26,7 @@
     "semestre": "1.º Semestre",
     "cor": "#dc2626",
     "corClaro": "#b91c1c",
+    "icone": "sigma",
     "ficheiro": "data/mat.json"
   },
   {
@@ -33,6 +36,7 @@
     "semestre": "1.º Semestre",
     "cor": "#ffffff",
     "corClaro": "#334155",
+    "icone": "org",
     "ficheiro": "data/tot.json"
   },
   {
@@ -42,6 +46,7 @@
     "semestre": "1.º Semestre",
     "cor": "#87e2ea",
     "corClaro": "#0e7490",
+    "icone": "stage",
     "ficheiro": "data/aptt.json"
   }
 ]

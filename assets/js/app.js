@@ -1708,6 +1708,11 @@
       const total = sims.length;
       const matTotal = mats.length;
       const courseStyle = buildCourseColorStyle(c, 'course');
+      const allowedWm = { code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage' };
+      const wmSym = c.icone && allowedWm[c.icone] ? allowedWm[c.icone] : null;
+      const wmHtml = wmSym
+        ? `<span class="course-tile-wm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${wmSym}"></use></svg></span>`
+        : '';
       const noticeMsg = getActiveCourseNotice(c.id);
       const noticeCls = noticeMsg ? ' has-help-notice' : '';
       const noticeBadgeHtml = noticeMsg
@@ -1722,6 +1727,7 @@
           <button type="button" class="course-tile is-empty is-collaborative${noticeCls}" data-course-id="${escapeHtml(c.id)}" title="${escapeHtml(noticeMsg ? `${noticeMsg} — clica para ajudar a adicionar PowerPoints, resumos ou testes!` : 'Sem conteúdos ainda — clica para partilhar os primeiros materiais')}" style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
+              ${wmHtml}
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
               <span class="course-tile-tag">+ Contribuir</span>
             </span>
@@ -1733,6 +1739,7 @@
           <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
+              ${wmHtml}
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
               <span class="course-tile-progress">
                 <span class="course-tile-count">${matTotal} ${matTotal === 1 ? 'material' : 'materiais'}</span>
@@ -1750,6 +1757,7 @@
           <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
+              ${wmHtml}
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
               <span class="course-tile-progress">
                 <span class="course-tile-count">${subTxt}</span>

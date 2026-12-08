@@ -6682,3 +6682,205 @@ html:not(.dark-mode) .htl-course {
   height: 15px;
   color: var(--warning);
 }
+/* ==========================================================================
+   V3.7 · INTER VARIABLE, --RADIUS-XL, MARCA DE ÁGUA NAS UCs, ÍCONES SEMÂNTICOS & MOCKUP TEMAS
+   ========================================================================== */
+
+/* 1. Cantos dos cartões principais ligados à preferência --radius-xl */
+.course-tile-box,
+.modal-card {
+  border-radius: var(--radius-xl);
+}
+
+.hub-sec-card {
+  border-radius: calc(var(--radius-xl) - 2px);
+}
+
+.profile-avatar-box {
+  border-radius: var(--radius-lg);
+}
+
+.hub-sec-icon {
+  border-radius: var(--radius-md);
+}
+
+/* 2. Marca de água SVG subtil nos cartões das cadeiras (opcional via "icone" em courses.json) */
+.course-tile-wm {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  z-index: 0;
+  width: 68px;
+  height: 68px;
+  color: var(--course-color);
+  opacity: 0.085;
+  pointer-events: none;
+  transform: rotate(-6deg);
+  transition: opacity 0.26s var(--ease), transform 0.28s var(--ease);
+}
+
+.course-tile-wm svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.course-tile-sigla,
+.course-tile-progress,
+.course-tile-tag {
+  position: relative;
+  z-index: 1;
+}
+
+.course-tile-progress {
+  position: absolute;
+}
+
+.course-tile-tag {
+  position: absolute;
+}
+
+.course-tile:not(:disabled):not(.is-sem2-locked):hover .course-tile-wm,
+.course-tile:not(:disabled):not(.is-sem2-locked):focus-visible .course-tile-wm {
+  opacity: 0.16;
+  transform: rotate(-2deg) scale(1.05);
+}
+
+.course-tile.is-empty .course-tile-wm {
+  color: var(--text-muted);
+  opacity: 0.06;
+}
+
+.course-tile.is-empty.is-collaborative:hover .course-tile-wm,
+.course-tile.is-empty.is-collaborative:focus-visible .course-tile-wm {
+  color: var(--course-color);
+  opacity: 0.14;
+}
+
+html:not(.dark-mode) .course-tile-wm {
+  opacity: 0.095;
+}
+
+html:not(.dark-mode) .course-tile:not(:disabled):not(.is-sem2-locked):hover .course-tile-wm {
+  opacity: 0.17;
+}
+
+@media (max-width: 639.98px), (max-width: 899.98px) and (pointer: coarse) {
+  .course-tile-wm {
+    right: 6px;
+    bottom: 6px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* 3. Cor semântica subtil apenas nos ícones do seletor de 4 secções (mantém --course-color no cartão) */
+.hub-sec-card[data-hub-pick-section="powerpoint"] { --sec-tone: #fb923c; }
+.hub-sec-card[data-hub-pick-section="resumos"]    { --sec-tone: #60a5fa; }
+.hub-sec-card[data-hub-pick-section="testes"]     { --sec-tone: #4ade80; }
+.hub-sec-card[data-hub-pick-section="exame"]      { --sec-tone: #fbbf24; }
+
+html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="powerpoint"] { --sec-tone: #c2410c; }
+html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="resumos"]    { --sec-tone: #1d4ed8; }
+html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="testes"]     { --sec-tone: #15803d; }
+html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="exame"]      { --sec-tone: #b45309; }
+
+.hub-sec-card:not(.is-empty) .hub-sec-icon {
+  border-color: color-mix(in srgb, var(--sec-tone) 36%, var(--border-color));
+  background: color-mix(in srgb, var(--sec-tone) 14%, var(--bg-page));
+  color: var(--sec-tone);
+}
+
+.hub-sec-card.is-empty:hover .hub-sec-icon,
+.hub-sec-card.is-empty:focus-visible .hub-sec-icon {
+  border-color: color-mix(in srgb, var(--sec-tone) 42%, var(--border-color));
+  background: color-mix(in srgb, var(--sec-tone) 14%, var(--bg-page));
+  color: var(--sec-tone);
+}
+
+/* 4. Mini-mockup de pré-visualização nos cartões de Tema nas Preferências */
+.theme-card {
+  gap: 0.22rem;
+  padding: 0.48rem 0.54rem 0.54rem;
+}
+
+.theme-preview {
+  width: 100%;
+  height: 44px;
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  border: 1px solid color-mix(in srgb, var(--tp-text) 16%, transparent);
+  border-radius: 7px;
+  background: var(--tp-page);
+  overflow: hidden;
+  margin-bottom: 0.24rem;
+  pointer-events: none;
+}
+
+.theme-preview-sb {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 4px;
+  background: var(--tp-surface);
+  border-right: 1px solid color-mix(in srgb, var(--tp-text) 12%, transparent);
+}
+
+.theme-preview-sb i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tp-text) 28%, transparent);
+}
+
+.theme-preview-sb i:first-child {
+  width: 72%;
+  height: 4px;
+  background: var(--tp-accent);
+  margin-bottom: 2px;
+}
+
+.theme-preview-sb i:nth-child(2) { width: 90%; }
+.theme-preview-sb i:nth-child(3) { width: 65%; }
+
+.theme-preview-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 6px;
+}
+
+.theme-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.theme-preview-title {
+  width: 48%;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tp-text) 72%, transparent);
+}
+
+.theme-preview-pill {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tp-accent);
+}
+
+.theme-preview-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  flex: 1;
+}
+
+.theme-preview-cards span {
+  border-radius: 4px;
+  background: var(--tp-surface);
+  border: 1px solid color-mix(in srgb, var(--tp-text) 10%, transparent);
+}

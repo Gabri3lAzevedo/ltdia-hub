@@ -1,7 +1,15 @@
 /* ==========================================================================
    LTDIA Hub · Tokens & Temas Partilhados (index.html · simulador.html · material.html)
-   Fonte única de verdade para paletas, destaques, tipografia e raios.
+   Fonte única de verdade para fonte Inter Variable, paletas, destaques e raios.
    ========================================================================== */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-var.woff2") format("woff2");
+}
 
 :root {
   color-scheme: light;
@@ -16,10 +24,13 @@
   --text-muted: #50607e;
   --border-color: #c1cee6;
   --border-strong: #97add2;
+
+  /* Destaque derivado automaticamente em CSS a partir de --accent (color-mix srgb) */
   --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-text: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.12);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, #000000);
+  --accent-text: color-mix(in srgb, var(--accent) 82%, #000000);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+
   --success: #146c34;
   --success-fill: #16a34a;
   --success-soft: rgba(22, 163, 74, 0.13);
@@ -40,11 +51,12 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 20px;
   --sidebar-width: 264px;
   --sidebar-rail: 84px;
   --ease: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Tema Escuro Clássico */
@@ -60,10 +72,12 @@ html.dark-mode {
   --text-muted: #939ab8;
   --border-color: #252a3b;
   --border-strong: #414862;
-  --accent: #2563eb;
-  --accent-hover: #3170f0;
-  --accent-text: #8ab4ff;
-  --accent-soft: rgba(96, 148, 255, 0.16);
+
+  /* Variantes derivadas de --accent otimizadas para fundos escuros */
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, #ffffff);
+  --accent-text: color-mix(in srgb, var(--accent) 58%, #ffffff);
+  --accent-soft: color-mix(in srgb, var(--accent) 17%, transparent);
+
   --success: #4ade80;
   --success-fill: #22c55e;
   --success-soft: rgba(34, 197, 94, 0.15);
@@ -196,46 +210,12 @@ html[data-theme="espresso"] {
   --glow-2: rgba(217, 119, 6, 0.14);
 }
 
-/* Cores de destaque (partilhadas entre portal, simulador e material) */
-html[data-accent="violet"] {
-  --accent: #7c3aed;
-  --accent-hover: #6d28d9;
-  --accent-text: #6d28d9;
-  --accent-soft: rgba(124, 58, 237, 0.14);
-}
-html.dark-mode[data-accent="violet"] { --accent-text: #c4b5fd; }
-
-html[data-accent="emerald"] {
-  --accent: #16a34a;
-  --accent-hover: #15803d;
-  --accent-text: #15803d;
-  --accent-soft: rgba(22, 163, 74, 0.14);
-}
-html.dark-mode[data-accent="emerald"] { --accent-text: #6ee7b7; }
-
-html[data-accent="cyan"] {
-  --accent: #0891b2;
-  --accent-hover: #0e7490;
-  --accent-text: #0e7490;
-  --accent-soft: rgba(8, 145, 178, 0.14);
-}
-html.dark-mode[data-accent="cyan"] { --accent-text: #67e8f9; }
-
-html[data-accent="amber"] {
-  --accent: #d97706;
-  --accent-hover: #b45309;
-  --accent-text: #b45309;
-  --accent-soft: rgba(217, 119, 6, 0.15);
-}
-html.dark-mode[data-accent="amber"] { --accent-text: #fcd34d; }
-
-html[data-accent="rose"] {
-  --accent: #db2777;
-  --accent-hover: #be185d;
-  --accent-text: #be185d;
-  --accent-soft: rgba(219, 39, 119, 0.14);
-}
-html.dark-mode[data-accent="rose"] { --accent-text: #f9a8d4; }
+/* Presets de cor de destaque (apenas --accent; hover/text/soft derivam automaticamente via color-mix) */
+html[data-accent="violet"] { --accent: #7c3aed; }
+html[data-accent="emerald"] { --accent: #16a34a; }
+html[data-accent="cyan"] { --accent: #0891b2; }
+html[data-accent="amber"] { --accent: #d97706; }
+html[data-accent="rose"] { --accent: #db2777; }
 
 /* Preferências globais de tipografia e cantos (aplicadas também aos visualizadores) */
 html[data-font-family="serif"] {
@@ -248,9 +228,11 @@ html[data-radius="sharp"] {
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+  --radius-xl: 10px;
 }
 html[data-radius="round"] {
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 24px;
+  --radius-xl: 26px;
 }

@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v3.6`  
+> **Versão Atual:** `v3.7`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v3.7` (08-Dez-2026) — Inter Variable Local, Marca de Água nas UCs, Mini-Mockup de Temas & Color-Mix:**
+  - **Tipografia consistente (`assets/fonts/inter-var.woff2`, `tokens.css`, `sw.js`):** fonte variável `Inter Variable` (~48 KB, subset `latin` completo para PT) pré-carregada no `<head>` e em cache offline no Service Worker.
+  - **Tokens avançados (`tokens.css`, `prefs.js`, `index.html`, `simulador.html`, `material.html`):** `--accent-hover`, `--accent-text` e `--accent-soft` derivados automaticamente em CSS via `color-mix(in srgb, ...)`, eliminando o cálculo JS duplicado; `--radius-xl` ligado à preferência `Cantos dos cartões`.
+  - **Identidade & Polimento (`data/courses.json`, `app.js`, `prefs.js`, `style.css`, `favicon.svg`):** marca de água SVG subtil opcional (`icone`) nos cartões das cadeiras, cor semântica subtil nos ícones do seletor de 4 secções (mantendo `--course-color` no cartão), mini-mockup visual nos cartões de tema das Preferências e contorno subtil no `favicon.svg`.
 - **`v3.6` (08-Dez-2026) — Tokens Partilhados, Contraste nos Temas Claros, Sidebar Sépia/Menta & Ícones SVG:**
   - **`assets/css/tokens.css` & limpeza de `style.css`:** centralização dos 9 temas e 5 presets de destaque num ficheiro partilhado (incluído no `CORE_SHELL` do `sw.js`), remoção do `:root` morto, das paletas duplicadas, dos 7 `@keyframes sem-*` repetidos e do bloco obsoleto v3.5 da `.sidebar`.
   - **Visualizadores alinhados (`simulador.html`, `material.html`):** passam a respeitar `data-accent`, cor livre (`customAccent`), cantos e tipografia com sincronização ao vivo via evento `storage`; corrigido o contraste ilegível em temas claros (substituído `#8ab4ff` por `var(--accent-text)`/`var(--accent-soft)`) e uniformizada a `.top-bar` para `48px`.
@@ -183,5 +187,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v3.6): mensagem do commit"
+pub-sim "chore(v3.7): mensagem do commit"
 ```

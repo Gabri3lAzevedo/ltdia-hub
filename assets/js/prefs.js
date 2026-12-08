@@ -82,21 +82,12 @@
     return '#' + [r, g, b].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
   }
 
-  function applyCustomAccentVars(root, hex, isDark) {
+  function applyCustomAccentVars(root, hex) {
     const validHex = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#2563eb';
-    const rgb = hexToRgb(validHex);
-    const hover = isDark
-      ? mixHex(validHex, { r: 255, g: 255, b: 255 }, 0.14)
-      : mixHex(validHex, { r: 0, g: 0, b: 0 }, 0.14);
-    const text = isDark
-      ? mixHex(validHex, { r: 255, g: 255, b: 255 }, 0.42)
-      : mixHex(validHex, { r: 0, g: 0, b: 0 }, 0.18);
-    const soft = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isDark ? '0.16' : '0.13'})`;
-
     root.style.setProperty('--accent', validHex);
-    root.style.setProperty('--accent-hover', hover);
-    root.style.setProperty('--accent-text', text);
-    root.style.setProperty('--accent-soft', soft);
+    root.style.removeProperty('--accent-hover');
+    root.style.removeProperty('--accent-text');
+    root.style.removeProperty('--accent-soft');
   }
 
   function clearCustomAccentVars(root) {
@@ -251,12 +242,15 @@
           <div class="theme-cards-grid">
             ${THEMES.map(function (t) {
               const active = prefs.theme === t.id;
+              const txtCol = t.isDark ? '#e8ecf8' : '#182235';
               return `
                 <button type="button" class="theme-card ${active ? 'active' : ''}" data-pref-key="theme" data-pref-val="${t.id}">
-                  <span class="theme-swatches" aria-hidden="true">
-                    <span style="background:${t.swatches[0]};"></span>
-                    <span style="background:${t.swatches[1]};"></span>
-                    <span style="background:${t.swatches[2]};"></span>
+                  <span class="theme-preview" aria-hidden="true" style="--tp-page:${t.swatches[0]};--tp-surface:${t.swatches[1]};--tp-accent:${t.swatches[2]};--tp-text:${txtCol};">
+                    <span class="theme-preview-sb"><i></i><i></i><i></i></span>
+                    <span class="theme-preview-main">
+                      <span class="theme-preview-top"><span class="theme-preview-title"></span><span class="theme-preview-pill"></span></span>
+                      <span class="theme-preview-cards"><span></span><span></span></span>
+                    </span>
                   </span>
                   <strong>${escapeHtml(t.label)}</strong>
                   <small>${escapeHtml(t.desc)}</small>
@@ -292,7 +286,7 @@
             { id: 'large', label: 'Grande' },
           ])}
           ${buildSeg('Tipo de letra', 'fontFamily', prefs.fontFamily, [
-            { id: 'system', label: 'Sistema' },
+            { id: 'system', label: 'Inter' },
             { id: 'serif', label: 'Leitura' },
             { id: 'mono', label: 'Mono' },
           ])}
