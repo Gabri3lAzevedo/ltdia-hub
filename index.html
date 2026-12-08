@@ -48,8 +48,8 @@
     })();
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2">
-  <link rel="stylesheet" href="assets/css/style.css?v=40">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -63,6 +63,7 @@
     <symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c3.5 3 8.5 3 12 0v-4.5M22 9v6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 21h14"/></symbol>
@@ -239,9 +240,6 @@
         <button id="hub-search-btn" class="icon-btn" type="button" aria-label="Pesquisa rápida (Ctrl+K)" title="Pesquisa rápida (Ctrl+K)">
           <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
         </button>
-        <button id="hub-theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
-          <span class="theme-icon" aria-hidden="true"><svg class="icon when-dark" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon when-light" aria-hidden="true"><use href="#i-moon"></use></svg></span>
-        </button>
         <button id="hub-notif-btn" class="icon-btn" type="button" aria-label="Novidades Recentes" title="Novidades Recentes">
           <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
           <span id="hub-notif-badge" class="comm-unread-dot hidden"></span>
@@ -249,6 +247,10 @@
         <button id="hub-podium-btn" type="button" class="btn btn-outline btn-sm btn-podium" title="Pódio de Contribuidores da Turma">
           <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg>
           <span>Pódio</span>
+        </button>
+        <span class="hub-actions-sep" aria-hidden="true"></span>
+        <button id="hub-theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema claro ou escuro">
+          <span class="theme-icon" aria-hidden="true"><svg class="icon when-dark" aria-hidden="true"><use href="#i-sun"></use></svg><svg class="icon when-light" aria-hidden="true"><use href="#i-moon"></use></svg></span>
         </button>
         <button id="hub-prefs-btn" class="icon-btn" type="button" aria-label="Preferências de aspeto" title="Preferências (temas, cor e listas)">
           <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
@@ -272,13 +274,13 @@
       <p id="hub-error" class="form-error hidden" role="alert"></p>
       <div id="hub-courses-stage" class="hub-courses-stage">
         <button id="hub-sem-prev" type="button" class="hub-sem-arrow is-prev hidden" aria-label="Voltar ao 1.º Semestre" title="Voltar ao 1.º Semestre">
-          <span aria-hidden="true">&lsaquo;</span><span class="hub-sem-arrow-label">1.º Semestre</span>
+          <svg class="icon icon-flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg><span class="hub-sem-arrow-label">1.º Semestre</span>
         </button>
         <div id="courses-grid" class="courses-grid" aria-live="polite">
           <div class="profiles-loading">A carregar cadeiras...</div>
         </div>
         <button id="hub-sem-next" type="button" class="hub-sem-arrow is-next" aria-label="Ver 2.º Semestre" title="Ver 2.º Semestre">
-          <span class="hub-sem-arrow-label">2.º Semestre</span><span aria-hidden="true">&rsaquo;</span>
+          <span class="hub-sem-arrow-label">2.º Semestre</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         </button>
       </div>
       <section id="hub-section-picker" class="hub-section-picker hidden" aria-label="Escolher secção da cadeira"></section>
@@ -292,8 +294,8 @@
 
     <aside id="sidebar" class="sidebar" aria-label="Navegação da cadeira">
       <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher ou expandir a barra lateral">
-        <span class="toggle-collapse" aria-hidden="true">◀</span>
-        <span class="toggle-expand" aria-hidden="true">▶</span>
+        <span class="toggle-collapse" aria-hidden="true"><svg class="icon icon-flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+        <span class="toggle-expand" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
       </button>
 
       <div class="sidebar-scroll">
@@ -365,15 +367,15 @@
               <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
             </button>
           </div>
-          <div class="sidebar-data-actions">
-            <button id="export-btn" class="btn btn-outline btn-sm" type="button" title="Exportar progresso para JSON"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label">Exportar</span></button>
-            <button id="import-btn" class="btn btn-outline btn-sm" type="button" title="Importar progresso de JSON"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span class="btn-label">Importar</span></button>
-            <input id="import-file-input" type="file" accept=".json,application/json" class="hidden">
+          <div class="sidebar-data-actions" role="group" aria-label="Utilitários">
+            <button id="export-btn" class="btn btn-outline btn-sm" type="button" title="Exportar progresso para JSON" aria-label="Exportar progresso para JSON"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label">Exportar</span></button>
+            <button id="import-btn" class="btn btn-outline btn-sm" type="button" title="Importar progresso de JSON" aria-label="Importar progresso de JSON"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span class="btn-label">Importar</span></button>
+            <a class="sidebar-github-link" href="https://github.com/Gabri3lAzevedo/ltdia-hub" target="_blank" rel="noopener noreferrer" title="Repositório GitHub" aria-label="Repositório GitHub">
+              <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              <span class="btn-label">Repositório GitHub</span>
+            </a>
           </div>
-          <a class="sidebar-github-link" href="https://github.com/Gabri3lAzevedo/ltdia-hub" target="_blank" rel="noopener noreferrer" title="Repositório GitHub">
-            <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            <span class="btn-label">Repositório GitHub</span>
-          </a>
+          <input id="import-file-input" type="file" accept=".json,application/json" class="hidden">
           <button id="sidebar-install-btn" type="button" class="btn btn-outline btn-sm btn-full btn-install hidden" title="Instalar LTDIA Hub como aplicação"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label">Instalar App</span></button>
           <button id="sidebar-podium-btn" type="button" class="btn btn-outline btn-sm btn-full btn-podium" title="Pódio de Contribuidores"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span class="btn-label">Pódio</span></button>
           <button id="nav-admin-btn" type="button" class="btn btn-outline btn-sm btn-full btn-mod hidden" title="Moderação"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span class="btn-label">Moderação</span></button>
@@ -753,14 +755,17 @@
   <div id="cmdk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pesquisa rápida">
     <div class="modal-card cmdk-card">
       <div class="cmdk-search-row">
-        <input id="cmdk-input" type="search" class="control-input" placeholder="Ir para cadeira, PowerPoint, resumo, teste ou exame..." autocomplete="off">
-        <span class="cmdk-kbd">Esc</span>
+        <div class="search-wrap cmdk-search-wrap">
+          <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="cmdk-input" type="search" class="control-input" placeholder="Ir para cadeira, PowerPoint, resumo, teste ou exame..." autocomplete="off">
+        </div>
+        <kbd class="cmdk-kbd">Esc</kbd>
         <button id="cmdk-close" type="button" class="icon-btn icon-btn-subtle" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
       </div>
       <div id="cmdk-list" class="cmdk-list"></div>
       <div class="cmdk-foot">
-        <span>↑↓ navegar · Enter abrir</span>
-        <span>Atalho: Ctrl + K</span>
+        <span class="cmdk-foot-group"><kbd class="cmdk-kbd">↑↓</kbd><span>navegar</span><span class="cmdk-foot-sep">·</span><kbd class="cmdk-kbd">Enter</kbd><span>abrir</span></span>
+        <span class="cmdk-foot-group"><span>Atalho:</span><kbd class="cmdk-kbd">Ctrl + K</kbd></span>
       </div>
     </div>
   </div>

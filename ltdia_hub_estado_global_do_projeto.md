@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v3.8`  
+> **Versão Atual:** `v4.0`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.0` (08-Dez-2026) — Update Estético, Escaneabilidade & QoL:**
+  - **Leitura & Listas (`style.css`, `app.js`):** ações secundárias das linhas atenuadas em desktop (`opacity: 0.48` → `1` no `:hover`/`:focus-within`) mantendo `Abrir`, `★`, `✓` e `👍` sempre a 100%; materiais vistos (`.mat-row.is-seen`) com filete lateral esquerdo verde e texto a `0.72`; cabeçalhos de acordeões abertos diferenciados; feedback visual `.is-filtered` nos `<select>` ativos; `tabular-nums` em `.admin-table td` e `.nav-count`.
+  - **Hierarquia & Navegação (`index.html`, `app.js`, `style.css`):** ações do Hub agrupadas em `[Pesquisa · Novidades · Pódio] | [Tema · Preferências · Instalar · Moderação · Perfil]`; rodapé da Sidebar condensado com `Exportar`, `Importar` e `GitHub` numa fila compacta de 3 ícones; Timeline do Hub com cartões de altura uniforme e filete superior de `2px` na cor da UC; pistas `<kbd>` (`1`–`4`) no Seletor de Secções em desktop; paleta `Ctrl+K` com lupa `#i-search` e chips `<kbd>` no rodapé.
+  - **Consistência & Visualizadores (`tokens.css`, `style.css`, `index.html`, `material.html`, `simulador.html`, `materials.js`):** consolidação definitiva de `data-font-family` e `data-radius` em `tokens.css`; últimos chevrons migrados para `<symbol id="i-chevron-right">` (sidebar, semestres, acordeões e `Ant./Próx.`); micro-faixa mobile `#mat-mobile-bar` em `material.html` mantendo o título sempre visível abaixo de `780px`; glassmorphism (`backdrop-filter: blur(8px)`) em `Sair do Foco`.
 - **`v3.8` (08-Dez-2026) — Atalhos `1–4` nas Cadeiras, Limpeza Final CSS, Seta SVG & Barra iOS:**
   - **Navegação rápida por teclado (`app.js`, `index.html`):** dentro de qualquer cadeira (e no seletor de 4 secções do Hub), `1` abre `PowerPoint`, `2` abre `Resumos`, `3` abre `Testes de Treino` e `4` abre `Exame Final de Treino` (desativado automaticamente ao escrever ou com modais/`Ctrl+K` abertos), com indicação nos tooltips.
   - **Limpeza & Consistência SVG (`style.css`, `index.html`, `publisher.js`):** removido o bloco redundante da `.sidebar` da `v3.5.1`, adicionado `<symbol id="i-arrow-right">` e substituídas as últimas setas tipográficas visíveis (`Continuar →` e caminho no publicador) por SVG.
@@ -191,5 +195,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v3.8): mensagem do commit"
+pub-sim "chore(v4.0): mensagem do commit"
 ```

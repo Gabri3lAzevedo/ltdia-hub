@@ -219,10 +219,10 @@ html[data-accent="rose"] { --accent: #db2777; }
 
 /* Preferências globais de tipografia e cantos (aplicadas também aos visualizadores) */
 html[data-font-family="serif"] {
-  --font: Georgia, Cambria, "Times New Roman", Times, serif;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif;
 }
 html[data-font-family="mono"] {
-  --font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 html[data-radius="sharp"] {
   --radius-sm: 4px;

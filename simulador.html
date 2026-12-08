@@ -55,7 +55,7 @@
     })();
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
   <style>
     :root {
       --bar-bg: var(--bg-surface);
@@ -237,17 +237,19 @@
       padding: 0.32rem 0.62rem;
       border: 1px solid var(--bar-border);
       border-radius: 999px;
-      background-color: var(--bar-bg);
+      background-color: color-mix(in srgb, var(--bar-bg) 78%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--bar-text);
       font-size: 0.74rem;
       font-weight: 650;
-      opacity: 0.78;
+      opacity: 0.88;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
       transition: opacity 0.15s ease, background-color 0.15s ease;
     }
 
-    .focus-exit-btn:hover { opacity: 1; background-color: var(--bar-btn-hover); }
+    .focus-exit-btn:hover { opacity: 1; background-color: color-mix(in srgb, var(--bar-btn-hover) 90%, transparent); }
     .back-link, .icon-focus-btn { transition: background-color 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .back-link:active, .icon-focus-btn:active, .focus-exit-btn:active { transform: scale(0.95); }
     body.is-focus-mode .focus-exit-btn { display: inline-flex; animation: v31-focus-pop 0.24s cubic-bezier(0.25, 1, 0.5, 1); }

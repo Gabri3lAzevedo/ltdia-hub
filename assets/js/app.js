@@ -1609,7 +1609,10 @@
             <button type="button" class="hub-sec-card ${sec.count === 0 ? 'is-empty' : ''}" data-hub-pick-section="${escapeHtml(sec.key)}" title="${escapeHtml(sec.title)} (tecla ${idx + 1})" style="--tile-i:${idx};">
               <span class="hub-sec-card-top">
                 <span class="hub-sec-icon"><svg class="icon" aria-hidden="true"><use href="${sec.icon}"></use></svg></span>
-                <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
+                <span class="hub-sec-card-meta">
+                  <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
+                  <kbd class="hub-sec-kbd" aria-hidden="true">${idx + 1}</kbd>
+                </span>
               </span>
               <span class="hub-sec-card-body">
                 <strong class="hub-sec-title">${escapeHtml(sec.title)}</strong>
@@ -1954,6 +1957,16 @@
     els.favoritesToggle.setAttribute('aria-pressed', 'false');
     state.filters.orderDir = window.PortalPrefs && window.PortalPrefs.loadPrefs().defaultOrder === 'asc' ? 'asc' : 'desc';
     updateOrderDirButton();
+    syncFilterActiveStyles();
+  }
+
+  function syncFilterActiveStyles() {
+    if (els.filterTipo) {
+      els.filterTipo.classList.toggle('is-filtered', state.filters.tipo !== 'all');
+    }
+    if (els.sortSelect) {
+      els.sortSelect.classList.toggle('is-filtered', state.filters.sort !== 'default');
+    }
   }
 
   function renderCourseSidebar(course, testesCount, exameCount, ppCount, resCount) {
@@ -2445,7 +2458,7 @@
         <details class="test-accordion" data-group-key="${escapeHtml(group.key)}" ${isOpen ? 'open' : ''}>
           <summary class="test-accordion-summary">
             <div class="test-summary-left">
-              <span class="test-chevron" aria-hidden="true">▶</span>
+              <span class="test-chevron" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
               <h3 class="test-summary-title">${escapeHtml(group.key)}</h3>
               ${canRenamePdfGroup ? `<button type="button" class="group-rename-btn" data-sim-mat-rename-group="${escapeHtml(group.key)}" title="Renomear categoria" aria-label="Renomear categoria ${escapeHtml(group.key)}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
               ${unitsText ? `<span class="test-summary-units">${escapeHtml(unitsText)}</span>` : ''}
@@ -2589,6 +2602,7 @@
 
     // Mostrar filtro de Tipo apenas em Testes de Treino quando há simuladores HTML (em Exame todos são "Exame")
     els.filterTipo.classList.toggle('hidden', state.activeSection === 'exame' || sectionSims.length === 0);
+    syncFilterActiveStyles();
 
     renderContinueBannerForCourse(courseSims);
     renderKpis(sectionSims, sectionPdfs);

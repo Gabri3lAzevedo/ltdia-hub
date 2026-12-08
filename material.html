@@ -55,7 +55,7 @@
     })();
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
   <style>
     :root {
       --bar-bg: var(--bg-surface);
@@ -210,29 +210,53 @@
       padding: 0.32rem 0.62rem;
       border: 1px solid var(--bar-border);
       border-radius: 999px;
-      background-color: var(--bar-bg);
+      background-color: color-mix(in srgb, var(--bar-bg) 78%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--bar-text);
       font-size: 0.74rem;
       font-weight: 650;
-      opacity: 0.8;
+      opacity: 0.88;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
       transition: opacity 0.15s ease, background-color 0.15s ease;
     }
 
-    .focus-exit-btn:hover { opacity: 1; background-color: var(--bar-btn-hover); }
+    .focus-exit-btn:hover { opacity: 1; background-color: color-mix(in srgb, var(--bar-btn-hover) 90%, transparent); }
     .btn { transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .btn:active:not(:disabled), .focus-exit-btn:active { transform: scale(0.95); }
     body.is-focus-mode .focus-exit-btn { display: inline-flex; animation: v31-focus-pop 0.24s cubic-bezier(0.25, 1, 0.5, 1); }
     @keyframes v31-focus-pop { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 0.8; transform: translate3d(0, 0, 0); } }
 
+    .icon-flip { transform: rotate(180deg); }
+    .mat-mobile-bar { display: none; }
+    body.is-focus-mode .mat-mobile-bar { display: none !important; }
     .hidden { display: none !important; }
 
     @media (max-width: 780px) {
       .top-bar { padding: 0 0.55rem; gap: 0.35rem; }
       .top-left, .top-right { gap: 0.3rem; }
-      .mat-title, .ext-badge, .btn-label-hide-sm { display: none; }
+      .top-bar .mat-title, .top-bar .ext-badge, .btn-label-hide-sm { display: none; }
       .btn { padding: 0 0.5rem; font-size: 0.76rem; }
+      .mat-mobile-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        height: 30px;
+        flex-shrink: 0;
+        padding: 0 0.65rem;
+        background-color: var(--bar-bg);
+        border-bottom: 1px solid var(--bar-border);
+      }
+      .mat-title-sm {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--bar-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
     }
   </style>
 </head>
@@ -244,6 +268,7 @@
     <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/></symbol>
     <symbol id="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M10 14l-6 6M20 10h-6V4M14 10l6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
   </svg>
   <div class="shell">
@@ -255,8 +280,8 @@
       </div>
       <div class="top-right">
         <div id="nav-group" class="nav-group hidden">
-          <a id="prev-mat-btn" class="btn hidden" href="#" title="Material anterior">&lsaquo; <span class="btn-label-hide-sm">Ant.</span></a>
-          <a id="next-mat-btn" class="btn hidden" href="#" title="Material seguinte"><span class="btn-label-hide-sm">Próx.</span> &rsaquo;</a>
+          <a id="prev-mat-btn" class="btn hidden" href="#" title="Material anterior"><svg class="icon icon-flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg><span class="btn-label-hide-sm">Ant.</span></a>
+          <a id="next-mat-btn" class="btn hidden" href="#" title="Material seguinte"><span class="btn-label-hide-sm">Próx.</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
         </div>
         <button id="seen-mat-btn" type="button" class="btn btn-seen hidden" title="Marcar como visto"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span class="btn-label-hide-sm">Visto</span></button>
         <button id="vote-mat-btn" type="button" class="btn btn-vote hidden" title="Marcar como Útil"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span id="vote-mat-count">0</span></button>
@@ -266,6 +291,11 @@
         <button id="download-btn" type="button" class="btn btn-primary hidden"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label-hide-sm">Descarregar</span></button>
       </div>
     </header>
+
+    <div id="mat-mobile-bar" class="mat-mobile-bar">
+      <span id="ext-badge-sm" class="ext-badge hidden">DOC</span>
+      <span id="mat-title-sm" class="mat-title-sm">A carregar material...</span>
+    </div>
 
     <button id="focus-exit-btn" type="button" class="focus-exit-btn" title="Sair do Modo Foco (F ou Esc)" aria-label="Sair do Modo Foco"><svg class="icon" aria-hidden="true"><use href="#i-compress"></use></svg><span>Sair do Foco</span></button>
 
@@ -414,6 +444,13 @@
         els.matTitle.textContent = item.titulo;
         els.extBadge.textContent = ext.toUpperCase();
         els.extBadge.classList.remove('hidden');
+        const matTitleSm = document.getElementById('mat-title-sm');
+        const extBadgeSm = document.getElementById('ext-badge-sm');
+        if (matTitleSm) matTitleSm.textContent = item.titulo;
+        if (extBadgeSm) {
+          extBadgeSm.textContent = ext.toUpperCase();
+          extBadgeSm.classList.remove('hidden');
+        }
 
         // Modo Foco + Atalhos de teclado (← Anterior, → Próximo, V Visto, F Modo Foco, Esc sair)
         let prevMatHref = null;

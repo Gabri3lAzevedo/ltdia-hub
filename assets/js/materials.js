@@ -608,7 +608,7 @@
           <details class="test-accordion" data-group-key="${escapeHtml(groupName)}" ${isGroupOpen ? 'open' : ''}>
             <summary class="test-accordion-summary">
               <div class="test-summary-left">
-                <span class="test-chevron" aria-hidden="true">▶</span>
+                <span class="test-chevron" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
                 <h3 class="test-summary-title">${escapeHtml(groupName)}</h3>
                 ${canRenameGroup ? `<button type="button" class="group-rename-btn" data-mat-rename-group="${escapeHtml(groupName)}" title="Renomear categoria" aria-label="Renomear categoria ${escapeHtml(groupName)}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
               </div>

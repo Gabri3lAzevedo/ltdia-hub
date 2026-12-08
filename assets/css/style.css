@@ -1052,31 +1052,11 @@ html[data-density="compact"] .kpi-card {
 html[data-font-scale="small"] { font-size: 14.5px; }
 html[data-font-scale="large"] { font-size: 17.5px; }
 
-/* Famílias tipográficas */
-html[data-font-family="serif"] {
-  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif;
-}
-html[data-font-family="mono"] {
-  --font: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
 /* Largura da área de leitura */
 html[data-width="wide"] .main-content { max-width: 1360px; }
 html[data-width="wide"] .admin-inner { max-width: 1400px; }
 html[data-width="full"] .main-content { max-width: none; }
 html[data-width="full"] .admin-inner { max-width: none; }
-
-/* Arredondamento dos cantos */
-html[data-radius="sharp"] {
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-}
-html[data-radius="round"] {
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-}
 
 /* Reduzir animações por escolha do utilizador */
 html[data-motion="reduced"] *,
@@ -6874,4 +6854,264 @@ html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="exame"]      { --sec-t
   vertical-align: -2px;
   margin: 0 0.15rem;
   opacity: 0.72;
+}
+/* ==========================================================================
+   V4.0 · UPDATE ESTÉTICO: ESCANEABILIDADE, HIERARQUIA, CHEVRONS SVG & QoL
+   ========================================================================== */
+
+/* 1. Números tabulares em tabelas de Moderação e contadores da navegação */
+.admin-table td,
+.nav-count,
+.mnav-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Chevrons SVG unificados (.icon-flip para seta à esquerda) */
+.icon-flip {
+  transform: rotate(180deg);
+}
+
+.sidebar-toggle .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.hub-sem-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.test-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 0;
+  color: var(--text-muted);
+  transition: transform 0.22s var(--ease), color 0.16s ease;
+}
+
+.test-chevron .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.test-accordion[open] .test-chevron {
+  transform: rotate(90deg);
+  color: var(--text-secondary);
+}
+
+/* 3. Cabeçalho de acordeão aberto com separação visual clara */
+.test-accordion[open] > .test-accordion-summary {
+  background: color-mix(in srgb, var(--bg-surface-alt) 68%, var(--bg-surface));
+}
+
+.test-accordion[open] > .test-accordion-summary:hover {
+  background: var(--bg-surface-alt);
+}
+
+html:not(.dark-mode) .test-accordion[open] > .test-accordion-summary {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, var(--bg-surface-alt)), color-mix(in srgb, var(--bg-surface-alt) 52%, var(--bg-surface)) 74%);
+}
+
+/* 4. Reduzir ruído visual das ações secundárias em desktop (mantendo Abrir, ★, ✓ e 👍 a 100%) */
+@media (hover: hover) and (pointer: fine) {
+  .sim-row-actions > .icon-btn,
+  .sim-row-actions > .btn-row-action,
+  .mat-row-actions > .icon-btn,
+  .mat-row-actions > .btn-row-action {
+    opacity: 0.48;
+    transition: opacity 0.16s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s var(--ease);
+  }
+
+  .sim-row:hover .sim-row-actions > .icon-btn,
+  .sim-row:hover .sim-row-actions > .btn-row-action,
+  .sim-row:focus-within .sim-row-actions > .icon-btn,
+  .sim-row:focus-within .sim-row-actions > .btn-row-action,
+  .mat-row:hover .mat-row-actions > .icon-btn,
+  .mat-row:hover .mat-row-actions > .btn-row-action,
+  .mat-row:focus-within .mat-row-actions > .icon-btn,
+  .mat-row:focus-within .mat-row-actions > .btn-row-action {
+    opacity: 1;
+  }
+}
+
+/* 5. Distinção clara de materiais já vistos (.mat-row.is-seen): filete lateral verde + texto atenuado */
+.mat-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--success-fill);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.mat-row.is-seen::before {
+  opacity: 0.88;
+}
+
+.mat-row.is-seen .mat-row-main {
+  opacity: 0.72;
+  transition: opacity 0.18s ease;
+}
+
+.mat-row.is-seen:hover .mat-row-main,
+.mat-row.is-seen:focus-within .mat-row-main {
+  opacity: 1;
+}
+
+/* 6. Feedback visual de filtros ativos nos <select> da barra de controlos */
+.control-select.is-filtered,
+html:not(.dark-mode) .control-select.is-filtered,
+html[data-theme="sepia"] .control-select.is-filtered,
+html[data-theme="mint"] .control-select.is-filtered {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* 7. Agrupamento visual na barra superior do Hub */
+.hub-actions-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-color);
+  flex-shrink: 0;
+  margin: 0 0.08rem;
+}
+
+@media (max-width: 639.98px), (max-width: 899.98px) and (pointer: coarse) {
+  .hub-actions-sep {
+    display: none;
+  }
+}
+
+/* 8. Rodapé da Sidebar condensado: Exportar · Importar · GitHub numa única fila compacta */
+.sidebar-data-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.sidebar-data-actions .btn,
+.sidebar-data-actions .sidebar-github-link {
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.sidebar-data-actions .btn:hover:not(:disabled),
+.sidebar-data-actions .sidebar-github-link:hover {
+  background: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.sidebar-data-actions .btn-label {
+  display: none;
+}
+
+@media (min-width: 640px) and (hover: hover) and (pointer: fine), (min-width: 900px) {
+  .sidebar-collapsed .sidebar-data-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar-collapsed .sidebar-data-actions .btn,
+  .sidebar-collapsed .sidebar-data-actions .sidebar-github-link {
+    width: 42px;
+  }
+}
+
+/* 9. Timeline do Hub: altura uniforme dos cartões + filete superior na cor da cadeira */
+.htl-track {
+  align-items: stretch;
+}
+
+.htl-item {
+  height: 100%;
+}
+
+.htl-card {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+}
+
+.htl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ev-color);
+  opacity: 0.72;
+  transition: opacity 0.16s ease;
+}
+
+.htl-item.is-next .htl-card::before,
+.htl-item:hover .htl-card::before,
+.htl-item:focus-visible .htl-card::before {
+  opacity: 1;
+}
+
+/* 10. Pistas visuais <kbd> (1–4) no Seletor de Secções (apenas em desktop) */
+.hub-sec-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hub-sec-kbd {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.32rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-surface-alt) 82%, transparent);
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.72;
+  transition: opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hub-sec-kbd {
+    display: inline-flex;
+  }
+
+  .hub-sec-card:hover .hub-sec-kbd,
+  .hub-sec-card:focus-visible .hub-sec-kbd {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--course-color) 55%, var(--border-strong));
+    color: var(--text-primary);
+  }
+}
+
+/* 11. Paleta Ctrl+K (#cmdk-modal): campo com lupa e rodapé com chips <kbd> */
+.cmdk-search-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.cmdk-foot-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+}
+
+.cmdk-foot-sep {
+  opacity: 0.45;
+  margin: 0 0.12rem;
 }
