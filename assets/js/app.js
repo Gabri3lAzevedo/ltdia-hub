@@ -1296,11 +1296,11 @@
       els.offlineBanner.classList.add('hidden');
       return;
     }
-    els.offlineBanner.textContent = offline
+    els.offlineBanner.innerHTML = offline
       ? (pending > 0
-          ? `✈ Modo offline · ${pending} ${pending === 1 ? 'simulador por sincronizar' : 'simuladores por sincronizar'} (simuladores já abertos funcionam normalmente)`
-          : '✈ Sem ligação à internet — simuladores já abertos continuam a funcionar offline')
-      : `⏳ ${pending} ${pending === 1 ? 'simulador offline por sincronizar' : 'simuladores offline por sincronizar'}`;
+          ? `${uiIcon('wifi-off')}<span>Modo offline · ${pending} ${pending === 1 ? 'simulador por sincronizar' : 'simuladores por sincronizar'} (simuladores já abertos funcionam normalmente)</span>`
+          : `${uiIcon('wifi-off')}<span>Sem ligação à internet — simuladores já abertos continuam a funcionar offline</span>`)
+      : `${uiIcon('clock')}<span>${pending} ${pending === 1 ? 'simulador offline por sincronizar' : 'simuladores offline por sincronizar'}</span>`;
     els.offlineBanner.classList.remove('hidden');
   }
 
@@ -1499,6 +1499,38 @@
     return state.courseNotices[courseId];
   }
 
+  function uiIcon(name, extraCls) {
+    const cls = extraCls ? `icon ${extraCls}` : 'icon';
+    return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  }
+
+  function getCourseColors(course) {
+    const dark = (course && typeof course.cor === 'string' && /^#[0-9a-f]{6}$/i.test(course.cor))
+      ? course.cor
+      : '#2563eb';
+    const light = (course && typeof course.corClaro === 'string' && /^#[0-9a-f]{6}$/i.test(course.corClaro))
+      ? course.corClaro
+      : null;
+    return { dark, light };
+  }
+
+  function buildCourseColorStyle(course, varPrefix) {
+    const pref = varPrefix || 'course';
+    const cols = getCourseColors(course);
+    return cols.light
+      ? `--${pref}-dark:${escapeHtml(cols.dark)};--${pref}-light:${escapeHtml(cols.light)};`
+      : `--${pref}-dark:${escapeHtml(cols.dark)};`;
+  }
+
+  function applyCourseColorVars(el, course) {
+    if (!el) return;
+    const cols = getCourseColors(course);
+    el.style.removeProperty('--course-color');
+    el.style.setProperty('--course-dark', cols.dark);
+    if (cols.light) el.style.setProperty('--course-light', cols.light);
+    else el.style.removeProperty('--course-light');
+  }
+
   function renderHubSectionPicker(course) {
     if (!els.hubSectionPicker || !course) return;
     const color = escapeHtml(course.cor || '#2563eb');
@@ -1553,7 +1585,7 @@
       },
     ];
 
-    els.hubSectionPicker.style.setProperty('--course-color', course.cor || '#2563eb');
+    applyCourseColorVars(els.hubSectionPicker, course);
     els.hubSectionPicker.innerHTML = `
       <div class="hub-sec-head">
         <div class="hub-sec-back-row">
@@ -1565,7 +1597,7 @@
             <span class="hub-sec-course-dot" aria-hidden="true"></span>
             <span>${escapeHtml(course.sigla)}</span>
           </span>
-          ${noticeMsg ? `<span class="hub-sec-help-pill">⚠ ${escapeHtml(noticeMsg)}</span>` : ''}
+          ${noticeMsg ? `<span class="hub-sec-help-pill">${uiIcon('alert')}<span>${escapeHtml(noticeMsg)}</span></span>` : ''}
         </div>
         <h1 class="hub-sec-heading">${escapeHtml(course.nome)}</h1>
         <p class="hub-sec-sub">Escolhe onde queres estudar ou adicionar ficheiros</p>
@@ -1675,11 +1707,11 @@
       const mats = state.materials.filter(function (m) { return m.course_id === c.id; });
       const total = sims.length;
       const matTotal = mats.length;
-      const color = escapeHtml(c.cor || '#2563eb');
+      const courseStyle = buildCourseColorStyle(c, 'course');
       const noticeMsg = getActiveCourseNotice(c.id);
       const noticeCls = noticeMsg ? ' has-help-notice' : '';
       const noticeBadgeHtml = noticeMsg
-        ? `<span class="course-help-badge" aria-label="Aviso: ${escapeHtml(noticeMsg)}">⚠ ${escapeHtml(noticeMsg)}</span>`
+        ? `<span class="course-help-badge" aria-label="Aviso: ${escapeHtml(noticeMsg)}">${uiIcon('alert')}<span>${escapeHtml(noticeMsg)}</span></span>`
         : '';
       const noticeTitleAttr = noticeMsg
         ? ` title="${escapeHtml(noticeMsg)} — clica para ajudar a adicionar PowerPoints, resumos ou testes!"`
@@ -1687,7 +1719,7 @@
 
       if (total === 0 && matTotal === 0) {
         html += `
-          <button type="button" class="course-tile is-empty is-collaborative${noticeCls}" data-course-id="${escapeHtml(c.id)}" title="${escapeHtml(noticeMsg ? `${noticeMsg} — clica para ajudar a adicionar PowerPoints, resumos ou testes!` : 'Sem conteúdos ainda — clica para partilhar os primeiros materiais')}" style="--course-color:${color};">
+          <button type="button" class="course-tile is-empty is-collaborative${noticeCls}" data-course-id="${escapeHtml(c.id)}" title="${escapeHtml(noticeMsg ? `${noticeMsg} — clica para ajudar a adicionar PowerPoints, resumos ou testes!` : 'Sem conteúdos ainda — clica para partilhar os primeiros materiais')}" style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
@@ -1698,7 +1730,7 @@
         `;
       } else if (total === 0 && matTotal > 0) {
         html += `
-          <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="--course-color:${color};">
+          <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
@@ -1715,7 +1747,7 @@
           ? `${total} sim. · ${matTotal} mat.`
           : simLabel;
         html += `
-          <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="--course-color:${color};">
+          <button type="button" class="course-tile${noticeCls}" data-course-id="${escapeHtml(c.id)}"${noticeTitleAttr} style="${courseStyle}">
             ${noticeBadgeHtml}
             <span class="course-tile-box">
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
@@ -1781,8 +1813,7 @@
     const itemsHtml = upcoming.map(function (ev, idx) {
       const c = courseById.get(ev.courseId);
       const sigla = (c && c.sigla) || String(ev.courseId || '').toUpperCase();
-      const rawColor = (c && c.cor) || '#2563eb';
-      const color = /^#[0-9a-f]{6}$/i.test(rawColor) ? rawColor : '#2563eb';
+      const evStyle = buildCourseColorStyle(c, 'ev');
 
       const d = ev._dt;
       const dayNum = String(d.getDate()).padStart(2, '0');
@@ -1809,7 +1840,7 @@
 
       const fullTitle = ev.nota ? `${ev.titulo} (${ev.nota})` : ev.titulo;
       return `
-        <button type="button" class="htl-item${stateCls}" data-tl-course="${escapeHtml(ev.courseId)}" data-tl-section="${escapeHtml(ev.section || '')}" style="--ev-color:${escapeHtml(color)};" title="Abrir ${escapeHtml(sigla)} — ${escapeHtml(fullTitle)} (${escapeHtml(dateStr)})">
+        <button type="button" class="htl-item${stateCls}" data-tl-course="${escapeHtml(ev.courseId)}" data-tl-section="${escapeHtml(ev.section || '')}" style="${evStyle}" title="Abrir ${escapeHtml(sigla)} — ${escapeHtml(fullTitle)} (${escapeHtml(dateStr)})">
           <span class="htl-dot" aria-hidden="true"></span>
           <span class="htl-card">
             <span class="htl-card-top">
@@ -1918,10 +1949,9 @@
   }
 
   function renderCourseSidebar(course, testesCount, exameCount, ppCount, resCount) {
-    const cColor = course.cor || '#2563eb';
-    els.sidebarCourse.style.setProperty('--course-color', cColor);
-    if (els.sidebar) els.sidebar.style.setProperty('--course-color', cColor);
-    if (els.appShell) els.appShell.style.setProperty('--course-color', cColor);
+    applyCourseColorVars(els.sidebarCourse, course);
+    applyCourseColorVars(els.sidebar, course);
+    applyCourseColorVars(els.appShell, course);
     els.sidebarCourseSigla.textContent = course.sigla;
     els.sidebarCourseName.textContent = course.nome;
     if (els.navCountPowerpoint) els.navCountPowerpoint.textContent = String(ppCount || 0);
@@ -1939,7 +1969,7 @@
 
     if (els.mobileCoursePill) {
       els.mobileCoursePill.textContent = course.sigla;
-      els.mobileCoursePill.style.setProperty('--course-color', course.cor || '#2563eb');
+      applyCourseColorVars(els.mobileCoursePill, course);
       els.mobileCoursePill.classList.remove('hidden');
     }
     if (els.mnavCountPowerpoint) els.mnavCountPowerpoint.textContent = String(ppCount || 0);
@@ -2018,7 +2048,7 @@
     }
 
     els.kpiAttempts.textContent = String(attempts);
-    els.kpiFavorites.textContent = `${favCount} ★`;
+    els.kpiFavorites.innerHTML = `${favCount} ${uiIcon('star-fill', 'icon-star-kpi')}`;
     if (completed > 0) {
       const avg = Math.round(bestPctSum / completed);
       els.kpiAverage.textContent = formatPctScore(avg);
@@ -2127,7 +2157,7 @@
 
     return `
       <article class="sim-row ${isExam ? 'is-exam' : ''}" draggable="true" data-item-id="${escapeHtml(sim.id)}" data-ref-type="${isExam ? 'exame' : 'testes'}" data-ref-course="${escapeHtml(sim.courseId)}" data-ref-sigla="${escapeHtml(sim.courseSigla)}" data-ref-section="${isExam ? 'exame' : 'testes'}" data-ref-title="${escapeHtml(displayTitle)}" title="Podes arrastar este simulador para o Chat">
-        <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${escapeHtml(sim.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar simulador'}" title="${isFav ? 'Remover dos fixados' : 'Fixar simulador'}">${isFav ? '★' : '☆'}</button>
+        <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${escapeHtml(sim.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar simulador'}" title="${isFav ? 'Remover dos fixados' : 'Fixar simulador'}">${uiIcon(isFav ? 'star-fill' : 'star')}</button>
 
         <div class="sim-row-main">
           <div class="sim-row-header">
@@ -2227,7 +2257,7 @@
     return `
       <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(section)}" data-ref-kind="mat" data-ref-course="${escapeHtml(course.id)}" data-ref-sigla="${escapeHtml(course.sigla)}" data-ref-section="${escapeHtml(section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este PDF para o Chat">
         <div class="mat-row-lead">
-          <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-sim-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}" title="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}">${isFav ? '★' : '☆'}</button>
+          <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-sim-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}" title="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}">${uiIcon(isFav ? 'star-fill' : 'star')}</button>
           <div class="mat-row-main">
             <div class="sim-row-header">
               ${(function () { const b = window.PortalMaterials && window.PortalMaterials.getExtBadgeInfo ? window.PortalMaterials.getExtBadgeInfo(it.file_ext) : { label: String(it.file_ext || "PDF").toUpperCase(), cls: "badge-ext-pdf" }; return `<span class="badge ${b.cls}">${escapeHtml(b.label)}</span>`; })()}
@@ -2237,15 +2267,15 @@
               ${fmtSize ? `<span>${escapeHtml(fmtSize)}</span>` : ''}
               ${fmtDate ? `<span>${escapeHtml(fmtDate)}</span>` : ''}
               ${it.author_name ? `<span>por ${escapeHtml(it.author_name)}</span>` : ''}
-              ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge">🏆 Mais útil</span>' : ''}
-              ${isSeen ? '<span class="mat-seen-tag">✓ Visto</span>' : ''}
+              ${topVotedId && it.id === topVotedId && maxVotes > 0 ? `<span class="mat-top-badge">${uiIcon('trophy')}<span>Mais útil</span></span>` : ''}
+              ${isSeen ? `<span class="mat-seen-tag">${uiIcon('check')}<span>Visto</span></span>` : ''}
             </div>
           </div>
         </div>
         <div class="mat-row-actions">
           <a class="btn btn-primary btn-sm" data-sim-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${openTarget}>Abrir</a>
-          <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-sim-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto">✓</button>
-          <button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-sim-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}">👍 <span>${voteCount}</span></button>
+          <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-sim-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto">${uiIcon('check')}</button>
+          <button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-sim-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}">${uiIcon('thumb')}<span>${voteCount}</span></button>
           <button type="button" class="icon-btn row-chat-btn" data-sim-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></button>
           <button type="button" class="icon-btn row-link-btn" data-sim-mat-copy="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></button>
           <button type="button" class="icon-btn" data-sim-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
@@ -2450,7 +2480,7 @@
     if (els.courseHelpCallout) {
       const cNotice = getActiveCourseNotice(course.id);
       if (cNotice) {
-        els.courseHelpCallout.innerHTML = `<strong>⚠ ${escapeHtml(cNotice)}</strong><span>Ajuda a turma a completar ${escapeHtml(course.sigla)} partilhando PowerPoints, resumos, testes ou exames.</span>`;
+        els.courseHelpCallout.innerHTML = `<strong>${uiIcon('alert')}<span>${escapeHtml(cNotice)}</span></strong><span>Ajuda a turma a completar ${escapeHtml(course.sigla)} partilhando PowerPoints, resumos, testes ou exames.</span>`;
         els.courseHelpCallout.classList.remove('hidden');
       } else {
         els.courseHelpCallout.classList.add('hidden');
@@ -3241,7 +3271,7 @@
                   <tr>
                     <td>
                       <div class="admin-course-cell">
-                        <span class="course-dot" style="background:${escapeHtml(c.cor || '#2563eb')};"></span>
+                        <span class="course-dot" style="${buildCourseColorStyle(c, 'course')}"></span>
                         <div>
                           <strong>${escapeHtml(c.sigla)}</strong>
                           <div class="sidebar-user-handle">${escapeHtml(c.nome)}</div>
@@ -3255,9 +3285,9 @@
                     <td>
                       <div class="admin-notice-cell">
                         <button type="button" class="btn ${activeNotice ? 'btn-notice-active' : 'btn-outline'} btn-xs" data-toggle-course-notice="${escapeHtml(c.id)}" title="${activeNotice ? 'Clica para desativar o aviso no Hub' : 'Clica para mostrar o aviso amarelo no Hub'}">
-                          ${activeNotice ? `⚠ ${escapeHtml(activeNotice)}` : '⚠ Pedir ajuda'}
+                          ${uiIcon('alert')}<span>${activeNotice ? escapeHtml(activeNotice) : 'Pedir ajuda'}</span>
                         </button>
-                        ${activeNotice ? `<button type="button" class="btn btn-ghost btn-xs" data-edit-course-notice="${escapeHtml(c.id)}" title="Personalizar texto do aviso">✎</button>` : ''}
+                        ${activeNotice ? `<button type="button" class="btn btn-ghost btn-xs" data-edit-course-notice="${escapeHtml(c.id)}" title="Personalizar texto do aviso" aria-label="Personalizar texto do aviso">${uiIcon('edit')}</button>` : ''}
                       </div>
                     </td>
                     <td>
@@ -3376,7 +3406,7 @@
         <section class="publish-panel admin-course-form-card">
           <div class="admin-course-form-head">
             <div>
-              <h3 class="modal-title">💡 Atribuir pontos por ideia de funcionalidade</h3>
+              <h3 class="modal-title">${uiIcon('bulb')}<span>Atribuir pontos por ideia de funcionalidade</span></h3>
               <p class="modal-sub">Recompensa colegas que sugiram funcionalidades aprovadas para o LTDIA Hub (padrão: +3 pontos no Pódio).</p>
             </div>
           </div>
@@ -3535,7 +3565,7 @@
           <span class="podium-rule-chip">Ideias: <strong>${pIdeas.length} (+${pIdeaPts})</strong></span>
           <span class="podium-rule-chip is-highlight">Pódio: <strong>${pTotalPts} pts</strong></span>
         </div>
-        <button type="button" class="btn btn-outline btn-xs" data-award-idea-user="${escapeHtml(p.id)}">💡 +3 pts (Ideia)</button>
+        <button type="button" class="btn btn-outline btn-xs" data-award-idea-user="${escapeHtml(p.id)}">${uiIcon('bulb')}<span>+3 pts (Ideia)</span></button>
       </div>
     `;
 
@@ -5185,19 +5215,19 @@
       const entries = [];
       for (let i = 0; i < state.courses.length; i++) {
         const c = state.courses[i];
-        entries.push({ kind: 'course', badge: '📚 Cadeira', badgeCls: 'badge-tipo-oficial', sigla: c.sigla, title: c.nome, c: c.id });
+        entries.push({ kind: 'course', badge: `${uiIcon('book')}<span>Cadeira</span>`, badgeText: 'Cadeira', badgeCls: 'badge-tipo-oficial', sigla: c.sigla, title: c.nome, c: c.id });
       }
       const cat = getCatalogItemsForChat();
       const metaMap = {
-        powerpoint: { badge: '📊 PPT', cls: 'badge-ext-ppt' },
-        resumos: { badge: '📝 Resumo', cls: 'badge-ext-html' },
-        testes: { badge: '🎯 Teste', cls: 'badge-tipo-treino' },
-        exame: { badge: '🎓 Exame', cls: 'badge-tipo-exame' },
+        powerpoint: { badge: `${uiIcon('slides')}<span>PPT</span>`, text: 'PPT PowerPoint', cls: 'badge-ext-ppt' },
+        resumos: { badge: `${uiIcon('notes')}<span>Resumo</span>`, text: 'Resumo', cls: 'badge-ext-html' },
+        testes: { badge: `${uiIcon('practice')}<span>Teste</span>`, text: 'Teste', cls: 'badge-tipo-treino' },
+        exame: { badge: `${uiIcon('exam')}<span>Exame</span>`, text: 'Exame', cls: 'badge-tipo-exame' },
       };
       for (let i = 0; i < cat.length; i++) {
         const it = cat[i];
         const m = metaMap[it.t] || metaMap.testes;
-        entries.push({ kind: 'ref', badge: m.badge, badgeCls: m.cls, sigla: it.s, title: it.n, ref: it });
+        entries.push({ kind: 'ref', badge: m.badge, badgeText: m.text, badgeCls: m.cls, sigla: it.s, title: it.n, ref: it });
       }
       cmdkAllEntries = entries;
     }
@@ -5206,7 +5236,7 @@
       const q = String(query || '').trim().toLowerCase();
       return cmdkAllEntries.filter(function (en) {
         if (!q) return true;
-        return `${en.title} ${en.sigla} ${en.badge}`.toLowerCase().includes(q);
+        return `${en.title} ${en.sigla} ${en.badgeText || ''}`.toLowerCase().includes(q);
       }).slice(0, 30);
     }
 

@@ -5,6 +5,7 @@
     "nome": "Fundamentos de Programação",
     "semestre": "1.º Semestre",
     "cor": "#2563eb",
+    "corClaro": "#1d4ed8",
     "ficheiro": "data/prog.json"
   },
   {
@@ -13,6 +14,7 @@
     "nome": "Fundamentos de Análise de Dados",
     "semestre": "1.º Semestre",
     "cor": "#ca92ff",
+    "corClaro": "#7c3aed",
     "ficheiro": "data/fad.json"
   },
   {
@@ -21,6 +23,7 @@
     "nome": "Matemática Aplicada",
     "semestre": "1.º Semestre",
     "cor": "#dc2626",
+    "corClaro": "#b91c1c",
     "ficheiro": "data/mat.json"
   },
   {
@@ -29,6 +32,7 @@
     "nome": "Trabalho, Organizações e Tecnologia",
     "semestre": "1.º Semestre",
     "cor": "#ffffff",
+    "corClaro": "#334155",
     "ficheiro": "data/tot.json"
   },
   {
@@ -37,6 +41,7 @@
     "nome": "Apresentações em Público com Técnicas Teatrais",
     "semestre": "1.º Semestre",
     "cor": "#87e2ea",
+    "corClaro": "#0e7490",
     "ficheiro": "data/aptt.json"
   }
 ]

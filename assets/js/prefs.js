@@ -383,11 +383,11 @@
         <div class="prefs-section">
           <h4 class="prefs-title">Aplicação (Telemóvel / PC)</h4>
           ${window.PortalPWA && window.PortalPWA.isStandalone() ? `
-            <p class="field-hint">✓ A correr como aplicação instalada no dispositivo.</p>
+            <p class="field-hint"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> A correr como aplicação instalada no dispositivo.</p>
           ` : window.PortalPWA && window.PortalPWA.canInstall() ? `
             <p class="field-hint">Instala o LTDIA Hub no ecrã inicial para abrir em ecrã inteiro, sem barra do browser.</p>
             <div class="prefs-actions-row">
-              <button type="button" id="pref-install-app-btn" class="btn btn-primary btn-sm">⬇ Instalar LTDIA Hub</button>
+              <button type="button" id="pref-install-app-btn" class="btn btn-primary btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Instalar LTDIA Hub</span></button>
             </div>
           ` : window.PortalPWA && window.PortalPWA.isIOS() ? `
             <p class="field-hint">No iPhone/iPad (Safari), toca em <strong>Partilhar</strong> e escolhe <strong>"Adicionar ao ecrã principal"</strong>.</p>

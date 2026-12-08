@@ -5,80 +5,9 @@
    11 Modais e toast · 12 Responsivo · 13 Movimento
    ========================================================================== */
 
-/* 1. TOKENS ---------------------------------------------------------------- */
-:root {
-  color-scheme: light;
-  --bg-page: #f5f6fb;
-  --bg-surface: #ffffff;
-  --bg-surface-alt: #eceef7;
-  --bg-hover: #e1e4f1;
-  --text-primary: #111529;
-  --text-secondary: #3d4563;
-  --text-muted: #5b6382;
-  --border-color: #dde0ee;
-  --border-strong: #b9bfd8;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-text: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.11);
-  --success: #146c34;
-  --success-fill: #16a34a;
-  --success-soft: rgba(22, 163, 74, 0.13);
-  --warning: #9a4a05;
-  --warning-fill: #e08a0b;
-  --warning-soft: rgba(217, 119, 6, 0.14);
-  --purple: #6428d9;
-  --purple-soft: rgba(124, 58, 237, 0.11);
-  --danger: #b91c1c;
-  --danger-fill: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.11);
-  --star-color: #d99a00;
-  --glow-1: rgba(109, 40, 217, 0.10);
-  --glow-2: rgba(8, 145, 178, 0.09);
-  --shadow-sm: 0 1px 2px rgba(17, 21, 41, 0.05), 0 1px 4px rgba(17, 21, 41, 0.04);
-  --shadow-md: 0 14px 34px rgba(17, 21, 41, 0.12);
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --sidebar-width: 264px;
-  --sidebar-rail: 84px;
-  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-html.dark-mode {
-  color-scheme: dark;
-  --bg-page: #090b13;
-  --bg-surface: #11141f;
-  --bg-surface-alt: #1a1e2d;
-  --bg-hover: #252a3d;
-  --text-primary: #f3f5fc;
-  --text-secondary: #c5cbe0;
-  --text-muted: #939ab8;
-  --border-color: #252a3b;
-  --border-strong: #414862;
-  --accent: #2563eb;
-  --accent-hover: #3170f0;
-  --accent-text: #8ab4ff;
-  --accent-soft: rgba(96, 148, 255, 0.15);
-  --success: #4ade80;
-  --success-fill: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.15);
-  --warning: #fbbf4d;
-  --warning-fill: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.15);
-  --purple: #bda6ff;
-  --purple-soft: rgba(167, 139, 250, 0.16);
-  --danger: #ff8585;
-  --danger-fill: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.15);
-  --star-color: #facc15;
-  --glow-1: rgba(109, 40, 217, 0.20);
-  --glow-2: rgba(8, 145, 178, 0.14);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.55);
-}
+/* 1. TOKENS ----------------------------------------------------------------
+   Movidos para assets/css/tokens.css (partilhado com simulador.html e material.html)
+   -------------------------------------------------------------------------- */
 
 /* 2. BASE ------------------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
@@ -874,28 +803,6 @@ input[type="file"].control-input { height: auto; padding: 0.5rem 0.8rem; }
    FASE 2 · MODO CLARO CONFORTÁVEL, TEMAS, CORES, DENSIDADE, FIX BADGES E PREFS
    ========================================================================== */
 
-/* Modo Claro Suave (sem branco puro agressivo; superfícies azul-ardósia com cor) */
-html:not(.dark-mode),
-html[data-theme="light"] {
-  --bg-page: #e3eaf6;
-  --bg-surface: #f0f4fb;
-  --bg-surface-alt: #d8e2f3;
-  --bg-hover: #cad7ee;
-  --text-primary: #141b2d;
-  --text-secondary: #313f5b;
-  --text-muted: #50607e;
-  --border-color: #c1cee6;
-  --border-strong: #97add2;
-  --glow-1: rgba(37, 99, 235, 0.16);
-  --glow-2: rgba(124, 58, 237, 0.12);
-  --shadow-sm: 0 1px 3px rgba(20, 27, 45, 0.08), 0 1px 2px rgba(20, 27, 45, 0.05);
-  --shadow-md: 0 16px 36px rgba(20, 27, 45, 0.14);
-}
-
-html:not(.dark-mode) .sidebar {
-  background: linear-gradient(180deg, #e7eef9 0%, #dce6f6 100%);
-}
-
 html:not(.dark-mode) .test-accordion-summary {
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
 }
@@ -909,26 +816,6 @@ html:not(.dark-mode) .control-select {
   background-color: #f6f9fe;
 }
 
-/* Tema Claro Sépia / Papel (tons quentes, zero brilho azul) */
-html[data-theme="sepia"] {
-  color-scheme: light;
-  --bg-page: #ebe2d0;
-  --bg-surface: #f6efe0;
-  --bg-surface-alt: #e1d5bc;
-  --bg-hover: #d5c5a5;
-  --text-primary: #292116;
-  --text-secondary: #4c3f2d;
-  --text-muted: #6c5c45;
-  --border-color: #d0c0a0;
-  --border-strong: #b09a73;
-  --glow-1: rgba(217, 119, 6, 0.14);
-  --glow-2: rgba(180, 83, 9, 0.10);
-}
-
-html[data-theme="sepia"] .sidebar {
-  background: linear-gradient(180deg, #f1e8d6 0%, #e6dac2 100%);
-}
-
 html[data-theme="sepia"] .kpi-card {
   background: linear-gradient(180deg, #faf4e6 0%, #efe6d3 100%);
 }
@@ -937,76 +824,6 @@ html[data-theme="sepia"] .control-input,
 html[data-theme="sepia"] .control-select {
   background-color: #faf5ea;
 }
-
-/* Tema Escuro Meia-Noite (AMOLED) */
-html[data-theme="amoled"] {
-  color-scheme: dark;
-  --bg-page: #000000;
-  --bg-surface: #0b0d13;
-  --bg-surface-alt: #141824;
-  --bg-hover: #1e2435;
-  --border-color: #1f2433;
-  --border-strong: #374059;
-  --glow-1: rgba(37, 99, 235, 0.16);
-  --glow-2: rgba(124, 58, 237, 0.12);
-}
-
-/* Tema Escuro Nord */
-html[data-theme="nord"] {
-  color-scheme: dark;
-  --bg-page: #1e232e;
-  --bg-surface: #252b38;
-  --bg-surface-alt: #2e3646;
-  --bg-hover: #384256;
-  --text-primary: #eceff4;
-  --text-secondary: #d8dee9;
-  --text-muted: #9aa7bd;
-  --border-color: #364053;
-  --border-strong: #4c5a74;
-  --glow-1: rgba(136, 192, 208, 0.14);
-  --glow-2: rgba(129, 161, 193, 0.12);
-}
-
-/* Cores de destaque (via data-accent, sem flash no carregamento) */
-html[data-accent="violet"] {
-  --accent: #7c3aed;
-  --accent-hover: #6d28d9;
-  --accent-text: #6d28d9;
-  --accent-soft: rgba(124, 58, 237, 0.14);
-}
-html.dark-mode[data-accent="violet"] { --accent-text: #c4b5fd; }
-
-html[data-accent="emerald"] {
-  --accent: #16a34a;
-  --accent-hover: #15803d;
-  --accent-text: #15803d;
-  --accent-soft: rgba(22, 163, 74, 0.14);
-}
-html.dark-mode[data-accent="emerald"] { --accent-text: #6ee7b7; }
-
-html[data-accent="cyan"] {
-  --accent: #0891b2;
-  --accent-hover: #0e7490;
-  --accent-text: #0e7490;
-  --accent-soft: rgba(8, 145, 178, 0.14);
-}
-html.dark-mode[data-accent="cyan"] { --accent-text: #67e8f9; }
-
-html[data-accent="amber"] {
-  --accent: #d97706;
-  --accent-hover: #b45309;
-  --accent-text: #b45309;
-  --accent-soft: rgba(217, 119, 6, 0.15);
-}
-html.dark-mode[data-accent="amber"] { --accent-text: #fcd34d; }
-
-html[data-accent="rose"] {
-  --accent: #db2777;
-  --accent-hover: #be185d;
-  --accent-text: #be185d;
-  --accent-soft: rgba(219, 39, 119, 0.14);
-}
-html.dark-mode[data-accent="rose"] { --accent-text: #f9a8d4; }
 
 /* Fix visual: badge PDF/HTML/Tipo mantém-se alinhado à esquerda de títulos longos */
 .sim-row-header {
@@ -1519,77 +1336,6 @@ html[data-motion="reduced"] *::after {
 /* ==========================================================================
    PASSO 4 · FASE 3B (PUBLICADOR INLINE) + 4 NOVOS TEMAS E GRELHA 3x3 COMPACTA
    ========================================================================== */
-
-/* Tema Escuro: Drácula (paleta oficial Dracula — roxo-ardósia claro) */
-html.dark-mode[data-theme="dracula"],
-html[data-theme="dracula"] {
-  color-scheme: dark;
-  --bg-page: #282a36;
-  --bg-surface: #313444;
-  --bg-surface-alt: #3c3f54;
-  --bg-hover: #44475a;
-  --text-primary: #f8f8f2;
-  --text-secondary: #e2e4f3;
-  --text-muted: #a9b1d6;
-  --border-color: #4a4e69;
-  --border-strong: #6272a4;
-  --glow-1: rgba(189, 147, 249, 0.24);
-  --glow-2: rgba(255, 121, 198, 0.14);
-}
-
-/* Tema Escuro: Floresta (verde musgo escuro distinto) */
-html.dark-mode[data-theme="forest"],
-html[data-theme="forest"] {
-  color-scheme: dark;
-  --bg-page: #13211b;
-  --bg-surface: #1b2e26;
-  --bg-surface-alt: #233b31;
-  --bg-hover: #2c4a3d;
-  --text-primary: #eefaf3;
-  --text-secondary: #cbe2d4;
-  --text-muted: #8eb8a2;
-  --border-color: #2f4d40;
-  --border-strong: #46735f;
-  --glow-1: rgba(52, 211, 153, 0.20);
-  --glow-2: rgba(16, 185, 129, 0.14);
-}
-
-/* Tema Escuro: Café (castanho espresso quente distinto) */
-html.dark-mode[data-theme="espresso"],
-html[data-theme="espresso"] {
-  color-scheme: dark;
-  --bg-page: #241c17;
-  --bg-surface: #2f251f;
-  --bg-surface-alt: #3c3028;
-  --bg-hover: #4a3b31;
-  --text-primary: #fbf4ec;
-  --text-secondary: #e3d5c5;
-  --text-muted: #bba490;
-  --border-color: #4e3e34;
-  --border-strong: #735c4e;
-  --glow-1: rgba(245, 158, 11, 0.20);
-  --glow-2: rgba(217, 119, 6, 0.14);
-}
-
-/* Tema Claro: Menta (verde-água suave anti-brilho) */
-html[data-theme="mint"] {
-  color-scheme: light;
-  --bg-page: #dfeee7;
-  --bg-surface: #eef7f2;
-  --bg-surface-alt: #d0e5db;
-  --bg-hover: #c0dcd0;
-  --text-primary: #11261e;
-  --text-secondary: #2a4a3e;
-  --text-muted: #4b6e60;
-  --border-color: #b7d5c7;
-  --border-strong: #8db8a5;
-  --glow-1: rgba(13, 148, 136, 0.15);
-  --glow-2: rgba(22, 163, 74, 0.10);
-}
-
-html[data-theme="mint"] .sidebar {
-  background: linear-gradient(180deg, #e5f3ec 0%, #d5e9df 100%);
-}
 
 html[data-theme="mint"] .kpi-card {
   background: linear-gradient(180deg, #f4faf7 0%, #e4f2eb 100%);
@@ -5733,83 +5479,6 @@ textarea.chat-win-input {
   overflow-x: clip;
 }
 
-.courses-grid.is-sem-leave-left {
-  animation: sem-grid-leave-left 0.145s cubic-bezier(0.4, 0, 1, 1) forwards;
-  pointer-events: none;
-}
-
-.courses-grid.is-sem-leave-right {
-  animation: sem-grid-leave-right 0.145s cubic-bezier(0.4, 0, 1, 1) forwards;
-  pointer-events: none;
-}
-
-.courses-grid.is-sem-enter-right .course-tile {
-  animation: sem-tile-in-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--tile-i, 0) * 26ms);
-}
-
-.courses-grid.is-sem-enter-left .course-tile {
-  animation: sem-tile-in-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--tile-i, 0) * 26ms);
-}
-
-.hub-timeline.is-tl-leave {
-  animation: sem-tl-leave 0.14s ease forwards;
-  pointer-events: none;
-}
-
-.hub-timeline.is-tl-enter {
-  animation: sem-tl-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
-}
-
-.hub-sem-sub.is-sub-enter {
-  animation: sem-sub-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hub-sem-arrow:not(.hidden) {
-  animation: sem-arrow-fade 0.22s ease both;
-}
-
-@keyframes sem-grid-leave-left {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.985); }
-}
-
-@keyframes sem-grid-leave-right {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.985); }
-}
-
-@keyframes sem-tile-in-right {
-  from { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.975); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes sem-tile-in-left {
-  from { opacity: 0; transform: translate3d(-26px, 0, 0) scale(0.975); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes sem-tl-leave {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(0, 8px, 0); }
-}
-
-@keyframes sem-tl-enter {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes sem-sub-enter {
-  from { opacity: 0; transform: translate3d(0, -5px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes sem-arrow-fade {
-  from { opacity: 0; }
-  to   { opacity: 0.72; }
-}
-
 html[data-motion="reduced"] .courses-grid.is-sem-leave-left,
 html[data-motion="reduced"] .courses-grid.is-sem-leave-right,
 html[data-motion="reduced"] .courses-grid.is-sem-enter-right .course-tile,
@@ -6374,31 +6043,6 @@ html:not(.dark-mode) .badge-ext-doc {
    V3.5 · SELETOR DE SECÇÕES NETFLIX, EDITAR CATEGORIAS, CONTORNO TOT & GLOW SIDEBAR
    ========================================================================== */
 
-/* 1. Glow subtil na barra lateral esquerda com a cor da cadeira ativa */
-.sidebar {
-  --course-color: var(--accent);
-  background:
-    radial-gradient(250px 340px at 0% 24%, color-mix(in srgb, var(--course-color) 18%, transparent), transparent 74%),
-    radial-gradient(220px 260px at 14% 88%, color-mix(in srgb, var(--course-color) 8%, transparent), transparent 76%),
-    var(--bg-surface);
-  border-right-color: color-mix(in srgb, var(--course-color) 26%, var(--border-color));
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--course-color) 62%, transparent);
-}
-
-html:not(.dark-mode) .sidebar {
-  background:
-    radial-gradient(250px 340px at 0% 24%, color-mix(in srgb, var(--course-color) 11%, transparent), transparent 74%),
-    var(--bg-surface);
-  border-right-color: color-mix(in srgb, var(--course-color) 24%, var(--border-color));
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--course-color) 58%, var(--border-strong));
-}
-
-.mobile-topbar {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--course-color, var(--accent)) 14%, transparent) 0%, transparent 45%),
-    var(--bg-surface);
-}
-
 /* 2. Contorno nítido no botão "← Trocar cadeira" (corrige TOT branco e melhora todas as UCs) */
 .sidebar-course #change-course-btn {
   border-color: color-mix(in srgb, var(--course-color) 44%, var(--border-strong));
@@ -6821,4 +6465,220 @@ html:not(.dark-mode) .sidebar {
 .hub-sec-card.is-empty:focus-visible .hub-sec-count {
   border-color: color-mix(in srgb, var(--course-color) 52%, var(--border-strong));
   color: var(--text-primary);
+}
+/* ==========================================================================
+   V3.6 · CORES ADAPTATIVAS NOS TEMAS CLAROS, SIDEBAR SÉPIA/MENTA & ÍCONES SVG
+   ========================================================================== */
+
+/* 1. Cores das cadeiras adaptativas: escuro usa --course-dark, claro usa --course-light (ou fallback escurecido) */
+.course-tile:not(.is-sem2-locked),
+.sidebar,
+.sidebar-course,
+.app-shell,
+.mobile-course-pill,
+.hub-section-picker,
+.course-dot {
+  --course-color: var(--course-dark, #2563eb);
+}
+
+html:not(.dark-mode) :is(.course-tile:not(.is-sem2-locked), .sidebar, .sidebar-course, .app-shell, .mobile-course-pill, .hub-section-picker, .course-dot) {
+  --course-color: var(--course-light, color-mix(in srgb, var(--course-dark, #2563eb) 68%, #0f172a));
+}
+
+.htl-item {
+  --ev-color: var(--ev-dark, var(--accent));
+}
+
+html:not(.dark-mode) .htl-item {
+  --ev-color: var(--ev-light, color-mix(in srgb, var(--ev-dark, var(--accent)) 68%, #0f172a));
+}
+
+.course-dot {
+  background: var(--course-color);
+}
+
+/* 2. Sidebar preserva sempre o tom nativo (--sidebar-base: Claro Suave, Sépia, Menta e Escuros) + glow subtil */
+.sidebar {
+  background:
+    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 15%, transparent), transparent 72%),
+    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 12%, transparent), transparent 72%),
+    var(--sidebar-base);
+  border-right-color: var(--border-color);
+  box-shadow: none;
+}
+
+html:not(.dark-mode) .sidebar {
+  background:
+    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 10%, transparent), transparent 72%),
+    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 8%, transparent), transparent 72%),
+    var(--sidebar-base);
+  border-right-color: var(--border-color);
+  box-shadow: none;
+}
+
+/* Melhor legibilidade das siglas e faixas nos temas claros */
+html:not(.dark-mode) .course-tile-box {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--course-color) 12%, var(--bg-surface)), var(--bg-surface) 68%);
+}
+
+html:not(.dark-mode) .course-tile-sigla,
+html:not(.dark-mode) .sidebar-course-sigla {
+  color: color-mix(in srgb, var(--course-color) 78%, var(--text-primary));
+}
+
+html:not(.dark-mode) .htl-course {
+  color: color-mix(in srgb, var(--ev-color) 82%, var(--text-primary));
+}
+
+/* 3. Alinhamento e proporções dos ícones SVG unificados em toda a interface */
+.badge {
+  gap: 0.28rem;
+}
+
+.badge .icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.star-btn .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.kpi-value .icon-star-kpi {
+  width: 0.82em;
+  height: 0.82em;
+  vertical-align: -0.08em;
+  color: var(--star-color);
+  margin-left: 0.15rem;
+}
+
+.mat-seen-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.mat-vote-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.mat-seen-tag {
+  gap: 0.22rem;
+}
+
+.mat-seen-tag .icon,
+.mat-top-badge .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.course-help-badge .icon,
+.hub-sec-help-pill .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.course-help-callout strong,
+.modal-title,
+.podium-idea-main strong,
+.publish-success strong,
+.chat-drop-hint,
+.chat-replying-copy strong,
+.offline-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.offline-banner {
+  display: flex;
+  justify-content: center;
+}
+
+.publish-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.publish-warning .icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.dropzone-icon {
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+}
+
+.dropzone-icon .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.pub-dropzone-compact .dropzone-icon .icon,
+.mat-dropzone-compact .dropzone-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.chat-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+.chat-action-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.chat-ctrl-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-attach-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-send-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-pinned-label .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.notif-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-del-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.podium-mini-head .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
+}
+
+.podium-idea-main strong .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--warning);
 }

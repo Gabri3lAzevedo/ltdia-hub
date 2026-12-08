@@ -340,10 +340,10 @@
         <section class="podium-section">
           <h4 class="prefs-title">Rankings por Categoria</h4>
           <div class="podium-mini-grid">
-            ${buildMiniCategoryCard('PowerPoints', '📊', board.byCategory.powerpoints, function (e) { return `${e.powerpoints}`; }, currentKey)}
-            ${buildMiniCategoryCard('Resumos', '📝', board.byCategory.resumos, function (e) { return `${e.resumos}`; }, currentKey)}
-            ${buildMiniCategoryCard('Testes + Exames', '🎯', board.byCategory.simulators, function (e) { return `${e.simulators}`; }, currentKey)}
-            ${buildMiniCategoryCard('Ideias (+3 pts)', '💡', board.byCategory.ideas, function (e) { return `${e.ideasCount} (+${e.ideaPoints})`; }, currentKey)}
+            ${buildMiniCategoryCard('PowerPoints', '<svg class="icon" aria-hidden="true"><use href="#i-slides"></use></svg>', board.byCategory.powerpoints, function (e) { return `${e.powerpoints}`; }, currentKey)}
+            ${buildMiniCategoryCard('Resumos', '<svg class="icon" aria-hidden="true"><use href="#i-notes"></use></svg>', board.byCategory.resumos, function (e) { return `${e.resumos}`; }, currentKey)}
+            ${buildMiniCategoryCard('Testes + Exames', '<svg class="icon" aria-hidden="true"><use href="#i-practice"></use></svg>', board.byCategory.simulators, function (e) { return `${e.simulators}`; }, currentKey)}
+            ${buildMiniCategoryCard('Ideias (+3 pts)', '<svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg>', board.byCategory.ideas, function (e) { return `${e.ideasCount} (+${e.ideaPoints})`; }, currentKey)}
           </div>
         </section>
 
@@ -355,7 +355,7 @@
                 return `
                   <div class="podium-idea-item">
                     <div class="podium-idea-main">
-                      <strong>💡 ${escapeHtml(it.titulo)}</strong>
+                      <strong><svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg><span>${escapeHtml(it.titulo)}</span></strong>
                       ${it.descricao ? `<span class="podium-idea-desc">${escapeHtml(it.descricao)}</span>` : ''}
                     </div>
                     <div class="podium-idea-meta">

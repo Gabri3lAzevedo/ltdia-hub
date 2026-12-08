@@ -298,7 +298,7 @@
       container.innerHTML = `
         <div class="${isInline && !pubState.file && !pubState.success && !pubState.error ? 'pub-inline-shell' : 'publish-panel'}">
           <div id="pub-dropzone" class="dropzone ${compactDropzone ? 'pub-dropzone-compact' : ''}" tabindex="0" role="button" aria-label="Carregar ficheiro HTML">
-            <div class="dropzone-icon" aria-hidden="true">📤</div>
+            <div class="dropzone-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></div>
             <div class="dropzone-copy">
               <p class="dropzone-title">${isInline
                 ? `Arrasta um simulador <code>.html</code> para publicar em ${escapeHtml(courseLabel)} · ${escapeHtml(sectionLabel)}`
@@ -412,7 +412,7 @@
 
               ${keyCollision ? `
                 <div class="publish-warning publish-span-2">
-                  ⚠️ Atenção: a chave <code>${escapeHtml(pubState.storageKey)}</code> já está a ser usada em <strong>${escapeHtml(keyCollision.titulo)}</strong>. Altera a chave no HTML antes de publicar para não misturar notas.
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span>Atenção: a chave <code>${escapeHtml(pubState.storageKey)}</code> já está a ser usada em <strong>${escapeHtml(keyCollision.titulo)}</strong>. Altera a chave no HTML antes de publicar para não misturar notas.</span>
                 </div>
               ` : ''}
 
@@ -447,7 +447,7 @@
 
           ${pubState.success ? `
             <div class="publish-success">
-              <strong>✓ Simulador publicado com sucesso!</strong>
+              <strong><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Simulador publicado com sucesso!</span></strong>
               <span>Ficheiro: <code>${escapeHtml(pubState.success.path)}</code></span>
               <span>O GitHub Pages fica atualizado em ~45 segundos. <a href="${escapeHtml(pubState.success.commitUrl)}" target="_blank" rel="noopener noreferrer">Ver commit no GitHub &rarr;</a></span>
             </div>

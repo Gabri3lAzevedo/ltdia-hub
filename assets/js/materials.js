@@ -630,7 +630,7 @@
                   return `
                     <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este ficheiro para o Chat">
                       <div class="mat-row-lead">
-                        <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar material'}" title="${isFav ? 'Remover dos fixados' : 'Fixar material'}">${isFav ? '★' : '☆'}</button>
+                        <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar material'}" title="${isFav ? 'Remover dos fixados' : 'Fixar material'}">${isFav ? '<svg class="icon" aria-hidden="true"><use href="#i-star-fill"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'}</button>
                         <div class="mat-row-main">
                           <div class="sim-row-header">
                             <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
@@ -640,15 +640,15 @@
                             <span>${escapeHtml(formatBytes(it.size_bytes))}</span>
                             <span>${escapeHtml(formatDatePt(it.created_at))}</span>
                             ${it.author_name ? `<span>por ${escapeHtml(it.author_name)}</span>` : ''}
-                            ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge">🏆 Mais útil</span>' : ''}
-                            ${isSeen ? '<span class="mat-seen-tag">✓ Visto</span>' : ''}
+                            ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Mais útil</span></span>' : ''}
+                            ${isSeen ? '<span class="mat-seen-tag"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Visto</span></span>' : ''}
                           </div>
                         </div>
                       </div>
                       <div class="mat-row-actions">
                         <a class="btn btn-primary btn-sm" data-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${window.PortalPWA && window.PortalPWA.isStandalone() ? '' : ' target="_blank" rel="noopener"'}>Abrir</a>
-                        <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto">✓</button>
-                        ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}">👍 <span>${voteCount}</span></button>` : ''}
+                        <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></button>
+                        ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${voteCount}</span></button>` : ''}
                         <button type="button" class="icon-btn row-chat-btn" data-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat">
                           <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
                         </button>
@@ -685,7 +685,7 @@
           ${canUpload ? `
             <div class="mat-uploader">
               <div id="mat-dropzone" class="dropzone ${useCompactDropzone ? 'mat-dropzone-compact' : 'mat-dropzone'}" tabindex="0" role="button" aria-label="Carregar ficheiros de ${sectionName}">
-                <div class="dropzone-icon" aria-hidden="true">📂</div>
+                <div class="dropzone-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg></div>
                 <div class="dropzone-copy">
                   <p class="dropzone-title">Arrasta ${sectionName.toLowerCase()} (${formatHint}) para aqui ou clica para carregar</p>
                   <p class="dropzone-sub">Partilhado com a turma em ${escapeHtml(ctx.course.sigla)} como <strong>${escapeHtml(ctx.authorName || 'Estudante')}</strong> · Máx. 50 MB por ficheiro</p>
@@ -720,7 +720,7 @@
                           <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
                           <input type="text" class="control-input mat-queue-title" data-qidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
                           <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
-                          <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}>✕</button>
+                          <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
                         </div>
                       `;
                     }).join('')}
@@ -757,9 +757,9 @@
                   <svg class="icon" aria-hidden="true"><use href="#i-sort-dir"></use></svg>
                   <span id="mat-order-label">${localState.orderDir === 'desc' ? 'Mais recente' : 'Mais antigo'}</span>
                 </button>
-                <button id="mat-favs-toggle" type="button" class="btn btn-toggle ${localState.onlyFavs ? 'active' : ''}" aria-pressed="${localState.onlyFavs ? 'true' : 'false'}">★ Fixados</button>
+                <button id="mat-favs-toggle" type="button" class="btn btn-toggle ${localState.onlyFavs ? 'active' : ''}" aria-pressed="${localState.onlyFavs ? 'true' : 'false'}"><svg class="icon" aria-hidden="true"><use href="#i-star-fill"></use></svg><span>Fixados</span></button>
                 <button id="mat-unseen-toggle" type="button" class="btn btn-toggle ${localState.onlyUnseen ? 'active' : ''}" aria-pressed="${localState.onlyUnseen ? 'true' : 'false'}">Por ver</button>
-                ${supportsVotesTable ? `<button id="mat-votes-sort" type="button" class="btn btn-toggle ${localState.sortByVotes ? 'active' : ''}" aria-pressed="${localState.sortByVotes ? 'true' : 'false'}" title="Ordenar pelos mais votados como Útil">👍 Mais úteis</button>` : ''}
+                ${supportsVotesTable ? `<button id="mat-votes-sort" type="button" class="btn btn-toggle ${localState.sortByVotes ? 'active' : ''}" aria-pressed="${localState.sortByVotes ? 'true' : 'false'}" title="Ordenar pelos mais votados como Útil"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>Mais úteis</span></button>` : ''}
               </div>
             </div>
           ` : ''}
@@ -1254,7 +1254,7 @@
                     <span class="badge ${qBadge.cls}">${escapeHtml(qBadge.label)}</span>
                     <input type="text" class="control-input pdf-queue-title" data-pqidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
                     <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
-                    <button type="button" class="icon-btn icon-btn-subtle" data-pqremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}>✕</button>
+                    <button type="button" class="icon-btn icon-btn-subtle" data-pqremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
                   </div>
                 `;
               }).join('')}

@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v3.5.1`  
+> **Versão Atual:** `v3.6`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,12 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v3.6` (08-Dez-2026) — Tokens Partilhados, Contraste nos Temas Claros, Sidebar Sépia/Menta & Ícones SVG:**
+  - **`assets/css/tokens.css` & limpeza de `style.css`:** centralização dos 9 temas e 5 presets de destaque num ficheiro partilhado (incluído no `CORE_SHELL` do `sw.js`), remoção do `:root` morto, das paletas duplicadas, dos 7 `@keyframes sem-*` repetidos e do bloco obsoleto v3.5 da `.sidebar`.
+  - **Visualizadores alinhados (`simulador.html`, `material.html`):** passam a respeitar `data-accent`, cor livre (`customAccent`), cantos e tipografia com sincronização ao vivo via evento `storage`; corrigido o contraste ilegível em temas claros (substituído `#8ab4ff` por `var(--accent-text)`/`var(--accent-soft)`) e uniformizada a `.top-bar` para `48px`.
+  - **Cores das cadeiras em temas claros (`data/courses.json`, `app.js`, `style.css`):** suporte a `corClaro` (`TOT #334155`, `F.A.D #7c3aed`, `APTT #0e7490`, `PROG #1d4ed8`, `MAT #b91c1c`) via `--course-dark`/`--course-light` com fallback automático e alternância instantânea.
+  - **Sidebar Sépia e Menta restaurada (`tokens.css`, `style.css`):** introdução de `--sidebar-base` preservando o gradiente nativo de cada tema sob o glow radial subtil da cadeira.
+  - **Ícones SVG consistentes (`index.html`, `simulador.html`, `material.html`, JS):** migração dos emojis/símbolos de controlo de UI para o sprite SVG (`20` novos `<symbol id="i-...">`), mantendo emojis apenas nas reações do Chat e nos avatares.
 - **`v3.5.1` (08-Dez-2026) — Afinação Visual (Tracejado, Timeline → Seletor & Glow Subtil):**
   - **Secções vazias a tracejado (`style.css`):** `.hub-sec-card.is-empty` atualizado para `2px dashed var(--border-strong)`, fundo transparente e ícone/texto neutros até ao `:hover` (alinhado com as cadeiras vazias do Hub).
   - **Timeline → Seletor de Secções (`app.js`):** clicar numa cadeira na Timeline `Próximas avaliações` abre agora o menu de escolher secção da cadeira (`openHubCoursePicker`).
@@ -120,6 +126,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 | **`index.html`** | Portal principal: Splash screen, Auth Gate, Hub de Cadeiras, Página da Cadeira (sidebar recolhível + lista), Painel de Moderação e modais (Editar Perfil, Detalhe do Aluno, Preferências, Pódio, Editar Simulador, Editar Material). |
 | **`simulador.html`** | Wrapper `<iframe>` que hidrata `localStorage`, oculta botões `"Voltar"` internos, mantém `data-theme` sincronizado e grava novas tentativas automaticamente em `public.attempts`. |
 | **`material.html`** | Visualizador autenticado para o bucket privado `materials` (PDF via URL assinado de 1h, PPTX via Office Embed + download, Resumos HTML via `Blob text/html`). |
+| **`assets/css/tokens.css`** | Fonte única de tokens, 9 temas, 5 destaques, `--sidebar-base`, tipografia e raios partilhada por `index.html`, `simulador.html` e `material.html`. |
 | **`assets/css/style.css`** | Tokens claro/escuro, 9 temas, cor livre, preferências avançadas, Pódio, Novidades Popover, Mini-Chat estilo Gmail, split-screen desktop e barra inferior mobile. |
 | **`manifest.webmanifest` / `sw.js` / `assets/js/pwa.js`** | Manifest PWA instalável, Service Worker Network-First, ícones PNG e botão `Instalar App` + `theme-color` dinâmico. |
 | **`assets/js/version.js`** | Fonte única de verdade da versão (`window.PORTAL_VERSION`) e badge fixo no canto inferior direito. |
@@ -176,5 +183,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v3.5.1): mensagem do commit"
+pub-sim "chore(v3.6): mensagem do commit"
 ```

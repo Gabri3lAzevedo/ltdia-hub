@@ -221,13 +221,13 @@
 
   function getActionMeta(actionType) {
     switch (actionType) {
-      case 'powerpoint': return { icon: '📊', label: 'PowerPoint', badgeCls: 'badge-ext-ppt' };
-      case 'resumos': return { icon: '📝', label: 'Resumo', badgeCls: 'badge-ext-html' };
-      case 'testes': return { icon: '🎯', label: 'Teste', badgeCls: 'badge-tipo-treino' };
-      case 'exame': return { icon: '🎓', label: 'Exame', badgeCls: 'badge-tipo-exame' };
-      case 'ideia': return { icon: '💡', label: 'Ideia', badgeCls: 'badge-tipo-exame' };
-      case 'aviso': return { icon: '📢', label: 'Aviso', badgeCls: 'badge-mod' };
-      default: return { icon: '✨', label: 'Novidade', badgeCls: 'badge-tipo-oficial' };
+      case 'powerpoint': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-slides"></use></svg>', label: 'PowerPoint', badgeCls: 'badge-ext-ppt' };
+      case 'resumos': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-notes"></use></svg>', label: 'Resumo', badgeCls: 'badge-ext-html' };
+      case 'testes': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-practice"></use></svg>', label: 'Teste', badgeCls: 'badge-tipo-treino' };
+      case 'exame': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-exam"></use></svg>', label: 'Exame', badgeCls: 'badge-tipo-exame' };
+      case 'ideia': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg>', label: 'Ideia', badgeCls: 'badge-tipo-exame' };
+      case 'aviso': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-megaphone"></use></svg>', label: 'Aviso', badgeCls: 'badge-mod' };
+      default: return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>', label: 'Novidade', badgeCls: 'badge-tipo-oficial' };
     }
   }
 
@@ -1253,8 +1253,8 @@
         </div>
         <div class="notif-head-actions">
           ${state.unreadFeed > 0 ? `<button type="button" id="notif-mark-read" class="notif-link-btn">Marcar todas como lidas</button>` : ''}
-          ${isAdmin ? `<button type="button" id="notif-toggle-notice" class="icon-btn icon-btn-subtle notif-icon-sm" title="Publicar aviso rápido" aria-label="Publicar aviso">📢</button>` : ''}
-          <button type="button" id="notif-close-btn" class="icon-btn icon-btn-subtle notif-icon-sm" title="Fechar" aria-label="Fechar">✕</button>
+          ${isAdmin ? `<button type="button" id="notif-toggle-notice" class="icon-btn icon-btn-subtle notif-icon-sm" title="Publicar aviso rápido" aria-label="Publicar aviso"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"></use></svg></button>` : ''}
+          <button type="button" id="notif-close-btn" class="icon-btn icon-btn-subtle notif-icon-sm" title="Fechar" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
         </div>
       </div>
 
@@ -1302,7 +1302,7 @@
                 </div>
                 <p class="notif-item-text">${escapeHtml(it.summary)}</p>
               </div>
-              ${canDel ? `<button type="button" class="notif-del-btn" data-feed-del="${escapeHtml(it.id)}" title="Remover novidade" aria-label="Remover novidade">✕</button>` : ''}
+              ${canDel ? `<button type="button" class="notif-del-btn" data-feed-del="${escapeHtml(it.id)}" title="Remover novidade" aria-label="Remover novidade"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>` : ''}
             </article>
           `;
         }).join('')}
@@ -1478,11 +1478,11 @@
               <span class="comm-time">${escapeHtml(formatTimeHm(m.created_at))}</span>
               ${m.edited_at ? '<span class="chat-edited-tag">(editada)</span>' : ''}
               <span class="chat-bubble-actions">
-                <button type="button" class="chat-action-btn" data-chat-reply="${escapeHtml(m.id)}" data-reply-author="${escapeHtml(m.author_name)}" data-reply-excerpt="${escapeHtml(replyExcerpt.slice(0, 100))}" title="Responder" aria-label="Responder">↩</button>
-                ${supportsReactionsTable ? `<button type="button" class="chat-action-btn" data-chat-react-open="${escapeHtml(m.id)}" title="Reagir" aria-label="Reagir">☺</button>` : ''}
-                ${canEdit ? `<button type="button" class="chat-action-btn" data-chat-edit="${escapeHtml(m.id)}" title="Editar mensagem" aria-label="Editar mensagem">✎</button>` : ''}
-                ${canPin ? `<button type="button" class="chat-action-btn ${m.is_pinned ? 'is-pinned' : ''}" data-chat-pin="${escapeHtml(m.id)}" data-pinned-now="${m.is_pinned ? '1' : '0'}" title="${m.is_pinned ? 'Desafixar mensagem' : 'Fixar no topo do Chat'}" aria-label="${m.is_pinned ? 'Desafixar mensagem' : 'Fixar mensagem'}">📌</button>` : ''}
-                ${canDel ? `<button type="button" class="chat-action-btn is-danger" data-chat-del="${escapeHtml(m.id)}" title="Apagar mensagem" aria-label="Apagar mensagem">✕</button>` : ''}
+                <button type="button" class="chat-action-btn" data-chat-reply="${escapeHtml(m.id)}" data-reply-author="${escapeHtml(m.author_name)}" data-reply-excerpt="${escapeHtml(replyExcerpt.slice(0, 100))}" title="Responder" aria-label="Responder"><svg class="icon" aria-hidden="true"><use href="#i-reply"></use></svg></button>
+                ${supportsReactionsTable ? `<button type="button" class="chat-action-btn" data-chat-react-open="${escapeHtml(m.id)}" title="Reagir" aria-label="Reagir"><svg class="icon" aria-hidden="true"><use href="#i-smile"></use></svg></button>` : ''}
+                ${canEdit ? `<button type="button" class="chat-action-btn" data-chat-edit="${escapeHtml(m.id)}" title="Editar mensagem" aria-label="Editar mensagem"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
+                ${canPin ? `<button type="button" class="chat-action-btn ${m.is_pinned ? 'is-pinned' : ''}" data-chat-pin="${escapeHtml(m.id)}" data-pinned-now="${m.is_pinned ? '1' : '0'}" title="${m.is_pinned ? 'Desafixar mensagem' : 'Fixar no topo do Chat'}" aria-label="${m.is_pinned ? 'Desafixar mensagem' : 'Fixar mensagem'}"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></button>` : ''}
+                ${canDel ? `<button type="button" class="chat-action-btn is-danger" data-chat-del="${escapeHtml(m.id)}" title="Apagar mensagem" aria-label="Apagar mensagem"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>` : ''}
               </span>
             </div>
             ${replyQuoteHtml}
@@ -1568,8 +1568,8 @@
               ${state.unreadChat > 0 ? `<span class="notif-head-count">${state.unreadChat}</span>` : ''}
             </div>
             <div class="chat-win-controls">
-              <button type="button" id="chat-btn-expand" class="chat-ctrl-btn" title="Restaurar" aria-label="Restaurar">⤢</button>
-              <button type="button" id="chat-btn-close" class="chat-ctrl-btn" title="Fechar" aria-label="Fechar">✕</button>
+              <button type="button" id="chat-btn-expand" class="chat-ctrl-btn" title="Restaurar" aria-label="Restaurar"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+              <button type="button" id="chat-btn-close" class="chat-ctrl-btn" title="Fechar" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
             </div>
           </div>
         </div>
@@ -1595,15 +1595,15 @@
             <strong>Chat · LTDIA Hub</strong>
           </div>
           <div class="chat-win-controls">
-            <button type="button" id="chat-btn-min" class="chat-ctrl-btn" title="Minimizar" aria-label="Minimizar">—</button>
-            <button type="button" id="chat-btn-expand" class="chat-ctrl-btn" title="${isExpanded ? 'Tamanho normal' : 'Expandir'}" aria-label="${isExpanded ? 'Tamanho normal' : 'Expandir'}">${isExpanded ? '⤡' : '⤢'}</button>
-            <button type="button" id="chat-btn-close" class="chat-ctrl-btn" title="Fechar" aria-label="Fechar">✕</button>
+            <button type="button" id="chat-btn-min" class="chat-ctrl-btn" title="Minimizar" aria-label="Minimizar"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+            <button type="button" id="chat-btn-expand" class="chat-ctrl-btn" title="${isExpanded ? 'Tamanho normal' : 'Expandir'}" aria-label="${isExpanded ? 'Tamanho normal' : 'Expandir'}">${isExpanded ? '<svg class="icon" aria-hidden="true"><use href="#i-compress"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>'}</button>
+            <button type="button" id="chat-btn-close" class="chat-ctrl-btn" title="Fechar" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
           </div>
         </header>
 
         ${buildPresenceStripHtml()}
 
-        <div class="chat-drop-hint" aria-hidden="true">📎 Solta aqui para anexar ao Chat</div>
+        <div class="chat-drop-hint" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"></use></svg><span>Solta aqui para anexar ao Chat</span></div>
 
         ${(function () {
           const pm = state.pinnedMessage;
@@ -1614,12 +1614,12 @@
           return `
             <div class="chat-pinned-bar ${state.pinnedExpanded ? 'is-expanded' : ''}" id="chat-pinned-bar">
               <button type="button" class="chat-pinned-main" id="chat-pinned-toggle" title="Clica para expandir/recolher ou ver a mensagem fixada">
-                <span class="chat-pinned-label">📌 Fixado · ${escapeHtml(pm.author_name)}</span>
+                <span class="chat-pinned-label"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>Fixado · ${escapeHtml(pm.author_name)}</span></span>
                 <span class="chat-pinned-text">${escapeHtml(pinText)}</span>
               </button>
               <div class="chat-pinned-controls">
-                <button type="button" class="chat-ctrl-btn" id="chat-pinned-jump" data-jump-pin="${escapeHtml(pm.id)}" title="Ir para a mensagem" aria-label="Ir para a mensagem">↓</button>
-                ${isAdminPin ? `<button type="button" class="chat-ctrl-btn" id="chat-pinned-unpin" data-unpin-id="${escapeHtml(pm.id)}" title="Desafixar mensagem" aria-label="Desafixar">✕</button>` : ''}
+                <button type="button" class="chat-ctrl-btn" id="chat-pinned-jump" data-jump-pin="${escapeHtml(pm.id)}" title="Ir para a mensagem" aria-label="Ir para a mensagem"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></button>
+                ${isAdminPin ? `<button type="button" class="chat-ctrl-btn" id="chat-pinned-unpin" data-unpin-id="${escapeHtml(pm.id)}" title="Desafixar mensagem" aria-label="Desafixar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>` : ''}
               </div>
             </div>
           `;
@@ -1631,7 +1631,7 @@
           <div class="chat-picker-panel">
             <div class="chat-picker-head">
               <input id="chat-picker-search" type="search" class="control-input chat-picker-search" value="${escapeHtml(state.pickerQuery)}" placeholder="Pesquisar PPT, resumo, teste ou exame..." autocomplete="off">
-              <button type="button" id="chat-picker-close" class="chat-ctrl-btn" aria-label="Fechar">✕</button>
+              <button type="button" id="chat-picker-close" class="chat-ctrl-btn" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
             </div>
             <div id="chat-picker-list" class="chat-picker-list">${buildPickerListHtml()}</div>
           </div>
@@ -1640,10 +1640,10 @@
         ${state.replyingTo ? `
           <div class="chat-replying-bar">
             <div class="chat-replying-copy">
-              <strong>↩ A responder a ${escapeHtml(state.replyingTo.author)}</strong>
+              <strong><svg class="icon" aria-hidden="true"><use href="#i-reply"></use></svg><span>A responder a ${escapeHtml(state.replyingTo.author)}</span></strong>
               <span>${escapeHtml(state.replyingTo.excerpt || '...')}</span>
             </div>
-            <button type="button" id="chat-reply-clear" class="chat-ctrl-btn" title="Cancelar resposta" aria-label="Cancelar resposta">✕</button>
+            <button type="button" id="chat-reply-clear" class="chat-ctrl-btn" title="Cancelar resposta" aria-label="Cancelar resposta"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
           </div>
         ` : ''}
 
@@ -1652,16 +1652,16 @@
             <span class="badge ${pendingMeta.badgeCls}">${pendingMeta.icon} ${pendingMeta.label}</span>
             <span class="comm-course-tag">${escapeHtml(state.pendingAttachment.s)}</span>
             <span class="chat-pending-name">${escapeHtml(state.pendingAttachment.n)}</span>
-            <button type="button" id="chat-pending-clear" class="chat-ctrl-btn" title="Remover anexo" aria-label="Remover anexo">✕</button>
+            <button type="button" id="chat-pending-clear" class="chat-ctrl-btn" title="Remover anexo" aria-label="Remover anexo"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
           </div>
         ` : ''}
 
         <div id="chat-mention-popup" class="chat-mention-popup hidden" role="listbox" aria-label="Mencionar colega"></div>
 
         <div id="dock-chat-form" class="chat-win-composer" role="group" aria-label="Enviar mensagem">
-          <button type="button" id="chat-attach-btn" class="chat-attach-btn ${state.pickerOpen ? 'active' : ''}" title="Anexar PowerPoint, Resumo, Teste ou Exame (também podes arrastar)" aria-label="Anexar recurso">📎</button>
+          <button type="button" id="chat-attach-btn" class="chat-attach-btn ${state.pickerOpen ? 'active' : ''}" title="Anexar PowerPoint, Resumo, Teste ou Exame (também podes arrastar)" aria-label="Anexar recurso"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"></use></svg></button>
           <textarea id="dock-chat-input" rows="1" class="control-input chat-win-input" maxlength="1000" placeholder="${state.pendingAttachment ? 'Adiciona uma mensagem (opcional)...' : 'Escreve uma mensagem...'}" autocomplete="off" autocorrect="on" autocapitalize="sentences" enterkeyhint="send" inputmode="text" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></textarea>
-          <button id="dock-chat-send" type="button" class="btn btn-primary btn-sm chat-send-btn" title="Enviar" aria-label="Enviar" ${state.sending ? 'disabled' : ''}>➤</button>
+          <button id="dock-chat-send" type="button" class="btn btn-primary btn-sm chat-send-btn" title="Enviar" aria-label="Enviar" ${state.sending ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg></button>
         </div>
       </div>
     `;
