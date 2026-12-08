@@ -51,7 +51,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/style.css?v=35">
+  <link rel="stylesheet" href="assets/css/style.css?v=36">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -241,12 +241,12 @@
     </header>
 
     <main class="hub-main">
-      <div class="hub-heading-wrap">
+      <div id="hub-heading-wrap" class="hub-heading-wrap">
         <h1 class="gate-heading">O que vais estudar hoje?</h1>
         <span id="hub-sem-sub" class="hub-sem-sub is-sem-inactive" aria-hidden="true">2.º Semestre · Em breve</span>
       </div>
       <p id="hub-error" class="form-error hidden" role="alert"></p>
-      <div class="hub-courses-stage">
+      <div id="hub-courses-stage" class="hub-courses-stage">
         <button id="hub-sem-prev" type="button" class="hub-sem-arrow is-prev hidden" aria-label="Voltar ao 1.º Semestre" title="Voltar ao 1.º Semestre">
           <span aria-hidden="true">&lsaquo;</span><span class="hub-sem-arrow-label">1.º Semestre</span>
         </button>
@@ -257,6 +257,7 @@
           <span class="hub-sem-arrow-label">2.º Semestre</span><span aria-hidden="true">&rsaquo;</span>
         </button>
       </div>
+      <section id="hub-section-picker" class="hub-section-picker hidden" aria-label="Escolher secção da cadeira"></section>
       <section id="hub-timeline" class="hub-timeline hidden" aria-label="Próximas avaliações"></section>
     </main>
   </div>

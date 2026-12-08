@@ -56,6 +56,7 @@
     matSeen: new Set(),
     featureIdeas: [],
     hubSemester: 1,
+    hubSelectedCourseId: null,
     onlineUsers: [],
     activeCourseId: null,
     activeSection: 'testes',
@@ -151,6 +152,9 @@
     hubUserName: document.getElementById('hub-user-name'),
     hubEditProfileBtn: document.getElementById('hub-edit-profile-btn'),
     hubLogoutBtn: document.getElementById('hub-logout-btn'),
+    hubHeadingWrap: document.getElementById('hub-heading-wrap'),
+    hubCoursesStage: document.getElementById('hub-courses-stage'),
+    hubSectionPicker: document.getElementById('hub-section-picker'),
     hubSemSub: document.getElementById('hub-sem-sub'),
     hubSemPrev: document.getElementById('hub-sem-prev'),
     hubSemNext: document.getElementById('hub-sem-next'),
@@ -1183,6 +1187,7 @@
     state.profile = null;
     state.activeCourseId = null;
     state.hubSemester = 1;
+    state.hubSelectedCourseId = null;
     state.onlineUsers = [];
     state.favorites = new Set();
     state.matFavorites = new Set();
@@ -1382,6 +1387,7 @@
 
   function openHub() {
     state.activeCourseId = null;
+    state.hubSelectedCourseId = null;
     sessionSet(SESSION_SCREEN_KEY, 'hub');
     sessionRemove(SESSION_COURSE_KEY);
     sessionRemove(SESSION_SECTION_KEY);
@@ -1493,7 +1499,143 @@
     return state.courseNotices[courseId];
   }
 
+  function renderHubSectionPicker(course) {
+    if (!els.hubSectionPicker || !course) return;
+    const color = escapeHtml(course.cor || '#2563eb');
+    const courseSims = state.simulators.filter(function (s) { return s.courseId === course.id; });
+    const courseMats = state.materials.filter(function (m) { return m.course_id === course.id; });
+
+    const ppCount = courseMats.filter(function (m) { return m.section === 'powerpoint'; }).length;
+    const resCount = courseMats.filter(function (m) { return m.section === 'resumos'; }).length;
+    const testesCount = courseSims.filter(function (s) { return !isExamSim(s); }).length +
+      courseMats.filter(function (m) { return m.section === 'testes'; }).length;
+    const exameCount = courseSims.filter(function (s) { return isExamSim(s); }).length +
+      courseMats.filter(function (m) { return m.section === 'exame'; }).length;
+
+    const noticeMsg = getActiveCourseNotice(course.id);
+
+    const cards = [
+      {
+        key: 'powerpoint',
+        icon: '#i-slides',
+        title: 'PowerPoint',
+        desc: 'Slides e apresentações das aulas',
+        formats: 'PDF · PPTX · Word',
+        count: ppCount,
+        unit: ppCount === 1 ? 'ficheiro' : 'ficheiros',
+      },
+      {
+        key: 'resumos',
+        icon: '#i-notes',
+        title: 'Resumos',
+        desc: 'Apontamentos, guias e sínteses',
+        formats: 'PDF · Word · HTML',
+        count: resCount,
+        unit: resCount === 1 ? 'ficheiro' : 'ficheiros',
+      },
+      {
+        key: 'testes',
+        icon: '#i-practice',
+        title: 'Testes de Treino',
+        desc: 'Simuladores interativos e fichas',
+        formats: 'HTML · PDF · Word',
+        count: testesCount,
+        unit: testesCount === 1 ? 'item' : 'itens',
+      },
+      {
+        key: 'exame',
+        icon: '#i-exam',
+        title: 'Exame Final de Treino',
+        desc: 'Provas globais e exames de treino',
+        formats: 'HTML · PDF · Word',
+        count: exameCount,
+        unit: exameCount === 1 ? 'item' : 'itens',
+      },
+    ];
+
+    els.hubSectionPicker.style.setProperty('--course-color', course.cor || '#2563eb');
+    els.hubSectionPicker.innerHTML = `
+      <div class="hub-sec-head">
+        <div class="hub-sec-back-row">
+          <button type="button" class="btn btn-outline btn-xs hub-sec-back-btn" data-hub-picker-back="1">
+            <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+            <span>Cadeiras</span>
+          </button>
+          <span class="hub-sec-course-pill">
+            <span class="hub-sec-course-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(course.sigla)}</span>
+          </span>
+          ${noticeMsg ? `<span class="hub-sec-help-pill">⚠ ${escapeHtml(noticeMsg)}</span>` : ''}
+        </div>
+        <h1 class="hub-sec-heading">${escapeHtml(course.nome)}</h1>
+        <p class="hub-sec-sub">Escolhe onde queres estudar ou adicionar ficheiros</p>
+      </div>
+      <div class="hub-sec-grid" id="hub-sec-grid">
+        ${cards.map(function (sec, idx) {
+          const countTxt = sec.count > 0 ? `${sec.count} ${sec.unit}` : '+ Adicionar';
+          return `
+            <button type="button" class="hub-sec-card ${sec.count === 0 ? 'is-empty' : ''}" data-hub-pick-section="${escapeHtml(sec.key)}" style="--tile-i:${idx};">
+              <span class="hub-sec-card-top">
+                <span class="hub-sec-icon"><svg class="icon" aria-hidden="true"><use href="${sec.icon}"></use></svg></span>
+                <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
+              </span>
+              <span class="hub-sec-card-body">
+                <strong class="hub-sec-title">${escapeHtml(sec.title)}</strong>
+                <span class="hub-sec-desc">${escapeHtml(sec.desc)}</span>
+                <span class="hub-sec-formats">${escapeHtml(sec.formats)}</span>
+              </span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openHubCoursePicker(courseId) {
+    const course = state.courses.find(function (c) { return c.id === courseId; });
+    if (!course) return;
+    state.hubSelectedCourseId = course.id;
+    renderHub();
+    if (els.hubSectionPicker) {
+      triggerOnceAnim(els.hubSectionPicker, 'is-view-enter', 340);
+      const secGrid = els.hubSectionPicker.querySelector('#hub-sec-grid');
+      if (secGrid) triggerOnceAnim(secGrid, 'is-stagger-in', 520);
+    }
+  }
+
+  function closeHubCoursePicker() {
+    if (!state.hubSelectedCourseId) return;
+    state.hubSelectedCourseId = null;
+    renderHub();
+    if (els.coursesGrid) {
+      els.coursesGrid.querySelectorAll('.course-tile').forEach(function (tile, idx) {
+        tile.style.setProperty('--tile-i', String(Math.min(idx, 6)));
+      });
+      triggerOnceAnim(els.coursesGrid, 'is-stagger-in', 540);
+    }
+    if (els.hubTimeline && !els.hubTimeline.classList.contains('hidden')) {
+      triggerOnceAnim(els.hubTimeline, 'is-stagger-in', 520);
+    }
+  }
+
   function renderHub() {
+    const pickedCourse = state.hubSelectedCourseId
+      ? state.courses.find(function (c) { return c.id === state.hubSelectedCourseId; }) || null
+      : null;
+
+    if (pickedCourse && els.hubSectionPicker) {
+      if (els.hubHeadingWrap) els.hubHeadingWrap.classList.add('hidden');
+      if (els.hubCoursesStage) els.hubCoursesStage.classList.add('hidden');
+      if (els.hubTimeline) els.hubTimeline.classList.add('hidden');
+      els.hubSectionPicker.classList.remove('hidden');
+      renderHubSectionPicker(pickedCourse);
+      return;
+    }
+
+    if (els.hubSectionPicker) els.hubSectionPicker.classList.add('hidden');
+    if (els.hubHeadingWrap) els.hubHeadingWrap.classList.remove('hidden');
+    if (els.hubCoursesStage) els.hubCoursesStage.classList.remove('hidden');
+
     const isSem2 = state.hubSemester === 2;
     if (els.hubSemSub) {
       els.hubSemSub.classList.remove('hidden');
@@ -1706,6 +1848,7 @@
     const courseMats = state.materials.filter(function (m) { return m.course_id === courseId; });
     // Fase 3A/3B: qualquer aluno autenticado pode entrar em cadeiras vazias para contribuir
     state.activeCourseId = courseId;
+    state.hubSelectedCourseId = null;
     state.inlinePublisherKey = '';
     clearInlinePdfQueue();
     state.continueDismissed = false;
@@ -1775,7 +1918,10 @@
   }
 
   function renderCourseSidebar(course, testesCount, exameCount, ppCount, resCount) {
-    els.sidebarCourse.style.setProperty('--course-color', course.cor || '#2563eb');
+    const cColor = course.cor || '#2563eb';
+    els.sidebarCourse.style.setProperty('--course-color', cColor);
+    if (els.sidebar) els.sidebar.style.setProperty('--course-color', cColor);
+    if (els.appShell) els.appShell.style.setProperty('--course-color', cColor);
     els.sidebarCourseSigla.textContent = course.sigla;
     els.sidebarCourseName.textContent = course.nome;
     if (els.navCountPowerpoint) els.navCountPowerpoint.textContent = String(ppCount || 0);
@@ -2236,12 +2382,34 @@
         countLabel = `${sortedSims.length} ${sortedSims.length === 1 ? 'simulador' : 'simuladores'}`;
       }
 
+      let canRenamePdfGroup = false;
+      if (sortedSims.length === 0 && sortedPdfs.length > 0) {
+        const isAdmNow = Boolean(state.profile && state.profile.role === 'admin');
+        const allSecGroupPdfs = state.materials.filter(function (m) {
+          return m.course_id === course.id && m.section === state.activeSection && (m.grupo || 'Geral') === group.key;
+        });
+        let firstOwner = null;
+        let minTs = Infinity;
+        for (let pi = 0; pi < allSecGroupPdfs.length; pi++) {
+          const ts = new Date(allSecGroupPdfs[pi].created_at || 0).getTime() || 0;
+          if (ts < minTs) { minTs = ts; firstOwner = allSecGroupPdfs[pi].uploaded_by || null; }
+        }
+        canRenamePdfGroup = Boolean(
+          isAdmNow ||
+          (uid && allSecGroupPdfs.length > 0 && (
+            firstOwner === uid ||
+            allSecGroupPdfs.every(function (m) { return m.uploaded_by === uid; })
+          ))
+        );
+      }
+
       html += `
         <details class="test-accordion" data-group-key="${escapeHtml(group.key)}" ${isOpen ? 'open' : ''}>
           <summary class="test-accordion-summary">
             <div class="test-summary-left">
               <span class="test-chevron" aria-hidden="true">▶</span>
               <h3 class="test-summary-title">${escapeHtml(group.key)}</h3>
+              ${canRenamePdfGroup ? `<button type="button" class="group-rename-btn" data-sim-mat-rename-group="${escapeHtml(group.key)}" title="Renomear categoria" aria-label="Renomear categoria ${escapeHtml(group.key)}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
               ${unitsText ? `<span class="test-summary-units">${escapeHtml(unitsText)}</span>` : ''}
             </div>
             <div class="test-summary-right">
@@ -2361,6 +2529,13 @@
               }
             } else if (evt.type === 'updated' && evt.row) {
               state.materials = state.materials.map(function (m) { return m.id === evt.row.id ? evt.row : m; });
+            } else if (evt.type === 'renamedGroup' && evt.oldGroup && evt.newGroup) {
+              state.materials = state.materials.map(function (m) {
+                if (m.course_id === evt.courseId && m.section === evt.section && (m.grupo || 'Geral') === evt.oldGroup) {
+                  return Object.assign({}, m, { grupo: evt.newGroup });
+                }
+                return m;
+              });
             } else if (evt.type === 'deleted' && evt.id) {
               state.materials = state.materials.filter(function (m) { return m.id !== evt.id; });
             }
@@ -3983,8 +4158,23 @@
     els.coursesGrid.addEventListener('click', function (e) {
       const tile = e.target.closest('.course-tile[data-course-id]');
       if (!tile || tile.disabled) return;
-      openCourse(tile.getAttribute('data-course-id'), null);
+      openHubCoursePicker(tile.getAttribute('data-course-id'));
     });
+
+    if (els.hubSectionPicker) {
+      els.hubSectionPicker.addEventListener('click', function (e) {
+        if (e.target.closest('[data-hub-picker-back]')) {
+          closeHubCoursePicker();
+          return;
+        }
+        const secBtn = e.target.closest('[data-hub-pick-section]');
+        if (secBtn && state.hubSelectedCourseId) {
+          const cid = state.hubSelectedCourseId;
+          const sec = secBtn.getAttribute('data-hub-pick-section');
+          openCourse(cid, sec);
+        }
+      });
+    }
 
     if (els.hubTimeline) {
       els.hubTimeline.addEventListener('click', function (e) {
@@ -4053,6 +4243,7 @@
 
     // Animar acordeão apenas quando aberto manualmente pelo utilizador (zero vibração ao filtrar/fixar)
     document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.group-rename-btn')) return;
       const sum = e.target && e.target.closest ? e.target.closest('details.test-accordion > summary') : null;
       if (!sum) return;
       const det = sum.parentElement;
@@ -4215,6 +4406,35 @@
 
     els.simulatorsContainer.addEventListener('click', async function (e) {
       // Handlers para fichas/exames PDF dentro de Testes de Treino e Exame Final
+      const simRenameGrpBtn = e.target.closest('[data-sim-mat-rename-group]');
+      if (simRenameGrpBtn && window.PortalMaterials && typeof window.PortalMaterials.renameMaterialGroup === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        const oldGroup = simRenameGrpBtn.getAttribute('data-sim-mat-rename-group') || 'Geral';
+        const nextRaw = window.prompt('Novo nome da categoria / separador:', oldGroup);
+        if (nextRaw === null) return;
+        const newGroup = nextRaw.trim().slice(0, 80);
+        if (!newGroup || newGroup === oldGroup) return;
+        const cid = state.activeCourseId;
+        const sec = state.activeSection;
+        simRenameGrpBtn.disabled = true;
+        try {
+          await window.PortalMaterials.renameMaterialGroup(cid, sec, oldGroup, newGroup);
+          state.materials = state.materials.map(function (m) {
+            if (m.course_id === cid && m.section === sec && (m.grupo || 'Geral') === oldGroup) {
+              return Object.assign({}, m, { grupo: newGroup });
+            }
+            return m;
+          });
+          showToast(`Categoria renomeada para "${newGroup}" ✓`);
+          renderCourseView();
+        } catch (err) {
+          showToast((err && err.message) || 'Erro ao renomear categoria.');
+          simRenameGrpBtn.disabled = false;
+        }
+        return;
+      }
+
       const simMatOpen = e.target.closest('[data-sim-mat-open]');
       if (simMatOpen) {
         const mid = simMatOpen.getAttribute('data-sim-mat-open');
@@ -5120,6 +5340,7 @@
       else if (!els.editProfileModal.classList.contains('hidden')) closeEditProfileModal();
       else if (!els.studentDetailModal.classList.contains('hidden')) els.studentDetailModal.classList.add('hidden');
       else if (els.sidebar.classList.contains('open')) closeMobileSidebar();
+      else if (state.screen === 'hub' && state.hubSelectedCourseId) closeHubCoursePicker();
     });
 
     function refreshIfSafeScreen() {

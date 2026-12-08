@@ -240,6 +240,49 @@
     return data;
   }
 
+  async function renameMaterialGroup(courseId, section, oldGroup, newGroup) {
+    const cleanOld = String(oldGroup || 'Geral').trim() || 'Geral';
+    const cleanNew = String(newGroup || '').trim().slice(0, 80);
+    if (!cleanNew) throw new Error('O nome da categoria não pode ficar vazio.');
+    if (cleanNew === cleanOld) return 0;
+
+    const client = window.PortalDB.client;
+    const rpcRes = await client.rpc('rename_material_group', {
+      p_course_id: courseId,
+      p_section: section,
+      p_old_group: cleanOld,
+      p_new_group: cleanNew,
+    });
+
+    if (!rpcRes.error) {
+      return Number(rpcRes.data) || 0;
+    }
+
+    // Fallback se a RPC fase11 ainda não tiver sido executada no Supabase (funciona de imediato para MOD e pastas próprias)
+    if (/rename_material_group|does not exist|schema cache|404/i.test(rpcRes.error.message || '')) {
+      let query = client
+        .from('materials')
+        .update({ grupo: cleanNew })
+        .eq('course_id', courseId)
+        .eq('section', section);
+
+      if (cleanOld === 'Geral') {
+        query = query.or('grupo.eq.Geral,grupo.is.null');
+      } else {
+        query = query.eq('grupo', cleanOld);
+      }
+
+      const { data, error } = await query.select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Sem permissão para renomear ficheiros de outros colegas. Executa "fase11_rename_group_v35.sql" no Supabase.');
+      }
+      return data.length;
+    }
+
+    throw rpcRes.error;
+  }
+
   async function deleteMaterial(item) {
     const client = window.PortalDB.client;
     if (item.storage_path) {
@@ -541,12 +584,33 @@
             ? preservedOpen.has(groupName)
             : (accMode === 'all' || (accMode === 'first' && g === 0)));
 
+        const allInGroup = (ctx.items || []).filter(function (x) {
+          return (x.grupo || 'Geral') === groupName;
+        });
+        let firstCreatorId = null;
+        let earliestMs = Infinity;
+        for (let ai = 0; ai < allInGroup.length; ai++) {
+          const ts = new Date(allInGroup[ai].created_at || 0).getTime() || 0;
+          if (ts < earliestMs) {
+            earliestMs = ts;
+            firstCreatorId = allInGroup[ai].uploaded_by || null;
+          }
+        }
+        const canRenameGroup = Boolean(
+          ctx.isAdmin ||
+          (ctx.userId && allInGroup.length > 0 && (
+            firstCreatorId === ctx.userId ||
+            allInGroup.every(function (x) { return x.uploaded_by === ctx.userId; })
+          ))
+        );
+
         html += `
           <details class="test-accordion" data-group-key="${escapeHtml(groupName)}" ${isGroupOpen ? 'open' : ''}>
             <summary class="test-accordion-summary">
               <div class="test-summary-left">
                 <span class="test-chevron" aria-hidden="true">▶</span>
                 <h3 class="test-summary-title">${escapeHtml(groupName)}</h3>
+                ${canRenameGroup ? `<button type="button" class="group-rename-btn" data-mat-rename-group="${escapeHtml(groupName)}" title="Renomear categoria" aria-label="Renomear categoria ${escapeHtml(groupName)}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
               </div>
               <div class="test-summary-right">
                 <span class="test-summary-count">${items.length} ${items.length === 1 ? 'ficheiro' : 'ficheiros'}</span>
@@ -760,6 +824,40 @@
       const listHost = container.querySelector('#mat-list-host');
       if (listHost) {
         listHost.addEventListener('click', async function (e) {
+          const renameGrpBtn = e.target.closest('[data-mat-rename-group]');
+          if (renameGrpBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const oldGroup = renameGrpBtn.getAttribute('data-mat-rename-group') || 'Geral';
+            const nextRaw = window.prompt('Novo nome da categoria / separador:', oldGroup);
+            if (nextRaw === null) return;
+            const newGroup = nextRaw.trim().slice(0, 80);
+            if (!newGroup || newGroup === oldGroup) return;
+            renameGrpBtn.disabled = true;
+            try {
+              await renameMaterialGroup(ctx.course.id, ctx.section, oldGroup, newGroup);
+              ctx.items = (ctx.items || []).map(function (it) {
+                return (it.grupo || 'Geral') === oldGroup ? Object.assign({}, it, { grupo: newGroup }) : it;
+              });
+              if (ctx.showToast) ctx.showToast(`Categoria renomeada para "${newGroup}" ✓`);
+              if (typeof ctx.onChange === 'function') {
+                ctx.onChange({
+                  type: 'renamedGroup',
+                  courseId: ctx.course.id,
+                  section: ctx.section,
+                  oldGroup,
+                  newGroup,
+                });
+              } else {
+                renderListOnly();
+              }
+            } catch (err) {
+              if (ctx.showToast) ctx.showToast((err && err.message) || 'Erro ao renomear categoria.');
+              renameGrpBtn.disabled = false;
+            }
+            return;
+          }
+
           const openLink = e.target.closest('[data-mat-open]');
           if (openLink) {
             const id = openLink.getAttribute('data-mat-open');
@@ -1220,6 +1318,7 @@
     toggleMaterialVote,
     uploadSingleMaterial,
     updateMaterialMeta,
+    renameMaterialGroup,
     deleteMaterial,
     downloadMaterialFile,
     renderMaterialsSection,

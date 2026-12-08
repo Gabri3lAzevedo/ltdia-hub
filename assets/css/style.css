@@ -6370,3 +6370,366 @@ html:not(.dark-mode) .badge-ext-doc {
   background: rgba(37, 99, 235, 0.12);
   color: #1d4ed8;
 }
+/* ==========================================================================
+   V3.5 · SELETOR DE SECÇÕES NETFLIX, EDITAR CATEGORIAS, CONTORNO TOT & GLOW SIDEBAR
+   ========================================================================== */
+
+/* 1. Glow subtil na barra lateral esquerda com a cor da cadeira ativa */
+.sidebar {
+  --course-color: var(--accent);
+  background:
+    radial-gradient(250px 340px at 0% 24%, color-mix(in srgb, var(--course-color) 18%, transparent), transparent 74%),
+    radial-gradient(220px 260px at 14% 88%, color-mix(in srgb, var(--course-color) 8%, transparent), transparent 76%),
+    var(--bg-surface);
+  border-right-color: color-mix(in srgb, var(--course-color) 26%, var(--border-color));
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--course-color) 62%, transparent);
+}
+
+html:not(.dark-mode) .sidebar {
+  background:
+    radial-gradient(250px 340px at 0% 24%, color-mix(in srgb, var(--course-color) 11%, transparent), transparent 74%),
+    var(--bg-surface);
+  border-right-color: color-mix(in srgb, var(--course-color) 24%, var(--border-color));
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--course-color) 58%, var(--border-strong));
+}
+
+.mobile-topbar {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--course-color, var(--accent)) 14%, transparent) 0%, transparent 45%),
+    var(--bg-surface);
+}
+
+/* 2. Contorno nítido no botão "← Trocar cadeira" (corrige TOT branco e melhora todas as UCs) */
+.sidebar-course #change-course-btn {
+  border-color: color-mix(in srgb, var(--course-color) 44%, var(--border-strong));
+  background: color-mix(in srgb, var(--bg-page) 48%, transparent);
+  color: var(--text-primary);
+}
+
+.sidebar-course #change-course-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--course-color) 76%, var(--text-primary));
+  background: color-mix(in srgb, var(--course-color) 15%, var(--bg-page));
+}
+
+html:not(.dark-mode) .sidebar-course #change-course-btn {
+  border-color: color-mix(in srgb, var(--course-color) 32%, var(--border-strong));
+  background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+}
+
+html:not(.dark-mode) .sidebar-course #change-course-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--course-color) 55%, var(--text-primary));
+  background: var(--bg-surface);
+}
+
+/* 3. Botão discreto para renomear categoria / separador nos acordeões */
+.group-rename-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: 0.1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.65;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.group-rename-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.group-rename-btn:hover,
+.group-rename-btn:focus-visible {
+  opacity: 1;
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  background: var(--accent-soft);
+}
+
+/* 4. Seletor de Secções ao clicar numa cadeira (estilo Netflix · 4 caixas mais finas) */
+.hub-section-picker {
+  --course-color: var(--accent);
+  width: 100%;
+  max-width: 1020px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.hub-sec-head {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.hub-sec-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.hub-sec-back-btn {
+  gap: 0.35rem;
+  padding-inline: 0.78rem;
+  border-radius: 999px;
+}
+
+.hub-sec-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--course-color) 48%, var(--border-color));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--course-color) 12%, var(--bg-surface));
+  color: color-mix(in srgb, var(--course-color) 72%, var(--text-primary));
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hub-sec-course-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--course-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--course-color) 25%, transparent);
+}
+
+.hub-sec-help-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--warning-fill) 62%, var(--border-color));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warning-soft) 85%, var(--bg-surface));
+  color: var(--warning);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.hub-sec-heading {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.hub-sec-sub {
+  margin: -0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.hub-sec-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.hub-sec-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-height: 158px;
+  padding: 1.1rem 1.05rem 1rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: 18px;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--course-color) 11%, var(--bg-surface)), var(--bg-surface) 62%);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.26s var(--ease), border-color 0.2s ease, box-shadow 0.26s var(--ease), background-color 0.2s ease;
+}
+
+.hub-sec-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: color-mix(in srgb, var(--course-color) 75%, var(--border-strong));
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.hub-sec-card:hover,
+.hub-sec-card:focus-visible {
+  transform: translate3d(0, -4px, 0);
+  border-color: color-mix(in srgb, var(--course-color) 72%, var(--border-strong));
+  box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--course-color) 48%, transparent);
+}
+
+.hub-sec-card:hover::before,
+.hub-sec-card:focus-visible::before {
+  opacity: 1;
+}
+
+.hub-sec-card:active {
+  transform: translate3d(0, -1px, 0);
+}
+
+.hub-sec-card.is-empty {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+}
+
+.hub-sec-card.is-empty::before {
+  opacity: 0.22;
+}
+
+.hub-sec-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hub-sec-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--course-color) 32%, var(--border-color));
+  background: color-mix(in srgb, var(--course-color) 13%, var(--bg-page));
+  color: color-mix(in srgb, var(--course-color) 75%, var(--text-primary));
+  flex-shrink: 0;
+}
+
+.hub-sec-icon .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.hub-sec-count {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hub-sec-card.is-empty .hub-sec-count {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.hub-sec-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.hub-sec-title {
+  font-size: 0.98rem;
+  font-weight: 760;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.hub-sec-desc {
+  font-size: 0.77rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.hub-sec-formats {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.hub-sec-grid.is-stagger-in .hub-sec-card {
+  animation: v31-tile-rise 0.32s var(--ease) both;
+  animation-delay: calc(var(--tile-i, 0) * 28ms);
+}
+
+@media (max-width: 959.98px) {
+  .hub-sec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .hub-sec-card {
+    min-height: 142px;
+  }
+}
+
+@media (max-width: 559.98px) {
+  .hub-section-picker {
+    gap: 1.1rem;
+  }
+
+  .hub-sec-grid {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .hub-sec-card {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 0.95rem;
+  }
+
+  .hub-sec-card-top {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .hub-sec-card-top .hub-sec-count {
+    display: none;
+  }
+
+  .hub-sec-card-body {
+    flex: 1;
+  }
+
+  .hub-sec-formats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+  }
+}
+
+html[data-motion="reduced"] .hub-sec-grid.is-stagger-in .hub-sec-card {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-sec-grid.is-stagger-in .hub-sec-card {
+    animation: none !important;
+  }
+}
