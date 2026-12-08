@@ -4181,8 +4181,7 @@
         const item = e.target.closest('.htl-item[data-tl-course]');
         if (!item) return;
         const cid = item.getAttribute('data-tl-course');
-        const sec = item.getAttribute('data-tl-section') || null;
-        openCourse(cid, sec);
+        openHubCoursePicker(cid);
       });
     }
 

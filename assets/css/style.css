@@ -6733,3 +6733,92 @@ html[data-motion="reduced"] .hub-sec-grid.is-stagger-in .hub-sec-card {
     animation: none !important;
   }
 }
+/* ==========================================================================
+   V3.5.1 · AFINAÇÃO VISUAL: GLOW SUBTIL TOPO/FUNDO NA SIDEBAR & SECÇÕES VAZIAS A TRACEJADO
+   ========================================================================== */
+
+/* 1. Barra lateral: remover linhas laterais fortes e aplicar apenas glow fade subtil no topo e no fundo */
+.sidebar {
+  --course-color: var(--accent);
+  background:
+    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 15%, transparent), transparent 72%),
+    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 12%, transparent), transparent 72%),
+    var(--bg-surface);
+  border-right-color: var(--border-color);
+  box-shadow: none;
+}
+
+html:not(.dark-mode) .sidebar {
+  background:
+    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 9%, transparent), transparent 72%),
+    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 8%, transparent), transparent 72%),
+    var(--bg-surface);
+  border-right-color: var(--border-color);
+  box-shadow: none;
+}
+
+.mobile-topbar {
+  background:
+    radial-gradient(220px 90px at 0% 50%, color-mix(in srgb, var(--course-color, var(--accent)) 12%, transparent), transparent 75%),
+    var(--bg-surface);
+}
+
+/* 2. Secções vazias no seletor (estilo idêntico às cadeiras vazias a tracejado do Hub) */
+.hub-sec-card.is-empty {
+  border: 2px dashed var(--border-strong);
+  background: transparent;
+}
+
+.hub-sec-card.is-empty::before {
+  display: none;
+}
+
+.hub-sec-card.is-empty .hub-sec-icon {
+  border-color: var(--border-color);
+  background: color-mix(in srgb, var(--bg-surface-alt) 65%, transparent);
+  color: var(--text-muted);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.hub-sec-card.is-empty .hub-sec-title {
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.hub-sec-card.is-empty .hub-sec-desc,
+.hub-sec-card.is-empty .hub-sec-formats {
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+.hub-sec-card.is-empty .hub-sec-count {
+  border: 1px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface-alt) 70%, transparent);
+  color: var(--text-muted);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hub-sec-card.is-empty:hover,
+.hub-sec-card.is-empty:focus-visible {
+  border-color: color-mix(in srgb, var(--course-color) 72%, var(--border-strong));
+  background: color-mix(in srgb, var(--course-color) 8%, var(--bg-surface));
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--course-color) 40%, transparent);
+}
+
+.hub-sec-card.is-empty:hover .hub-sec-icon,
+.hub-sec-card.is-empty:focus-visible .hub-sec-icon {
+  border-color: color-mix(in srgb, var(--course-color) 42%, var(--border-color));
+  background: color-mix(in srgb, var(--course-color) 14%, var(--bg-page));
+  color: color-mix(in srgb, var(--course-color) 75%, var(--text-primary));
+}
+
+.hub-sec-card.is-empty:hover .hub-sec-title,
+.hub-sec-card.is-empty:focus-visible .hub-sec-title {
+  color: var(--text-primary);
+}
+
+.hub-sec-card.is-empty:hover .hub-sec-count,
+.hub-sec-card.is-empty:focus-visible .hub-sec-count {
+  border-color: color-mix(in srgb, var(--course-color) 52%, var(--border-strong));
+  color: var(--text-primary);
+}

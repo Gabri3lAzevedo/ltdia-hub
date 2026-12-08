@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v3.5`  
+> **Versão Atual:** `v3.5.1`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v3.5.1` (08-Dez-2026) — Afinação Visual (Tracejado, Timeline → Seletor & Glow Subtil):**
+  - **Secções vazias a tracejado (`style.css`):** `.hub-sec-card.is-empty` atualizado para `2px dashed var(--border-strong)`, fundo transparente e ícone/texto neutros até ao `:hover` (alinhado com as cadeiras vazias do Hub).
+  - **Timeline → Seletor de Secções (`app.js`):** clicar numa cadeira na Timeline `Próximas avaliações` abre agora o menu de escolher secção da cadeira (`openHubCoursePicker`).
+  - **Glow subtil na Sidebar (`style.css`):** removidas as linhas laterais marcadas (`box-shadow` inset e borda direita colorida), deixando apenas um fade radial subtil no topo e no fundo com a cor da cadeira.
 - **`v3.5` (08-Dez-2026) — Seletor de Secções (Netflix), Renomear Categorias, Contorno TOT & Glow na Sidebar:**
   - **Seletor de 4 Secções no Hub (`index.html`, `app.js`, `style.css`):** clicar numa cadeira abre 4 caixas mais finas estilo Netflix (`PowerPoint`, `Resumos`, `Testes de Treino`, `Exame Final de Treino`) com formatos aceites e contagem em tempo real, evitando uploads acidentais no separador errado (com regresso via `← Cadeiras` ou `Esc`).
   - **Renomear Categorias / Separadores (`fase11_rename_group_v35.sql`, `materials.js`, `app.js`):** botão discreto `✎` no cabeçalho dos acordeões de `PowerPoint`, `Resumos` e grupos PDF/Word em `Testes`/`Exame` (acessível ao criador da categoria e ao `MOD`), com RPC `rename_material_group()` e fallback automático.
@@ -172,5 +176,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v3.5): mensagem do commit"
+pub-sim "chore(v3.5.1): mensagem do commit"
 ```
