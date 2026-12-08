@@ -6381,26 +6381,6 @@ html[data-motion="reduced"] .hub-sec-grid.is-stagger-in .hub-sec-card {
    V3.5.1 · AFINAÇÃO VISUAL: GLOW SUBTIL TOPO/FUNDO NA SIDEBAR & SECÇÕES VAZIAS A TRACEJADO
    ========================================================================== */
 
-/* 1. Barra lateral: remover linhas laterais fortes e aplicar apenas glow fade subtil no topo e no fundo */
-.sidebar {
-  --course-color: var(--accent);
-  background:
-    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 15%, transparent), transparent 72%),
-    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 12%, transparent), transparent 72%),
-    var(--bg-surface);
-  border-right-color: var(--border-color);
-  box-shadow: none;
-}
-
-html:not(.dark-mode) .sidebar {
-  background:
-    radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-color) 9%, transparent), transparent 72%),
-    radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-color) 8%, transparent), transparent 72%),
-    var(--bg-surface);
-  border-right-color: var(--border-color);
-  box-shadow: none;
-}
-
 .mobile-topbar {
   background:
     radial-gradient(220px 90px at 0% 50%, color-mix(in srgb, var(--course-color, var(--accent)) 12%, transparent), transparent 75%),
@@ -6883,4 +6863,15 @@ html:not(.dark-mode) .hub-sec-card[data-hub-pick-section="exame"]      { --sec-t
   border-radius: 4px;
   background: var(--tp-surface);
   border: 1px solid color-mix(in srgb, var(--tp-text) 10%, transparent);
+}
+/* ==========================================================================
+   V3.8 · AJUSTE DE ÍCONE DE SETA NO PUBLICADOR
+   ========================================================================== */
+
+.pub-path-arrow {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin: 0 0.15rem;
+  opacity: 0.72;
 }

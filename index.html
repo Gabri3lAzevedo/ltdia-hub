@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#090b13">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="LTDIA Hub">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
@@ -28,6 +28,9 @@
         var root = document.documentElement;
         root.classList.toggle('dark-mode', isDark);
         root.setAttribute('data-theme', theme);
+        var tcMap = { dark: '#090b13', amoled: '#000000', nord: '#1e232e', dracula: '#282a36', forest: '#13211b', espresso: '#241c17', light: '#e3eaf6', sepia: '#ebe2d0', mint: '#dfeee7' };
+        var tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.setAttribute('content', tcMap[theme] || (isDark ? '#090b13' : '#e3eaf6'));
         if (p && p.accent) {
           root.setAttribute('data-accent', p.accent);
           if (p.accent === 'custom' && /^#[0-9a-f]{6}$/i.test(p.customAccent || '')) {
@@ -46,7 +49,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=2">
-  <link rel="stylesheet" href="assets/css/style.css?v=39">
+  <link rel="stylesheet" href="assets/css/style.css?v=40">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -59,6 +62,7 @@
     <symbol id="i-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></symbol>
     <symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c3.5 3 8.5 3 12 0v-4.5M22 9v6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 21h14"/></symbol>
@@ -329,22 +333,22 @@
         <button id="sidebar-search-btn" type="button" class="btn btn-outline btn-xs btn-full sidebar-search-btn" title="Pesquisa rápida (Ctrl+K)"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="btn-label">Pesquisar</span><kbd class="sidebar-kbd">Ctrl+K</kbd></button>
 
         <nav class="sidebar-nav" aria-label="Secções da cadeira">
-          <button type="button" class="nav-item" data-section="powerpoint" title="PowerPoint">
+          <button type="button" class="nav-item" data-section="powerpoint" title="PowerPoint (1)">
             <svg class="icon nav-icon" aria-hidden="true"><use href="#i-slides"></use></svg>
             <span class="nav-item-text">PowerPoint</span>
             <span id="nav-count-powerpoint" class="nav-count">0</span>
           </button>
-          <button type="button" class="nav-item" data-section="resumos" title="Resumos">
+          <button type="button" class="nav-item" data-section="resumos" title="Resumos (2)">
             <svg class="icon nav-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
             <span class="nav-item-text">Resumos</span>
             <span id="nav-count-resumos" class="nav-count">0</span>
           </button>
-          <button type="button" class="nav-item active" aria-current="page" data-section="testes" title="Testes de Treino">
+          <button type="button" class="nav-item active" aria-current="page" data-section="testes" title="Testes de Treino (3)">
             <svg class="icon nav-icon" aria-hidden="true"><use href="#i-practice"></use></svg>
             <span class="nav-item-text">Testes de Treino</span>
             <span id="nav-count-testes" class="nav-count">0</span>
           </button>
-          <button type="button" class="nav-item" data-section="exame" title="Exame Final de Treino">
+          <button type="button" class="nav-item" data-section="exame" title="Exame Final de Treino (4)">
             <svg class="icon nav-icon" aria-hidden="true"><use href="#i-exam"></use></svg>
             <span class="nav-item-text">Exame Final de Treino</span>
             <span id="nav-count-exame" class="nav-count">0</span>
@@ -414,7 +418,7 @@
               <div id="continue-meta" class="continue-meta"></div>
             </div>
             <div class="continue-actions">
-              <a id="continue-link" class="btn btn-primary btn-sm" href="#">Continuar &rarr;</a>
+              <a id="continue-link" class="btn btn-primary btn-sm" href="#"><span>Continuar</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
               <button id="continue-dismiss" class="icon-btn icon-btn-subtle" type="button" aria-label="Ocultar atalho"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
             </div>
           </section>
@@ -481,28 +485,28 @@
     </div>
 
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegação rápida da cadeira">
-      <button type="button" class="mnav-item" data-section="powerpoint" title="PowerPoint">
+      <button type="button" class="mnav-item" data-section="powerpoint" title="PowerPoint (1)">
         <span class="mnav-icon-wrap">
           <svg class="icon" aria-hidden="true"><use href="#i-slides"></use></svg>
           <span id="mnav-count-powerpoint" class="mnav-count">0</span>
         </span>
         <span class="mnav-label">Slides</span>
       </button>
-      <button type="button" class="mnav-item" data-section="resumos" title="Resumos">
+      <button type="button" class="mnav-item" data-section="resumos" title="Resumos (2)">
         <span class="mnav-icon-wrap">
           <svg class="icon" aria-hidden="true"><use href="#i-notes"></use></svg>
           <span id="mnav-count-resumos" class="mnav-count">0</span>
         </span>
         <span class="mnav-label">Resumos</span>
       </button>
-      <button type="button" class="mnav-item active" aria-current="page" data-section="testes" title="Testes de Treino">
+      <button type="button" class="mnav-item active" aria-current="page" data-section="testes" title="Testes de Treino (3)">
         <span class="mnav-icon-wrap">
           <svg class="icon" aria-hidden="true"><use href="#i-practice"></use></svg>
           <span id="mnav-count-testes" class="mnav-count">0</span>
         </span>
         <span class="mnav-label">Testes</span>
       </button>
-      <button type="button" class="mnav-item" data-section="exame" title="Exame Final de Treino">
+      <button type="button" class="mnav-item" data-section="exame" title="Exame Final de Treino (4)">
         <span class="mnav-icon-wrap">
           <svg class="icon" aria-hidden="true"><use href="#i-exam"></use></svg>
           <span id="mnav-count-exame" class="mnav-count">0</span>

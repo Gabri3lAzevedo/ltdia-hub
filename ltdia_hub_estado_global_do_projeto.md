@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v3.7`  
+> **Versão Atual:** `v3.8`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v3.8` (08-Dez-2026) — Atalhos `1–4` nas Cadeiras, Limpeza Final CSS, Seta SVG & Barra iOS:**
+  - **Navegação rápida por teclado (`app.js`, `index.html`):** dentro de qualquer cadeira (e no seletor de 4 secções do Hub), `1` abre `PowerPoint`, `2` abre `Resumos`, `3` abre `Testes de Treino` e `4` abre `Exame Final de Treino` (desativado automaticamente ao escrever ou com modais/`Ctrl+K` abertos), com indicação nos tooltips.
+  - **Limpeza & Consistência SVG (`style.css`, `index.html`, `publisher.js`):** removido o bloco redundante da `.sidebar` da `v3.5.1`, adicionado `<symbol id="i-arrow-right">` e substituídas as últimas setas tipográficas visíveis (`Continuar →` e caminho no publicador) por SVG.
+  - **Barra de estado iOS (`index.html`, `simulador.html`, `material.html`):** `apple-mobile-web-app-status-bar-style` alterado para `default` com sincronização imediata de `<meta name="theme-color">` no `<head>` para os 9 temas.
 - **`v3.7` (08-Dez-2026) — Inter Variable Local, Marca de Água nas UCs, Mini-Mockup de Temas & Color-Mix:**
   - **Tipografia consistente (`assets/fonts/inter-var.woff2`, `tokens.css`, `sw.js`):** fonte variável `Inter Variable` (~48 KB, subset `latin` completo para PT) pré-carregada no `<head>` e em cache offline no Service Worker.
   - **Tokens avançados (`tokens.css`, `prefs.js`, `index.html`, `simulador.html`, `material.html`):** `--accent-hover`, `--accent-text` e `--accent-soft` derivados automaticamente em CSS via `color-mix(in srgb, ...)`, eliminando o cálculo JS duplicado; `--radius-xl` ligado à preferência `Cantos dos cartões`.
@@ -187,5 +191,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v3.7): mensagem do commit"
+pub-sim "chore(v3.8): mensagem do commit"
 ```

@@ -312,7 +312,7 @@
 
           ${pubState.file ? `
             <div class="publish-file-pill">
-              <span><strong>${escapeHtml(pubState.file.name)}</strong> (${pubState.fileSizeKb} KB) → <code id="pub-path-preview">${escapeHtml(targetPath)}</code></span>
+              <span><strong>${escapeHtml(pubState.file.name)}</strong> (${pubState.fileSizeKb} KB) <svg class="icon pub-path-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg> <code id="pub-path-preview">${escapeHtml(targetPath)}</code></span>
               <button id="pub-clear-file" type="button" class="btn btn-ghost btn-xs">Cancelar / Trocar</button>
             </div>
 

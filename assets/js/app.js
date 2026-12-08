@@ -1606,7 +1606,7 @@
         ${cards.map(function (sec, idx) {
           const countTxt = sec.count > 0 ? `${sec.count} ${sec.unit}` : '+ Adicionar';
           return `
-            <button type="button" class="hub-sec-card ${sec.count === 0 ? 'is-empty' : ''}" data-hub-pick-section="${escapeHtml(sec.key)}" style="--tile-i:${idx};">
+            <button type="button" class="hub-sec-card ${sec.count === 0 ? 'is-empty' : ''}" data-hub-pick-section="${escapeHtml(sec.key)}" title="${escapeHtml(sec.title)} (tecla ${idx + 1})" style="--tile-i:${idx};">
               <span class="hub-sec-card-top">
                 <span class="hub-sec-icon"><svg class="icon" aria-hidden="true"><use href="${sec.icon}"></use></svg></span>
                 <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
@@ -5344,10 +5344,12 @@
         }
         return;
       }
-      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && state.user && state.screen === 'course') {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && state.user) {
         const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
-        if (!isTyping && !hasAnyOtherModalOpen() && (!els.cmdkModal || els.cmdkModal.classList.contains('hidden'))) {
+        const canTriggerShortcut = !isTyping && !hasAnyOtherModalOpen() && (!els.cmdkModal || els.cmdkModal.classList.contains('hidden'));
+
+        if (canTriggerShortcut && e.key === '/' && state.screen === 'course') {
           const searchEl = (state.activeSection === 'powerpoint' || state.activeSection === 'resumos')
             ? document.getElementById('mat-search-input')
             : els.searchInput;
@@ -5357,6 +5359,21 @@
             searchEl.select();
           }
           return;
+        }
+
+        const sectionByDigit = { '1': 'powerpoint', '2': 'resumos', '3': 'testes', '4': 'exame' };
+        if (canTriggerShortcut && sectionByDigit[e.key]) {
+          const targetSec = sectionByDigit[e.key];
+          if (state.screen === 'course') {
+            e.preventDefault();
+            setCourseSection(targetSec);
+            return;
+          }
+          if (state.screen === 'hub' && state.hubSelectedCourseId) {
+            e.preventDefault();
+            openCourse(state.hubSelectedCourseId, targetSec);
+            return;
+          }
         }
       }
       if (e.key !== 'Escape') return;

@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#090b13">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
@@ -21,6 +22,9 @@
           var root = document.documentElement;
           root.classList.toggle('dark-mode', isDark);
           root.setAttribute('data-theme', theme);
+          var tcMap = { dark: '#090b13', amoled: '#000000', nord: '#1e232e', dracula: '#282a36', forest: '#13211b', espresso: '#241c17', light: '#e3eaf6', sepia: '#ebe2d0', mint: '#dfeee7' };
+          var tcMeta = document.querySelector('meta[name="theme-color"]');
+          if (tcMeta) tcMeta.setAttribute('content', tcMap[theme] || (isDark ? '#090b13' : '#e3eaf6'));
 
           if (p && p.accent && p.accent !== 'blue') {
             root.setAttribute('data-accent', p.accent);
