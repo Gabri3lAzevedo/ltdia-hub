@@ -7060,12 +7060,6 @@ html[data-theme="mint"] .control-select.is-filtered {
 }
 
 /* 10. Pistas visuais <kbd> (1–4) no Seletor de Secções (apenas em desktop) */
-.hub-sec-card-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
 .hub-sec-kbd {
   display: none;
   align-items: center;
@@ -7114,4 +7108,36 @@ html[data-theme="mint"] .control-select.is-filtered {
 .cmdk-foot-sep {
   opacity: 0.45;
   margin: 0 0.12rem;
+}
+/* ==========================================================================
+   V4.0.1 · ATALHOS 1–4 NO CANTO INFERIOR DIREITO DO SELETOR DE SECÇÕES
+   ========================================================================== */
+
+.hub-sec-card-body {
+  width: 100%;
+}
+
+.hub-sec-foot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.12rem;
+}
+
+.hub-sec-kbd {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.3rem;
+  font-size: 0.64rem;
+  opacity: 0.46;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hub-sec-card:hover .hub-sec-kbd,
+  .hub-sec-card:focus-visible .hub-sec-kbd {
+    opacity: 0.95;
+  }
 }

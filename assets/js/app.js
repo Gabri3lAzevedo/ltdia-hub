@@ -1609,15 +1609,15 @@
             <button type="button" class="hub-sec-card ${sec.count === 0 ? 'is-empty' : ''}" data-hub-pick-section="${escapeHtml(sec.key)}" title="${escapeHtml(sec.title)} (tecla ${idx + 1})" style="--tile-i:${idx};">
               <span class="hub-sec-card-top">
                 <span class="hub-sec-icon"><svg class="icon" aria-hidden="true"><use href="${sec.icon}"></use></svg></span>
-                <span class="hub-sec-card-meta">
-                  <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
-                  <kbd class="hub-sec-kbd" aria-hidden="true">${idx + 1}</kbd>
-                </span>
+                <span class="hub-sec-count">${escapeHtml(countTxt)}</span>
               </span>
               <span class="hub-sec-card-body">
                 <strong class="hub-sec-title">${escapeHtml(sec.title)}</strong>
                 <span class="hub-sec-desc">${escapeHtml(sec.desc)}</span>
-                <span class="hub-sec-formats">${escapeHtml(sec.formats)}</span>
+                <span class="hub-sec-foot">
+                  <span class="hub-sec-formats">${escapeHtml(sec.formats)}</span>
+                  <kbd class="hub-sec-kbd" aria-hidden="true">${idx + 1}</kbd>
+                </span>
               </span>
             </button>
           `;
