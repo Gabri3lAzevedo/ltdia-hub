@@ -132,9 +132,12 @@
   }
 
   function savePrefs(prefs) {
+    const meta = getThemeMeta(prefs.theme);
+    const darkStr = meta.isDark ? 'true' : 'false';
+    safeSet(DARK_KEY, darkStr);
     safeSet(PREFS_KEY, JSON.stringify(prefs));
     _cachedPrefs = Object.assign({}, DEFAULT_PREFS, prefs);
-    _cachedDarkFlag = safeGet(DARK_KEY);
+    _cachedDarkFlag = darkStr;
   }
 
   function applyPrefs(prefs) {
@@ -161,7 +164,9 @@
     root.setAttribute('data-radius', p.radius || 'normal');
     root.setAttribute('data-motion', p.reduceMotion ? 'reduced' : 'normal');
 
-    safeSet(DARK_KEY, themeMeta.isDark ? 'true' : 'false');
+    const darkStr = themeMeta.isDark ? 'true' : 'false';
+    safeSet(DARK_KEY, darkStr);
+    _cachedDarkFlag = darkStr;
     if (window.PortalPWA) window.PortalPWA.syncThemeColor(themeMeta.id);
     return p;
   }
@@ -433,7 +438,13 @@
         const patch = {};
         patch[key] = val;
         updatePrefs(patch, onChange);
-        renderPrefsModal(container, onChange, actions);
+        container.querySelectorAll(`[data-pref-key="${key}"]`).forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-pref-val') === val);
+        });
+        if (key === 'accent') {
+          const customPill = container.querySelector('.accent-pill-custom');
+          if (customPill) customPill.classList.remove('active');
+        }
         return;
       }
 
