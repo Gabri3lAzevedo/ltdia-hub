@@ -85,7 +85,32 @@
     return out;
   }
 
-  function formatChatText(rawText) {
+  function buildMentionIndex() {
+    const profiles = getKnownProfilesList();
+    const knownSet = new Set();
+    for (let i = 0; i < profiles.length; i++) {
+      const p = profiles[i];
+      const u = normName(p.username);
+      const d = normName(p.display_name);
+      const f = d ? d.split(' ')[0] : '';
+      if (u) knownSet.add(u);
+      if (d) knownSet.add(d);
+      if (f && f.length >= 3) knownSet.add(f);
+    }
+    const curProf = state.ctx && state.ctx.currentProfile;
+    const selfSet = new Set();
+    if (curProf) {
+      const mu = normName(curProf.username);
+      const md = normName(curProf.display_name);
+      const mf = md ? md.split(' ')[0] : '';
+      if (mu) selfSet.add(mu);
+      if (md) selfSet.add(md);
+      if (mf && mf.length >= 3) selfSet.add(mf);
+    }
+    return { knownSet, selfSet };
+  }
+
+  function formatChatText(rawText, mentionIndex) {
     const escaped = escapeHtml(rawText);
     const codeTokens = [];
 
@@ -104,12 +129,8 @@
       return `<a href="${trimmed}" target="_blank" rel="noopener noreferrer">${trimmed}</a>${trail}`;
     });
 
-    // 3. Destacar menções @colega (conhecidos) e detetar menção ao próprio utilizador
-    const profiles = getKnownProfilesList();
-    const curProf = state.ctx && state.ctx.currentProfile;
-    const myUname = curProf ? normName(curProf.username) : '';
-    const myDname = curProf ? normName(curProf.display_name) : '';
-    const myFirst = myDname ? myDname.split(' ')[0] : '';
+    // 3. Destacar menções @colega em O(1) usando Set pré-indexado
+    const mIdx = mentionIndex || buildMentionIndex();
     let mentionedMe = false;
 
     work = work.replace(/(^|[\s(>])@([a-zA-Z0-9._\u00C0-\u024F-]{2,32})/g, function (full, prefix, token) {
@@ -118,18 +139,8 @@
       const tNorm = normName(cleanToken);
       if (!tNorm) return full;
 
-      const isSelf = Boolean(
-        (myUname && tNorm === myUname) ||
-        (myDname && tNorm === myDname) ||
-        (myFirst && myFirst.length >= 3 && tNorm === myFirst)
-      );
-      const known = isSelf || profiles.some(function (p) {
-        const u = normName(p.username);
-        const d = normName(p.display_name);
-        const f = d ? d.split(' ')[0] : '';
-        return tNorm === u || tNorm === d || (f.length >= 3 && tNorm === f);
-      });
-      if (!known) return full;
+      const isSelf = mIdx.selfSet.has(tNorm);
+      if (!isSelf && !mIdx.knownSet.has(tNorm)) return full;
       if (isSelf) mentionedMe = true;
       return `${prefix}<span class="chat-mention${isSelf ? ' is-self' : ''}">@${cleanToken}</span>${trail}`;
     });
@@ -463,25 +474,30 @@
       return r1;
     })();
 
-    const reactPromise = supportsReactionsTable
-      ? client.from('chat_reactions').select('message_id, user_id, emoji').then(function (r) {
-          if (r.error && /chat_reactions|does not exist|schema cache/i.test(r.error.message || '')) {
-            supportsReactionsTable = false;
-            return { data: [] };
-          }
-          return r;
-        })
-      : Promise.resolve({ data: [] });
-
-    const [feedRes, chatRes, reactRes] = await Promise.all([
+    const [feedRes, chatRes] = await Promise.all([
       client
         .from('activity_feed')
         .select('id, user_id, author_name, action_type, course_id, course_sigla, section, context_label, summary, item_count, created_at')
         .order('created_at', { ascending: false })
         .limit(80),
       chatPromise,
-      reactPromise,
     ]);
+
+    let reactRes = { data: [], error: null };
+    if (supportsReactionsTable && !chatRes.error && Array.isArray(chatRes.data) && chatRes.data.length > 0) {
+      const msgIds = chatRes.data.map(function (m) { return m.id; }).filter(Boolean);
+      if (msgIds.length > 0) {
+        const r = await client
+          .from('chat_reactions')
+          .select('message_id, user_id, emoji')
+          .in('message_id', msgIds);
+        if (r.error && /chat_reactions|does not exist|schema cache/i.test(r.error.message || '')) {
+          supportsReactionsTable = false;
+        } else {
+          reactRes = r;
+        }
+      }
+    }
 
     if (!feedRes.error && Array.isArray(feedRes.data)) {
       state.feed = feedRes.data;
@@ -764,16 +780,28 @@
       throw new Error('Executa "supabase/sql/fase7_chat_v27.sql" no Supabase para fixar mensagens.');
     }
     const client = window.PortalDB.client;
-    if (nextPinned) {
-      await client.from('chat_messages').update({ is_pinned: false }).eq('is_pinned', true);
+    let data = null;
+    const rpcRes = await client.rpc('pin_chat_message', {
+      p_message_id: Number(id),
+      p_pinned: Boolean(nextPinned),
+    });
+    if (!rpcRes.error && rpcRes.data) {
+      data = rpcRes.data;
+    } else if (rpcRes.error && /pin_chat_message|does not exist|schema cache|404/i.test(rpcRes.error.message || '')) {
+      if (nextPinned) {
+        await client.from('chat_messages').update({ is_pinned: false }).eq('is_pinned', true);
+      }
+      const fb = await client
+        .from('chat_messages')
+        .update({ is_pinned: Boolean(nextPinned) })
+        .eq('id', id)
+        .select(getChatSelect())
+        .single();
+      if (fb.error) throw fb.error;
+      data = fb.data;
+    } else if (rpcRes.error) {
+      throw rpcRes.error;
     }
-    const { data, error } = await client
-      .from('chat_messages')
-      .update({ is_pinned: Boolean(nextPinned) })
-      .eq('id', id)
-      .select(getChatSelect())
-      .single();
-    if (error) throw error;
     state.messages = state.messages.map(function (m) {
       if (String(m.id) === String(id)) return data || Object.assign({}, m, { is_pinned: Boolean(nextPinned) });
       return nextPinned ? Object.assign({}, m, { is_pinned: false }) : m;
@@ -1395,6 +1423,7 @@
       return '<div class="notif-empty">Ainda não há mensagens no chat. Envia a primeira ou arrasta um exame, teste, resumo ou PPT para aqui!</div>';
     }
 
+    const mentionIndex = buildMentionIndex();
     let html = '';
     let lastDay = '';
     let prevMsg = null;
@@ -1432,7 +1461,7 @@
       const isEditingHere = String(state.editingMsgId || '') === String(m.id);
       const prof = resolveProfile(m.author_name, m.user_id);
       const parsed = parseChatBody(m.body);
-      const formatted = parsed.text ? formatChatText(parsed.text) : { html: '', mentionedMe: false };
+      const formatted = parsed.text ? formatChatText(parsed.text, mentionIndex) : { html: '', mentionedMe: false };
       const isMentioned = Boolean(!isMe && formatted.mentionedMe);
 
       const msgReacts = state.reactions.filter(function (r) { return Number(r.message_id) === Number(m.id); });

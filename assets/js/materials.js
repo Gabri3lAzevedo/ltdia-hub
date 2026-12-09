@@ -84,18 +84,30 @@
 
   async function fetchMaterialVotes() {
     if (!window.PortalDB || !supportsVotesTable) return [];
-    const { data, error } = await window.PortalDB.client
-      .from('material_votes')
-      .select('material_id, user_id');
-    if (error) {
-      if (/material_votes|does not exist|schema cache/i.test(error.message || '')) {
-        supportsVotesTable = false;
-        return [];
+    const client = window.PortalDB.client;
+    const pageSize = 1000;
+    const all = [];
+    for (let page = 0; page < 10; page++) {
+      const from = page * pageSize;
+      const to = from + pageSize - 1;
+      const { data, error } = await client
+        .from('material_votes')
+        .select('material_id, user_id')
+        .range(from, to);
+      if (error) {
+        if (/material_votes|does not exist|schema cache/i.test(error.message || '')) {
+          supportsVotesTable = false;
+          return [];
+        }
+        console.warn('Aviso ao carregar votos de materiais:', error.message);
+        return all;
       }
-      console.warn('Aviso ao carregar votos de materiais:', error.message);
-      return [];
+      const chunk = Array.isArray(data) ? data : [];
+      if (chunk.length === 0) break;
+      all.push.apply(all, chunk);
+      if (chunk.length < pageSize) break;
     }
-    return Array.isArray(data) ? data : [];
+    return all;
   }
 
   async function toggleMaterialVote(materialId, userId, currentlyVoted) {
@@ -296,18 +308,25 @@
   }
 
   async function deleteMaterial(item) {
-    const client = window.PortalDB.client;
-    if (item.storage_path) {
-      const { error: stErr } = await client.storage.from(BUCKET).remove([item.storage_path]);
-      if (stErr && !/not found|no such/i.test(stErr.message || '')) {
-        throw new Error('Não foi possível apagar o ficheiro no Storage: ' + stErr.message);
+    if (window.PortalDB && typeof window.PortalDB.deleteMaterial === 'function') {
+      try {
+        await window.PortalDB.deleteMaterial(item.id);
+        return;
+      } catch (efErr) {
+        if (!/HTTP 40[045]|ação|action/i.test((efErr && efErr.message) || '')) {
+          throw efErr;
+        }
       }
     }
+    const client = window.PortalDB.client;
     const { error: dbErr } = await client
       .from('materials')
       .delete()
       .eq('id', item.id);
     if (dbErr) throw dbErr;
+    if (item.storage_path) {
+      await client.storage.from(BUCKET).remove([item.storage_path]).catch(function () {});
+    }
   }
 
   async function downloadMaterialFile(item, showToast) {

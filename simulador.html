@@ -336,32 +336,11 @@
         setSyncStatus('Erro', 'err');
       }
 
-      function cleanTitle(raw) {
-        return String(raw || '')
-          .replace(/^Avalia[cç][aã]o\s*:\s*(?:Teste\s*\d+\s*[-–—:]\s*)?/i, '')
-          .replace(/^Simulador\s*[-–—:]\s*/i, '')
-          .trim() || String(raw || '');
-      }
+      const cleanTitle = (window.PortalUtils && window.PortalUtils.cleanTitle) || function (raw) { return String(raw || '').trim(); };
 
       async function loadCatalog() {
-        const res = await fetch('data/courses.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Falha ao carregar data/courses.json');
-        const courses = await res.json();
-        const lists = await Promise.all(
-          courses.map(async function (c) {
-            try {
-              const r = await fetch(c.ficheiro, { cache: 'no-store' });
-              if (!r.ok) return [];
-              const items = await r.json();
-              return Array.isArray(items)
-                ? items.map(function (s) { return Object.assign({}, s, { courseId: c.id, courseSigla: c.sigla }); })
-                : [];
-            } catch (e) {
-              return [];
-            }
-          })
-        );
-        return lists.flat();
+        const res = await window.PortalUtils.loadCatalog({ includeTimeline: false });
+        return res.simulators;
       }
 
       async function boot() {
@@ -563,92 +542,98 @@
           }
         }
 
-        // Hook direto ao localStorage do iframe (mesma origem) + polling leve de segurança
-        els.frame.addEventListener('load', function () {
-          try {
-            const doc = els.frame.contentDocument;
-            if (doc) {
-              doc.querySelectorAll("button, a").forEach(function (el) {
-                const txt = (el.textContent || "").replace(/[←→❮❯]/g, "").trim().toLowerCase();
-                if (txt === "voltar") el.style.display = "none";
-              });
-              if (doc.head && !doc.getElementById('ltdia-sim-mobile-adapter')) {
-                if (!doc.querySelector('meta[name="viewport"]')) {
-                  const vp = doc.createElement('meta');
-                  vp.name = 'viewport';
-                  vp.content = 'width=device-width, initial-scale=1.0';
-                  doc.head.appendChild(vp);
-                }
-                const st = doc.createElement('style');
-                st.id = 'ltdia-sim-mobile-adapter';
-                st.textContent = '@media (max-width: 768px) {html, body { max-width: 100% !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }*, *::before, *::after { box-sizing: border-box; }.moodle-header { padding: 10px 12px !important; flex-wrap: wrap !important; gap: 8px !important; }.page-title h1 { font-size: 15px !important; line-height: 1.25 !important; }.main-layout, .main-layout.intro-centered { flex-direction: column !important; width: 100% !important; max-width: 100% !important; margin: 12px auto 24px !important; padding: 0 10px !important; gap: 14px !important; }.content-area, .sidebar-area, .card-intro, .quiz-sheet, .sidebar-card, .que, .que .info, .que .formulation, .question-container, .bc-panel, .bc-hero, .bc-donut-card, .intro-panel { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }.sidebar-area { position: static !important; top: auto !important; }.card-intro, .quiz-sheet { padding: 14px 12px !important; }.card-intro h2 { font-size: 16px !important; }.card-intro ul { padding-left: 18px !important; }.mode-grid-2, .mode-grid-3, .bc-donuts-grid, .attempts-grid, .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; }.mode-option { width: 100% !important; min-width: 0 !important; }.que, .question-container { flex-direction: column !important; gap: 10px !important; }.que .formulation { padding: 12px !important; }.start-bar, .submitbtns, .page-nav-btns, .bc-top-head, .bc-filter-bar, .section-head, .tema-head { flex-wrap: wrap !important; gap: 8px !important; }.start-bar button, .btn-iniciar, .submitbtns button { max-width: 100% !important; white-space: normal !important; }.bc-hero { gap: 12px !important; padding: 12px 10px !important; }.bc-sat-col { flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; gap: 10px !important; }.bc-sat-circle { width: 70px !important; height: 70px !important; }.bc-sat-val { font-size: 14px !important; }.bc-gauge-wrap { width: 164px !important; height: 164px !important; max-width: 100% !important; }.bc-gauge-wrap svg { width: 100% !important; height: 100% !important; }.bc-table-wrap, .table-wrap { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }.summary-table { display: block !important; width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }pre, pre.code-block { max-width: 100% !important; overflow-x: auto !important; white-space: pre-wrap !important; word-break: break-word !important; }img, canvas { max-width: 100% !important; height: auto !important; }.nav-grid { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)) !important; }.answer label, .q-answers label { padding: 8px 8px !important; }}';
-                doc.head.appendChild(st);
-              }
-            }
-            const w = els.frame.contentWindow;
-            if (w && w.Storage && w.Storage.prototype && !w.__portalHooked) {
-              w.__portalHooked = true;
-              const origSet = w.Storage.prototype.setItem;
-              const origRemove = w.Storage.prototype.removeItem;
+        // Whitelist estrita de chaves que este simulador pode ler/escrever (isolado em origem opaca)
+        const allowedKeys = new Set([sim.storageKey, `${sim.storageKey}_stats`, 'moodle_sim_dark_mode']);
 
-              w.Storage.prototype.setItem = function (k, v) {
-                origSet.apply(this, arguments);
-                if (k === sim.storageKey) scheduleSync();
-                if (k === 'moodle_sim_dark_mode') checkTheme();
-              };
+        function readAllowedSeed() {
+          const seed = {};
+          allowedKeys.forEach(function (k) {
+            const v = localStorage.getItem(k);
+            if (v !== null) seed[k] = v;
+          });
+          return seed;
+        }
 
-              w.Storage.prototype.removeItem = function (k) {
-                origRemove.apply(this, arguments);
-                if (k === sim.storageKey) scheduleSync();
-              };
-            }
-          } catch (e) {}
-        });
+        function safeJsonForInlineScript(obj) {
+          return JSON.stringify(obj)
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e')
+            .replace(/\u2028/g, '\\u2028')
+            .replace(/\u2029/g, '\\u2029');
+        }
 
-        // Fallback leve (4s, pausado quando separador oculto) para deteção após reload interno do iframe
-        setInterval(function () {
-          if (document.hidden) return;
-          checkTheme();
-          const current = localStorage.getItem(sim.storageKey) || '';
-          if (current !== lastSnapshot) {
-            runSync();
-          }
-        }, 4000);
-
-        window.addEventListener('storage', function (e) {
-          if (e.key === sim.storageKey) scheduleSync();
-          if (e.key === 'moodle_sim_dark_mode') checkTheme();
-          if (e.key === 'portal_prefs' && window.__applyViewerPrefs) window.__applyViewerPrefs();
-        });
-
-        // Modo Foco (ocultar barra superior — botão ⤢ ou tecla F / Esc)
+        // Modo Foco (ocultar barra superior — botão ou tecla F / Esc)
         const focusBtn = document.getElementById('focus-mode-btn');
         const focusExitBtn = document.getElementById('focus-exit-btn');
         function setFocusMode(on) {
           document.body.classList.toggle('is-focus-mode', Boolean(on));
         }
-        function handleFocusKeydown(e) {
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
-          const t = e.target;
-          const tag = (t && t.tagName ? t.tagName : '').toUpperCase();
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-          if (e.key === 'f' || e.key === 'F') {
-            e.preventDefault();
+        function handleFocusKey(key, ev) {
+          if (key === 'f' || key === 'F') {
+            if (ev) ev.preventDefault();
             setFocusMode(!document.body.classList.contains('is-focus-mode'));
-          } else if (e.key === 'Escape' && document.body.classList.contains('is-focus-mode')) {
-            e.preventDefault();
+          } else if (key === 'Escape' && document.body.classList.contains('is-focus-mode')) {
+            if (ev) ev.preventDefault();
             setFocusMode(false);
           }
         }
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
         if (focusExitBtn) focusExitBtn.addEventListener('click', function () { setFocusMode(false); });
-        document.addEventListener('keydown', handleFocusKeydown);
+        document.addEventListener('keydown', function (e) {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const t = e.target;
+          const tag = (t && t.tagName ? t.tagName : '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+          handleFocusKey(e.key, e);
+        });
+
+        // Ponte segura postMessage entre iframe sandboxed (origem opaca) e o wrapper do portal
+        window.addEventListener('message', function (e) {
+          if (e.source !== els.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
+          if (e.data.type === 'ltdia-sim-key' && typeof e.data.key === 'string') {
+            handleFocusKey(e.data.key, null);
+            return;
+          }
+          if (e.data.type === 'ltdia-sim-storage') {
+            const op = e.data.op;
+            const k = typeof e.data.key === 'string' ? e.data.key : '';
+            if (op === 'set' && allowedKeys.has(k)) {
+              const v = String(e.data.value == null ? '' : e.data.value);
+              try { localStorage.setItem(k, v); } catch (err) {}
+              if (k === sim.storageKey) scheduleSync();
+              if (k === 'moodle_sim_dark_mode') checkTheme();
+            } else if (op === 'remove' && allowedKeys.has(k)) {
+              try { localStorage.removeItem(k); } catch (err) {}
+              if (k === sim.storageKey) scheduleSync();
+            } else if (op === 'clear') {
+              try {
+                localStorage.removeItem(sim.storageKey);
+                localStorage.removeItem(`${sim.storageKey}_stats`);
+              } catch (err) {}
+              scheduleSync();
+            }
+          }
+        });
+
+        window.addEventListener('storage', function (e) {
+          if (e.key === sim.storageKey) scheduleSync();
+          if (e.key === 'moodle_sim_dark_mode') {
+            checkTheme();
+            try {
+              if (els.frame.contentWindow) {
+                els.frame.contentWindow.postMessage({ type: 'ltdia-sim-hydrate', store: readAllowedSeed() }, '*');
+              }
+            } catch (err) {}
+          }
+          if (e.key === 'portal_prefs' && window.__applyViewerPrefs) window.__applyViewerPrefs();
+        });
+
         els.frame.addEventListener('load', function () {
           try {
-            if (els.frame.contentDocument) {
-              els.frame.contentDocument.addEventListener('keydown', handleFocusKeydown);
+            if (els.frame.contentWindow) {
+              els.frame.contentWindow.postMessage({ type: 'ltdia-sim-hydrate', store: readAllowedSeed() }, '*');
             }
-          } catch (e) {}
+          } catch (err) {}
         });
 
         // Presença volátil em tempo real (mostra aos colegas que estás a treinar esta cadeira)
@@ -676,7 +661,40 @@
           } catch (e) {}
         }
 
-        els.frame.src = encodeURI(sim.caminho);
+        // Carregar HTML via fetch (suportado pelo Service Worker offline) e executar em sandbox isolado (sem acesso ao JWT)
+        try {
+          const simUrl = new URL(encodeURI(sim.caminho), window.location.href);
+          const simRes = await fetch(simUrl.href);
+          if (!simRes.ok) throw new Error(`HTTP ${simRes.status} ao carregar simulador.`);
+          const rawHtml = await simRes.text();
+          const baseHref = simUrl.href.slice(0, simUrl.href.lastIndexOf('/') + 1);
+          const mobileCss = '@media (max-width: 768px) {html, body { max-width: 100% !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }*, *::before, *::after { box-sizing: border-box; }.moodle-header { padding: 10px 12px !important; flex-wrap: wrap !important; gap: 8px !important; }.page-title h1 { font-size: 15px !important; line-height: 1.25 !important; }.main-layout, .main-layout.intro-centered { flex-direction: column !important; width: 100% !important; max-width: 100% !important; margin: 12px auto 24px !important; padding: 0 10px !important; gap: 14px !important; }.content-area, .sidebar-area, .card-intro, .quiz-sheet, .sidebar-card, .que, .que .info, .que .formulation, .question-container, .bc-panel, .bc-hero, .bc-donut-card, .intro-panel { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }.sidebar-area { position: static !important; top: auto !important; }.card-intro, .quiz-sheet { padding: 14px 12px !important; }.card-intro h2 { font-size: 16px !important; }.card-intro ul { padding-left: 18px !important; }.mode-grid-2, .mode-grid-3, .bc-donuts-grid, .attempts-grid, .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; }.mode-option { width: 100% !important; min-width: 0 !important; }.que, .question-container { flex-direction: column !important; gap: 10px !important; }.que .formulation { padding: 12px !important; }.start-bar, .submitbtns, .page-nav-btns, .bc-top-head, .bc-filter-bar, .section-head, .tema-head { flex-wrap: wrap !important; gap: 8px !important; }.start-bar button, .btn-iniciar, .submitbtns button { max-width: 100% !important; white-space: normal !important; }.bc-hero { gap: 12px !important; padding: 12px 10px !important; }.bc-sat-col { flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; gap: 10px !important; }.bc-sat-circle { width: 70px !important; height: 70px !important; }.bc-sat-val { font-size: 14px !important; }.bc-gauge-wrap { width: 164px !important; height: 164px !important; max-width: 100% !important; }.bc-gauge-wrap svg { width: 100% !important; height: 100% !important; }.bc-table-wrap, .table-wrap { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }.summary-table { display: block !important; width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }pre, pre.code-block { max-width: 100% !important; overflow-x: auto !important; white-space: pre-wrap !important; word-break: break-word !important; }img, canvas { max-width: 100% !important; height: auto !important; }.nav-grid { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)) !important; }.answer label, .q-answers label { padding: 8px 8px !important; }}';
+          const shimScript =
+            `<base href="${baseHref.replace(/"/g, '&quot;')}">` +
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+            `<style id="ltdia-sim-mobile-adapter">${mobileCss}</style>` +
+            '<script>(function(){' +
+            `var __store=${safeJsonForInlineScript(readAllowedSeed())};` +
+            'function makeMemStorage(isPersistent){var map=isPersistent?__store:{};var api={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(map,k)?map[k]:null;},setItem:function(k,v){k=String(k);v=String(v);map[k]=v;if(isPersistent){try{window.parent.postMessage({type:"ltdia-sim-storage",op:"set",key:k,value:v},"*");}catch(e){}}},removeItem:function(k){k=String(k);delete map[k];if(isPersistent){try{window.parent.postMessage({type:"ltdia-sim-storage",op:"remove",key:k},"*");}catch(e){}}},clear:function(){Object.keys(map).forEach(function(k){delete map[k];});if(isPersistent){try{window.parent.postMessage({type:"ltdia-sim-storage",op:"clear"},"*");}catch(e){}}},key:function(i){return Object.keys(map)[i]||null;}};Object.defineProperty(api,"length",{get:function(){return Object.keys(map).length;}});return typeof Proxy==="function"?new Proxy(api,{get:function(t,p){if(p in t)return typeof t[p]==="function"?t[p].bind(t):t[p];if(typeof p==="string")return t.getItem(p);return undefined;},set:function(t,p,v){if(typeof p==="string"&&!(p in t)){t.setItem(p,v);return true;}t[p]=v;return true;},deleteProperty:function(t,p){if(typeof p==="string"){t.removeItem(p);}return true;}}):api;}' +
+            'try{Object.defineProperty(window,"localStorage",{value:makeMemStorage(true),configurable:true,writable:true});}catch(e){}' +
+            'try{Object.defineProperty(window,"sessionStorage",{value:makeMemStorage(false),configurable:true,writable:true});}catch(e){}' +
+            'window.addEventListener("message",function(e){if(e.source===window.parent&&e.data&&e.data.type==="ltdia-sim-hydrate"&&e.data.store){Object.keys(e.data.store).forEach(function(k){__store[k]=String(e.data.store[k]);});}});' +
+            'document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").replace(/[\u2190\u2192\u276E\u276F]/g,"").trim().toLowerCase();if(tx==="voltar")el.style.display="none";});});' +
+            'document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName||"").toUpperCase();if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable))return;if(e.key==="f"||e.key==="F"||e.key==="Escape"){try{window.parent.postMessage({type:"ltdia-sim-key",key:e.key},"*");}catch(err){}}});' +
+            '})();<\/script>';
+
+          let sandboxedHtml = rawHtml;
+          if (/<head[^>]*>/i.test(sandboxedHtml)) {
+            sandboxedHtml = sandboxedHtml.replace(/<head[^>]*>/i, function (m) { return m + shimScript; });
+          } else {
+            sandboxedHtml = shimScript + sandboxedHtml;
+          }
+          els.frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');
+          els.frame.srcdoc = sandboxedHtml;
+        } catch (loadErr) {
+          showError('Este simulador ainda não está em cache offline ou falhou ao carregar: ' + ((loadErr && loadErr.message) || 'erro de rede'));
+          return;
+        }
       }
 
       boot();

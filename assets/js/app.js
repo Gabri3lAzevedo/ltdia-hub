@@ -406,12 +406,7 @@
     }, 3100);
   }
 
-  function cleanTitle(rawTitle) {
-    let text = String(rawTitle || '').trim();
-    text = text.replace(/^Avalia[cç][aã]o\s*:\s*(?:Teste\s*\d+\s*[-–—:]\s*)?/i, '');
-    text = text.replace(/^Simulador\s*[-–—:]\s*/i, '');
-    return text.trim() || String(rawTitle || '');
-  }
+  const cleanTitle = U.cleanTitle || function (rawTitle) { return String(rawTitle || '').trim(); };
 
   function extractFirstGrapheme(str) {
     const trimmed = String(str || '').trim();
@@ -1200,21 +1195,6 @@
       U.safeRemove('portal_mat_seen');
       U.safeRemove('portal_cached_profile');
     }
-    // Remover matFavorites/matSeen de portal_prefs para não vazar para a conta seguinte no mesmo browser
-    try {
-      const rawP = safeGet('portal_prefs');
-      if (rawP) {
-        const objP = JSON.parse(rawP);
-        if (objP && typeof objP === 'object') {
-          delete objP.matFavorites;
-          delete objP.matSeen;
-          safeSet('portal_prefs', JSON.stringify(objP));
-          if (window.PortalPrefs && typeof window.PortalPrefs.invalidateCache === 'function') {
-            window.PortalPrefs.invalidateCache();
-          }
-        }
-      }
-    } catch (e) {}
     if (window.PortalCommunity) window.PortalCommunity.disconnect();
     updateNotifBadges(0);
     state.admin.loaded = false;
@@ -1716,20 +1696,27 @@
       return;
     }
 
-    const enriched = getEnrichedSimulators();
-
     if (state.courses.length === 0) {
       els.coursesGrid.innerHTML = '<div class="empty-state"><p>Nenhuma cadeira configurada em data/courses.json.</p></div>';
       return;
     }
 
+    const simCountByCourse = new Map();
+    for (let i = 0; i < state.simulators.length; i++) {
+      const cid = state.simulators[i].courseId;
+      simCountByCourse.set(cid, (simCountByCourse.get(cid) || 0) + 1);
+    }
+    const matCountByCourse = new Map();
+    for (let i = 0; i < state.materials.length; i++) {
+      const cid = state.materials[i].course_id;
+      matCountByCourse.set(cid, (matCountByCourse.get(cid) || 0) + 1);
+    }
+
     let html = '';
     for (let i = 0; i < state.courses.length; i++) {
       const c = state.courses[i];
-      const sims = enriched.filter(function (s) { return s.courseId === c.id; });
-      const mats = state.materials.filter(function (m) { return m.course_id === c.id; });
-      const total = sims.length;
-      const matTotal = mats.length;
+      const total = simCountByCourse.get(c.id) || 0;
+      const matTotal = matCountByCourse.get(c.id) || 0;
       const courseStyle = buildCourseColorStyle(c, 'course');
       const allowedWm = { code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage', tree: 'wm-tree', integral: 'wm-integral', bellcurve: 'wm-bellcurve', neural: 'wm-neural', gantt: 'wm-gantt' };
       const wmSym = c.icone && allowedWm[c.icone] ? allowedWm[c.icone] : null;
@@ -2502,8 +2489,11 @@
       return;
     }
 
-    const enriched = getEnrichedSimulators();
-    const courseSims = enriched.filter(function (s) { return s.courseId === course.id; });
+    const isMaterials = state.activeSection === 'powerpoint' || state.activeSection === 'resumos';
+    const rawCourseSims = state.simulators.filter(function (s) { return s.courseId === course.id; });
+    const courseSims = isMaterials
+      ? rawCourseSims
+      : rawCourseSims.map(function (sim) { return Object.assign({}, sim, { stats: getSimulatorStats(sim) }); });
     const testesSims = courseSims.filter(function (s) { return !isExamSim(s); });
     const exameSims = courseSims.filter(function (s) { return isExamSim(s); });
     const courseMats = state.materials.filter(function (m) { return m.course_id === course.id; });
@@ -2528,7 +2518,6 @@
       }
     }
 
-    const isMaterials = state.activeSection === 'powerpoint' || state.activeSection === 'resumos';
     els.studentWorkspace.classList.toggle('hidden', isMaterials);
     if (els.materialsWorkspace) {
       els.materialsWorkspace.classList.toggle('hidden', !isMaterials);
@@ -2861,6 +2850,24 @@
         return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
       };
       const recentChats = state.admin.recentChats || [];
+      const attsByUser = new Map();
+      for (let i = 0; i < attempts.length; i++) {
+        const at = attempts[i];
+        let bucket = attsByUser.get(at.user_id);
+        if (!bucket) {
+          bucket = { count: 0, simIds: new Set(), lastAt: at.completed_at || null };
+          attsByUser.set(at.user_id, bucket);
+        }
+        bucket.count += 1;
+        bucket.simIds.add(at.simulator_id);
+      }
+      const lastChatByUser = new Map();
+      for (let i = 0; i < recentChats.length; i++) {
+        const ch = recentChats[i];
+        if (ch.user_id && ch.created_at && !lastChatByUser.has(ch.user_id)) {
+          lastChatByUser.set(ch.user_id, ch.created_at);
+        }
+      }
 
       const rows = profiles
         .filter(function (p) {
@@ -2868,8 +2875,9 @@
           return `${p.display_name} ${p.username}`.toLowerCase().includes(q);
         })
         .map(function (p) {
-          const userAtts = attempts.filter(function (a) { return a.user_id === p.id; });
-          const uniqueSims = new Set(userAtts.map(function (a) { return a.simulator_id; })).size;
+          const attBucket = attsByUser.get(p.id);
+          const userAttCount = attBucket ? attBucket.count : 0;
+          const uniqueSims = attBucket ? attBucket.simIds.size : 0;
           const cStats = U.countContributions(p, {
             materials: state.materials,
             simulators: state.simulators,
@@ -2881,9 +2889,10 @@
           const contribPts = cStats.totalPts;
 
           const timestamps = [];
-          if (userAtts.length && userAtts[0].completed_at) timestamps.push(userAtts[0].completed_at);
-          pPpts.concat(pRes).forEach(function (m) { if (m.created_at) timestamps.push(m.created_at); });
-          recentChats.forEach(function (c) { if (c.user_id === p.id && c.created_at) timestamps.push(c.created_at); });
+          if (attBucket && attBucket.lastAt) timestamps.push(attBucket.lastAt);
+          pPpts.concat(pRes, cStats.testMats).forEach(function (m) { if (m.created_at) timestamps.push(m.created_at); });
+          const lastChatAt = lastChatByUser.get(p.id);
+          if (lastChatAt) timestamps.push(lastChatAt);
 
           let lastAt = null;
           let lastMs = 0;
@@ -2900,7 +2909,7 @@
 
           return {
             p,
-            count: userAtts.length,
+            count: userAttCount,
             uniqueSims,
             contribPts,
             pPptsCount: pPpts.length,
@@ -5611,40 +5620,10 @@
   /* ==================== CATÁLOGO E ARRANQUE ==================== */
 
   async function loadCatalog() {
-    const [coursesRes, timelineData] = await Promise.all([
-      fetch('data/courses.json', { cache: 'no-store' }),
-      fetch('data/timeline.json', { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : []; })
-        .catch(function () { return []; }),
-    ]);
-    if (!coursesRes.ok) throw new Error(`HTTP ${coursesRes.status} ao carregar data/courses.json`);
-    const courses = await coursesRes.json();
-    if (!Array.isArray(courses)) throw new Error('data/courses.json deve ser um array JSON.');
-
-    state.courses = courses;
-    state.timeline = Array.isArray(timelineData) ? timelineData : [];
-
-    const courseSimArrays = await Promise.all(
-      courses.map(async function (course) {
-        try {
-          const res = await fetch(course.ficheiro, { cache: 'no-store' });
-          if (!res.ok) return [];
-          const sims = await res.json();
-          if (!Array.isArray(sims)) return [];
-          return sims.map(function (sim) {
-            return Object.assign({}, sim, {
-              courseId: course.id,
-              courseSigla: course.sigla,
-              courseColor: course.cor,
-            });
-          });
-        } catch (e) {
-          return [];
-        }
-      })
-    );
-
-    state.simulators = courseSimArrays.flat();
+    const res = await U.loadCatalog({ includeTimeline: true });
+    state.courses = res.courses;
+    state.timeline = res.timeline;
+    state.simulators = res.simulators;
   }
 
   async function init() {

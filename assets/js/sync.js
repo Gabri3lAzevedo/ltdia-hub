@@ -64,19 +64,21 @@
     };
   }
 
-  function makeFingerprint(raw, index) {
+  function makeFingerprint(raw, dupIndex) {
     if (raw && (typeof raw.id === 'number' || (typeof raw.id === 'string' && raw.id.trim()))) {
       return `id:${raw.id}`;
     }
+    const numVal = raw && raw.numero !== undefined && raw.numero !== null ? raw.numero : '';
     const parts = [
-      raw && raw.numero !== undefined ? raw.numero : index,
+      numVal,
       raw && raw.iniciada ? raw.iniciada : '',
       raw && raw.terminada ? raw.terminada : '',
       raw && raw.tempoGasto ? raw.tempoGasto : '',
       raw && raw.certas !== undefined ? raw.certas : raw && raw.nota !== undefined ? raw.nota : '',
       raw && raw.percentagem !== undefined ? raw.percentagem : '',
     ];
-    return `fp:${parts.join('|')}`;
+    const base = `fp:${parts.join('|')}`;
+    return typeof dupIndex === 'number' && dupIndex > 0 ? `${base}#${dupIndex}` : base;
   }
 
   function readLocalAttempts(storageKey) {
@@ -169,15 +171,16 @@
   function buildAttemptRows(userId, sim, rawList) {
     const fallbackTotal = typeof sim.numPerguntas === 'number' ? sim.numPerguntas : 0;
     const rows = [];
-    const seen = new Set();
+    const fpCounts = new Map();
 
     for (let i = 0; i < rawList.length; i++) {
       const raw = rawList[i];
       const norm = normalizeAttempt(raw, fallbackTotal);
       if (!norm) continue;
-      const fp = makeFingerprint(raw, i);
-      if (seen.has(fp)) continue;
-      seen.add(fp);
+      const baseFp = makeFingerprint(raw, 0);
+      const count = fpCounts.get(baseFp) || 0;
+      fpCounts.set(baseFp, count + 1);
+      const fp = count > 0 ? makeFingerprint(raw, count) : baseFp;
 
       let completedAt = parseCompletedAt(raw);
 
@@ -205,10 +208,11 @@
     const rawList = readLocalAttempts(sim.storageKey);
     const rows = buildAttemptRows(userId, sim, rawList);
 
-    if (rows.length > 0) {
+    for (let i = 0; i < rows.length; i += 200) {
+      const chunk = rows.slice(i, i + 200);
       const { error } = await client
         .from('attempts')
-        .upsert(rows, { onConflict: 'user_id,simulator_id,fingerprint', ignoreDuplicates: true });
+        .upsert(chunk, { onConflict: 'user_id,simulator_id,fingerprint', ignoreDuplicates: true });
       if (error) throw error;
     }
 
@@ -228,14 +232,15 @@
           .filter(function (row) { return !currentFps.has(row.fingerprint); })
           .map(function (row) { return row.id; });
 
-        if (toDeleteIds.length > 0) {
+        for (let i = 0; i < toDeleteIds.length; i += 200) {
+          const idChunk = toDeleteIds.slice(i, i + 200);
           const { error: delErr } = await client
             .from('attempts')
             .delete()
-            .in('id', toDeleteIds);
+            .in('id', idChunk);
           if (delErr) throw delErr;
-          deleted = toDeleteIds.length;
         }
+        deleted = toDeleteIds.length;
       }
     }
 
@@ -255,10 +260,13 @@
     }
     if (allRows.length === 0) return 0;
 
-    const { error } = await window.PortalDB.client
-      .from('attempts')
-      .upsert(allRows, { onConflict: 'user_id,simulator_id,fingerprint', ignoreDuplicates: true });
-    if (error) throw error;
+    for (let i = 0; i < allRows.length; i += 200) {
+      const chunk = allRows.slice(i, i + 200);
+      const { error } = await window.PortalDB.client
+        .from('attempts')
+        .upsert(chunk, { onConflict: 'user_id,simulator_id,fingerprint', ignoreDuplicates: true });
+      if (error) throw error;
+    }
     return allRows.length;
   }
 
@@ -357,20 +365,21 @@
     function mergeAttemptsByFingerprint(cloudList, localList) {
       const merged = [];
       const seenFps = new Set();
-      for (let i = 0; i < cloudList.length; i++) {
-        const fp = makeFingerprint(cloudList[i], i);
-        if (!seenFps.has(fp)) {
-          seenFps.add(fp);
-          merged.push(cloudList[i]);
+      const addList = function (list) {
+        const counts = new Map();
+        for (let i = 0; i < list.length; i++) {
+          const base = makeFingerprint(list[i], 0);
+          const c = counts.get(base) || 0;
+          counts.set(base, c + 1);
+          const fp = c > 0 ? makeFingerprint(list[i], c) : base;
+          if (!seenFps.has(fp)) {
+            seenFps.add(fp);
+            merged.push(list[i]);
+          }
         }
-      }
-      for (let i = 0; i < localList.length; i++) {
-        const fp = makeFingerprint(localList[i], i);
-        if (!seenFps.has(fp)) {
-          seenFps.add(fp);
-          merged.push(localList[i]);
-        }
-      }
+      };
+      addList(cloudList);
+      addList(localList);
       return merged;
     }
 

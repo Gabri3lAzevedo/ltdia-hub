@@ -298,6 +298,54 @@
     closeIfOpen: closeUiDialogIfOpen,
   };
 
+  function cleanTitle(rawTitle) {
+    let text = String(rawTitle || '').trim();
+    text = text.replace(/^Avalia[cç][aã]o\s*:\s*(?:Teste\s*\d+\s*[-–—:]\s*)?/i, '');
+    text = text.replace(/^Simulador\s*[-–—:]\s*/i, '');
+    return text.trim() || String(rawTitle || '');
+  }
+
+  async function loadCatalog(opts) {
+    const withTimeline = Boolean(opts && opts.includeTimeline);
+    const coursesPromise = fetch('data/courses.json', { cache: 'no-store' });
+    const timelinePromise = withTimeline
+      ? fetch('data/timeline.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .catch(function () { return []; })
+      : Promise.resolve([]);
+
+    const [coursesRes, timelineData] = await Promise.all([coursesPromise, timelinePromise]);
+    if (!coursesRes.ok) throw new Error(`HTTP ${coursesRes.status} ao carregar data/courses.json`);
+    const courses = await coursesRes.json();
+    if (!Array.isArray(courses)) throw new Error('data/courses.json deve ser um array JSON.');
+
+    const courseSimArrays = await Promise.all(
+      courses.map(async function (course) {
+        try {
+          const res = await fetch(course.ficheiro, { cache: 'no-store' });
+          if (!res.ok) return [];
+          const sims = await res.json();
+          if (!Array.isArray(sims)) return [];
+          return sims.map(function (sim) {
+            return Object.assign({}, sim, {
+              courseId: course.id,
+              courseSigla: course.sigla,
+              courseColor: course.cor,
+            });
+          });
+        } catch (e) {
+          return [];
+        }
+      })
+    );
+
+    return {
+      courses,
+      timeline: Array.isArray(timelineData) ? timelineData : [],
+      simulators: courseSimArrays.flat(),
+    };
+  }
+
   window.PortalUtils = {
     escapeHtml,
     safeGet,
@@ -313,5 +361,7 @@
     formatDateTimePt,
     countContributions,
     copyTextToClipboard,
+    cleanTitle,
+    loadCatalog,
   };
 })();

@@ -155,7 +155,7 @@
       const to = from + pageSize - 1;
       const { data, error } = await client
         .from('attempts')
-        .select('id, user_id, simulator_id, course_id, teste, storage_key, certas, total, pct, tempo_seg, raw_attempt, completed_at')
+        .select('id, user_id, simulator_id, course_id, teste, storage_key, certas, total, pct, tempo_seg, completed_at')
         .order('completed_at', { ascending: false })
         .range(from, to);
       if (error) throw error;
@@ -246,6 +246,10 @@
     return invokePublisher({ action: 'reset_password', targetUserId, newPassword });
   }
 
+  async function deleteMaterial(materialId) {
+    return invokePublisher({ action: 'delete_material', materialId });
+  }
+
   window.PortalDB = {
     client,
     normalizeUsername,
@@ -267,5 +271,6 @@
     deleteCourse,
     deleteProfile,
     resetProfilePassword,
+    deleteMaterial,
   };
 })();

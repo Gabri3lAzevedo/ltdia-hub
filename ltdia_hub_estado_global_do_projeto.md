@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.2`  
+> **Versão Atual:** `v4.3`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,9 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.3` (09-Dez-2026) — Arquitetura, Sandbox de Simuladores, Integridade BD & Desempenho:**
+  - **Segurança (`simulador.html`, `publish-simulator/index.ts`, `fase13_seguranca_indices_v43.sql`):** execução de simuladores isolada em `sandbox="allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox"` (origem opaca) via `fetch` + `srcdoc` com shim `localStorage` restrito à `storageKey` do simulador via `postMessage`; CORS stateless por pedido na Edge Function (elimina race condition global); `req.json()` validado com HTTP `400`; ação `delete_material` (BD-primeiro + Storage com `service_role`); validação de caminhos, paralelização `Promise.all` e chunking de 100 em `delete_course`; policy de prefixo `<course_id>/<section>/` no Storage.
+  - **Integridade & Desempenho (`podium.js`, `sync.js`, `supabase-client.js`, `materials.js`, `community.js`, `app.js`, `utils.js`):** paridade de pontuação entre Pódio e Moderação (fichas em `testes`/`exame` contabilizadas); fingerprints de tentativas estáveis sem índice posicional e chunking de 200 em `sync.js`; remoção de `raw_attempt` do `SELECT` de Moderação; `chat_reactions` filtrado por `message_id`, RPC atómica `pin_chat_message`, menções O(1) via `Set`; paginação em `fetchMaterialVotes()`; eliminação de `getEnrichedSimulators()` em `renderHub()` e carregamento lazy em `renderCourseView()`; pré-indexação O(N+M) na aba Alunos; `cleanTitle`/`loadCatalog` centralizados em `utils.js` e 5 índices FK adicionados.
 - **`v4.2` (09-Dez-2026) — Marcas de Água no 2.º Semestre & Auditoria Mobile:**
   - **Marcas de água do 2.º Semestre (`index.html`, `app.js`, `style.css`, `publish-simulator/index.ts`):** adicionados 5 novos símbolos SVG (`#i-wm-tree` para AED, `#i-wm-integral` para CMA, `#i-wm-bellcurve` para EA, `#i-wm-neural` para IA, `#i-wm-gantt` para PGP), renderizados nos cartões do 2.º Semestre e já disponíveis no formulário de Moderação → Cadeiras e na Edge Function.
   - **Polimento Mobile (`style.css`, `material.html`, `simulador.html`):** contagem `.hub-sec-count` restaurada no Seletor de 4 Secções em telemóvel (`<= 559.98px`); `.sim-row-actions` com `flex-wrap: wrap` (elimina overflow para MOD/autores); `.course-tile-box` com raio proporcional (`--radius-lg`) e `.hub-heading-wrap` mais compacto; `.hub-topbar` limpa em `<= 420px`; barras superiores de `material.html` e `simulador.html` sem overflow em ecrãs de `360px`.
@@ -204,5 +207,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.2): mensagem do commit"
+pub-sim "chore(v4.3): mensagem do commit"
 ```

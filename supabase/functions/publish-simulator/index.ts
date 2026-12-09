@@ -15,12 +15,10 @@ function getCorsHeaders(req?: Request): Record<string, string> {
   };
 }
 
-let currentCorsHeaders: Record<string, string> = getCorsHeaders();
-
-function jsonResponse(body: unknown, status = 200): Response {
+function jsonResponse(body: unknown, status = 200, corsHeaders: Record<string, string> = getCorsHeaders()): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...currentCorsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }
 
@@ -228,12 +226,14 @@ function validateCourseFields(body: any, requireId = true) {
 }
 
 Deno.serve(async (req: Request) => {
-  currentCorsHeaders = getCorsHeaders(req);
+  const corsHeaders = getCorsHeaders(req);
+  const reply = (body: unknown, status = 200) => jsonResponse(body, status, corsHeaders);
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: currentCorsHeaders });
+    return new Response("ok", { headers: corsHeaders });
   }
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Método não permitido." }, 405);
+    return reply({ error: "Método não permitido." }, 405);
   }
 
   try {
@@ -245,19 +245,19 @@ Deno.serve(async (req: Request) => {
     const ghBranch = Deno.env.get("GH_BRANCH") || "main";
 
     if (!supabaseUrl || !serviceRoleKey) {
-      return jsonResponse({ error: "Configuração Supabase incompleta no servidor." }, 500);
+      return reply({ error: "Configuração Supabase incompleta no servidor." }, 500);
     }
 
     const authHeader = req.headers.get("Authorization") || "";
     const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
     if (!jwt) {
-      return jsonResponse({ error: "Token de autenticação em falta." }, 401);
+      return reply({ error: "Token de autenticação em falta." }, 401);
     }
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
     const { data: userData, error: userErr } = await adminClient.auth.getUser(jwt);
     if (userErr || !userData?.user) {
-      return jsonResponse({ error: "Sessão inválida ou expirada." }, 401);
+      return reply({ error: "Sessão inválida ou expirada." }, 401);
     }
 
     const userId = userData.user.id;
@@ -268,11 +268,19 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (profErr || !profile) {
-      return jsonResponse({ error: "Perfil de utilizador não encontrado." }, 403);
+      return reply({ error: "Perfil de utilizador não encontrado." }, 403);
     }
 
     const isAdmin = profile.role === "admin";
-    const body = await req.json();
+    let body: any = null;
+    try {
+      body = await req.json();
+    } catch {
+      return reply({ error: "Corpo JSON inválido ou malformado." }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ error: "O corpo do pedido deve ser um objeto JSON." }, 400);
+    }
     const action = body?.action || "publish";
 
     // ==================== ACTION: DELETE_PROFILE ====================
@@ -281,10 +289,10 @@ Deno.serve(async (req: Request) => {
       const isSelf = targetId === userId;
 
       if (!targetId) {
-        return jsonResponse({ error: "Identificador de perfil inválido." }, 400);
+        return reply({ error: "Identificador de perfil inválido." }, 400);
       }
       if (!isSelf && !isAdmin) {
-        return jsonResponse({ error: "Apenas o moderador pode eliminar perfis de outros utilizadores." }, 403);
+        return reply({ error: "Apenas o moderador pode eliminar perfis de outros utilizadores." }, 403);
       }
 
       const { data: targetProfile, error: targetErr } = await adminClient
@@ -294,19 +302,19 @@ Deno.serve(async (req: Request) => {
         .single();
 
       if (targetErr || !targetProfile) {
-        return jsonResponse({ error: "Perfil não encontrado." }, 404);
+        return reply({ error: "Perfil não encontrado." }, 404);
       }
 
       if (targetProfile.role === "admin") {
         if (!isSelf) {
-          return jsonResponse({ error: "Não é possível eliminar outro perfil de moderador." }, 403);
+          return reply({ error: "Não é possível eliminar outro perfil de moderador." }, 403);
         }
         const { count: adminCount } = await adminClient
           .from("profiles")
           .select("id", { count: "exact", head: true })
           .eq("role", "admin");
         if ((adminCount ?? 0) <= 1) {
-          return jsonResponse(
+          return reply(
             { error: "Não podes eliminar o único perfil de moderador ativo do portal." },
             403,
           );
@@ -315,13 +323,13 @@ Deno.serve(async (req: Request) => {
 
       const { error: delAuthErr } = await adminClient.auth.admin.deleteUser(targetId);
       if (delAuthErr) {
-        return jsonResponse(
+        return reply(
           { error: `Erro ao eliminar conta: ${delAuthErr.message}` },
           500,
         );
       }
 
-      return jsonResponse({
+      return reply({
         ok: true,
         deletedUserId: targetId,
         deletedUsername: targetProfile.username,
@@ -331,15 +339,15 @@ Deno.serve(async (req: Request) => {
     // ==================== ACTION: RESET_PASSWORD (MOD) ====================
     if (action === "reset_password") {
       if (!isAdmin) {
-        return jsonResponse({ error: "Apenas o moderador pode redefinir palavras-passe." }, 403);
+        return reply({ error: "Apenas o moderador pode redefinir palavras-passe." }, 403);
       }
       const targetId = String(body?.targetUserId || "").trim();
       const newPassword = String(body?.newPassword || "");
       if (!targetId) {
-        return jsonResponse({ error: "Identificador de perfil inválido." }, 400);
+        return reply({ error: "Identificador de perfil inválido." }, 400);
       }
       if (newPassword.length < 6 || newPassword.length > 72) {
-        return jsonResponse({ error: "A nova palavra-passe deve ter entre 6 e 72 carateres." }, 400);
+        return reply({ error: "A nova palavra-passe deve ter entre 6 e 72 carateres." }, 400);
       }
 
       const { data: targetProfile, error: targetErr } = await adminClient
@@ -349,39 +357,85 @@ Deno.serve(async (req: Request) => {
         .single();
 
       if (targetErr || !targetProfile) {
-        return jsonResponse({ error: "Perfil não encontrado." }, 404);
+        return reply({ error: "Perfil não encontrado." }, 404);
       }
       if (targetProfile.role === "admin" && targetId !== userId) {
-        return jsonResponse({ error: "Não é possível redefinir a palavra-passe de outro moderador." }, 403);
+        return reply({ error: "Não é possível redefinir a palavra-passe de outro moderador." }, 403);
       }
 
       const { error: updErr } = await adminClient.auth.admin.updateUserById(targetId, {
         password: newPassword,
       });
       if (updErr) {
-        return jsonResponse({ error: `Erro ao redefinir palavra-passe: ${updErr.message}` }, 500);
+        return reply({ error: `Erro ao redefinir palavra-passe: ${updErr.message}` }, 500);
       }
 
-      return jsonResponse({
+      return reply({
         ok: true,
         targetUserId: targetId,
         targetUsername: targetProfile.username,
       });
     }
 
+    // ==================== ACTION: DELETE_MATERIAL (OWNER OU MOD) ====================
+    if (action === "delete_material") {
+      const materialId = String(body?.materialId || "").trim();
+      if (!materialId) {
+        return reply({ error: "Identificador do material em falta." }, 400);
+      }
+      const { data: matRow, error: matErr } = await adminClient
+        .from("materials")
+        .select("id, uploaded_by, storage_path")
+        .eq("id", materialId)
+        .single();
+
+      if (matErr || !matRow) {
+        return reply({ error: "Material não encontrado." }, 404);
+      }
+
+      const isOwner = Boolean(matRow.uploaded_by && matRow.uploaded_by === userId);
+      if (!isAdmin && !isOwner) {
+        return reply({ error: "Apenas o autor ou o moderador podem apagar este material." }, 403);
+      }
+
+      const { error: delDbErr } = await adminClient
+        .from("materials")
+        .delete()
+        .eq("id", materialId);
+      if (delDbErr) {
+        return reply({ error: `Erro ao remover registo do material: ${delDbErr.message}` }, 500);
+      }
+
+      let storageWarning: string | null = null;
+      if (matRow.storage_path) {
+        const { error: stErr } = await adminClient.storage
+          .from("materials")
+          .remove([matRow.storage_path]);
+        if (stErr && !/not found|no such/i.test(stErr.message || "")) {
+          storageWarning = stErr.message;
+        }
+      }
+
+      return reply({
+        ok: true,
+        deletedMaterialId: materialId,
+        storageWarning,
+      });
+    }
+
     // A partir daqui todas as ações comunicam com o GitHub
     if (!ghPat) {
-      return jsonResponse({ error: "Segredo GH_PAT não configurado no Supabase." }, 500);
+      return reply({ error: "Segredo GH_PAT não configurado no Supabase." }, 500);
     }
 
     // ==================== ACTION: CREATE_COURSE (MOD) ====================
     if (action === "create_course") {
       if (!isAdmin) {
-        return jsonResponse({ error: "Apenas o moderador pode criar disciplinas." }, 403);
+        return reply({ error: "Apenas o moderador pode criar disciplinas." }, 403);
       }
       const parsed = validateCourseFields(body, true);
       if ("error" in parsed) {
-        return jsonResponse({ error: parsed.error }, 400);
+        return reply({ error: parsed.error }, 400);
       }
 
       const coursesJsonPath = "data/courses.json";
@@ -389,7 +443,7 @@ Deno.serve(async (req: Request) => {
       const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
 
       if (existingCourses.some((c: any) => c?.id === parsed.id)) {
-        return jsonResponse({ error: `Já existe uma disciplina com o ID "${parsed.id}".` }, 409);
+        return reply({ error: `Já existe uma disciplina com o ID "${parsed.id}".` }, 409);
       }
 
       const newCourse: Record<string, unknown> = {
@@ -426,24 +480,24 @@ Deno.serve(async (req: Request) => {
         treeItems,
       );
 
-      return jsonResponse({ ok: true, course: newCourse, courses: updatedCourses, ...commit });
+      return reply({ ok: true, course: newCourse, courses: updatedCourses, ...commit });
     }
 
     // ==================== ACTION: UPDATE_COURSE (MOD) ====================
     if (action === "update_course") {
       if (!isAdmin) {
-        return jsonResponse({ error: "Apenas o moderador pode editar disciplinas." }, 403);
+        return reply({ error: "Apenas o moderador pode editar disciplinas." }, 403);
       }
       const parsed = validateCourseFields(body, true);
       if ("error" in parsed) {
-        return jsonResponse({ error: parsed.error }, 400);
+        return reply({ error: parsed.error }, 400);
       }
 
       const coursesJsonPath = "data/courses.json";
       const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
       const current = existingCourses.find((c: any) => c?.id === parsed.id);
       if (!current) {
-        return jsonResponse({ error: `Disciplina "${parsed.id}" não encontrada.` }, 404);
+        return reply({ error: `Disciplina "${parsed.id}" não encontrada.` }, 404);
       }
 
       const updatedCourse: Record<string, unknown> = {
@@ -475,28 +529,29 @@ Deno.serve(async (req: Request) => {
         [{ path: coursesJsonPath, mode: "100644", type: "blob", sha: coursesBlobSha }],
       );
 
-      return jsonResponse({ ok: true, course: updatedCourse, courses: updatedCourses, ...commit });
+      return reply({ ok: true, course: updatedCourse, courses: updatedCourses, ...commit });
     }
 
     // ==================== ACTION: DELETE_COURSE (MOD) ====================
     if (action === "delete_course") {
       if (!isAdmin) {
-        return jsonResponse({ error: "Apenas o moderador pode apagar disciplinas." }, 403);
+        return reply({ error: "Apenas o moderador pode apagar disciplinas." }, 403);
       }
       const id = String(body?.courseId || body?.id || "").trim().toLowerCase();
       const force = Boolean(body?.force);
       if (!/^[a-z0-9-]{2,20}$/.test(id)) {
-        return jsonResponse({ error: "Identificador da disciplina inválido." }, 400);
+        return reply({ error: "Identificador da disciplina inválido." }, 400);
       }
 
       const coursesJsonPath = "data/courses.json";
       const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
       const target = existingCourses.find((c: any) => c?.id === id);
       if (!target) {
-        return jsonResponse({ error: `Disciplina "${id}" não encontrada.` }, 404);
+        return reply({ error: `Disciplina "${id}" não encontrada.` }, 404);
       }
 
-      const ucJsonPath = target.ficheiro || `data/${id}.json`;
+      const rawUcPath = String(target.ficheiro || `data/${id}.json`).trim();
+      const ucJsonPath = /^data\/[a-z0-9-]{2,20}\.json$/i.test(rawUcPath) ? rawUcPath : `data/${id}.json`;
       const [ucListRaw, matsRes] = await Promise.all([
         readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath),
         adminClient.from("materials").select("id, storage_path").eq("course_id", id),
@@ -506,7 +561,7 @@ Deno.serve(async (req: Request) => {
       const matRows = !matsRes.error && Array.isArray(matsRes.data) ? matsRes.data : [];
 
       if ((ucList.length > 0 || matRows.length > 0) && !force) {
-        return jsonResponse(
+        return reply(
           {
             error: `A disciplina "${target.sigla}" tem ${ucList.length} simulador(es) e ${matRows.length} material(ais). Confirma a eliminação forçada para remover tudo.`,
           },
@@ -514,13 +569,17 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // Limpar materiais no Supabase Storage e BD se existirem
+      // Limpar materiais no Supabase BD e Storage em lotes de 100
       if (matRows.length > 0) {
-        const storagePaths = matRows.map((m: any) => m.storage_path).filter(Boolean);
-        if (storagePaths.length > 0) {
-          await adminClient.storage.from("materials").remove(storagePaths);
+        const { error: delMatsDbErr } = await adminClient.from("materials").delete().eq("course_id", id);
+        if (delMatsDbErr) {
+          return reply({ error: `Erro ao limpar materiais da BD: ${delMatsDbErr.message}` }, 500);
         }
-        await adminClient.from("materials").delete().eq("course_id", id);
+        const storagePaths = matRows.map((m: any) => m.storage_path).filter(Boolean);
+        for (let i = 0; i < storagePaths.length; i += 100) {
+          const chunk = storagePaths.slice(i, i + 100);
+          await adminClient.storage.from("materials").remove(chunk).catch(() => {});
+        }
       }
       await Promise.allSettled([
         adminClient.from("course_notices").delete().eq("course_id", id),
@@ -534,13 +593,16 @@ Deno.serve(async (req: Request) => {
         { path: coursesJsonPath, mode: "100644", type: "blob", sha: coursesBlobSha },
       ];
 
-      if (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath)) {
-        treeItems.push({ path: ucJsonPath, mode: "100644", type: "blob", sha: null });
-      }
-
-      for (const sim of ucList) {
-        if (sim?.caminho && (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, sim.caminho))) {
-          treeItems.push({ path: sim.caminho, mode: "100644", type: "blob", sha: null });
+      const safeSimPaths = ucList
+        .map((sim: any) => String(sim?.caminho || "").trim())
+        .filter((p: string) => p.startsWith("simuladores/") && !p.includes(".."));
+      const uniquePathsToCheck = Array.from(new Set([ucJsonPath, ...safeSimPaths]));
+      const existenceFlags = await Promise.all(
+        uniquePathsToCheck.map((p) => fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, p).catch(() => false)),
+      );
+      for (let i = 0; i < uniquePathsToCheck.length; i++) {
+        if (existenceFlags[i]) {
+          treeItems.push({ path: uniquePathsToCheck[i], mode: "100644", type: "blob", sha: null });
         }
       }
 
@@ -553,7 +615,7 @@ Deno.serve(async (req: Request) => {
         treeItems,
       );
 
-      return jsonResponse({
+      return reply({
         ok: true,
         deletedCourseId: id,
         removedSimulators: ucList.length,
@@ -570,19 +632,19 @@ Deno.serve(async (req: Request) => {
       const meta = body?.meta || {};
 
       if (!/^[a-z0-9-]{2,20}$/.test(uc) || !simId) {
-        return jsonResponse({ error: "Parâmetros de edição inválidos." }, 400);
+        return reply({ error: "Parâmetros de edição inválidos." }, 400);
       }
 
       const ucJsonPath = `data/${uc}.json`;
       const existingList = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath)) || [];
       const target = existingList.find((item: any) => item?.id === simId);
       if (!target) {
-        return jsonResponse({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
+        return reply({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
       }
 
       const isOwner = Boolean(target.authorId && target.authorId === userId);
       if (!isAdmin && !isOwner) {
-        return jsonResponse(
+        return reply(
           { error: "Apenas o autor original ou o moderador podem editar este simulador." },
           403,
         );
@@ -599,7 +661,7 @@ Deno.serve(async (req: Request) => {
         : (Number(target.numPerguntas) || 0);
 
       if (nextTitulo.length < 2 || nextTitulo.length > 180) {
-        return jsonResponse({ error: "O título deve ter entre 2 e 180 caracteres." }, 400);
+        return reply({ error: "O título deve ter entre 2 e 180 caracteres." }, 400);
       }
 
       let nextAutor = target.autor || profile.display_name || "Estudante";
@@ -667,7 +729,7 @@ Deno.serve(async (req: Request) => {
         [{ path: ucJsonPath, mode: "100644", type: "blob", sha: jsonBlobSha }],
       );
 
-      return jsonResponse({
+      return reply({
         ok: true,
         simulator: updatedEntry,
         ...commit,
@@ -679,19 +741,19 @@ Deno.serve(async (req: Request) => {
       const uc = String(body?.courseId || "").trim().toLowerCase();
       const simId = String(body?.simulatorId || "").trim();
       if (!/^[a-z0-9-]{2,20}$/.test(uc) || !simId) {
-        return jsonResponse({ error: "Parâmetros de eliminação inválidos." }, 400);
+        return reply({ error: "Parâmetros de eliminação inválidos." }, 400);
       }
 
       const ucJsonPath = `data/${uc}.json`;
       const existingList = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath)) || [];
       const target = existingList.find((item: any) => item?.id === simId);
       if (!target || !target.caminho) {
-        return jsonResponse({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
+        return reply({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
       }
 
       const isOwner = Boolean(target.authorId && target.authorId === userId);
       if (!isAdmin && !isOwner) {
-        return jsonResponse(
+        return reply(
           { error: "Apenas o autor original ou o moderador podem apagar este simulador." },
           403,
         );
@@ -706,7 +768,7 @@ Deno.serve(async (req: Request) => {
 
       const safeSimPath = String(target.caminho || "");
       if (!safeSimPath.startsWith("simuladores/") || safeSimPath.includes("..")) {
-        return jsonResponse({ error: "Caminho do ficheiro fora da pasta simuladores/." }, 400);
+        return reply({ error: "Caminho do ficheiro fora da pasta simuladores/." }, 400);
       }
       if (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, safeSimPath)) {
         treeItems.push({ path: safeSimPath, mode: "100644", type: "blob", sha: null });
@@ -722,7 +784,7 @@ Deno.serve(async (req: Request) => {
         treeItems,
       );
 
-      return jsonResponse({
+      return reply({
         ok: true,
         deletedId: simId,
         deletedPath: target.caminho,
@@ -738,16 +800,22 @@ Deno.serve(async (req: Request) => {
     const overwrite = Boolean(body?.overwrite);
 
     if (!/^[a-z0-9-]{2,20}$/.test(uc)) {
-      return jsonResponse({ error: "Identificador da cadeira inválido (usa 2-20 letras/números sem espaços)." }, 400);
+      return reply({ error: "Identificador da cadeira inválido (usa 2-20 letras/números sem espaços)." }, 400);
     }
     if (!/^[a-z0-9_-]{2,30}$/.test(testeFolder)) {
-      return jsonResponse({ error: "Pasta do teste inválida (ex.: teste1, teste3, exame)." }, 400);
+      return reply({ error: "Pasta do teste inválida (ex.: teste1, teste3, exame)." }, 400);
     }
     if (!/^[a-zA-Z0-9._-]+\.html$/.test(filename) || filename.includes("..")) {
-      return jsonResponse({ error: "Nome do ficheiro inválido. Usa apenas letras, números, hífen, underscore e termina em .html." }, 400);
+      return reply({ error: "Nome do ficheiro inválido. Usa apenas letras, números, hífen, underscore e termina em .html." }, 400);
     }
     if (!htmlContent.trim() || htmlContent.length > 3_000_000) {
-      return jsonResponse({ error: "Conteúdo HTML vazio ou superior a 3 MB." }, 400);
+      return reply({ error: "Conteúdo HTML vazio ou superior a 3 MB." }, 400);
+    }
+    if (!isAdmin) {
+      const forbiddenPortalRe = /(sb-eiglbnlnqchacdmhybwr|auth-token|window\.parent\.PortalDB|top\.localStorage|parent\.localStorage|\/functions\/v1\/publish-simulator)/i;
+      if (forbiddenPortalRe.test(htmlContent)) {
+        return reply({ error: "O ficheiro HTML contém referências internas do portal não permitidas." }, 400);
+      }
     }
 
     const relPath = `simuladores/${uc}/${testeFolder}/${filename}`;
@@ -765,7 +833,7 @@ Deno.serve(async (req: Request) => {
 
     const courseExists = existingCourses.some((c: any) => c?.id === uc);
     if (!courseExists && !isAdmin) {
-      return jsonResponse({ error: "Apenas o moderador pode criar novas disciplinas." }, 403);
+      return reply({ error: "Apenas o moderador pode criar novas disciplinas." }, 403);
     }
 
     const prevSamePath = existingUcList.find((x: any) => x?.caminho === relPath);
@@ -773,13 +841,13 @@ Deno.serve(async (req: Request) => {
     if (alreadyExists || prevSamePath) {
       const isOwner = Boolean(prevSamePath?.authorId && prevSamePath.authorId === userId);
       if (!isAdmin && !isOwner) {
-        return jsonResponse(
+        return reply(
           { error: `Já existe o ficheiro "${relPath}" publicado por outro colega. Altera o nome do ficheiro para não substituir o original.` },
           403,
         );
       }
       if (!overwrite) {
-        return jsonResponse(
+        return reply(
           { error: `Já existe o ficheiro "${relPath}". Ativa "Substituir se já existir" ou muda o nome do ficheiro.` },
           409,
         );
@@ -803,7 +871,7 @@ Deno.serve(async (req: Request) => {
       (x: any) => x?.storageKey === finalStorageKey && x?.caminho !== relPath,
     );
     if (keyCollision) {
-      return jsonResponse(
+      return reply(
         {
           error: `A chave localStorage "${finalStorageKey}" já está em uso em "${keyCollision.titulo}". Altera a STORAGE_KEY no HTML antes de publicar para evitar misturar notas.`,
         },
@@ -843,7 +911,7 @@ Deno.serve(async (req: Request) => {
     const rawPubTipo = String(meta.tipo || "Treino").trim();
     const pubTipo = allowedPubTipos.has(rawPubTipo) ? rawPubTipo : "Treino";
     if (pubTitulo.length < 2) {
-      return jsonResponse({ error: "O título do simulador deve ter pelo menos 2 caracteres." }, 400);
+      return reply({ error: "O título do simulador deve ter pelo menos 2 caracteres." }, 400);
     }
 
     const newEntry = {
@@ -899,7 +967,7 @@ Deno.serve(async (req: Request) => {
     const commitMsg = `${alreadyExists ? "chore" : "feat"}(${scope}): ${verb} ${newEntry.titulo} (${uc.toUpperCase()} · ${newEntry.teste}) por ${newEntry.autor}`;
     const commit = await commitTreeChanges(ghOwner, ghRepo, ghBranch, ghPat, commitMsg, treeItems);
 
-    return jsonResponse({
+    return reply({
       ok: true,
       path: relPath,
       simulator: newEntry,
@@ -908,6 +976,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (err: any) {
     const errStatus = typeof err?.httpStatus === "number" ? err.httpStatus : 500;
-    return jsonResponse({ error: err?.message || "Erro interno na Edge Function." }, errStatus);
+    return reply({ error: err?.message || "Erro interno na Edge Function." }, errStatus);
   }
 });

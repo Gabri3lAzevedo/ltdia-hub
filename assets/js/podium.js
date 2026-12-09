@@ -133,7 +133,7 @@
       return entries.get(canonicalKey);
     }
 
-    // 1. Materiais (PowerPoints e Resumos = 1 pt cada)
+    // 1. Materiais (PowerPoints, Resumos e Fichas/Exames PDF/Word = 1 pt cada — alinhado com PortalUtils.countContributions)
     const matList = Array.isArray(materials) ? materials : [];
     for (let i = 0; i < matList.length; i++) {
       const m = matList[i];
@@ -141,6 +141,7 @@
       if (!person) continue;
       if (m.section === 'powerpoint') person.powerpoints += 1;
       else if (m.section === 'resumos') person.resumos += 1;
+      else if (m.section === 'testes' || m.section === 'exame') person.simulators += 1;
     }
 
     // 2. Simuladores (Testes de Treino + Exames = 1 pt cada)
