@@ -258,8 +258,16 @@
     .hidden { display: none !important; }
 
     @media (max-width: 640px) {
+      .top-bar { padding: 0 0.55rem; gap: 0.4rem; }
+      .top-left, .top-right { gap: 0.38rem; }
+      .back-link { padding: 0 0.55rem; font-size: 0.76rem; }
+      .sync-pill { padding: 0.16rem 0.48rem; font-size: 0.7rem; }
       .sim-name { display: none; }
       .user-chip span { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .top-bar .version-chip { display: none !important; }
     }
   </style>
 </head>

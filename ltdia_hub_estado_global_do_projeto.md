@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.1`  
+> **Versão Atual:** `v4.2`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,9 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.2` (09-Dez-2026) — Marcas de Água no 2.º Semestre & Auditoria Mobile:**
+  - **Marcas de água do 2.º Semestre (`index.html`, `app.js`, `style.css`, `publish-simulator/index.ts`):** adicionados 5 novos símbolos SVG (`#i-wm-tree` para AED, `#i-wm-integral` para CMA, `#i-wm-bellcurve` para EA, `#i-wm-neural` para IA, `#i-wm-gantt` para PGP), renderizados nos cartões do 2.º Semestre e já disponíveis no formulário de Moderação → Cadeiras e na Edge Function.
+  - **Polimento Mobile (`style.css`, `material.html`, `simulador.html`):** contagem `.hub-sec-count` restaurada no Seletor de 4 Secções em telemóvel (`<= 559.98px`); `.sim-row-actions` com `flex-wrap: wrap` (elimina overflow para MOD/autores); `.course-tile-box` com raio proporcional (`--radius-lg`) e `.hub-heading-wrap` mais compacto; `.hub-topbar` limpa em `<= 420px`; barras superiores de `material.html` e `simulador.html` sem overflow em ecrãs de `360px`.
 - **`v4.1` (09-Dez-2026) — Auditoria Completa: Segurança, Bugs, Performance & QoL:**
   - **Segurança & SQL (`fase12_seguranca_triggers_v41.sql`, `.gitignore`, `publish-simulator/index.ts`):** trigger `trg_profiles_before_update` protegendo `username`/`role` via API; correção do conflito de triggers de propagação de `author_name` (`pg_trigger_depth() > 1`) em `materials` e `chat_messages`; CORS restrito a `gabri3lazevedo.github.io` + `localhost`; `GH_PAT` adiado para ações GitHub; nova ação `reset_password` (MOD); validação de caminho `simuladores/` em `delete`; colisão global de `storageKey` entre todas as cadeiras; limpeza de `course_notices`/`activity_feed` em `delete_course`; suporte a `corClaro`/`icone` e conflito HTTP `409` em commits concorrentes.
   - **Diálogos Unificados & Moderação (`index.html`, `utils.js`, `app.js`, `materials.js`, `community.js`, `prefs.js`):** substituição dos `window.confirm`/`window.prompt` nativos pelo modal unificado `window.PortalUI` (`#ui-dialog-modal`); opção de mover materiais entre secções (`#edit-mat-section`), botão `Reset Pass` na aba Alunos e detalhe, campos `corClaro`/`icone` no formulário de cadeiras e suporte completo ao gesto Voltar (`popstate`) no Seletor de 4 Secções e `Ctrl+K`.
@@ -201,5 +204,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.1): mensagem do commit"
+pub-sim "chore(v4.2): mensagem do commit"
 ```

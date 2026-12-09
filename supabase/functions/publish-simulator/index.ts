@@ -180,7 +180,7 @@ async function commitTreeChanges(
   };
 }
 
-const ALLOWED_COURSE_ICONS = new Set(["code", "chart", "sigma", "org", "stage"]);
+const ALLOWED_COURSE_ICONS = new Set(["code", "chart", "sigma", "org", "stage", "tree", "integral", "bellcurve", "neural", "gantt"]);
 
 function validateCourseFields(body: any, requireId = true) {
   const id = String(body?.id || "").trim().toLowerCase();

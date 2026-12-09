@@ -258,6 +258,23 @@
         text-overflow: ellipsis;
         min-width: 0;
       }
+      .top-right {
+        overflow-x: auto;
+        scrollbar-width: none;
+        max-width: 100%;
+      }
+      .top-right::-webkit-scrollbar { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .top-bar .version-chip,
+      #open-raw-btn { display: none !important; }
+      .btn { padding: 0 0.44rem; }
+    }
+
+    @media (max-width: 400px) {
+      #back-btn span { display: none; }
+      #back-btn { padding: 0 0.48rem; }
     }
   </style>
 </head>

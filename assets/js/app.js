@@ -15,11 +15,11 @@
   const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'publish']);
 
   const SEM2_PREVIEW_COURSES = [
-    { id: 'aed', sigla: 'AED', nome: 'Algoritmia e Estrutura de Dados' },
-    { id: 'cma', sigla: 'CMA', nome: 'Complementos de Matemática Aplicada' },
-    { id: 'ea', sigla: 'EA', nome: 'Estatística Aplicada' },
-    { id: 'ia', sigla: 'IA', nome: 'Inteligência Artificial' },
-    { id: 'pgp', sigla: 'PGP', nome: 'Planeamento e Gestão de Projetos' },
+    { id: 'aed', sigla: 'AED', nome: 'Algoritmia e Estrutura de Dados', icone: 'tree' },
+    { id: 'cma', sigla: 'CMA', nome: 'Complementos de Matemática Aplicada', icone: 'integral' },
+    { id: 'ea', sigla: 'EA', nome: 'Estatística Aplicada', icone: 'bellcurve' },
+    { id: 'ia', sigla: 'IA', nome: 'Inteligência Artificial', icone: 'neural' },
+    { id: 'pgp', sigla: 'PGP', nome: 'Planeamento e Gestão de Projetos', icone: 'gantt' },
   ];
 
   const AVATAR_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#16a34a', '#0891b2', '#475569'];
@@ -1692,10 +1692,19 @@
     if (els.hubSemNext) els.hubSemNext.classList.toggle('hidden', isSem2);
 
     if (isSem2) {
+      const allowedSem2Wm = {
+        code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage',
+        tree: 'wm-tree', integral: 'wm-integral', bellcurve: 'wm-bellcurve', neural: 'wm-neural', gantt: 'wm-gantt',
+      };
       els.coursesGrid.innerHTML = SEM2_PREVIEW_COURSES.map(function (c) {
+        const wmSym = c.icone && allowedSem2Wm[c.icone] ? allowedSem2Wm[c.icone] : null;
+        const wmHtml = wmSym
+          ? `<span class="course-tile-wm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${wmSym}"></use></svg></span>`
+          : '';
         return `
           <div class="course-tile is-empty is-sem2-locked" role="group" aria-disabled="true" title="${escapeHtml(c.nome)} · 2.º Semestre (em breve)">
             <span class="course-tile-box">
+              ${wmHtml}
               <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
               <span class="course-tile-tag">2.º Sem.</span>
             </span>
@@ -1722,7 +1731,7 @@
       const total = sims.length;
       const matTotal = mats.length;
       const courseStyle = buildCourseColorStyle(c, 'course');
-      const allowedWm = { code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage' };
+      const allowedWm = { code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage', tree: 'wm-tree', integral: 'wm-integral', bellcurve: 'wm-bellcurve', neural: 'wm-neural', gantt: 'wm-gantt' };
       const wmSym = c.icone && allowedWm[c.icone] ? allowedWm[c.icone] : null;
       const wmHtml = wmSym
         ? `<span class="course-tile-wm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${wmSym}"></use></svg></span>`
@@ -3292,6 +3301,11 @@
                 <option value="sigma" ${formIconeVal === 'sigma' ? 'selected' : ''}>Sigma (∑ Matemática)</option>
                 <option value="org" ${formIconeVal === 'org' ? 'selected' : ''}>Organograma / Redes</option>
                 <option value="stage" ${formIconeVal === 'stage' ? 'selected' : ''}>Palco / Apresentações</option>
+                <option value="tree" ${formIconeVal === 'tree' ? 'selected' : ''}>Árvore / Estruturas de Dados (AED)</option>
+                <option value="integral" ${formIconeVal === 'integral' ? 'selected' : ''}>Integral / Cálculo (CMA)</option>
+                <option value="bellcurve" ${formIconeVal === 'bellcurve' ? 'selected' : ''}>Curva Normal / Estatística (EA)</option>
+                <option value="neural" ${formIconeVal === 'neural' ? 'selected' : ''}>Rede Neuronal / IA</option>
+                <option value="gantt" ${formIconeVal === 'gantt' ? 'selected' : ''}>Gantt / Gestão de Projetos (PGP)</option>
               </select>
             </div>
 

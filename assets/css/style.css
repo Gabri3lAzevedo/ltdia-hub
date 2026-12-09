@@ -7196,3 +7196,90 @@ html[data-theme="mint"] .control-select.is-filtered {
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+/* ==========================================================================
+   V4.2 · MARCAS DE ÁGUA NO 2.º SEMESTRE & AUDITORIA COMPLETA MOBILE
+   ========================================================================== */
+
+/* 1. Marcas de água mais equilibradas em cadeiras vazias e no 2.º Semestre */
+.course-tile.is-empty .course-tile-wm {
+  color: var(--text-muted);
+  opacity: 0.085;
+}
+
+.course-tile.is-sem2-locked:hover .course-tile-wm,
+.course-tile.is-sem2-locked:focus-visible .course-tile-wm {
+  opacity: 0.14;
+  transform: rotate(-3deg) scale(1.04);
+}
+
+html:not(.dark-mode) .course-tile.is-empty .course-tile-wm {
+  opacity: 0.11;
+}
+
+/* 2. Mobile: Seletor de 4 secções volta a mostrar a contagem de ficheiros sem sobrepor o título */
+@media (max-width: 559.98px) {
+  .hub-sec-card {
+    padding-top: 0.82rem;
+    padding-bottom: 0.82rem;
+  }
+
+  .hub-sec-card-top .hub-sec-count {
+    display: inline-flex;
+    position: absolute;
+    top: 0.72rem;
+    right: 0.82rem;
+    padding: 0.12rem 0.48rem;
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+
+  .hub-sec-title {
+    padding-right: 4.9rem;
+  }
+}
+
+/* 3. Mobile (<= 600px): corrigir ações de simulador sem overflow, raio proporcional e ritmo vertical */
+@media (max-width: 600px) {
+  .sim-row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .course-tile-box {
+    border-radius: var(--radius-lg);
+  }
+
+  .hub-heading-wrap {
+    min-height: 3.4rem;
+  }
+
+  .ui-dialog-card .modal-actions .btn,
+  .modal-actions .btn {
+    min-height: 36px;
+  }
+}
+
+/* 4. Mobile estreito (<= 420px): impedir quebra de ícones na hub-topbar (incl. MOD + Instalar App) */
+@media (max-width: 420px) {
+  .hub-topbar {
+    gap: 0.45rem 0.24rem;
+    padding-inline: 0.65rem;
+  }
+
+  .hub-topbar .brand {
+    gap: 0.35rem;
+  }
+
+  .hub-topbar .brand .version-chip {
+    display: none;
+  }
+
+  .hub-topbar .icon-btn,
+  .hub-topbar .btn-podium,
+  .hub-topbar .btn-mod,
+  .hub-topbar .btn-install {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+}
