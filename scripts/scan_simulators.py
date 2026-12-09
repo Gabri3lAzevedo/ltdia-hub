@@ -20,30 +20,40 @@ KNOWN_COURSES = {
         "nome": "Fundamentos de Programação",
         "semestre": "1.º Semestre",
         "cor": "#2563eb",
+        "corClaro": "#1d4ed8",
+        "icone": "code",
     },
     "fad": {
         "sigla": "F.A.D",
         "nome": "Fundamentos de Análise de Dados",
         "semestre": "1.º Semestre",
-        "cor": "#16a34a",
+        "cor": "#ca92ff",
+        "corClaro": "#7c3aed",
+        "icone": "chart",
     },
     "mat": {
         "sigla": "MAT",
         "nome": "Matemática Aplicada",
         "semestre": "1.º Semestre",
-        "cor": "#7c3aed",
+        "cor": "#dc2626",
+        "corClaro": "#b91c1c",
+        "icone": "sigma",
     },
     "tot": {
         "sigla": "TOT",
         "nome": "Trabalho, Organizações e Tecnologia",
         "semestre": "1.º Semestre",
-        "cor": "#d97706",
+        "cor": "#ffffff",
+        "corClaro": "#334155",
+        "icone": "org",
     },
     "aptt": {
         "sigla": "APTT",
         "nome": "Apresentações em Público com Técnicas Teatrais",
         "semestre": "1.º Semestre",
-        "cor": "#db2777",
+        "cor": "#87e2ea",
+        "corClaro": "#0e7490",
+        "icone": "stage",
     },
 }
 
@@ -283,6 +293,8 @@ def sync_courses_json(active_ucs: list[str]) -> None:
                 "nome": preset["nome"],
                 "semestre": preset["semestre"],
                 "cor": preset["cor"],
+                "corClaro": preset["corClaro"],
+                "icone": preset["icone"],
                 "ficheiro": f"data/{uc}.json",
             }
         else:

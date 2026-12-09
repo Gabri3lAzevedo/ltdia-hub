@@ -418,7 +418,7 @@
       <div class="prefs-panel-body">${bodyHtml}</div>
     `;
 
-    container.onclick = function (e) {
+    container.onclick = async function (e) {
       const tabBtn = e.target.closest('[data-pref-tab]');
       if (tabBtn) {
         activeTab = tabBtn.getAttribute('data-pref-tab');
@@ -448,7 +448,7 @@
       }
 
       if (e.target.closest('#pref-reset-btn')) {
-        if (!window.confirm('Repor todas as preferências visuais e de listas para os valores originais?')) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm('Repor todas as preferências visuais e de listas para os valores originais?', { title: 'Repor preferências', danger: true, confirmLabel: 'Repor' }) : window.confirm('Repor todas as preferências visuais e de listas para os valores originais?')))) return;
         resetPrefs(onChange);
         renderPrefsModal(container, onChange, actions);
         return;

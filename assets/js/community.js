@@ -849,6 +849,7 @@
             state.pinnedExpanded = false;
             pinCleared = true;
           }
+          recomputeUnread();
           if (state.chatMode === 'open' || state.chatMode === 'expanded') {
             if (pinCleared) renderChatDock(false);
             else renderChatMessagesOnly(false);
@@ -1062,10 +1063,14 @@
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden || !state.ctx || !state.ctx.userId) return;
+      if (state.realtimeSubscribed) {
+        if (state.chatMode === 'open' || state.chatMode === 'expanded') markChatRead();
+        return;
+      }
       fetchAll().then(function () {
         if (state.chatMode === 'open' || state.chatMode === 'expanded') {
           markChatRead();
-          renderChatMessagesOnly(true);
+          renderChatMessagesOnly(false);
         }
         if (state.notifOpen) renderNotifPopover();
       }).catch(function () {});
@@ -1341,7 +1346,7 @@
       if (delBtn) {
         e.stopPropagation();
         const id = delBtn.getAttribute('data-feed-del');
-        if (!window.confirm('Remover esta entrada das novidades?')) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm('Remover esta entrada das novidades?', { title: 'Remover novidade', danger: true, confirmLabel: 'Remover' }) : window.confirm('Remover esta entrada das novidades?')))) return;
         try {
           await deleteFeedItem(id);
           recomputeUnread();
@@ -1660,7 +1665,7 @@
 
         <div id="dock-chat-form" class="chat-win-composer" role="group" aria-label="Enviar mensagem">
           <button type="button" id="chat-attach-btn" class="chat-attach-btn ${state.pickerOpen ? 'active' : ''}" title="Anexar PowerPoint, Resumo, Teste ou Exame (também podes arrastar)" aria-label="Anexar recurso"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"></use></svg></button>
-          <textarea id="dock-chat-input" rows="1" class="control-input chat-win-input" maxlength="1000" placeholder="${state.pendingAttachment ? 'Adiciona uma mensagem (opcional)...' : 'Escreve uma mensagem...'}" autocomplete="off" autocorrect="on" autocapitalize="sentences" enterkeyhint="send" inputmode="text" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></textarea>
+          <textarea id="dock-chat-input" rows="1" class="control-input chat-win-input" maxlength="${state.pendingAttachment ? 760 : 1000}" placeholder="${state.pendingAttachment ? 'Adiciona uma mensagem (opcional)...' : 'Escreve uma mensagem...'}" autocomplete="off" autocorrect="on" autocapitalize="sentences" enterkeyhint="send" inputmode="text" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></textarea>
           <button id="dock-chat-send" type="button" class="btn btn-primary btn-sm chat-send-btn" title="Enviar" aria-label="Enviar" ${state.sending ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg></button>
         </div>
       </div>
@@ -1922,7 +1927,7 @@
       const delBtn = e.target.closest('[data-chat-del]');
       if (!delBtn) return;
       const id = delBtn.getAttribute('data-chat-del');
-      if (!window.confirm('Apagar esta mensagem?')) return;
+      if (!(await (window.PortalUI ? window.PortalUI.confirm('Apagar permanentemente esta mensagem do Chat?', { title: 'Apagar mensagem', danger: true, confirmLabel: 'Apagar' }) : window.confirm('Apagar esta mensagem?')))) return;
       try {
         await deleteChatMessage(id);
         renderChatMessagesOnly(false);

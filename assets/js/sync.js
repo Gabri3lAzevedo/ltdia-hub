@@ -316,12 +316,28 @@
       return r1;
     })();
 
+    const fetchUserAttemptsPaged = async function () {
+      const pageSize = 1000;
+      const all = [];
+      for (let page = 0; page < 20; page++) {
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        const { data, error } = await client
+          .from('attempts')
+          .select('storage_key, raw_attempt, completed_at')
+          .eq('user_id', userId)
+          .order('completed_at', { ascending: true })
+          .range(from, to);
+        if (error) return { data: null, error };
+        if (!Array.isArray(data) || data.length === 0) break;
+        all.push.apply(all, data);
+        if (data.length < pageSize) break;
+      }
+      return { data: all, error: null };
+    };
+
     const [attemptsRes, stateRes] = await Promise.all([
-      client
-        .from('attempts')
-        .select('storage_key, raw_attempt, completed_at')
-        .eq('user_id', userId)
-        .order('completed_at', { ascending: true }),
+      fetchUserAttemptsPaged(),
       fetchStatePromise,
     ]);
 
@@ -358,11 +374,13 @@
       return merged;
     }
 
-    // Atualizar chaves de tentativas preservando eventuais tentativas offline ainda não enviadas
+    // Atualizar chaves de tentativas preservando eventuais tentativas offline ainda não enviadas (sem escrita duplicada)
+    const writtenKeys = new Set();
     if (Array.isArray(simulators)) {
       for (let i = 0; i < simulators.length; i++) {
         const sk = simulators[i] && simulators[i].storageKey;
-        if (!sk) continue;
+        if (!sk || writtenKeys.has(sk)) continue;
+        writtenKeys.add(sk);
         if (byKey.has(sk)) {
           const cloudList = byKey.get(sk);
           const finalList = sameOwner ? mergeAttemptsByFingerprint(cloudList, readLocalAttempts(sk)) : cloudList;
@@ -373,6 +391,8 @@
       }
     }
     byKey.forEach(function (cloudList, key) {
+      if (writtenKeys.has(key)) return;
+      writtenKeys.add(key);
       const finalList = sameOwner ? mergeAttemptsByFingerprint(cloudList, readLocalAttempts(key)) : cloudList;
       safeSet(key, JSON.stringify(finalList));
     });

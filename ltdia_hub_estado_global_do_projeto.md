@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.0.1`  
+> **Versão Atual:** `v4.1`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.1` (09-Dez-2026) — Auditoria Completa: Segurança, Bugs, Performance & QoL:**
+  - **Segurança & SQL (`fase12_seguranca_triggers_v41.sql`, `.gitignore`, `publish-simulator/index.ts`):** trigger `trg_profiles_before_update` protegendo `username`/`role` via API; correção do conflito de triggers de propagação de `author_name` (`pg_trigger_depth() > 1`) em `materials` e `chat_messages`; CORS restrito a `gabri3lazevedo.github.io` + `localhost`; `GH_PAT` adiado para ações GitHub; nova ação `reset_password` (MOD); validação de caminho `simuladores/` em `delete`; colisão global de `storageKey` entre todas as cadeiras; limpeza de `course_notices`/`activity_feed` em `delete_course`; suporte a `corClaro`/`icone` e conflito HTTP `409` em commits concorrentes.
+  - **Diálogos Unificados & Moderação (`index.html`, `utils.js`, `app.js`, `materials.js`, `community.js`, `prefs.js`):** substituição dos `window.confirm`/`window.prompt` nativos pelo modal unificado `window.PortalUI` (`#ui-dialog-modal`); opção de mover materiais entre secções (`#edit-mat-section`), botão `Reset Pass` na aba Alunos e detalhe, campos `corClaro`/`icone` no formulário de cadeiras e suporte completo ao gesto Voltar (`popstate`) no Seletor de 4 Secções e `Ctrl+K`.
+  - **Performance & Visualizadores (`sync.js`, `materials.js`, `community.js`, `simulador.html`, `material.html`, `sw.js`, `scan_simulators.py`):** paginação (>1000 linhas) em `hydrateSessionData` e `fetchAllMaterials`, remoção de escrita duplicada no `localStorage`, `recomputeUnread()` em `DELETE` Realtime, `maxlength` dinâmico no composer com anexo e `visibilitychange` sem roubar scroll; `simulador.html` com `loadCatalog` resiliente, lock `syncInFlight`, sync de `prefs` e botão Voltar contextual; `material.html` com `allow-popups` em resumos HTML, ponte `postMessage` de atalhos e toast discreto em vez de `alert()`.
 - **`v4.0.1` (08-Dez-2026) — Ajuste nos Atalhos `1–4` do Seletor de Secções:**
   - Movidos os chips `<kbd>` (`1`–`4`) do topo (ao lado da contagem de ficheiros) para o canto inferior direito dos cartões `.hub-sec-card` (`.hub-sec-foot`), alinhados com os formatos aceites e com opacidade mais discreta em repouso (`0.46` → `0.95` no `:hover`).
 - **`v4.0` (08-Dez-2026) — Update Estético, Escaneabilidade & QoL:**
@@ -197,5 +201,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.0.1): mensagem do commit"
+pub-sim "chore(v4.1): mensagem do commit"
 ```

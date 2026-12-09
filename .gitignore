@@ -5,3 +5,7 @@ Thumbs.db
 .directory
 supabase/.temp/
 instalar_*.py
+supabase/passwordSupabase.txt
+*.secret
+.env
+.env.*

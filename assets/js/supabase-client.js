@@ -242,6 +242,10 @@
     return invokePublisher({ action: 'delete_profile', targetUserId: targetUserId || null });
   }
 
+  async function resetProfilePassword(targetUserId, newPassword) {
+    return invokePublisher({ action: 'reset_password', targetUserId, newPassword });
+  }
+
   window.PortalDB = {
     client,
     normalizeUsername,
@@ -262,5 +266,6 @@
     updateCourse,
     deleteCourse,
     deleteProfile,
+    resetProfilePassword,
   };
 })();

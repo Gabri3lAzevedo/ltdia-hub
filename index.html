@@ -49,7 +49,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=3">
-  <link rel="stylesheet" href="assets/css/style.css?v=42">
+  <link rel="stylesheet" href="assets/css/style.css?v=43">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -737,7 +737,16 @@
           <label for="edit-mat-course">Cadeira</label>
           <select id="edit-mat-course" class="control-select"></select>
         </div>
-        <div class="form-field publish-span-2">
+        <div class="form-field">
+          <label for="edit-mat-section">Secção</label>
+          <select id="edit-mat-section" class="control-select">
+            <option value="powerpoint">PowerPoint</option>
+            <option value="resumos">Resumos</option>
+            <option value="testes">Testes de Treino</option>
+            <option value="exame">Exame Final de Treino</option>
+          </select>
+        </div>
+        <div class="form-field">
           <label for="edit-mat-autor">Perfil do Autor</label>
           <select id="edit-mat-autor" class="control-select"></select>
           <small id="edit-mat-autor-hint" class="field-hint">Apenas o moderador pode alterar a cadeira ou o perfil do autor.</small>
@@ -767,6 +776,26 @@
         <span class="cmdk-foot-group"><kbd class="cmdk-kbd">↑↓</kbd><span>navegar</span><span class="cmdk-foot-sep">·</span><kbd class="cmdk-kbd">Enter</kbd><span>abrir</span></span>
         <span class="cmdk-foot-group"><span>Atalho:</span><kbd class="cmdk-kbd">Ctrl + K</kbd></span>
       </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL · DIÁLOGO UNIFICADO (CONFIRMAR / INPUT) ============ -->
+  <div id="ui-dialog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ui-dialog-title">
+    <div class="modal-card ui-dialog-card">
+      <div class="modal-header">
+        <h3 id="ui-dialog-title" class="modal-title">Confirmar</h3>
+        <button id="ui-dialog-close" type="button" class="icon-btn icon-btn-subtle" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <form id="ui-dialog-form" class="ui-dialog-form">
+        <p id="ui-dialog-msg" class="ui-dialog-msg"></p>
+        <div id="ui-dialog-input-wrap" class="form-field hidden">
+          <input id="ui-dialog-input" type="text" class="control-input" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button id="ui-dialog-cancel" type="button" class="btn btn-outline btn-sm">Cancelar</button>
+          <button id="ui-dialog-ok" type="submit" class="btn btn-primary btn-sm">Confirmar</button>
+        </div>
+      </form>
     </div>
   </div>
 

@@ -1,7 +1,7 @@
 /* LTDIA Hub Service Worker (v2.5 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v4.0.1';
+const CACHE_NAME = 'ltdia-hub-v4.1';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -9,8 +9,8 @@ const CORE_SHELL = [
   './material.html',
   './manifest.webmanifest',
   './assets/fonts/inter-var.woff2',
-  './assets/css/tokens.css',
-  './assets/css/style.css',
+  './assets/css/tokens.css?v=3',
+  './assets/css/style.css?v=43',
   './assets/js/pwa.js',
   './assets/js/utils.js',
   './assets/js/prefs.js',
@@ -22,7 +22,7 @@ const CORE_SHELL = [
   './assets/js/community.js',
   './assets/js/app.js',
   './assets/js/version.js',
-  './assets/img/favicon.svg',
+  './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
   './assets/img/apple-touch-icon.png',

@@ -172,6 +172,132 @@
     }
   }
 
+  /* ==================== DIÁLOGOS UNIFICADOS (SEM alert/confirm/prompt NATIVOS) ==================== */
+  let activeDialogResolve = null;
+
+  function openUiDialog(opts) {
+    const modal = document.getElementById('ui-dialog-modal');
+    if (!modal) {
+      if (opts.mode === 'prompt') {
+        return Promise.resolve(window.prompt(opts.message || '', opts.defaultValue || ''));
+      }
+      return Promise.resolve(window.confirm(opts.message || ''));
+    }
+
+    if (activeDialogResolve) {
+      const prev = activeDialogResolve;
+      activeDialogResolve = null;
+      prev(opts.mode === 'prompt' ? null : false);
+    }
+
+    const titleEl = document.getElementById('ui-dialog-title');
+    const msgEl = document.getElementById('ui-dialog-msg');
+    const formEl = document.getElementById('ui-dialog-form');
+    const inputWrap = document.getElementById('ui-dialog-input-wrap');
+    const inputEl = document.getElementById('ui-dialog-input');
+    const okBtn = document.getElementById('ui-dialog-ok');
+    const cancelBtn = document.getElementById('ui-dialog-cancel');
+    const closeBtn = document.getElementById('ui-dialog-close');
+
+    titleEl.textContent = opts.title || (opts.mode === 'prompt' ? 'Introduzir valor' : 'Confirmar ação');
+    msgEl.textContent = opts.message || '';
+
+    const isPrompt = opts.mode === 'prompt';
+    inputWrap.classList.toggle('hidden', !isPrompt);
+    if (isPrompt) {
+      inputEl.type = opts.inputType || 'text';
+      inputEl.value = opts.defaultValue != null ? String(opts.defaultValue) : '';
+      inputEl.placeholder = opts.placeholder || '';
+      if (opts.maxLength) inputEl.maxLength = opts.maxLength;
+      else inputEl.removeAttribute('maxlength');
+    }
+
+    okBtn.textContent = opts.confirmLabel || (opts.danger ? 'Apagar' : 'Confirmar');
+    cancelBtn.textContent = opts.cancelLabel || 'Cancelar';
+    okBtn.className = opts.danger ? 'btn btn-danger btn-sm' : 'btn btn-primary btn-sm';
+
+    modal.classList.remove('hidden');
+
+    return new Promise(function (resolve) {
+      activeDialogResolve = resolve;
+
+      function cleanup(val) {
+        modal.classList.add('hidden');
+        formEl.removeEventListener('submit', onSubmit);
+        cancelBtn.removeEventListener('click', onCancel);
+        closeBtn.removeEventListener('click', onCancel);
+        modal.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKeydown, true);
+        if (activeDialogResolve === resolve) activeDialogResolve = null;
+        resolve(val);
+      }
+
+      function onSubmit(e) {
+        e.preventDefault();
+        cleanup(isPrompt ? inputEl.value : true);
+      }
+      function onCancel() {
+        cleanup(isPrompt ? null : false);
+      }
+      function onBackdrop(e) {
+        if (e.target === modal) onCancel();
+      }
+      function onKeydown(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          onCancel();
+        }
+      }
+
+      formEl.addEventListener('submit', onSubmit);
+      cancelBtn.addEventListener('click', onCancel);
+      closeBtn.addEventListener('click', onCancel);
+      modal.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKeydown, true);
+
+      modal._cancelUiDialog = onCancel;
+
+      setTimeout(function () {
+        if (isPrompt) {
+          inputEl.focus();
+          if (inputEl.value && inputEl.type === 'text') inputEl.select();
+        } else {
+          okBtn.focus();
+        }
+      }, 20);
+    });
+  }
+
+  function uiConfirm(message, opts) {
+    const o = Object.assign({ mode: 'confirm', message: String(message || '') }, opts || {});
+    return openUiDialog(o);
+  }
+
+  function uiPrompt(message, defaultValue, opts) {
+    const o = Object.assign({
+      mode: 'prompt',
+      message: String(message || ''),
+      defaultValue: defaultValue != null ? String(defaultValue) : '',
+    }, opts || {});
+    return openUiDialog(o);
+  }
+
+  function closeUiDialogIfOpen() {
+    const modal = document.getElementById('ui-dialog-modal');
+    if (modal && !modal.classList.contains('hidden') && typeof modal._cancelUiDialog === 'function') {
+      modal._cancelUiDialog();
+      return true;
+    }
+    return false;
+  }
+
+  window.PortalUI = {
+    confirm: uiConfirm,
+    prompt: uiPrompt,
+    closeIfOpen: closeUiDialogIfOpen,
+  };
+
   window.PortalUtils = {
     escapeHtml,
     safeGet,

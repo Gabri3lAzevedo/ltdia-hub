@@ -305,6 +305,7 @@
     editMatGrupo: document.getElementById('edit-mat-grupo'),
     editMatGroupList: document.getElementById('edit-mat-group-list'),
     editMatCourse: document.getElementById('edit-mat-course'),
+    editMatSection: document.getElementById('edit-mat-section'),
     editMatAutor: document.getElementById('edit-mat-autor'),
     editMatAutorHint: document.getElementById('edit-mat-autor-hint'),
     editMatError: document.getElementById('edit-mat-error'),
@@ -1229,10 +1230,13 @@
   async function handleDeleteMyProfile() {
     if (!state.user || !state.profile) return;
     const uname = state.profile.username;
-    const typed = window.prompt(
-      `ATENÇÃO: Esta ação elimina permanentemente o teu perfil "@${uname}" e o teu histórico pessoal de tentativas.\n\n` +
-      `Escreve "${uname}" para confirmar:`
-    );
+    const typed = await (window.PortalUI
+      ? window.PortalUI.prompt(
+          `ATENÇÃO: Esta ação elimina permanentemente o teu perfil "@${uname}" e o teu histórico pessoal de tentativas.\n\nEscreve "${uname}" para confirmar:`,
+          '',
+          { title: 'Eliminar o meu perfil', danger: true, confirmLabel: 'Eliminar perfil', placeholder: uname }
+        )
+      : window.prompt(`Escreve "${uname}" para confirmar:`));
     if (typed === null) return;
     if (typed.trim().toLowerCase() !== uname.toLowerCase()) {
       showToast('Eliminação cancelada (identificador não corresponde).');
@@ -1629,7 +1633,14 @@
   function openHubCoursePicker(courseId) {
     const course = state.courses.find(function (c) { return c.id === courseId; });
     if (!course) return;
+    const wasPicked = Boolean(state.hubSelectedCourseId);
     state.hubSelectedCourseId = course.id;
+    if (!state._fromPopstate) {
+      try {
+        const method = wasPicked ? 'replaceState' : 'pushState';
+        window.history[method]({ ltdiaScreen: 'hub-picker', courseId: course.id }, '', window.location.pathname);
+      } catch (e) {}
+    }
     renderHub();
     if (els.hubSectionPicker) {
       triggerOnceAnim(els.hubSectionPicker, 'is-view-enter', 340);
@@ -2955,6 +2966,7 @@
                     <td>
                       <div class="admin-course-actions">
                         <button type="button" class="btn btn-outline btn-xs">Ver detalhe</button>
+                        ${r.p.role !== 'admin' ? `<button type="button" class="btn btn-outline btn-xs" data-reset-pass-id="${escapeHtml(r.p.id)}" title="Redefinir palavra-passe de ${escapeHtml(r.p.display_name)}">Reset Pass</button>` : ''}
                         ${r.p.role !== 'admin' ? `<button type="button" class="btn btn-danger-outline btn-xs" data-delete-profile-id="${escapeHtml(r.p.id)}" title="Eliminar perfil de ${escapeHtml(r.p.display_name)}">Apagar</button>` : ''}
                       </div>
                     </td>
@@ -3204,6 +3216,9 @@
     const formNomeVal = editing ? editing.nome : '';
     const formSemVal = editing ? (editing.semestre || '1.º Semestre') : '1.º Semestre';
     const formCorVal = editing ? (editing.cor || '#2563eb') : '#2563eb';
+    const formHasCorClaro = Boolean(editing && editing.corClaro);
+    const formCorClaroVal = (editing && editing.corClaro) || '#334155';
+    const formIconeVal = (editing && editing.icone) || '';
 
     els.adminContent.innerHTML = `
       <div class="admin-courses-stack">
@@ -3255,6 +3270,29 @@
                   }).join('')}
                 </div>
               </div>
+            </div>
+
+            <div class="form-field">
+              <label for="course-cor-claro">Cor no Modo Claro (opcional)</label>
+              <div class="course-light-color-row">
+                <input id="course-cor-claro" type="color" value="${escapeHtml(formCorClaroVal)}" ${!formHasCorClaro || state.admin.courseSaving ? 'disabled' : ''}>
+                <label class="course-auto-check">
+                  <input id="course-cor-claro-auto" type="checkbox" ${!formHasCorClaro ? 'checked' : ''} ${state.admin.courseSaving ? 'disabled' : ''}>
+                  <span>Automático (escurecer cor principal)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="course-icone">Ícone (marca de água no Hub)</label>
+              <select id="course-icone" class="control-select" ${state.admin.courseSaving ? 'disabled' : ''}>
+                <option value="" ${formIconeVal === '' ? 'selected' : ''}>Sem marca de água</option>
+                <option value="code" ${formIconeVal === 'code' ? 'selected' : ''}>Código { }</option>
+                <option value="chart" ${formIconeVal === 'chart' ? 'selected' : ''}>Gráfico / Dados</option>
+                <option value="sigma" ${formIconeVal === 'sigma' ? 'selected' : ''}>Sigma (∑ Matemática)</option>
+                <option value="org" ${formIconeVal === 'org' ? 'selected' : ''}>Organograma / Redes</option>
+                <option value="stage" ${formIconeVal === 'stage' ? 'selected' : ''}>Palco / Apresentações</option>
+              </select>
             </div>
 
             ${state.admin.courseError ? `<p class="form-error publish-span-2">${escapeHtml(state.admin.courseError)}</p>` : ''}
@@ -3361,6 +3399,15 @@
       });
     });
 
+    const corClaroInput = els.adminContent.querySelector('#course-cor-claro');
+    const corClaroAuto = els.adminContent.querySelector('#course-cor-claro-auto');
+    const iconeSelect = els.adminContent.querySelector('#course-icone');
+    if (corClaroAuto && corClaroInput) {
+      corClaroAuto.addEventListener('change', function () {
+        corClaroInput.disabled = corClaroAuto.checked;
+      });
+    }
+
     if (form) {
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -3370,6 +3417,8 @@
           nome: String(els.adminContent.querySelector('#course-nome').value || '').trim(),
           semestre: String(els.adminContent.querySelector('#course-semestre').value || '1.º Semestre').trim(),
           cor: String(corInput.value || '#2563eb').trim(),
+          corClaro: (corClaroAuto && corClaroAuto.checked) ? '' : String((corClaroInput && corClaroInput.value) || '').trim(),
+          icone: String((iconeSelect && iconeSelect.value) || '').trim(),
         };
 
         state.admin.courseSaving = true;
@@ -3551,6 +3600,36 @@
     }
   }
 
+  async function handleResetPasswordClick(resetBtn) {
+    const targetId = resetBtn.getAttribute('data-reset-pass-id');
+    const target = state.admin.profiles.find(function (p) { return p.id === targetId; });
+    if (!target) return;
+    const newPass = await (window.PortalUI
+      ? window.PortalUI.prompt(
+          `Define uma nova palavra-passe para "${target.display_name}" (@${target.username}) (mínimo 6 carateres):`,
+          '',
+          { title: 'Redefinir palavra-passe', placeholder: 'Nova palavra-passe...', confirmLabel: 'Atualizar pass', maxLength: 72 }
+        )
+      : window.prompt(`Nova palavra-passe para "${target.display_name}" (@${target.username}) (mín. 6 carateres):`, ''));
+    if (newPass === null) return;
+    if (newPass.length < 6) {
+      showToast('A palavra-passe deve ter pelo menos 6 carateres.');
+      return;
+    }
+    resetBtn.disabled = true;
+    const prevTxt = resetBtn.textContent;
+    resetBtn.textContent = 'A guardar...';
+    try {
+      await window.PortalDB.resetProfilePassword(targetId, newPass);
+      showToast(`Palavra-passe de "${target.display_name}" atualizada ✓`);
+    } catch (err) {
+      showToast(err.message || 'Erro ao redefinir palavra-passe.');
+    } finally {
+      resetBtn.disabled = false;
+      resetBtn.textContent = prevTxt;
+    }
+  }
+
   function openStudentDetail(userId) {
     const p = state.admin.profiles.find(function (x) { return x.id === userId; });
     if (!p) return;
@@ -3587,7 +3666,10 @@
           <span class="podium-rule-chip">Ideias: <strong>${pIdeas.length} (+${pIdeaPts})</strong></span>
           <span class="podium-rule-chip is-highlight">Pódio: <strong>${pTotalPts} pts</strong></span>
         </div>
-        <button type="button" class="btn btn-outline btn-xs" data-award-idea-user="${escapeHtml(p.id)}">${uiIcon('bulb')}<span>+3 pts (Ideia)</span></button>
+        <div class="student-detail-actions">
+          <button type="button" class="btn btn-outline btn-xs" data-award-idea-user="${escapeHtml(p.id)}">${uiIcon('bulb')}<span>+3 pts (Ideia)</span></button>
+          ${p.role !== 'admin' ? `<button type="button" class="btn btn-outline btn-xs" data-reset-pass-id="${escapeHtml(p.id)}" title="Redefinir palavra-passe de ${escapeHtml(p.display_name)}">Reset Pass</button>` : ''}
+        </div>
       </div>
     `;
 
@@ -3818,11 +3900,15 @@
       return `<option value="${escapeHtml(c.id)}"${sel}>${escapeHtml(c.sigla)} · ${escapeHtml(c.nome)}</option>`;
     }).join('');
     els.editMatCourse.disabled = !isAdmin;
+    if (els.editMatSection) {
+      els.editMatSection.value = SECTION_LABELS[item.section] ? item.section : 'powerpoint';
+      els.editMatSection.disabled = !isAdmin;
+    }
 
     if (els.editMatAutorHint) {
       els.editMatAutorHint.textContent = isAdmin
         ? 'Escolhe o perfil registado do colega autor para refletir os pontos no Pódio.'
-        : 'Apenas o moderador pode alterar a cadeira ou o perfil do autor.';
+        : 'Apenas o moderador pode alterar a cadeira, secção ou perfil do autor.';
     }
 
     if (!isAdmin) {
@@ -3939,7 +4025,7 @@
         return;
       }
 
-      if (!window.confirm('Isto vai importar e sincronizar este progresso com a tua conta na nuvem. Continuar?')) return;
+      if (!(await (window.PortalUI ? window.PortalUI.confirm('Isto vai importar e sincronizar este progresso com a tua conta na nuvem. Continuar?', { title: 'Importar progresso', confirmLabel: 'Importar' }) : window.confirm('Isto vai importar e sincronizar este progresso com a tua conta na nuvem. Continuar?')))) return;
 
       const allowedCatalogKeys = new Set();
       for (let i = 0; i < state.simulators.length; i++) {
@@ -4462,7 +4548,7 @@
         e.preventDefault();
         e.stopPropagation();
         const oldGroup = simRenameGrpBtn.getAttribute('data-sim-mat-rename-group') || 'Geral';
-        const nextRaw = window.prompt('Novo nome da categoria / separador:', oldGroup);
+        const nextRaw = await (window.PortalUI ? window.PortalUI.prompt('Novo nome da categoria / separador:', oldGroup, { title: 'Renomear categoria', confirmLabel: 'Renomear', maxLength: 80 }) : window.prompt('Novo nome da categoria / separador:', oldGroup));
         if (nextRaw === null) return;
         const newGroup = nextRaw.trim().slice(0, 80);
         if (!newGroup || newGroup === oldGroup) return;
@@ -4593,7 +4679,7 @@
         const mid = simMatDel.getAttribute('data-sim-mat-delete');
         const found = state.materials.find(function (m) { return m.id === mid; });
         if (!found) return;
-        if (!window.confirm(`Apagar permanentemente "${found.titulo}"?`)) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Apagar permanentemente "${found.titulo}"?`, { title: 'Apagar ficheiro', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Apagar permanentemente "${found.titulo}"?`)))) return;
         simMatDel.disabled = true;
         simMatDel.setAttribute('aria-busy', 'true');
         try {
@@ -4665,7 +4751,7 @@
         const courseId = delBtn.getAttribute('data-sim-delete-course');
         const sim = state.simulators.find(function (s) { return s.id === simId; });
         const label = sim ? cleanTitle(sim.titulo) : simId;
-        if (!window.confirm(`Tens a certeza de que queres apagar "${label}" do LTDIA Hub?`)) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Tens a certeza de que queres apagar "${label}" do LTDIA Hub?`, { title: 'Apagar simulador', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Tens a certeza de que queres apagar "${label}" do LTDIA Hub?`)))) return;
         delBtn.disabled = true;
         delBtn.setAttribute('aria-busy', 'true');
         window.PortalDB.deleteSimulator(courseId, simId)
@@ -4740,16 +4826,26 @@
 
     els.adminContent.addEventListener('click', async function (e) {
       /* MOD_HANDLERS_V2 */
+      const resetPassBtn = e.target.closest('[data-reset-pass-id]');
+      if (resetPassBtn) {
+        e.stopPropagation();
+        await handleResetPasswordClick(resetPassBtn);
+        return;
+      }
+
       const delProfBtn = e.target.closest('[data-delete-profile-id]');
       if (delProfBtn) {
         e.stopPropagation();
         const targetId = delProfBtn.getAttribute('data-delete-profile-id');
         const target = state.admin.profiles.find(function (p) { return p.id === targetId; });
         if (!target) return;
-        const typed = window.prompt(
-          `Eliminar permanentemente o perfil "${target.display_name}" (@${target.username}) e todas as suas tentativas?\n\n` +
-          `Escreve "${target.username}" para confirmar:`
-        );
+        const typed = await (window.PortalUI
+          ? window.PortalUI.prompt(
+              `Eliminar permanentemente o perfil "${target.display_name}" (@${target.username}) e todas as suas tentativas?\n\nEscreve "${target.username}" para confirmar:`,
+              '',
+              { title: 'Eliminar perfil', danger: true, confirmLabel: 'Eliminar', placeholder: target.username }
+            )
+          : window.prompt(`Escreve "${target.username}" para confirmar:`));
         if (typed === null) return;
         if (typed.trim().toLowerCase() !== target.username.toLowerCase()) {
           showToast('Eliminação cancelada (identificador não corresponde).');
@@ -4787,7 +4883,7 @@
         const mid = adminMatDel.getAttribute('data-admin-mat-delete');
         const found = state.materials.find(function (m) { return m.id === mid; });
         if (!found || !window.PortalMaterials) return;
-        if (!window.confirm(`Apagar permanentemente "${found.titulo}"?`)) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Apagar permanentemente "${found.titulo}"?`, { title: 'Apagar ficheiro', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Apagar permanentemente "${found.titulo}"?`)))) return;
         adminMatDel.disabled = true;
         adminMatDel.textContent = 'A apagar...';
         try {
@@ -4829,10 +4925,13 @@
         const cid = editNoticeBtn.getAttribute('data-edit-course-notice');
         const c = state.courses.find(function (x) { return x.id === cid; });
         const curMsg = getActiveCourseNotice(cid) || DEFAULT_COURSE_NOTICE;
-        const nextMsg = window.prompt(
-          `Texto curto do aviso amarelo em "${c ? c.sigla : cid}" (máx. 28 carateres):`,
-          curMsg
-        );
+        const nextMsg = await (window.PortalUI
+          ? window.PortalUI.prompt(
+              `Texto curto do aviso amarelo em "${c ? c.sigla : cid}" (máx. 28 carateres):`,
+              curMsg,
+              { title: 'Texto do aviso no Hub', confirmLabel: 'Guardar', maxLength: 28 }
+            )
+          : window.prompt(`Texto curto do aviso amarelo em "${c ? c.sigla : cid}":`, curMsg));
         if (nextMsg === null) return;
         const clean = nextMsg.trim().slice(0, 28);
         if (!clean) return;
@@ -4869,17 +4968,19 @@
         const hasContent = simCount > 0 || matCount > 0;
 
         if (hasContent) {
-          const typed = window.prompt(
-            `ATENÇÃO: "${c.sigla}" tem ${simCount} simulador(es) e ${matCount} material(ais).\n` +
-            `Apagar vai remover permanentemente a cadeira e todos esses conteúdos do GitHub e do Supabase.\n\n` +
-            `Escreve "${c.sigla}" para confirmar:`
-          );
+          const typed = await (window.PortalUI
+            ? window.PortalUI.prompt(
+                `ATENÇÃO: "${c.sigla}" tem ${simCount} simulador(es) e ${matCount} material(ais).\nApagar vai remover permanentemente a cadeira e todos esses conteúdos do GitHub e do Supabase.\n\nEscreve "${c.sigla}" para confirmar:`,
+                '',
+                { title: `Apagar cadeira ${c.sigla}`, danger: true, confirmLabel: 'Apagar tudo', placeholder: c.sigla }
+              )
+            : window.prompt(`Escreve "${c.sigla}" para confirmar:`));
           if (typed === null || typed.trim() !== c.sigla) {
             if (typed !== null) showToast('Confirmação cancelada (sigla não corresponde).');
             return;
           }
         } else {
-          if (!window.confirm(`Apagar a cadeira vazia "${c.sigla} · ${c.nome}"?`)) return;
+          if (!(await (window.PortalUI ? window.PortalUI.confirm(`Apagar a cadeira vazia "${c.sigla} · ${c.nome}"?`, { title: 'Apagar cadeira', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Apagar a cadeira vazia "${c.sigla} · ${c.nome}"?`)))) return;
         }
 
         delCourseBtn.disabled = true;
@@ -4912,7 +5013,7 @@
         e.stopPropagation();
         const ideaId = delIdeaBtn.getAttribute('data-delete-idea-id');
         const found = (state.featureIdeas || []).find(function (x) { return x.id === ideaId; });
-        if (!window.confirm(`Remover os pontos da ideia "${found ? found.titulo : ''}"?`)) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Remover os pontos da ideia "${found ? found.titulo : ''}"?`, { title: 'Remover ideia', danger: true, confirmLabel: 'Remover' }) : window.confirm(`Remover os pontos da ideia "${found ? found.titulo : ''}"?`)))) return;
         delIdeaBtn.disabled = true;
         delIdeaBtn.textContent = 'A remover...';
         try {
@@ -4942,7 +5043,7 @@
         const courseId = delBtn.getAttribute('data-delete-course');
         const sim = state.simulators.find(function (s) { return s.id === simId; });
         const label = sim ? cleanTitle(sim.titulo) : simId;
-        if (!window.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do portal?`)) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do portal?`, { title: 'Apagar simulador', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do portal?`)))) return;
         delBtn.disabled = true;
         delBtn.textContent = 'A apagar...';
         try {
@@ -5017,9 +5118,15 @@
     els.studentDetailClose.addEventListener('click', function () {
       els.studentDetailModal.classList.add('hidden');
     });
-    els.studentDetailModal.addEventListener('click', function (e) {
+    els.studentDetailModal.addEventListener('click', async function (e) {
       if (e.target === els.studentDetailModal) {
         els.studentDetailModal.classList.add('hidden');
+        return;
+      }
+      const resetPassBtn = e.target.closest('[data-reset-pass-id]');
+      if (resetPassBtn) {
+        e.stopPropagation();
+        await handleResetPasswordClick(resetPassBtn);
         return;
       }
       const awardBtn = e.target.closest('[data-award-idea-user]');
@@ -5125,6 +5232,9 @@
             if (els.editMatCourse && els.editMatCourse.value) {
               patch.course_id = els.editMatCourse.value;
             }
+            if (els.editMatSection && els.editMatSection.value) {
+              patch.section = els.editMatSection.value;
+            }
             if (els.editMatAutor && els.editMatAutor.options && els.editMatAutor.selectedIndex >= 0) {
               const opt = els.editMatAutor.options[els.editMatAutor.selectedIndex];
               const chosenVal = els.editMatAutor.value;
@@ -5156,6 +5266,15 @@
     // Gesto/botão Voltar nativo no telemóvel (Android / PWA)
     window.addEventListener('popstate', function () {
       if (!state.user) return;
+      if (window.PortalUI && typeof window.PortalUI.closeIfOpen === 'function' && window.PortalUI.closeIfOpen()) {
+        try { window.history.pushState({ ltdiaScreen: state.screen }, '', window.location.pathname); } catch (e) {}
+        return;
+      }
+      if (els.cmdkModal && !els.cmdkModal.classList.contains('hidden')) {
+        closeCmdkModal();
+        try { window.history.pushState({ ltdiaScreen: state.screen }, '', window.location.pathname); } catch (e) {}
+        return;
+      }
       if (els.editMatModal && !els.editMatModal.classList.contains('hidden')) {
         closeEditMaterialModal();
         try { window.history.pushState({ ltdiaScreen: state.screen }, '', window.location.pathname); } catch (e) {}
@@ -5207,6 +5326,8 @@
           }
         } else if (state.screen === 'course') {
           openHub();
+        } else if (state.screen === 'hub' && state.hubSelectedCourseId) {
+          closeHubCoursePicker();
         }
       } finally {
         state._fromPopstate = false;
@@ -5270,6 +5391,7 @@
         els.podiumModal,
         els.editSimModal,
         els.editMatModal,
+        document.getElementById('ui-dialog-modal'),
       ].some(function (m) { return m && !m.classList.contains('hidden'); });
     }
 

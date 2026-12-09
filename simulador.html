@@ -341,11 +341,16 @@
         const courses = await res.json();
         const lists = await Promise.all(
           courses.map(async function (c) {
-            const r = await fetch(c.ficheiro, { cache: 'no-store' });
-            const items = await r.json();
-            return items.map(function (s) {
-              return Object.assign({}, s, { courseId: c.id, courseSigla: c.sigla });
-            });
+            try {
+              const r = await fetch(c.ficheiro, { cache: 'no-store' });
+              if (!r.ok) return [];
+              const items = await r.json();
+              return Array.isArray(items)
+                ? items.map(function (s) { return Object.assign({}, s, { courseId: c.id, courseSigla: c.sigla }); })
+                : [];
+            } catch (e) {
+              return [];
+            }
           })
         );
         return lists.flat();
@@ -426,6 +431,7 @@
         if (backBtn && sim.courseId) {
           const sec = String(sim.tipo || "").toLowerCase() === "exame" ? "exame" : "testes";
           backBtn.href = `index.html?course=${encodeURIComponent(sim.courseId)}&section=${encodeURIComponent(sec)}`;
+          backBtn.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>${sec === 'exame' ? 'Exame' : 'Testes'}</span>`;
           backBtn.addEventListener("click", function () {
             try {
               sessionStorage.setItem("portal_session_course", sim.courseId);
@@ -460,13 +466,19 @@
 
         let lastSnapshot = localStorage.getItem(sim.storageKey) || '';
         let syncTimer = null;
+        let syncInFlight = false;
+        let syncRerunNeeded = false;
 
         function formatOfflinePill() {
           const n = window.PortalSync.getOfflineQueueCount(userId);
-          return n > 0 ? `Offline · ${n} por enviar ✈` : 'Offline (guarda local)';
+          return n > 0 ? `Offline · ${n} por enviar` : 'Offline (guarda local)';
         }
 
         async function runSync() {
+          if (syncInFlight) {
+            syncRerunNeeded = true;
+            return;
+          }
           const current = localStorage.getItem(sim.storageKey) || '';
           if (current === lastSnapshot) return;
           const prevSnapshot = lastSnapshot;
@@ -477,6 +489,7 @@
             setSyncStatus(formatOfflinePill(), 'syncing');
             return;
           }
+          syncInFlight = true;
           setSyncStatus('A guardar...', 'syncing');
           try {
             await window.PortalSync.pushSimulatorAttempts(userId, sim, prevHadLocal, prevHadLocal);
@@ -485,6 +498,12 @@
             console.warn('Sem rede ao sincronizar — colocado na fila offline:', e && e.message ? e.message : e);
             window.PortalSync.queueOfflineSync(userId, sim, prevHadLocal, prevHadLocal);
             setSyncStatus(formatOfflinePill(), 'syncing');
+          } finally {
+            syncInFlight = false;
+            if (syncRerunNeeded) {
+              syncRerunNeeded = false;
+              scheduleSync();
+            }
           }
         }
 
@@ -524,12 +543,15 @@
                 : (lightIds.includes(p.lastLightTheme) ? p.lastLightTheme : 'light');
               document.documentElement.setAttribute('data-theme', nextTheme);
               p.theme = nextTheme;
+              if (isDark) p.lastDarkTheme = nextTheme;
+              else p.lastLightTheme = nextTheme;
               localStorage.setItem('portal_prefs', JSON.stringify(p));
+              window.PortalSync.syncUserStateToCloud(userId, { dark_mode: isDark, prefs: p });
             } catch (e) {
               document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+              window.PortalSync.syncUserStateToCloud(userId, { dark_mode: isDark });
             }
             if (window.PortalPWA) window.PortalPWA.syncThemeColor();
-            window.PortalSync.syncUserStateToCloud(userId, { dark_mode: isDark });
           }
         }
 

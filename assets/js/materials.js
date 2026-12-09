@@ -129,33 +129,42 @@
   async function fetchAllMaterials() {
     if (!window.PortalDB) return [];
     const client = window.PortalDB.client;
+    const pageSize = 1000;
+    const all = [];
 
-    const first = await client
-      .from('materials')
-      .select(supportsAuthorColumn ? SELECT_WITH_AUTHOR : SELECT_LEGACY)
-      .order('created_at', { ascending: true });
-
-    if (!first.error) {
-      return Array.isArray(first.data) ? first.data : [];
-    }
-
-    // Fallback seguro se fase3a_materiais_colaborativos.sql ainda não foi executada no Supabase
-    if (/author_name/i.test(first.error.message || '')) {
-      supportsAuthorColumn = false;
-      console.warn('Coluna author_name ainda não existe em public.materials. Executa supabase/sql/fase3a_materiais_colaborativos.sql no Supabase.');
-      const fallback = await client
+    for (let page = 0; page < 10; page++) {
+      const from = page * pageSize;
+      const to = from + pageSize - 1;
+      let res = await client
         .from('materials')
-        .select(SELECT_LEGACY)
-        .order('created_at', { ascending: true });
-      if (fallback.error) throw fallback.error;
-      return Array.isArray(fallback.data) ? fallback.data : [];
+        .select(supportsAuthorColumn ? SELECT_WITH_AUTHOR : SELECT_LEGACY)
+        .order('created_at', { ascending: true })
+        .range(from, to);
+
+      if (res.error && supportsAuthorColumn && /author_name/i.test(res.error.message || '')) {
+        supportsAuthorColumn = false;
+        res = await client
+          .from('materials')
+          .select(SELECT_LEGACY)
+          .order('created_at', { ascending: true })
+          .range(from, to);
+      }
+
+      if (res.error) {
+        if (/relation .* does not exist|could not find the table/i.test(res.error.message || '')) {
+          console.warn('Tabela public.materials ainda não criada no Supabase.');
+          return [];
+        }
+        throw res.error;
+      }
+
+      const chunk = Array.isArray(res.data) ? res.data : [];
+      if (chunk.length === 0) break;
+      all.push.apply(all, chunk);
+      if (chunk.length < pageSize) break;
     }
 
-    if (/relation .* does not exist|could not find the table/i.test(first.error.message || '')) {
-      console.warn('Tabela public.materials ainda não criada no Supabase.');
-      return [];
-    }
-    throw first.error;
+    return all;
   }
 
   async function uploadSingleMaterial({ file, courseId, section, grupo, titulo, userId, authorName }) {
@@ -223,6 +232,9 @@
     };
     if (typeof patch.course_id === 'string' && patch.course_id.trim()) {
       payload.course_id = patch.course_id.trim();
+    }
+    if (typeof patch.section === 'string' && ['powerpoint', 'resumos', 'testes', 'exame'].includes(patch.section)) {
+      payload.section = patch.section;
     }
     if (supportsAuthorColumn && typeof patch.author_name === 'string' && patch.author_name.trim()) {
       payload.author_name = patch.author_name.trim();
@@ -829,7 +841,7 @@
             e.preventDefault();
             e.stopPropagation();
             const oldGroup = renameGrpBtn.getAttribute('data-mat-rename-group') || 'Geral';
-            const nextRaw = window.prompt('Novo nome da categoria / separador:', oldGroup);
+            const nextRaw = await (window.PortalUI ? window.PortalUI.prompt('Novo nome da categoria / separador:', oldGroup, { title: 'Renomear categoria', confirmLabel: 'Renomear', maxLength: 80 }) : window.prompt('Novo nome da categoria / separador:', oldGroup));
             if (nextRaw === null) return;
             const newGroup = nextRaw.trim().slice(0, 80);
             if (!newGroup || newGroup === oldGroup) return;
@@ -961,9 +973,9 @@
               ctx.onEditRequest(found);
               return;
             }
-            const novoTitulo = window.prompt('Novo título do ficheiro:', found.titulo);
+            const novoTitulo = await (window.PortalUI ? window.PortalUI.prompt('Novo título do ficheiro:', found.titulo, { title: 'Editar ficheiro', confirmLabel: 'Seguinte', maxLength: 160 }) : window.prompt('Novo título do ficheiro:', found.titulo));
             if (novoTitulo === null || !novoTitulo.trim()) return;
-            const novoGrupo = window.prompt('Grupo / Pasta (ex.: Aulas 1–11, Teste 3, Geral):', found.grupo || 'Geral');
+            const novoGrupo = await (window.PortalUI ? window.PortalUI.prompt('Grupo / Pasta (ex.: Aulas 1–11, Teste 3, Geral):', found.grupo || 'Geral', { title: 'Editar grupo', confirmLabel: 'Guardar', maxLength: 80 }) : window.prompt('Grupo / Pasta (ex.: Aulas 1–11, Teste 3, Geral):', found.grupo || 'Geral'));
             if (novoGrupo === null) return;
             try {
               const updated = await updateMaterialMeta(found.id, {
@@ -983,7 +995,7 @@
             const id = delBtn.getAttribute('data-mat-delete');
             const found = ctx.items.find(function (x) { return x.id === id; });
             if (!found) return;
-            if (!window.confirm(`Apagar permanentemente "${found.titulo}"?`)) return;
+            if (!(await (window.PortalUI ? window.PortalUI.confirm(`Apagar permanentemente "${found.titulo}"?`, { title: 'Apagar ficheiro', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Apagar permanentemente "${found.titulo}"?`)))) return;
             delBtn.disabled = true;
             delBtn.setAttribute('aria-busy', 'true');
             try {

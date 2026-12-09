@@ -231,6 +231,7 @@
     .icon-flip { transform: rotate(180deg); }
     .mat-mobile-bar { display: none; }
     body.is-focus-mode .mat-mobile-bar { display: none !important; }
+    .viewer-toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 90; max-width: min(360px, calc(100vw - 2rem)); padding: 0.65rem 0.9rem; border: 1px solid var(--bar-border); border-left: 3px solid var(--accent); border-radius: var(--radius-md); background: var(--bar-bg); color: var(--bar-text); font-size: 0.82rem; font-weight: 500; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32); }
     .hidden { display: none !important; }
 
     @media (max-width: 780px) {
@@ -297,6 +298,8 @@
       <span id="mat-title-sm" class="mat-title-sm">A carregar material...</span>
     </div>
 
+    <div id="viewer-toast" class="viewer-toast hidden" role="status" aria-live="polite"></div>
+
     <button id="focus-exit-btn" type="button" class="focus-exit-btn" title="Sair do Modo Foco (F ou Esc)" aria-label="Sair do Modo Foco"><svg class="icon" aria-hidden="true"><use href="#i-compress"></use></svg><span>Sair do Foco</span></button>
 
     <main class="frame-area">
@@ -334,6 +337,16 @@
         statusMsg: document.getElementById('status-msg'),
       };
 
+      let toastTimer = null;
+      function showViewerToast(msg) {
+        const el = document.getElementById('viewer-toast');
+        if (!el) return;
+        el.textContent = String(msg || '');
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+      }
+
       function showStatus(title, msg) {
         els.statusTitle.textContent = title;
         els.statusMsg.textContent = msg;
@@ -360,11 +373,6 @@
           window.PortalSync.syncUserStateToCloud(userId, { prefs: p });
         }
         return set.has(String(matId));
-      }
-
-      function isMatSeen(matId) {
-        const p = readPortalPrefs();
-        return Array.isArray(p.matSeen) && p.matSeen.map(String).includes(String(matId));
       }
 
       function sortSiblings(list) {
@@ -463,29 +471,39 @@
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
         if (focusExitBtn) focusExitBtn.addEventListener('click', function () { setFocusMode(false); });
 
+        function handleViewerShortcutKey(key, ev) {
+          if (key === 'ArrowLeft' && prevMatHref) {
+            if (ev) ev.preventDefault();
+            window.location.href = prevMatHref;
+          } else if (key === 'ArrowRight' && nextMatHref) {
+            if (ev) ev.preventDefault();
+            window.location.href = nextMatHref;
+          } else if (key === 'v' || key === 'V') {
+            if (!els.seenBtn.classList.contains('hidden')) {
+              if (ev) ev.preventDefault();
+              els.seenBtn.click();
+            }
+          } else if (key === 'f' || key === 'F') {
+            if (ev) ev.preventDefault();
+            setFocusMode(!document.body.classList.contains('is-focus-mode'));
+          } else if (key === 'Escape' && document.body.classList.contains('is-focus-mode')) {
+            if (ev) ev.preventDefault();
+            setFocusMode(false);
+          }
+        }
+
         document.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           const t = e.target;
           const tag = (t && t.tagName ? t.tagName : '').toUpperCase();
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+          handleViewerShortcutKey(e.key, e);
+        });
 
-          if (e.key === 'ArrowLeft' && prevMatHref) {
-            e.preventDefault();
-            window.location.href = prevMatHref;
-          } else if (e.key === 'ArrowRight' && nextMatHref) {
-            e.preventDefault();
-            window.location.href = nextMatHref;
-          } else if (e.key === 'v' || e.key === 'V') {
-            if (!els.seenBtn.classList.contains('hidden')) {
-              e.preventDefault();
-              els.seenBtn.click();
-            }
-          } else if (e.key === 'f' || e.key === 'F') {
-            e.preventDefault();
-            setFocusMode(!document.body.classList.contains('is-focus-mode'));
-          } else if (e.key === 'Escape' && document.body.classList.contains('is-focus-mode')) {
-            e.preventDefault();
-            setFocusMode(false);
+        window.addEventListener('message', function (e) {
+          if (e.source !== els.frame.contentWindow) return;
+          if (e.data && e.data.type === 'ltdia-mat-key' && typeof e.data.key === 'string') {
+            handleViewerShortcutKey(e.data.key, null);
           }
         });
 
@@ -587,7 +605,7 @@
                 }
                 refreshVoteBtn();
               } catch (err) {
-                alert(err.message || 'Erro ao registar voto.');
+                showViewerToast(err.message || 'Erro ao registar voto.');
               } finally {
                 els.voteBtn.disabled = false;
               }
@@ -625,7 +643,7 @@
             document.body.removeChild(a);
             setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
           } catch (err) {
-            alert(err.message || 'Não foi possível descarregar o ficheiro.');
+            showViewerToast(err.message || 'Não foi possível descarregar o ficheiro.');
           } finally {
             els.downloadBtn.disabled = false;
           }
@@ -640,8 +658,12 @@
           }
           const htmlText = await blob.text();
           els.openRawBtn.classList.add('hidden');
-          els.frame.setAttribute('sandbox', 'allow-scripts');
-          els.frame.srcdoc = htmlText;
+          els.frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+          const keyBridge = '<script>(function(){document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName||"").toUpperCase();if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable))return;if(e.key==="f"||e.key==="F"||e.key==="Escape"||e.key==="ArrowLeft"||e.key==="ArrowRight"){try{window.parent.postMessage({type:"ltdia-mat-key",key:e.key},"*");}catch(err){}}});})();<\/script>';
+          const bridgedHtml = /<\/body>/i.test(htmlText)
+            ? htmlText.replace(/<\/body>/i, keyBridge + '</body>')
+            : (htmlText + keyBridge);
+          els.frame.srcdoc = bridgedHtml;
           els.statusBox.classList.add('hidden');
           return;
         }

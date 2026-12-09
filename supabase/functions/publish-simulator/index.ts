@@ -1,15 +1,26 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const ALLOWED_ORIGIN_RE = /^(https:\/\/gabri3lazevedo\.github\.io|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?)$/i;
+
+function getCorsHeaders(req?: Request): Record<string, string> {
+  const reqOrigin = req?.headers.get("origin") || "";
+  const allowOrigin = ALLOWED_ORIGIN_RE.test(reqOrigin)
+    ? reqOrigin
+    : "https://gabri3lazevedo.github.io";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+
+let currentCorsHeaders: Record<string, string> = getCorsHeaders();
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    headers: { ...currentCorsHeaders, "Content-Type": "application/json" },
   });
 }
 
@@ -154,6 +165,11 @@ async function commitTreeChanges(
     method: "PATCH",
     body: JSON.stringify({ sha: newCommitRes.data.sha }),
   });
+  if (patchRef.status === 422) {
+    const err = new Error("Conflito simultâneo no GitHub (outro colega acabou de publicar). Tenta novamente dentro de 2 segundos.");
+    (err as any).httpStatus = 409;
+    throw err;
+  }
   if (patchRef.status >= 300) {
     throw new Error(`Falha ao atualizar branch ${branch} (${patchRef.status}): ${patchRef.data?.message || "erro"}`);
   }
@@ -164,12 +180,18 @@ async function commitTreeChanges(
   };
 }
 
+const ALLOWED_COURSE_ICONS = new Set(["code", "chart", "sigma", "org", "stage"]);
+
 function validateCourseFields(body: any, requireId = true) {
   const id = String(body?.id || "").trim().toLowerCase();
   const sigla = String(body?.sigla || "").trim();
   const nome = String(body?.nome || "").trim();
   const semestre = String(body?.semestre || "1.º Semestre").trim();
   const cor = String(body?.cor || "#2563eb").trim();
+  const hasCorClaro = body && Object.prototype.hasOwnProperty.call(body, "corClaro");
+  const rawCorClaro = String(body?.corClaro || "").trim();
+  const hasIcone = body && Object.prototype.hasOwnProperty.call(body, "icone");
+  const rawIcone = String(body?.icone || "").trim().toLowerCase();
 
   if (requireId && !/^[a-z0-9-]{2,20}$/.test(id)) {
     return { error: "ID da disciplina inválido (usa 2–20 letras minúsculas, números ou hífen)." };
@@ -186,12 +208,29 @@ function validateCourseFields(body: any, requireId = true) {
   if (!/^#[0-9a-f]{6}$/i.test(cor)) {
     return { error: "Cor inválida (usa formato hexadecimal, ex.: #2563eb)." };
   }
-  return { id, sigla, nome, semestre, cor };
+  if (rawCorClaro && !/^#[0-9a-f]{6}$/i.test(rawCorClaro)) {
+    return { error: "Cor do modo claro inválida (usa formato hexadecimal, ex.: #334155)." };
+  }
+  if (rawIcone && !ALLOWED_COURSE_ICONS.has(rawIcone)) {
+    return { error: "Ícone de cadeira inválido." };
+  }
+  return {
+    id,
+    sigla,
+    nome,
+    semestre,
+    cor,
+    hasCorClaro,
+    corClaro: rawCorClaro || null,
+    hasIcone,
+    icone: rawIcone || null,
+  };
 }
 
 Deno.serve(async (req: Request) => {
+  currentCorsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
+    return new Response("ok", { headers: currentCorsHeaders });
   }
   if (req.method !== "POST") {
     return jsonResponse({ error: "Método não permitido." }, 405);
@@ -207,9 +246,6 @@ Deno.serve(async (req: Request) => {
 
     if (!supabaseUrl || !serviceRoleKey) {
       return jsonResponse({ error: "Configuração Supabase incompleta no servidor." }, 500);
-    }
-    if (!ghPat) {
-      return jsonResponse({ error: "Segredo GH_PAT não configurado no Supabase." }, 500);
     }
 
     const authHeader = req.headers.get("Authorization") || "";
@@ -292,6 +328,52 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // ==================== ACTION: RESET_PASSWORD (MOD) ====================
+    if (action === "reset_password") {
+      if (!isAdmin) {
+        return jsonResponse({ error: "Apenas o moderador pode redefinir palavras-passe." }, 403);
+      }
+      const targetId = String(body?.targetUserId || "").trim();
+      const newPassword = String(body?.newPassword || "");
+      if (!targetId) {
+        return jsonResponse({ error: "Identificador de perfil inválido." }, 400);
+      }
+      if (newPassword.length < 6 || newPassword.length > 72) {
+        return jsonResponse({ error: "A nova palavra-passe deve ter entre 6 e 72 carateres." }, 400);
+      }
+
+      const { data: targetProfile, error: targetErr } = await adminClient
+        .from("profiles")
+        .select("id, username, display_name, role")
+        .eq("id", targetId)
+        .single();
+
+      if (targetErr || !targetProfile) {
+        return jsonResponse({ error: "Perfil não encontrado." }, 404);
+      }
+      if (targetProfile.role === "admin" && targetId !== userId) {
+        return jsonResponse({ error: "Não é possível redefinir a palavra-passe de outro moderador." }, 403);
+      }
+
+      const { error: updErr } = await adminClient.auth.admin.updateUserById(targetId, {
+        password: newPassword,
+      });
+      if (updErr) {
+        return jsonResponse({ error: `Erro ao redefinir palavra-passe: ${updErr.message}` }, 500);
+      }
+
+      return jsonResponse({
+        ok: true,
+        targetUserId: targetId,
+        targetUsername: targetProfile.username,
+      });
+    }
+
+    // A partir daqui todas as ações comunicam com o GitHub
+    if (!ghPat) {
+      return jsonResponse({ error: "Segredo GH_PAT não configurado no Supabase." }, 500);
+    }
+
     // ==================== ACTION: CREATE_COURSE (MOD) ====================
     if (action === "create_course") {
       if (!isAdmin) {
@@ -310,14 +392,16 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: `Já existe uma disciplina com o ID "${parsed.id}".` }, 409);
       }
 
-      const newCourse = {
+      const newCourse: Record<string, unknown> = {
         id: parsed.id,
         sigla: parsed.sigla,
         nome: parsed.nome,
         semestre: parsed.semestre,
         cor: parsed.cor,
-        ficheiro: ucJsonPath,
       };
+      if (parsed.corClaro) newCourse.corClaro = parsed.corClaro;
+      if (parsed.icone) newCourse.icone = parsed.icone;
+      newCourse.ficheiro = ucJsonPath;
       const updatedCourses = [...existingCourses, newCourse];
 
       const ucJsonExists = await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath);
@@ -362,13 +446,23 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: `Disciplina "${parsed.id}" não encontrada.` }, 404);
       }
 
-      const updatedCourse = {
+      const updatedCourse: Record<string, unknown> = {
         ...current,
         sigla: parsed.sigla,
         nome: parsed.nome,
         semestre: parsed.semestre,
         cor: parsed.cor,
       };
+      if (parsed.hasCorClaro) {
+        if (parsed.corClaro) updatedCourse.corClaro = parsed.corClaro;
+        else delete updatedCourse.corClaro;
+      } else if (String(current.cor || "").toLowerCase() !== parsed.cor.toLowerCase()) {
+        delete updatedCourse.corClaro;
+      }
+      if (parsed.hasIcone) {
+        if (parsed.icone) updatedCourse.icone = parsed.icone;
+        else delete updatedCourse.icone;
+      }
       const updatedCourses = existingCourses.map((c: any) => (c?.id === parsed.id ? updatedCourse : c));
       const coursesBlobSha = await createBlob(ghOwner, ghRepo, ghPat, JSON.stringify(updatedCourses, null, 2) + "\n");
 
@@ -428,6 +522,10 @@ Deno.serve(async (req: Request) => {
         }
         await adminClient.from("materials").delete().eq("course_id", id);
       }
+      await Promise.allSettled([
+        adminClient.from("course_notices").delete().eq("course_id", id),
+        adminClient.from("activity_feed").delete().eq("course_id", id),
+      ]);
 
       const updatedCourses = existingCourses.filter((c: any) => c?.id !== id);
       const coursesBlobSha = await createBlob(ghOwner, ghRepo, ghPat, JSON.stringify(updatedCourses, null, 2) + "\n");
@@ -606,8 +704,12 @@ Deno.serve(async (req: Request) => {
         { path: ucJsonPath, mode: "100644", type: "blob", sha: jsonBlobSha },
       ];
 
-      if (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, target.caminho)) {
-        treeItems.push({ path: target.caminho, mode: "100644", type: "blob", sha: null });
+      const safeSimPath = String(target.caminho || "");
+      if (!safeSimPath.startsWith("simuladores/") || safeSimPath.includes("..")) {
+        return jsonResponse({ error: "Caminho do ficheiro fora da pasta simuladores/." }, 400);
+      }
+      if (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, safeSimPath)) {
+        treeItems.push({ path: safeSimPath, mode: "100644", type: "blob", sha: null });
       }
 
       const scope = isAdmin ? "mod" : "turma";
@@ -688,7 +790,16 @@ Deno.serve(async (req: Request) => {
     const meta = body?.meta || {};
 
     const finalStorageKey = String(meta.storageKey || `sim_${makeSlug(uc)}_${makeSlug(stem)}`).trim();
-    const keyCollision = existingUcList.find(
+    const otherCourseLists = await Promise.all(
+      existingCourses
+        .filter((c: any) => c?.id && c.id !== uc && c.ficheiro)
+        .map((c: any) => readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, String(c.ficheiro)).catch(() => [])),
+    );
+    const allCatalogEntries = [
+      ...existingUcList,
+      ...otherCourseLists.flatMap((list) => (Array.isArray(list) ? list : [])),
+    ];
+    const keyCollision = allCatalogEntries.find(
       (x: any) => x?.storageKey === finalStorageKey && x?.caminho !== relPath,
     );
     if (keyCollision) {
@@ -796,6 +907,7 @@ Deno.serve(async (req: Request) => {
       ...commit,
     });
   } catch (err: any) {
-    return jsonResponse({ error: err?.message || "Erro interno na Edge Function." }, 500);
+    const errStatus = typeof err?.httpStatus === "number" ? err.httpStatus : 500;
+    return jsonResponse({ error: err?.message || "Erro interno na Edge Function." }, errStatus);
   }
 });
