@@ -6992,7 +6992,7 @@ html[data-theme="mint"] .control-select.is-filtered {
 /* 8. Rodapé da Sidebar condensado: Exportar · Importar · GitHub numa única fila compacta */
 .sidebar-data-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4rem;
 }
 

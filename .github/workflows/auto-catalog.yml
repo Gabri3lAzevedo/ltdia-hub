@@ -18,6 +18,12 @@ concurrency:
 
 jobs:
   update-catalog:
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        !startsWith(github.event.head_commit.message, 'feat(turma):') &&
+        !startsWith(github.event.head_commit.message, 'feat(mod):') &&
+        !startsWith(github.event.head_commit.message, 'chore(mod):')
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório

@@ -5,7 +5,7 @@
     "titulo": "Teste 3",
     "nota": "",
     "section": "testes",
-    "date": "2026-12-19T10:30:00"
+    "date": "2026-12-19T10:30:00+00:00"
   },
   {
     "id": "mat-exame1",
@@ -13,7 +13,7 @@
     "titulo": "Exame 1.ª Época",
     "nota": "",
     "section": "exame",
-    "date": "2027-01-04T14:00:00"
+    "date": "2027-01-04T14:00:00+00:00"
   },
   {
     "id": "prog-exame1",
@@ -21,7 +21,7 @@
     "titulo": "Exame 1.ª Época",
     "nota": "",
     "section": "exame",
-    "date": "2027-01-08T14:00:00"
+    "date": "2027-01-08T14:00:00+00:00"
   },
   {
     "id": "tot-teste",
@@ -29,7 +29,7 @@
     "titulo": "Teste",
     "nota": "1.ª Época",
     "section": "testes",
-    "date": "2027-01-11T14:00:00"
+    "date": "2027-01-11T14:00:00+00:00"
   },
   {
     "id": "fad-exame1",
@@ -37,6 +37,6 @@
     "titulo": "Exame 1.ª Época",
     "nota": "",
     "section": "exame",
-    "date": "2027-01-14T09:30:00"
+    "date": "2027-01-14T09:30:00+00:00"
   }
 ]

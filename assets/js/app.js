@@ -62,7 +62,6 @@
     activeSection: 'testes',
     inlinePublisherKey: '',
     accordionContextKey: '',
-    openAccordions: null,
     editingSimulator: null,
     editingMaterial: null,
     manualSidebarOverride: false,
@@ -1469,12 +1468,6 @@
     }
   }
 
-  function getEnrichedSimulators() {
-    return state.simulators.map(function (sim) {
-      return Object.assign({}, sim, { stats: getSimulatorStats(sim) });
-    });
-  }
-
   /* ==================== ECRÃ 2 · HUB DE CADEIRAS ==================== */
 
   function openHub() {
@@ -1625,7 +1618,6 @@
 
   function renderHubSectionPicker(course) {
     if (!els.hubSectionPicker || !course) return;
-    const color = escapeHtml(course.cor || '#2563eb');
     const courseSims = state.simulators.filter(function (s) { return s.courseId === course.id; });
     const courseMats = state.materials.filter(function (m) { return m.course_id === course.id; });
 
@@ -2245,25 +2237,6 @@
     if (lower.includes('exame') || lower.includes('recurso')) return 10000;
     const m = lower.match(/teste\s*(\d+)/);
     return m ? parseInt(m[1], 10) : 0;
-  }
-
-  function groupByTeste(sims) {
-    const map = new Map();
-    for (let i = 0; i < sims.length; i++) {
-      const sim = sims[i];
-      const key = sim.teste || 'Geral';
-      if (!map.has(key)) map.set(key, { key, sims: [] });
-      map.get(key).sims.push(sim);
-    }
-    const groups = Array.from(map.values());
-    const dir = state.filters.orderDir === 'asc' ? -1 : 1;
-    groups.sort(function (a, b) {
-      const wa = getTestSortWeight(a.key);
-      const wb = getTestSortWeight(b.key);
-      if (wa !== wb) return (wb - wa) * dir;
-      return a.key.localeCompare(b.key, 'pt', { numeric: true }) * dir;
-    });
-    return groups;
   }
 
   function buildListRowHtml(sim) {
@@ -3238,18 +3211,26 @@
     }
 
     if (state.admin.tab === 'simulators') {
+      const attsBySim = new Map();
+      for (let i = 0; i < attempts.length; i++) {
+        const at = attempts[i];
+        let b = attsBySim.get(at.simulator_id);
+        if (!b) { b = { count: 0, pctSum: 0, users: new Set() }; attsBySim.set(at.simulator_id, b); }
+        b.count += 1;
+        b.pctSum += (at.pct || 0);
+        b.users.add(at.user_id);
+      }
       const rows = state.simulators
         .filter(function (s) {
           if (!q) return true;
           return `${s.titulo} ${cleanTitle(s.titulo)} ${s.teste} ${s.courseSigla}`.toLowerCase().includes(q);
         })
         .map(function (s) {
-          const simAtts = attempts.filter(function (a) { return a.simulator_id === s.id; });
-          const uniqueStudents = new Set(simAtts.map(function (a) { return a.user_id; })).size;
-          const avg = simAtts.length
-            ? Math.round(simAtts.reduce(function (acc, a) { return acc + a.pct; }, 0) / simAtts.length)
-            : null;
-          return { s, count: simAtts.length, uniqueStudents, avg };
+          const b = attsBySim.get(s.id);
+          const count = b ? b.count : 0;
+          const uniqueStudents = b ? b.users.size : 0;
+          const avg = count ? Math.round(b.pctSum / count) : null;
+          return { s, count, uniqueStudents, avg };
         })
         .sort(function (a, b) { return b.count - a.count; });
 
@@ -5842,10 +5823,6 @@
       if (e.key === FAVORITES_KEY) {
         state.favorites = loadFavorites();
       }
-      refreshIfSafeScreen();
-    });
-
-    window.addEventListener('focus', function () {
       refreshIfSafeScreen();
     });
 

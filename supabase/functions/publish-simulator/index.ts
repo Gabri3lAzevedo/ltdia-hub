@@ -569,23 +569,6 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // Limpar materiais no Supabase BD e Storage em lotes de 100
-      if (matRows.length > 0) {
-        const { error: delMatsDbErr } = await adminClient.from("materials").delete().eq("course_id", id);
-        if (delMatsDbErr) {
-          return reply({ error: `Erro ao limpar materiais da BD: ${delMatsDbErr.message}` }, 500);
-        }
-        const storagePaths = matRows.map((m: any) => m.storage_path).filter((p: any) => typeof p === "string" && p && !p.startsWith("link/"));
-        for (let i = 0; i < storagePaths.length; i += 100) {
-          const chunk = storagePaths.slice(i, i + 100);
-          await adminClient.storage.from("materials").remove(chunk).catch(() => {});
-        }
-      }
-      await Promise.allSettled([
-        adminClient.from("course_notices").delete().eq("course_id", id),
-        adminClient.from("activity_feed").delete().eq("course_id", id),
-      ]);
-
       const updatedCourses = existingCourses.filter((c: any) => c?.id !== id);
       const coursesBlobSha = await createBlob(ghOwner, ghRepo, ghPat, JSON.stringify(updatedCourses, null, 2) + "\n");
 
@@ -606,6 +589,7 @@ Deno.serve(async (req: Request) => {
         }
       }
 
+      // Primeiro concluir o commit no GitHub; só depois limpar BD/Storage no Supabase (evita perda irreversível se o GitHub falhar)
       const commit = await commitTreeChanges(
         ghOwner,
         ghRepo,
@@ -614,6 +598,19 @@ Deno.serve(async (req: Request) => {
         `chore(mod): remover disciplina ${target.sigla} (${target.nome})`,
         treeItems,
       );
+
+      if (matRows.length > 0) {
+        await adminClient.from("materials").delete().eq("course_id", id);
+        const storagePaths = matRows.map((m: any) => m.storage_path).filter((p: any) => typeof p === "string" && p && !p.startsWith("link/"));
+        for (let i = 0; i < storagePaths.length; i += 100) {
+          const chunk = storagePaths.slice(i, i + 100);
+          await adminClient.storage.from("materials").remove(chunk).catch(() => {});
+        }
+      }
+      await Promise.allSettled([
+        adminClient.from("course_notices").delete().eq("course_id", id),
+        adminClient.from("activity_feed").delete().eq("course_id", id),
+      ]);
 
       return reply({
         ok: true,
@@ -935,12 +932,25 @@ Deno.serve(async (req: Request) => {
     let updatedCourses: any[] | null = null;
     let newCourseObj: any = null;
     if (!courseExists) {
+      const parsedNewCourse = validateCourseFields(
+        {
+          id: uc,
+          sigla: body?.ucSigla || uc.toUpperCase(),
+          nome: body?.ucNome || uc.toUpperCase(),
+          semestre: body?.ucSemestre || "1.º Semestre",
+          cor: body?.ucCor || "#2563eb",
+        },
+        true,
+      );
+      if ("error" in parsedNewCourse) {
+        return reply({ error: parsedNewCourse.error }, 400);
+      }
       newCourseObj = {
-        id: uc,
-        sigla: String(body?.ucSigla || uc.toUpperCase()).trim(),
-        nome: String(body?.ucNome || uc.toUpperCase()).trim(),
-        semestre: String(body?.ucSemestre || "1.º Semestre").trim(),
-        cor: String(body?.ucCor || "#2563eb").trim(),
+        id: parsedNewCourse.id,
+        sigla: parsedNewCourse.sigla,
+        nome: parsedNewCourse.nome,
+        semestre: parsedNewCourse.semestre,
+        cor: parsedNewCourse.cor,
         ficheiro: ucJsonPath,
       };
       updatedCourses = [...existingCourses, newCourseObj];

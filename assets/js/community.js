@@ -1546,6 +1546,14 @@
     }
 
     const mentionIndex = buildMentionIndex();
+    const reactsByMsg = new Map();
+    for (let ri = 0; ri < state.reactions.length; ri++) {
+      const r = state.reactions[ri];
+      const midKey = Number(r.message_id);
+      let arr = reactsByMsg.get(midKey);
+      if (!arr) { arr = []; reactsByMsg.set(midKey, arr); }
+      arr.push(r);
+    }
     let html = '';
     let lastDay = '';
     let prevMsg = null;
@@ -1586,7 +1594,7 @@
       const formatted = parsed.text ? formatChatText(parsed.text, mentionIndex) : { html: '', mentionedMe: false };
       const isMentioned = Boolean(!isMe && formatted.mentionedMe);
 
-      const msgReacts = state.reactions.filter(function (r) { return Number(r.message_id) === Number(m.id); });
+      const msgReacts = reactsByMsg.get(Number(m.id)) || [];
       const reactCounts = new Map();
       for (let ri = 0; ri < msgReacts.length; ri++) {
         const em = msgReacts[ri].emoji;

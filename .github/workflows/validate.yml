@@ -44,7 +44,11 @@ jobs:
                   if not isinstance(courses, list):
                       errors.append("data/courses.json deve ser uma lista.")
                   else:
+                      global_storage_keys = {}
+                      course_ids = set()
                       for course in courses:
+                          if course.get("id"):
+                              course_ids.add(course.get("id"))
                           ficheiro = course.get("ficheiro")
                           if not ficheiro:
                               errors.append(f"Cadeira sem campo 'ficheiro': {course}")
@@ -73,8 +77,29 @@ jobs:
                               caminho = sim.get("caminho")
                               if caminho and not (root / caminho).exists():
                                   errors.append(f"{ficheiro}[{idx}] aponta para ficheiro inexistente: {caminho}")
+                              sk = sim.get("storageKey")
+                              if sk:
+                                  if sk in global_storage_keys:
+                                      errors.append(f"storageKey duplicada '{sk}' em {ficheiro}[{idx}] (já usada em {global_storage_keys[sk]}).")
+                                  else:
+                                      global_storage_keys[sk] = f"{ficheiro}[{idx}]"
               except Exception as exc:
                   errors.append(f"Erro ao validar referências: {exc}")
+
+          # 3. Validar data/timeline.json (se existir)
+          timeline_path = data_dir / "timeline.json"
+          if timeline_path.exists():
+              try:
+                  tl = json.loads(timeline_path.read_text(encoding="utf-8"))
+                  if not isinstance(tl, list):
+                      errors.append("data/timeline.json deve ser uma lista.")
+                  else:
+                      for idx, ev in enumerate(tl):
+                          for f in ("id", "courseId", "titulo", "date"):
+                              if not ev.get(f):
+                                  errors.append(f"data/timeline.json[{idx}] sem campo obrigatório '{f}'.")
+              except Exception as exc:
+                  errors.append(f"Erro ao validar data/timeline.json: {exc}")
 
           if errors:
               for err in errors:

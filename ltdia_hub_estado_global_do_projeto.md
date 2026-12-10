@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.5`  
+> **Versão Atual:** `v4.6`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.6` (10-Dez-2026) — Hardening SQL/Edge Function, Higiene Ligeira, CI & Limpeza Frontend:**
+  - **Segurança SQL (`fase16_hardening_v46.sql`):** `REVOKE PUBLIC/anon` em todas as RPCs autenticadas; `get_recent_presence()` exige sessão autenticada; `get_visit_stats()` restrita a `is_admin()`; `ping_presence()` repõe `app.presence_rpc = '0'`; `rename_material_group()` exige `v_all_mine = true` para não-admins e protege `Geral`; `CHECK` de coerência entre `file_ext = 'link'` e `external_url` + proteção de `filename`.
+  - **Edge Function & CI (`publish-simulator/index.ts`, `auto-catalog.yml`, `validate.yml`):** `delete_course` executa commit no GitHub antes de limpar Supabase; `validateCourseFields()` aplicado em novas cadeiras no `publish`; `auto-catalog.yml` ignora commits da Edge Function sem quebrar Pages; `validate.yml` valida `timeline.json` e unicidade global de `storageKey`.
+  - **Higiene & Performance (`index.html`, `style.css`, `app.js`, `community.js`, `timeline.json`):** removido link do GitHub da barra lateral (`.sidebar-data-actions` em 2 colunas); `state.reactions` e `attempts` (Por Simulador) pré-indexados em `Map`; removido re-render cego em `window.focus` e código morto (`getEnrichedSimulators`, `groupByTeste`, `state.openAccordions`); timezone `+00:00` explícito em `timeline.json`.
 - **`v4.5` (10-Dez-2026) — Presença Híbrida (Realtime + Heartbeat BD) & Contador de Visitas:**
   - **Base de Dados (`fase15_presenca_visitas_v45.sql`):** adicionadas colunas `last_seen_at`, `visit_count`, `last_course_id` e `last_section` em `public.profiles`, tabela `public.site_visits_daily` (timezone `Europe/Lisbon`) e RPCs `ping_presence()` (anti-inflação 30 min com row lock), `get_recent_presence(3)` (fallback BD) e `get_visit_stats()`.
   - **Presença Global & Sem Auto-Contagem (`community.js`, `app.js`, `material.html`, `simulador.html`):** fusão híbrida de Realtime Presence + BD em todas as páginas (incluindo `material.html` para links diretos de resumos), heartbeat 60 s, `untrack()` em `pagehide`, descarte de fantasmas >3 min e exclusão rigorosa do próprio utilizador nas pills do Hub (`#hub-presence-pill`), da Cadeira (com nome e secção reais) e do Chat.
@@ -215,5 +219,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.5): mensagem do commit"
+pub-sim "chore(v4.6): mensagem do commit"
 ```
