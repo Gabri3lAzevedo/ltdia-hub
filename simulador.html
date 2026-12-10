@@ -636,28 +636,54 @@
           } catch (err) {}
         });
 
-        // Presença volátil em tempo real (mostra aos colegas que estás a treinar esta cadeira)
+        // Presença híbrida em tempo real + Heartbeat BD + Visitas
         if (window.PortalDB && navigator.onLine !== false) {
+          const simSec = String(sim.tipo || '').toLowerCase() === 'exame' ? 'exame' : 'testes';
+          const pingSimNow = function (countVisit) {
+            if (typeof window.PortalDB.pingPresence === 'function') {
+              window.PortalDB.pingPresence({
+                courseId: sim.courseId || null,
+                section: simSec,
+                countVisit: Boolean(countVisit),
+              });
+            }
+          };
+          pingSimNow(true);
           try {
             const pCh = window.PortalDB.client.channel('ltdia-presence-live', {
               config: { presence: { key: userId } },
             });
+            const trackSimPresence = function () {
+              pCh.track({
+                user_id: userId,
+                name: (profile && profile.display_name) || 'Estudante',
+                screen: 'simulador',
+                course_id: sim.courseId || null,
+                course_sigla: sim.courseSigla || null,
+                section: simSec,
+                updated_at: Date.now(),
+              }).catch(function () {});
+            };
             pCh.subscribe(function (status) {
-              if (status === 'SUBSCRIBED') {
-                pCh.track({
-                  user_id: userId,
-                  name: (profile && profile.display_name) || 'Estudante',
-                  screen: 'simulador',
-                  course_id: sim.courseId || null,
-                  course_sigla: sim.courseSigla || null,
-                  section: String(sim.tipo || '').toLowerCase() === 'exame' ? 'exame' : 'testes',
-                  updated_at: Date.now(),
-                }).catch(function () {});
+              if (status === 'SUBSCRIBED') trackSimPresence();
+            });
+            setInterval(function () {
+              if (document.hidden || navigator.onLine === false) return;
+              trackSimPresence();
+              pingSimNow(false);
+            }, 60000);
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden && navigator.onLine !== false) {
+                trackSimPresence();
+                pingSimNow(true);
               }
             });
-            window.addEventListener('beforeunload', function () {
+            const leaveSimPresence = function () {
+              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
               try { window.PortalDB.client.removeChannel(pCh); } catch (e) {}
-            });
+            };
+            window.addEventListener('pagehide', leaveSimPresence);
+            window.addEventListener('beforeunload', leaveSimPresence);
           } catch (e) {}
         }
 

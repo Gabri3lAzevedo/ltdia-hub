@@ -83,6 +83,7 @@
       profiles: [],
       attempts: [],
       recentChats: [],
+      visitStats: null,
       editingCourseId: null,
       courseSaving: false,
       courseError: '',
@@ -156,6 +157,7 @@
     hubCoursesStage: document.getElementById('hub-courses-stage'),
     hubSectionPicker: document.getElementById('hub-section-picker'),
     hubSemSub: document.getElementById('hub-sem-sub'),
+    hubPresencePill: document.getElementById('hub-presence-pill'),
     hubSemPrev: document.getElementById('hub-sem-prev'),
     hubSemNext: document.getElementById('hub-sem-next'),
     coursesGrid: document.getElementById('courses-grid'),
@@ -242,6 +244,10 @@
     adminWorkspace: document.getElementById('admin-workspace'),
     adminBackBtn: document.getElementById('admin-back-btn'),
     adminRefreshBtn: document.getElementById('admin-refresh-btn'),
+    adminKpiOnline: document.getElementById('admin-kpi-online'),
+    adminKpiOnlineSub: document.getElementById('admin-kpi-online-sub'),
+    adminKpiVisits: document.getElementById('admin-kpi-visits'),
+    adminKpiVisitsSub: document.getElementById('admin-kpi-visits-sub'),
     adminKpiUsers: document.getElementById('admin-kpi-users'),
     adminKpiAttempts: document.getElementById('admin-kpi-attempts'),
     adminKpiAverage: document.getElementById('admin-kpi-average'),
@@ -554,15 +560,94 @@
     });
   }
 
+  function formatRelativeActivityPt(isoStr) {
+    if (!isoStr) return '—';
+    const ms = new Date(isoStr).getTime();
+    if (!ms || isNaN(ms)) return '—';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 90) return 'agora mesmo';
+    if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)} min`;
+    if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)} h`;
+    return formatDateTimePt(isoStr);
+  }
+
+  function formatPresenceWhere(courseId, courseSigla, section) {
+    const secShort = {
+      powerpoint: 'PowerPoint',
+      resumos: 'Resumos',
+      testes: 'Testes',
+      exame: 'Exame',
+      simulador: 'Simulador',
+      material: 'Material',
+      hub: 'Hub',
+      admin: 'Moderação',
+    };
+    let sigla = courseSigla || '';
+    if (!sigla && courseId) {
+      const c = state.courses.find(function (x) { return x.id === courseId; });
+      sigla = c ? c.sigla : String(courseId).toUpperCase();
+    }
+    const secLbl = secShort[section] || '';
+    if (sigla && secLbl && secLbl !== 'Hub') return `${sigla} · ${secLbl}`;
+    if (sigla) return sigla;
+    if (secLbl === 'Hub') return 'No Hub';
+    return secLbl || '';
+  }
+
+  function getOtherOnlineUsers() {
+    if (!state.user || !state.user.id) return [];
+    const myId = String(state.user.id).toLowerCase();
+    return (state.onlineUsers || []).filter(function (u) {
+      return u && u.user_id && String(u.user_id).toLowerCase() !== myId;
+    }).map(function (u) {
+      let sigla = u.course_sigla || null;
+      if (!sigla && u.course_id) {
+        const c = state.courses.find(function (x) { return x.id === u.course_id; });
+        sigla = c ? c.sigla : String(u.course_id).toUpperCase();
+      }
+      return Object.assign({}, u, { course_sigla: sigla });
+    });
+  }
+
+  function renderHubPresencePill() {
+    if (!els.hubPresencePill) return;
+    if (state.screen !== 'hub' || state.hubSelectedCourseId || !state.user) {
+      els.hubPresencePill.classList.add('hidden');
+      return;
+    }
+    const others = getOtherOnlineUsers();
+    if (others.length === 0) {
+      els.hubPresencePill.classList.add('hidden');
+      return;
+    }
+    let label = '';
+    if (others.length === 1) {
+      const u = others[0];
+      const where = formatPresenceWhere(u.course_id, u.course_sigla, u.section);
+      label = where
+        ? `${u.name || 'Colega'} online · ${where}`
+        : `${u.name || 'Colega'} online agora`;
+    } else {
+      const names = others.slice(0, 3).map(function (u) { return u.name || 'Colega'; }).join(', ');
+      const extra = others.length > 3 ? ` +${others.length - 3}` : '';
+      label = `${others.length} colegas online · ${names}${extra}`;
+    }
+    const tooltip = others.map(function (u) {
+      const where = formatPresenceWhere(u.course_id, u.course_sigla, u.section);
+      return where ? `${u.name || 'Colega'} (${where})` : (u.name || 'Colega');
+    }).join(' | ');
+    els.hubPresencePill.innerHTML = `<span class="presence-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span>`;
+    els.hubPresencePill.title = tooltip;
+    els.hubPresencePill.classList.remove('hidden');
+  }
+
   function renderCoursePresencePill() {
     if (!els.coursePresencePill) return;
     if (state.screen !== 'course' || !state.activeCourseId || !state.user) {
       els.coursePresencePill.classList.add('hidden');
       return;
     }
-    const others = (state.onlineUsers || []).filter(function (u) {
-      return u && u.user_id && u.user_id !== state.user.id;
-    });
+    const others = getOtherOnlineUsers();
     if (others.length === 0) {
       els.coursePresencePill.classList.add('hidden');
       return;
@@ -574,17 +659,29 @@
     let label = '';
     let tooltip = '';
     if (inSame.length > 0) {
-      label = inSame.length === 1
-        ? `1 colega a estudar ${sigla}`
-        : `${inSame.length} colegas a estudar ${sigla}`;
-      tooltip = inSame.map(function (u) { return u.name || 'Colega'; }).join(', ');
+      if (inSame.length === 1) {
+        const u = inSame[0];
+        const where = formatPresenceWhere(u.course_id, sigla, u.section);
+        label = `${u.name || 'Colega'} em ${where || sigla}`;
+      } else {
+        label = `${inSame.length} colegas em ${sigla}`;
+      }
+      tooltip = inSame.map(function (u) {
+        const where = formatPresenceWhere(u.course_id, sigla, u.section);
+        return `${u.name || 'Colega'}${where ? ' · ' + where : ''}`;
+      }).join(' | ');
     } else {
-      label = others.length === 1
-        ? '1 colega online agora'
-        : `${others.length} colegas online agora`;
+      if (others.length === 1) {
+        const u = others[0];
+        const where = formatPresenceWhere(u.course_id, u.course_sigla, u.section);
+        label = where ? `${u.name || 'Colega'} online · ${where}` : `${u.name || 'Colega'} online`;
+      } else {
+        label = `${others.length} colegas online agora`;
+      }
       tooltip = others.map(function (u) {
-        return `${u.name || 'Colega'}${u.course_sigla ? ' · ' + u.course_sigla : ''}`;
-      }).join(', ');
+        const where = formatPresenceWhere(u.course_id, u.course_sigla, u.section);
+        return `${u.name || 'Colega'}${where ? ' · ' + where : ''}`;
+      }).join(' | ');
     }
 
     els.coursePresencePill.innerHTML = `<span class="presence-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span>`;
@@ -1094,7 +1191,15 @@
         onOpenRef: focusItemByRef,
         onPresenceChange: function (list) {
           state.onlineUsers = Array.isArray(list) ? list : [];
+          renderHubPresencePill();
           renderCoursePresencePill();
+          if (state.screen === 'admin' && state.admin.loaded && !state.admin.loading) {
+            if (state.admin.tab === 'students' && document.activeElement !== els.adminSearchInput) {
+              renderAdminPanel();
+            } else {
+              updateAdminLiveKpiOnly();
+            }
+          }
         },
         getCatalogItems: getCatalogItemsForChat,
       });
@@ -1783,6 +1888,7 @@
     }
 
     els.coursesGrid.innerHTML = html;
+    renderHubPresencePill();
     renderHubTimeline();
   }
 
@@ -2764,6 +2870,7 @@
       ]);
       state.admin.profiles = data.profiles;
       state.admin.attempts = data.attempts;
+      state.admin.visitStats = data.visitStats || null;
       state.admin.recentChats = Array.isArray(recentChatsRes) ? recentChatsRes : [];
       state.featureIdeas = Array.isArray(ideas) ? ideas : [];
       if (Array.isArray(freshMats)) state.materials = freshMats;
@@ -2779,28 +2886,73 @@
     renderAdminPanel();
   }
 
+  function updateAdminLiveKpiOnly() {
+    if (!els.adminKpiOnline) return;
+    const othersOnline = getOtherOnlineUsers();
+    els.adminKpiOnline.textContent = othersOnline.length === 1 ? '1 colega' : `${othersOnline.length} colegas`;
+    if (els.adminKpiOnlineSub) {
+      if (othersOnline.length === 0) {
+        els.adminKpiOnlineSub.textContent = 'Só tu online agora';
+        els.adminKpiOnlineSub.title = 'Apenas a tua sessão está ativa neste momento';
+      } else {
+        const names = othersOnline.map(function (u) { return u.name || 'Colega'; }).join(', ');
+        els.adminKpiOnlineSub.textContent = names;
+        els.adminKpiOnlineSub.title = othersOnline.map(function (u) {
+          const w = formatPresenceWhere(u.course_id, u.course_sigla, u.section);
+          return w ? `${u.name || 'Colega'} (${w})` : (u.name || 'Colega');
+        }).join(' | ');
+      }
+    }
+  }
+
   function renderAdminPanel() {
     const profiles = state.admin.profiles;
     const attempts = state.admin.attempts;
+
+    updateAdminLiveKpiOnly();
+
+    if (els.adminKpiVisits) {
+      const vs = state.admin.visitStats;
+      const sumProfVisits = profiles.reduce(function (acc, p) { return acc + (Number(p.visit_count) || 0); }, 0);
+      const totalVisits = vs && typeof vs.total_visits === 'number' ? Math.max(vs.total_visits, sumProfVisits) : sumProfVisits;
+      const todayVisits = vs && typeof vs.visits_today === 'number' ? vs.visits_today : 0;
+      const todayUnique = vs && typeof vs.unique_today === 'number' ? vs.unique_today : 0;
+      els.adminKpiVisits.textContent = String(totalVisits);
+      if (els.adminKpiVisitsSub) {
+        els.adminKpiVisitsSub.textContent = todayVisits > 0
+          ? `${todayVisits} hoje · ${todayUnique} ${todayUnique === 1 ? 'aluno' : 'alunos'}`
+          : '0 visitas hoje';
+      }
+    }
 
     els.adminKpiUsers.textContent = String(profiles.length);
     els.adminKpiAttempts.textContent = String(attempts.length);
 
     if (attempts.length > 0) {
       const avg = Math.round(attempts.reduce(function (acc, a) { return acc + (a.pct || 0); }, 0) / attempts.length);
-      els.adminKpiAverage.textContent = `${avg}% (${formatGrade20(avg)}/20)`;
+      els.adminKpiAverage.textContent = `Média ${avg}% (${formatGrade20(avg)}/20)`;
     } else {
-      els.adminKpiAverage.textContent = '—';
+      els.adminKpiAverage.textContent = 'Sem média ainda';
     }
 
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const activeUsers = new Set();
+    for (let i = 0; i < profiles.length; i++) {
+      if (profiles[i].last_seen_at && new Date(profiles[i].last_seen_at).getTime() >= sevenDaysAgo) {
+        activeUsers.add(profiles[i].id);
+      }
+    }
     for (let i = 0; i < attempts.length; i++) {
       if (new Date(attempts[i].completed_at).getTime() >= sevenDaysAgo) {
         activeUsers.add(attempts[i].user_id);
       }
     }
-    els.adminKpiActive.textContent = String(activeUsers.size);
+    for (let i = 0; i < state.materials.length; i++) {
+      if (state.materials[i].uploaded_by && new Date(state.materials[i].created_at).getTime() >= sevenDaysAgo) {
+        activeUsers.add(state.materials[i].uploaded_by);
+      }
+    }
+    els.adminKpiActive.textContent = `${activeUsers.size} ${activeUsers.size === 1 ? 'ativo' : 'ativos'} (7 dias)`;
 
     for (let i = 0; i < els.adminTabBtns.length; i++) {
       const btn = els.adminTabBtns[i];
@@ -2899,11 +3051,14 @@
 
     if (state.admin.tab === 'students') {
       const nowMs = Date.now();
-      const onlineCutoff = nowMs - 30 * 60 * 1000;
+      const liveCutoff = nowMs - 2 * 60 * 1000;
+      const recentCutoff = nowMs - 30 * 60 * 1000;
       const todayCutoff = nowMs - 24 * 60 * 60 * 1000;
-      const norm = function (v) {
-        return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-      };
+      const myUidLower = state.user && state.user.id ? String(state.user.id).toLowerCase() : '';
+      const liveByUid = new Map();
+      (state.onlineUsers || []).forEach(function (u) {
+        if (u && u.user_id) liveByUid.set(String(u.user_id).toLowerCase(), u);
+      });
       const recentChats = state.admin.recentChats || [];
       const attsByUser = new Map();
       for (let i = 0; i < attempts.length; i++) {
@@ -2942,8 +3097,12 @@
           const pRes = cStats.resumos;
           const pSims = cStats.sims;
           const contribPts = cStats.totalPts;
+          const liveEntry = liveByUid.get(String(p.id).toLowerCase()) || null;
+          const isMe = Boolean(myUidLower && String(p.id).toLowerCase() === myUidLower);
 
           const timestamps = [];
+          if (liveEntry && liveEntry.updated_at) timestamps.push(new Date(liveEntry.updated_at).toISOString());
+          if (p.last_seen_at) timestamps.push(p.last_seen_at);
           if (attBucket && attBucket.lastAt) timestamps.push(attBucket.lastAt);
           pPpts.concat(pRes, cStats.testMats).forEach(function (m) { if (m.created_at) timestamps.push(m.created_at); });
           const lastChatAt = lastChatByUser.get(p.id);
@@ -2959,13 +3118,22 @@
             }
           }
 
-          const isOnline = lastMs >= onlineCutoff;
-          const isRecent = !isOnline && lastMs >= todayCutoff;
+          const seenMs = p.last_seen_at ? (new Date(p.last_seen_at).getTime() || 0) : 0;
+          const isOnline = Boolean(liveEntry) || isMe || (seenMs >= liveCutoff);
+          const isRecent = !isOnline && (lastMs >= recentCutoff);
+          const isToday = !isOnline && !isRecent && (lastMs >= todayCutoff);
+          const whereCourseId = (liveEntry && liveEntry.course_id) || p.last_course_id || null;
+          const whereCourseSigla = (liveEntry && liveEntry.course_sigla) || null;
+          const whereSection = (liveEntry && liveEntry.section) || p.last_section || null;
+          const whereLabel = formatPresenceWhere(whereCourseId, whereCourseSigla, whereSection);
+          const statusRank = isOnline ? 3 : isRecent ? 2 : isToday ? 1 : 0;
 
           return {
             p,
+            isMe,
             count: userAttCount,
             uniqueSims,
+            visits: Number(p.visit_count) || 0,
             contribPts,
             pPptsCount: pPpts.length,
             pResCount: pRes.length,
@@ -2974,10 +3142,13 @@
             lastMs,
             isOnline,
             isRecent,
+            isToday,
+            statusRank,
+            whereLabel,
           };
         })
         .sort(function (a, b) {
-          if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+          if (b.statusRank !== a.statusRank) return b.statusRank - a.statusRank;
           if (b.lastMs !== a.lastMs) return b.lastMs - a.lastMs;
           if (b.contribPts !== a.contribPts) return b.contribPts - a.contribPts;
           return a.p.display_name.localeCompare(b.p.display_name, 'pt');
@@ -2995,6 +3166,7 @@
               <tr>
                 <th>Aluno</th>
                 <th>Estado</th>
+                <th>Visitas</th>
                 <th>Tentativas</th>
                 <th>Contribuições</th>
                 <th>Última Atividade</th>
@@ -3003,11 +3175,18 @@
             </thead>
             <tbody>
               ${rows.map(function (r) {
-                const statusHtml = r.isOnline
-                  ? '<span class="status-pill is-online" title="Ativo nos últimos 30 minutos"><span class="status-dot"></span>Online</span>'
-                  : r.isRecent
-                    ? '<span class="status-pill is-recent" title="Ativo nas últimas 24 horas"><span class="status-dot"></span>Hoje</span>'
-                    : '<span class="status-pill is-offline"><span class="status-dot"></span>Offline</span>';
+                let statusPill = '<span class="status-pill is-offline"><span class="status-dot"></span>Offline</span>';
+                if (r.isOnline) {
+                  statusPill = `<span class="status-pill is-online" title="Ligado agora em tempo real"><span class="status-dot"></span>Online${r.isMe ? ' (Tu)' : ''}</span>`;
+                } else if (r.isRecent) {
+                  statusPill = '<span class="status-pill is-recent" title="Esteve no site nos últimos 30 minutos"><span class="status-dot"></span>Recente</span>';
+                } else if (r.isToday) {
+                  statusPill = '<span class="status-pill is-today" title="Esteve no site nas últimas 24 horas"><span class="status-dot"></span>Hoje</span>';
+                }
+                const whereSub = (r.isOnline || r.isRecent) && r.whereLabel
+                  ? `<span class="status-where">${escapeHtml(r.whereLabel)}</span>`
+                  : '';
+                const statusHtml = `<div class="status-cell">${statusPill}${whereSub}</div>`;
 
                 const parts = [];
                 if (r.pPptsCount) parts.push(`${r.pPptsCount} PPT`);
@@ -3016,6 +3195,10 @@
                 const contribHtml = r.contribPts > 0
                   ? `<div class="admin-contrib-cell"><span class="admin-contrib-pts">${r.contribPts} ${r.contribPts === 1 ? 'pt' : 'pts'}</span>${parts.length ? `<span class="sidebar-user-handle">${escapeHtml(parts.join(' · '))}</span>` : ''}</div>`
                   : '<span class="admin-contrib-pts is-zero">0 pts</span>';
+
+                const visitsHtml = r.visits > 0
+                  ? `<div class="admin-visits-cell"><strong>${r.visits}</strong>${r.whereLabel ? `<span class="sidebar-user-handle">${escapeHtml(r.whereLabel)}</span>` : ''}</div>`
+                  : '<span class="sidebar-user-handle">0</span>';
 
                 return `
                   <tr class="clickable-row" data-student-id="${escapeHtml(r.p.id)}">
@@ -3030,12 +3213,13 @@
                       </div>
                     </td>
                     <td>${statusHtml}</td>
+                    <td>${visitsHtml}</td>
                     <td>
                       <strong>${r.count}</strong>
                       <div class="sidebar-user-handle">${r.uniqueSims} / ${state.simulators.length} testes</div>
                     </td>
                     <td>${contribHtml}</td>
-                    <td>${escapeHtml(formatDateTimePt(r.lastAt))}</td>
+                    <td title="${escapeHtml(formatDateTimePt(r.lastAt))}">${escapeHtml(r.isOnline ? 'agora mesmo' : formatRelativeActivityPt(r.lastAt))}</td>
                     <td>
                       <div class="admin-course-actions">
                         <button type="button" class="btn btn-outline btn-xs">Ver detalhe</button>
@@ -3724,7 +3908,9 @@
     renderAvatarInto(els.studentDetailAvatar, p);
     els.studentDetailTitle.textContent = p.display_name;
     const createdTxt = p.created_at ? `Conta criada em ${formatDateOnlyPt(p.created_at)}` : '';
-    els.studentDetailSub.textContent = [`@${p.username}`, createdTxt, `${userAtts.length} ${userAtts.length === 1 ? 'tentativa registada' : 'tentativas registadas'}`].filter(Boolean).join(' · ');
+    const visitsTxt = typeof p.visit_count === 'number' ? `${p.visit_count} ${p.visit_count === 1 ? 'visita' : 'visitas'}` : '';
+    const seenTxt = p.last_seen_at ? `Último acesso: ${formatRelativeActivityPt(p.last_seen_at)}` : '';
+    els.studentDetailSub.textContent = [`@${p.username}`, visitsTxt, seenTxt, createdTxt, `${userAtts.length} ${userAtts.length === 1 ? 'tentativa' : 'tentativas'}`].filter(Boolean).join(' · ');
 
     const cStats = U.countContributions(p, {
       materials: state.materials,

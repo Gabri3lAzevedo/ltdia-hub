@@ -7401,3 +7401,90 @@ html:not(.dark-mode) .badge-ext-drive {
     padding: 0.8rem 0.85rem;
   }
 }
+/* ==========================================================================
+   V4.5 · PRESENÇA HÍBRIDA (REALTIME + HEARTBEAT BD) & CONTADOR DE VISITAS
+   ========================================================================== */
+
+.hub-presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  margin-top: 0.2rem;
+  padding: 0.24rem 0.72rem;
+  border: 1px solid color-mix(in srgb, var(--success-fill) 36%, var(--border-color));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success-soft) 72%, var(--bg-surface));
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 650;
+  max-width: min(92vw, 460px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: rise 0.22s var(--ease);
+}
+
+.hub-presence-pill span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes ltdia-presence-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--success-fill) 32%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--success-fill) 12%, transparent);
+  }
+}
+
+.presence-dot,
+.status-pill.is-online .status-dot {
+  animation: ltdia-presence-pulse 2.2s ease-in-out infinite;
+}
+
+html[data-motion="reduced"] .presence-dot,
+html[data-motion="reduced"] .status-pill.is-online .status-dot {
+  animation: none !important;
+}
+
+.kpi-sub {
+  font-size: 0.73rem;
+  font-weight: 550;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.status-where {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-pill.is-today {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.status-pill.is-today .status-dot {
+  background: var(--warning-fill);
+}
+
+.admin-visits-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  white-space: nowrap;
+}

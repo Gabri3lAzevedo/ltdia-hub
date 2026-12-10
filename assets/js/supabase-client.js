@@ -166,13 +166,86 @@
     return all;
   }
 
+  let supportsPresenceRpc = true;
+  let supportsProfilePresenceCols = true;
+
+  async function pingPresence(opts) {
+    if (!supportsPresenceRpc || navigator.onLine === false) return null;
+    const o = opts || {};
+    try {
+      const { data, error } = await client.rpc('ping_presence', {
+        p_course_id: o.courseId || null,
+        p_section: o.section || null,
+        p_count_visit: Boolean(o.countVisit),
+      });
+      if (error) {
+        if (/ping_presence|does not exist|schema cache|404/i.test(error.message || '')) {
+          supportsPresenceRpc = false;
+        }
+        return null;
+      }
+      return data || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function getRecentPresence(minutes) {
+    if (!supportsPresenceRpc || navigator.onLine === false) return [];
+    try {
+      const { data, error } = await client.rpc('get_recent_presence', {
+        p_minutes: Number(minutes) || 3,
+      });
+      if (error) {
+        if (/get_recent_presence|does not exist|schema cache|404/i.test(error.message || '')) {
+          supportsPresenceRpc = false;
+        }
+        return [];
+      }
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function getVisitStats() {
+    if (!supportsPresenceRpc || navigator.onLine === false) return null;
+    try {
+      const { data, error } = await client.rpc('get_visit_stats');
+      if (error) {
+        if (/get_visit_stats|does not exist|schema cache|404/i.test(error.message || '')) {
+          supportsPresenceRpc = false;
+        }
+        return null;
+      }
+      return data || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function fetchAdminOverview() {
-    const [profilesRes, attempts] = await Promise.all([
-      client
+    const fetchProfiles = async function () {
+      const richSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at, last_seen_at, visit_count, last_course_id, last_section';
+      const baseSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at';
+      let res = await client
         .from('profiles')
-        .select('id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at')
-        .order('created_at', { ascending: true }),
+        .select(supportsProfilePresenceCols ? richSel : baseSel)
+        .order('created_at', { ascending: true });
+      if (res.error && supportsProfilePresenceCols && /last_seen_at|visit_count|column|schema cache/i.test(res.error.message || '')) {
+        supportsProfilePresenceCols = false;
+        res = await client
+          .from('profiles')
+          .select(baseSel)
+          .order('created_at', { ascending: true });
+      }
+      return res;
+    };
+
+    const [profilesRes, attempts, visitStats] = await Promise.all([
+      fetchProfiles(),
       fetchAllAttemptsPaged(),
+      getVisitStats(),
     ]);
 
     if (profilesRes.error) throw profilesRes.error;
@@ -180,6 +253,7 @@
     return {
       profiles: profilesRes.data || [],
       attempts: attempts || [],
+      visitStats: visitStats || null,
     };
   }
 
@@ -272,5 +346,8 @@
     deleteProfile,
     resetProfilePassword,
     deleteMaterial,
+    pingPresence,
+    getRecentPresence,
+    getVisitStats,
   };
 })();

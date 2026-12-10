@@ -49,7 +49,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=3">
-  <link rel="stylesheet" href="assets/css/style.css?v=45">
+  <link rel="stylesheet" href="assets/css/style.css?v=46">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -276,6 +276,7 @@
       <div id="hub-heading-wrap" class="hub-heading-wrap">
         <h1 class="gate-heading">O que vais estudar hoje?</h1>
         <span id="hub-sem-sub" class="hub-sem-sub is-sem-inactive" aria-hidden="true">2.º Semestre · Em breve</span>
+        <span id="hub-presence-pill" class="hub-presence-pill hidden" aria-live="polite"></span>
       </div>
       <p id="hub-error" class="form-error hidden" role="alert"></p>
       <div id="hub-courses-stage" class="hub-courses-stage">
@@ -546,20 +547,24 @@
 
       <section class="kpi-grid" aria-label="Resumo global da turma">
         <article class="kpi-card">
+          <span class="kpi-label">Online Agora</span>
+          <strong id="admin-kpi-online" class="kpi-value">0</strong>
+          <span id="admin-kpi-online-sub" class="kpi-sub">Só tu online</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Visitas</span>
+          <strong id="admin-kpi-visits" class="kpi-value">0</strong>
+          <span id="admin-kpi-visits-sub" class="kpi-sub">0 hoje</span>
+        </article>
+        <article class="kpi-card">
           <span class="kpi-label">Perfis Registados</span>
           <strong id="admin-kpi-users" class="kpi-value">0</strong>
+          <span id="admin-kpi-active" class="kpi-sub">0 ativos (7 dias)</span>
         </article>
         <article class="kpi-card">
-          <span class="kpi-label">Tentativas da Turma</span>
+          <span class="kpi-label">Tentativas</span>
           <strong id="admin-kpi-attempts" class="kpi-value">0</strong>
-        </article>
-        <article class="kpi-card">
-          <span class="kpi-label">Média Global</span>
-          <strong id="admin-kpi-average" class="kpi-value">—</strong>
-        </article>
-        <article class="kpi-card">
-          <span class="kpi-label">Ativos (7 dias)</span>
-          <strong id="admin-kpi-active" class="kpi-value">0</strong>
+          <span id="admin-kpi-average" class="kpi-sub">Média —</span>
         </article>
       </section>
 

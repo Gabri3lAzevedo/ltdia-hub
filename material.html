@@ -526,6 +526,65 @@
           }
         });
 
+        // 0. Presença híbrida (Realtime + Heartbeat BD + Contador de Visitas) mesmo ao abrir resumos por link direto
+        if (window.PortalDB && navigator.onLine !== false) {
+          const validSec = ['powerpoint', 'resumos', 'testes', 'exame'].includes(item.section) ? item.section : 'material';
+          const pingMatNow = function (countVisit) {
+            if (typeof window.PortalDB.pingPresence === 'function') {
+              window.PortalDB.pingPresence({
+                courseId: item.course_id || null,
+                section: validSec,
+                countVisit: Boolean(countVisit),
+              });
+            }
+          };
+          pingMatNow(true);
+          try {
+            let matProfName = 'Estudante';
+            try {
+              const rawProf = localStorage.getItem('portal_cached_profile');
+              const parsedProf = rawProf ? JSON.parse(rawProf) : null;
+              if (parsedProf && parsedProf.id === userId && parsedProf.display_name) {
+                matProfName = parsedProf.display_name;
+              }
+            } catch (e) {}
+            const pCh = client.channel('ltdia-presence-live', {
+              config: { presence: { key: userId } },
+            });
+            const trackMatPresence = function () {
+              pCh.track({
+                user_id: userId,
+                name: matProfName,
+                screen: 'material',
+                course_id: item.course_id || null,
+                course_sigla: item.course_id ? String(item.course_id).toUpperCase() : null,
+                section: validSec,
+                updated_at: Date.now(),
+              }).catch(function () {});
+            };
+            pCh.subscribe(function (status) {
+              if (status === 'SUBSCRIBED') trackMatPresence();
+            });
+            setInterval(function () {
+              if (document.hidden || navigator.onLine === false) return;
+              trackMatPresence();
+              pingMatNow(false);
+            }, 60000);
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden && navigator.onLine !== false) {
+                trackMatPresence();
+                pingMatNow(true);
+              }
+            });
+            const leaveMatPresence = function () {
+              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
+              try { client.removeChannel(pCh); } catch (e) {}
+            };
+            window.addEventListener('pagehide', leaveMatPresence);
+            window.addEventListener('beforeunload', leaveMatPresence);
+          } catch (e) {}
+        }
+
         // 1. Marcar automaticamente como Visto (mesmo vindo de link direto/Chat/WhatsApp)
         let currentlySeen = setMatSeen(userId, item.id, true);
         function refreshSeenBtn() {

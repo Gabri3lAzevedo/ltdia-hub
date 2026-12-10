@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.4`  
+> **Versão Atual:** `v4.5`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.5` (10-Dez-2026) — Presença Híbrida (Realtime + Heartbeat BD) & Contador de Visitas:**
+  - **Base de Dados (`fase15_presenca_visitas_v45.sql`):** adicionadas colunas `last_seen_at`, `visit_count`, `last_course_id` e `last_section` em `public.profiles`, tabela `public.site_visits_daily` (timezone `Europe/Lisbon`) e RPCs `ping_presence()` (anti-inflação 30 min com row lock), `get_recent_presence(3)` (fallback BD) e `get_visit_stats()`.
+  - **Presença Global & Sem Auto-Contagem (`community.js`, `app.js`, `material.html`, `simulador.html`):** fusão híbrida de Realtime Presence + BD em todas as páginas (incluindo `material.html` para links diretos de resumos), heartbeat 60 s, `untrack()` em `pagehide`, descarte de fantasmas >3 min e exclusão rigorosa do próprio utilizador nas pills do Hub (`#hub-presence-pill`), da Cadeira (com nome e secção reais) e do Chat.
+  - **Moderação em Tempo Real (`index.html`, `app.js`, `style.css`):** novos KPIs `Online Agora` e `Visitas` (total, hoje e alunos únicos), coluna `Visitas` na tabela de Alunos, 4 estados reais (`Online` + local atual / `Recente` <30m / `Hoje` <24h / `Offline`), `Ativos (7 dias)` baseado em visitas reais e atualização automática ao vivo.
 - **`v4.4` (10-Dez-2026) — Links Externos (Google Docs, Drive, Slides, Notion & Web):**
   - **Base de Dados & Edge Function (`fase14_external_links_v44.sql`, `publish-simulator/index.ts`):** adicionada coluna `external_url` com validação `CHECK (^https?://)` em `public.materials`, suporte a `file_ext = 'link'`, edição de URL permitida ao autor/MOD no trigger `handle_material_before_update` e exclusão segura sem chamadas ao Storage para `storage_path` `link/...`.
   - **Publicação & Gestão (`materials.js`, `app.js`, `index.html`, `style.css`):** botão e formulário inline `+ Adicionar Link` nas 4 secções (`PowerPoint`, `Resumos`, `Testes de Treino` e `Exame Final`), badges automáticos (`DOCS`, `SLIDES`, `SHEETS`, `DRIVE`, `NOTION`, `LINK`), edição do URL em `#edit-mat-modal` e integração total com Pódio, Votos, Visto, Favoritos, Chat e `Ctrl+K`.
@@ -211,5 +215,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.4): mensagem do commit"
+pub-sim "chore(v4.5): mensagem do commit"
 ```

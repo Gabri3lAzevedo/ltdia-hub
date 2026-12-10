@@ -44,7 +44,12 @@
     presenceChannel: null,
     presenceSubscribed: false,
     presenceMeta: { screen: 'hub', courseId: null, courseSigla: null, section: null },
+    realtimeOnlineUsers: [],
+    dbOnlineUsers: [],
     onlineUsers: [],
+    presenceTimer: null,
+    lastDbPingMs: 0,
+    lastDbPingKey: '',
     realtimeSubscribed: false,
     pollTimer: null,
     timeTickTimer: null,
@@ -929,39 +934,103 @@
     }
   }
 
+  const PRESENCE_STALE_MS = 3 * 60 * 1000;
+  const PRESENCE_HEARTBEAT_MS = 60 * 1000;
+  const PRESENCE_DB_THROTTLE_MS = 15 * 1000;
+
+  function formatPresenceSectionLabel(sec) {
+    const map = {
+      powerpoint: 'PowerPoint',
+      resumos: 'Resumos',
+      testes: 'Testes',
+      exame: 'Exame',
+      simulador: 'Simulador',
+      material: 'Material',
+      hub: 'Hub',
+    };
+    return map[sec] || '';
+  }
+
   function extractOnlineUsersFromChannel(ch) {
     if (!ch || typeof ch.presenceState !== 'function') return [];
     const raw = ch.presenceState() || {};
+    const nowMs = Date.now();
     const byUid = new Map();
     Object.keys(raw).forEach(function (key) {
       const list = Array.isArray(raw[key]) ? raw[key] : [];
       for (let i = 0; i < list.length; i++) {
         const entry = list[i];
         if (!entry || !entry.user_id) continue;
-        const prev = byUid.get(entry.user_id);
-        if (!prev || (entry.updated_at || 0) >= (prev.updated_at || 0)) {
-          byUid.set(entry.user_id, entry);
+        const ts = Number(entry.updated_at) || 0;
+        if (ts > 0 && (nowMs - ts) > PRESENCE_STALE_MS) continue;
+        const uidKey = String(entry.user_id).toLowerCase();
+        const prev = byUid.get(uidKey);
+        if (!prev || ts >= (Number(prev.updated_at) || 0)) {
+          byUid.set(uidKey, Object.assign({}, entry, { source: 'realtime' }));
         }
       }
     });
-    return Array.from(byUid.values()).sort(function (a, b) {
+    return Array.from(byUid.values());
+  }
+
+  function mergePresenceSources() {
+    const nowMs = Date.now();
+    const byUid = new Map();
+    const dbList = Array.isArray(state.dbOnlineUsers) ? state.dbOnlineUsers : [];
+    for (let i = 0; i < dbList.length; i++) {
+      const d = dbList[i];
+      if (!d || !d.user_id) continue;
+      const seenMs = d.last_seen_at ? (new Date(d.last_seen_at).getTime() || 0) : 0;
+      if (seenMs > 0 && (nowMs - seenMs) > PRESENCE_STALE_MS) continue;
+      const uidKey = String(d.user_id).toLowerCase();
+      byUid.set(uidKey, {
+        user_id: d.user_id,
+        name: d.display_name || 'Colega',
+        screen: d.last_section || (d.last_course_id ? 'course' : 'hub'),
+        course_id: d.last_course_id || null,
+        course_sigla: d.last_course_id ? String(d.last_course_id).toUpperCase() : null,
+        section: d.last_section || null,
+        updated_at: seenMs || nowMs,
+        source: 'db',
+      });
+    }
+    const rtList = Array.isArray(state.realtimeOnlineUsers) ? state.realtimeOnlineUsers : [];
+    for (let i = 0; i < rtList.length; i++) {
+      const r = rtList[i];
+      if (!r || !r.user_id) continue;
+      const uidKey = String(r.user_id).toLowerCase();
+      byUid.set(uidKey, r);
+    }
+    state.onlineUsers = Array.from(byUid.values()).sort(function (a, b) {
       return String(a.name || '').localeCompare(String(b.name || ''), 'pt');
     });
   }
 
   function buildPresenceStripHtml() {
-    const list = Array.isArray(state.onlineUsers) ? state.onlineUsers : [];
-    if (list.length === 0) return '';
-    const countLabel = list.length === 1 ? '1 online' : `${list.length} online`;
-    const namesHtml = list.slice(0, 6).map(function (u) {
-      const tag = u.course_sigla ? ` (${u.course_sigla})` : '';
-      return escapeHtml(`${u.name || 'Colega'}${tag}`);
+    const myId = state.ctx && state.ctx.userId ? String(state.ctx.userId).toLowerCase() : '';
+    const others = (Array.isArray(state.onlineUsers) ? state.onlineUsers : []).filter(function (u) {
+      return u && u.user_id && String(u.user_id).toLowerCase() !== myId;
+    });
+    if (others.length === 0) return '';
+    const countLabel = others.length === 1 ? '1 colega online' : `${others.length} colegas online`;
+    const namesHtml = others.slice(0, 6).map(function (u) {
+      const secLbl = formatPresenceSectionLabel(u.section);
+      const where = u.course_sigla
+        ? (secLbl && secLbl !== 'Hub' ? `${u.course_sigla} · ${secLbl}` : u.course_sigla)
+        : '';
+      return escapeHtml(where ? `${u.name || 'Colega'} (${where})` : (u.name || 'Colega'));
     }).join(', ');
-    const extra = list.length > 6 ? ` +${list.length - 6}` : '';
-    return `<div id="chat-presence-strip" class="chat-presence-strip" title="${escapeHtml(list.map(function (u) { return (u.name || 'Colega') + (u.course_sigla ? ' · ' + u.course_sigla : ''); }).join(' | '))}"><span class="presence-dot" aria-hidden="true"></span><span class="chat-presence-text"><strong>${countLabel}</strong> · ${namesHtml}${extra}</span></div>`;
+    const extra = others.length > 6 ? ` +${others.length - 6}` : '';
+    const tooltip = others.map(function (u) {
+      const secLbl = formatPresenceSectionLabel(u.section);
+      const parts = [u.name || 'Colega', u.course_sigla || '', secLbl && secLbl !== 'Hub' ? secLbl : ''].filter(Boolean);
+      return parts.join(' · ');
+    }).join(' | ');
+    return `<div id="chat-presence-strip" class="chat-presence-strip" title="${escapeHtml(tooltip)}"><span class="presence-dot" aria-hidden="true"></span><span class="chat-presence-text"><strong>${countLabel}</strong> · ${namesHtml}${extra}</span></div>`;
   }
 
   function refreshPresenceUI() {
+    mergePresenceSources();
     if (chatDockEl && (state.chatMode === 'open' || state.chatMode === 'expanded')) {
       const strip = chatDockEl.querySelector('#chat-presence-strip');
       const html = buildPresenceStripHtml();
@@ -976,6 +1045,36 @@
     if (state.ctx && typeof state.ctx.onPresenceChange === 'function') {
       try { state.ctx.onPresenceChange(state.onlineUsers.slice()); } catch (e) {}
     }
+  }
+
+  function pingPresenceDb(force, countVisit) {
+    if (!window.PortalDB || typeof window.PortalDB.pingPresence !== 'function' || !state.ctx || !state.ctx.userId || navigator.onLine === false) return;
+    const m = state.presenceMeta || {};
+    const sectionVal = m.screen === 'course'
+      ? (m.section || 'powerpoint')
+      : (m.screen || 'hub');
+    const courseVal = m.screen === 'course' ? (m.courseId || null) : null;
+    const key = `${courseVal || ''}:${sectionVal}`;
+    const nowMs = Date.now();
+    if (!force && !countVisit && key === state.lastDbPingKey && (nowMs - state.lastDbPingMs) < PRESENCE_DB_THROTTLE_MS) {
+      return;
+    }
+    state.lastDbPingMs = nowMs;
+    state.lastDbPingKey = key;
+    window.PortalDB.pingPresence({
+      courseId: courseVal,
+      section: sectionVal,
+      countVisit: Boolean(countVisit),
+    });
+  }
+
+  async function pollRecentPresenceDb() {
+    if (!window.PortalDB || typeof window.PortalDB.getRecentPresence !== 'function' || !state.ctx || !state.ctx.userId || navigator.onLine === false) return;
+    try {
+      const rows = await window.PortalDB.getRecentPresence(3);
+      state.dbOnlineUsers = Array.isArray(rows) ? rows : [];
+      refreshPresenceUI();
+    } catch (e) {}
   }
 
   function trackPresenceNow() {
@@ -993,8 +1092,26 @@
     }).catch(function () {});
   }
 
+  function handlePresencePageHide() {
+    if (state.presenceChannel && typeof state.presenceChannel.untrack === 'function') {
+      try { state.presenceChannel.untrack(); } catch (e) {}
+    }
+  }
+
   function subscribePresence() {
     if (!window.PortalDB || !state.ctx || !state.ctx.userId || state.presenceChannel) return;
+    pingPresenceDb(true, true);
+    pollRecentPresenceDb();
+
+    if (!state.presenceTimer) {
+      state.presenceTimer = setInterval(function () {
+        if (document.hidden || navigator.onLine === false || !state.ctx || !state.ctx.userId) return;
+        trackPresenceNow();
+        pingPresenceDb(true, false);
+        pollRecentPresenceDb();
+      }, PRESENCE_HEARTBEAT_MS);
+    }
+
     try {
       const client = window.PortalDB.client;
       state.presenceChannel = client.channel('ltdia-presence-live', {
@@ -1002,7 +1119,7 @@
       });
       state.presenceChannel
         .on('presence', { event: 'sync' }, function () {
-          state.onlineUsers = extractOnlineUsersFromChannel(state.presenceChannel);
+          state.realtimeOnlineUsers = extractOnlineUsersFromChannel(state.presenceChannel);
           refreshPresenceUI();
         })
         .subscribe(function (status) {
@@ -1011,6 +1128,7 @@
             trackPresenceNow();
           }
         });
+      window.addEventListener('pagehide', handlePresencePageHide);
     } catch (e) {
       console.warn('Presence indisponível:', e && e.message ? e.message : e);
     }
@@ -1019,6 +1137,7 @@
   function updatePresence(patch) {
     state.presenceMeta = Object.assign({}, state.presenceMeta, patch || {});
     trackPresenceNow();
+    pingPresenceDb(false, false);
   }
 
   function attachRefToChat(ref) {
@@ -1091,6 +1210,9 @@
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden || !state.ctx || !state.ctx.userId) return;
+      trackPresenceNow();
+      pingPresenceDb(true, true);
+      pollRecentPresenceDb();
       if (state.realtimeSubscribed) {
         if (state.chatMode === 'open' || state.chatMode === 'expanded') markChatRead();
         return;
@@ -2265,12 +2387,22 @@
     if (state.channel && window.PortalDB) {
       try { window.PortalDB.client.removeChannel(state.channel); } catch (e) {}
     }
+    window.removeEventListener('pagehide', handlePresencePageHide);
+    if (state.presenceTimer) {
+      clearInterval(state.presenceTimer);
+      state.presenceTimer = null;
+    }
     if (state.presenceChannel && window.PortalDB) {
+      try { if (typeof state.presenceChannel.untrack === 'function') state.presenceChannel.untrack(); } catch (e) {}
       try { window.PortalDB.client.removeChannel(state.presenceChannel); } catch (e) {}
     }
     state.presenceChannel = null;
     state.presenceSubscribed = false;
+    state.realtimeOnlineUsers = [];
+    state.dbOnlineUsers = [];
     state.onlineUsers = [];
+    state.lastDbPingMs = 0;
+    state.lastDbPingKey = '';
     if (state.pollTimer) {
       clearInterval(state.pollTimer);
       state.pollTimer = null;
