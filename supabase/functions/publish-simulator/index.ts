@@ -315,7 +315,7 @@ Deno.serve(async (req: Request) => {
           .eq("role", "admin");
         if ((adminCount ?? 0) <= 1) {
           return reply(
-            { error: "Não podes eliminar o único perfil de moderador ativo do portal." },
+            { error: "Não podes eliminar o único perfil de moderador ativo do LTDIA Hub." },
             403,
           );
         }
@@ -814,7 +814,7 @@ Deno.serve(async (req: Request) => {
     if (!isAdmin) {
       const forbiddenPortalRe = /(sb-eiglbnlnqchacdmhybwr|auth-token|window\.parent\.PortalDB|top\.localStorage|parent\.localStorage|\/functions\/v1\/publish-simulator)/i;
       if (forbiddenPortalRe.test(htmlContent)) {
-        return reply({ error: "O ficheiro HTML contém referências internas do portal não permitidas." }, 400);
+        return reply({ error: "O ficheiro HTML contém referências internas do LTDIA Hub não permitidas." }, 400);
       }
     }
 

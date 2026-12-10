@@ -5130,7 +5130,7 @@
         const courseId = delBtn.getAttribute('data-delete-course');
         const sim = state.simulators.find(function (s) { return s.id === simId; });
         const label = sim ? cleanTitle(sim.titulo) : simId;
-        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do portal?`, { title: 'Apagar simulador', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do portal?`)))) return;
+        if (!(await (window.PortalUI ? window.PortalUI.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do LTDIA Hub?`, { title: 'Apagar simulador', danger: true, confirmLabel: 'Apagar' }) : window.confirm(`Tens a certeza de que queres apagar "${label}" do GitHub e do LTDIA Hub?`)))) return;
         delBtn.disabled = true;
         delBtn.textContent = 'A apagar...';
         try {

@@ -1,7 +1,7 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
 > **Versão Atual:** `v4.4`  
-> **Última Atualização:** 3 de Dezembro de 2026  
+> **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
 ---
@@ -12,7 +12,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 
 - **URL de Produção (GitHub Pages):** `https://gabri3lazevedo.github.io/ltdia-hub/`
 - **Repositório GitHub:** `https://github.com/Gabri3lAzevedo/ltdia-hub`
-- **Diretório Local (CachyOS Linux):** `/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simuladores-treino/`
+- **Diretório Local (CachyOS Linux):** `/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub/`
 - **Stack:**
   - **Frontend:** HTML5 semântico, CSS3 moderno (9 temas + cor de destaque livre) e Vanilla JavaScript modular (zero frameworks, zero build step).
   - **Backend (BaaS):** **Supabase** (PostgreSQL + Auth + Row Level Security + Realtime + Storage privado + Edge Function Deno/TypeScript).
@@ -152,13 +152,13 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 | Ficheiro / Pasta | Responsabilidade Principal |
 | :--- | :--- |
 | **`index.html`** | Portal principal: Splash screen, Auth Gate, Hub de Cadeiras, Página da Cadeira (sidebar recolhível + lista), Painel de Moderação e modais (Editar Perfil, Detalhe do Aluno, Preferências, Pódio, Editar Simulador, Editar Material). |
-| **`simulador.html`** | Wrapper `<iframe>` que hidrata `localStorage`, oculta botões `"Voltar"` internos, mantém `data-theme` sincronizado e grava novas tentativas automaticamente em `public.attempts`. |
-| **`material.html`** | Visualizador autenticado para o bucket privado `materials` (PDF via URL assinado de 1h, PPTX via Office Embed + download, Resumos HTML via `Blob text/html`). |
+| **`simulador.html`** | Wrapper `<iframe>` em `sandbox` (origem opaca) com shim `localStorage` via `postMessage`, ocultação de `"Voltar"` interno, sincronização offline/cloud e Modo Foco. |
+| **`material.html`** | Visualizador autenticado para ficheiros do bucket privado `materials` (PDF, Office, HTML em `sandbox`) e links externos (Google Docs/Slides/Sheets/Drive `/preview` e Web). |
 | **`assets/css/tokens.css`** | Fonte única de tokens, 9 temas, 5 destaques, `--sidebar-base`, tipografia e raios partilhada por `index.html`, `simulador.html` e `material.html`. |
 | **`assets/css/style.css`** | Tokens claro/escuro, 9 temas, cor livre, preferências avançadas, Pódio, Novidades Popover, Mini-Chat estilo Gmail, split-screen desktop e barra inferior mobile. |
 | **`manifest.webmanifest` / `sw.js` / `assets/js/pwa.js`** | Manifest PWA instalável, Service Worker Network-First, ícones PNG e botão `Instalar App` + `theme-color` dinâmico. |
-| **`assets/js/version.js`** | Fonte única de verdade da versão (`window.PORTAL_VERSION`) e badge fixo no canto inferior direito. |
-| **`assets/js/utils.js`** | Utilitários partilhados (`PortalUtils`): `escapeHtml`, `safeGet/Set/Remove`, `normName`, validação e renderização de avatares, `isMobileViewport` e `countContributions`. |
+| **`assets/js/version.js`** | Fonte única de verdade da versão (`window.PORTAL_VERSION`) e chip `.version-chip` nas barras superiores. |
+| **`assets/js/utils.js`** | Utilitários partilhados (`PortalUtils` + `PortalUI`): `escapeHtml`, `safeGet/Set/Remove`, `normName`, `cleanTitle`, `loadCatalog`, avatares, `countContributions` e diálogos modais unificados. |
 | **`assets/js/prefs.js`** | Preferências (`portal_prefs`), temas, cor livre, densidade, acordeões, export/import, reposição e eliminação de conta própria. |
 | **`assets/js/supabase-client.js`** | Cliente Supabase, normalização `@username`, Auth sem email visível, perfis e invocação da Edge Function `publish-simulator`. |
 | **`assets/js/sync.js`** | Sincronização bidirecional `localStorage` ↔ Supabase (`attempts`, `user_state`), deduplicação por `fingerprint`, limpeza por utilizador (`moodle_*`, `sim_*`, `fp_*`) e recorte de avatares em canvas (128×128px). |
@@ -168,14 +168,14 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 | **`assets/js/community.js`** | Popover `"Novidades Recentes"` (filtros, pontos `+1`/`+3`, click-outside, scroll lock, avisos `MOD`) e Mini-Chat estilo Gmail (Realtime + polling 5 s, Drag & Drop de anexos `[[REF:...]]`, picker `📎`). |
 | **`assets/js/app.js`** | Controlador central: ecrãs, split-screen auto-rail, catálogo, KPIs, filtros, salto para anexos (`focusItemByRef`), Moderação e modais. |
 | **`scripts/scan_simulators.py`** | Scanner Python automático de `simuladores/<uc>/<teste>/*.html` para `data/<uc>.json` e `data/courses.json`. |
-| **`supabase/functions/publish-simulator/index.ts`** | Edge Function Deno/TypeScript com ações `publish`, `update_simulator`, `delete`, `create_course`, `update_course`, `delete_course` e `delete_profile`. |
-| **`supabase/sql/`** | `supabase_schema.sql`, `supabase_materials.sql`, `fase3a_materiais_colaborativos.sql`, `fase4b_podio_ideias.sql`, `supabase_community.sql` e `backfill_novidades.sql`. |
+| **`supabase/functions/publish-simulator/index.ts`** | Edge Function Deno/TypeScript (CORS stateless) com ações `publish`, `update_simulator`, `delete`, `create_course`, `update_course`, `delete_course`, `delete_profile`, `reset_password` e `delete_material`. |
+| **`supabase/sql/`** | Migrações idempotentes desde o schema base até `fase14_external_links_v44.sql` (RLS, triggers de autoria, votos, chat, pins atómicos, avisos, índices FK e links externos). |
 
 ---
 
 ## 4. Base de Dados & Segurança (Supabase)
 
-- **Projeto:** `iscte-simuladores` (`https://eiglbnlnqchacdmhybwr.supabase.co`)
+- **Projeto Supabase:** `iscte-simuladores` (ref `eiglbnlnqchacdmhybwr`, backend do **LTDIA Hub**)
 - **Tabelas (todas com Row Level Security ativo):**
   - `public.profiles`: `id`, `username`, `display_name`, `avatar_bg`, `avatar_emoji`, `avatar_img`, `role` (`student` | `admin`), `created_at`.
   - `public.attempts`: tentativas dos simuladores com chave única `(user_id, simulator_id, fingerprint)`.
@@ -207,7 +207,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 ## 6. Fluxo de Desenvolvimento & Publicação (Fish · CachyOS)
 
 ```fish
-cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simuladores-treino"
+cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
