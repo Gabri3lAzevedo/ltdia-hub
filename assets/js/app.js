@@ -217,6 +217,7 @@
     materialsWorkspace: document.getElementById('materials-workspace'),
     inlineSimPublisher: document.getElementById('inline-sim-publisher'),
     inlinePdfQueue: document.getElementById('inline-pdf-queue'),
+    inlineLinkComposer: document.getElementById('inline-link-composer'),
     continueBanner: document.getElementById('continue-banner'),
     continueTitle: document.getElementById('continue-title'),
     continueMeta: document.getElementById('continue-meta'),
@@ -302,6 +303,8 @@
     editMatForm: document.getElementById('edit-mat-form'),
     editMatSub: document.getElementById('edit-mat-sub'),
     editMatTitulo: document.getElementById('edit-mat-titulo'),
+    editMatUrlField: document.getElementById('edit-mat-url-field'),
+    editMatUrl: document.getElementById('edit-mat-url'),
     editMatGrupo: document.getElementById('edit-mat-grupo'),
     editMatGroupList: document.getElementById('edit-mat-group-list'),
     editMatCourse: document.getElementById('edit-mat-course'),
@@ -1536,7 +1539,7 @@
         icon: '#i-slides',
         title: 'PowerPoint',
         desc: 'Slides e apresentações das aulas',
-        formats: 'PDF · PPTX · Word',
+        formats: 'PDF · PPTX · Word · Link',
         count: ppCount,
         unit: ppCount === 1 ? 'ficheiro' : 'ficheiros',
       },
@@ -1545,7 +1548,7 @@
         icon: '#i-notes',
         title: 'Resumos',
         desc: 'Apontamentos, guias e sínteses',
-        formats: 'PDF · Word · HTML',
+        formats: 'PDF · Word · HTML · Link',
         count: resCount,
         unit: resCount === 1 ? 'ficheiro' : 'ficheiros',
       },
@@ -1554,7 +1557,7 @@
         icon: '#i-practice',
         title: 'Testes de Treino',
         desc: 'Simuladores interativos e fichas',
-        formats: 'HTML · PDF · Word',
+        formats: 'HTML · PDF · Word · Link',
         count: testesCount,
         unit: testesCount === 1 ? 'item' : 'itens',
       },
@@ -1563,7 +1566,7 @@
         icon: '#i-exam',
         title: 'Exame Final de Treino',
         desc: 'Provas globais e exames de treino',
-        formats: 'HTML · PDF · Word',
+        formats: 'HTML · PDF · Word · Link',
         count: exameCount,
         unit: exameCount === 1 ? 'item' : 'itens',
       },
@@ -2257,7 +2260,7 @@
         return false;
       }
       if (query) {
-        const hay = [mat.titulo, mat.filename, mat.grupo, mat.author_name, mat.file_ext, 'pdf', 'word']
+        const hay = [mat.titulo, mat.filename, mat.grupo, mat.author_name, mat.file_ext, mat.external_url, 'pdf', 'word', 'link', 'docs']
           .filter(Boolean)
           .join(' ')
           .toLowerCase();
@@ -2268,6 +2271,10 @@
   }
 
   function buildPdfTestRowHtml(it, course, section, votesByMat, myVotes, topVotedId, maxVotes) {
+    const isLink = Boolean(window.PortalMaterials && window.PortalMaterials.isLinkMaterial && window.PortalMaterials.isLinkMaterial(it));
+    const linkInfo = isLink && window.PortalMaterials && window.PortalMaterials.normalizeExternalUrl
+      ? window.PortalMaterials.normalizeExternalUrl(it.external_url)
+      : null;
     const openUrl = `material.html?id=${encodeURIComponent(it.id)}`;
     const isAdmin = Boolean(state.profile && state.profile.role === 'admin');
     const isOwner = Boolean(state.user && it.uploaded_by && it.uploaded_by === state.user.id);
@@ -2276,19 +2283,19 @@
     const isSeen = state.matSeen.has(String(it.id));
     const voteCount = votesByMat.get(it.id) || 0;
     const isVoted = myVotes.has(it.id);
-    const fmtSize = window.PortalMaterials && window.PortalMaterials.formatBytes
-      ? window.PortalMaterials.formatBytes(it.size_bytes)
-      : '';
+    const fmtSize = isLink
+      ? (linkInfo ? linkInfo.provider : (it.filename || 'Link externo'))
+      : (window.PortalMaterials && window.PortalMaterials.formatBytes ? window.PortalMaterials.formatBytes(it.size_bytes) : '');
     const fmtDate = U.formatDatePt ? U.formatDatePt(it.created_at) : '';
     const openTarget = (window.PortalPWA && window.PortalPWA.isStandalone()) ? '' : ' target="_blank" rel="noopener"';
 
     return `
-      <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(section)}" data-ref-kind="mat" data-ref-course="${escapeHtml(course.id)}" data-ref-sigla="${escapeHtml(course.sigla)}" data-ref-section="${escapeHtml(section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este PDF para o Chat">
+      <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(section)}" data-ref-kind="mat" data-ref-course="${escapeHtml(course.id)}" data-ref-sigla="${escapeHtml(course.sigla)}" data-ref-section="${escapeHtml(section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este item para o Chat">
         <div class="mat-row-lead">
           <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-sim-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}" title="${isFav ? 'Remover dos fixados' : 'Fixar ficha'}">${uiIcon(isFav ? 'star-fill' : 'star')}</button>
           <div class="mat-row-main">
             <div class="sim-row-header">
-              ${(function () { const b = window.PortalMaterials && window.PortalMaterials.getExtBadgeInfo ? window.PortalMaterials.getExtBadgeInfo(it.file_ext) : { label: String(it.file_ext || "PDF").toUpperCase(), cls: "badge-ext-pdf" }; return `<span class="badge ${b.cls}">${escapeHtml(b.label)}</span>`; })()}
+              ${(function () { const b = window.PortalMaterials && window.PortalMaterials.getExtBadgeInfo ? window.PortalMaterials.getExtBadgeInfo(it.file_ext, it) : { label: String(it.file_ext || "PDF").toUpperCase(), cls: "badge-ext-pdf" }; return `<span class="badge ${b.cls}">${escapeHtml(b.label)}</span>`; })()}
               <h3 class="sim-row-title">${escapeHtml(it.titulo)}</h3>
             </div>
             <div class="sim-meta">
@@ -2306,7 +2313,11 @@
           <button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-sim-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}">${uiIcon('thumb')}<span>${voteCount}</span></button>
           <button type="button" class="icon-btn row-chat-btn" data-sim-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></button>
           <button type="button" class="icon-btn row-link-btn" data-sim-mat-copy="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></button>
-          <button type="button" class="icon-btn" data-sim-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
+          ${isLink && linkInfo ? `
+            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-sim-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+          ` : `
+            <button type="button" class="icon-btn" data-sim-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
+          `}
           ${canManage ? `
             <button type="button" class="btn btn-outline btn-xs btn-row-action" data-sim-mat-edit="${escapeHtml(it.id)}" title="Editar título ou grupo" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg><span class="action-label">Editar</span></button>
             <button type="button" class="btn btn-danger-outline btn-xs btn-row-action" data-sim-mat-delete="${escapeHtml(it.id)}" title="Apagar PDF" aria-label="Apagar"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span class="action-label">Apagar</span></button>
@@ -2668,6 +2679,50 @@
     }
 
     syncInlinePublisherDropzone();
+
+    if (window.PortalMaterials && typeof window.PortalMaterials.mountInlineLinkAdder === 'function' && els.inlineLinkComposer && state.user) {
+      const linkKey = `${course.id}:${state.activeSection}`;
+      if (state.inlineLinkKey !== linkKey) {
+        state.inlineLinkKey = linkKey;
+        const existingGroups = Array.from(new Set(
+          sectionSims.map(function (s) { return s.teste; })
+            .concat(sectionPdfs.map(function (m) { return m.grupo; }))
+            .filter(Boolean)
+        ));
+        window.PortalMaterials.mountInlineLinkAdder(els.inlineLinkComposer, {
+          course,
+          section: state.activeSection,
+          existingGroups,
+          userId: state.user.id,
+          authorName: (state.profile && state.profile.display_name) || 'Estudante',
+          showToast,
+          onAdded: function (row) {
+            state.materials = state.materials.concat([row]);
+            if (window.PortalCommunity) {
+              const author = (state.profile && state.profile.display_name) || row.author_name || 'Colega';
+              const isEx = state.activeSection === 'exame';
+              const grp = row.grupo && row.grupo !== 'Geral' ? row.grupo : '';
+              const summaryText = isEx
+                ? `${author} adicionou o link de exame "${row.titulo}" na cadeira "${course.sigla}"`
+                : `${author} adicionou o link "${row.titulo}"${grp ? ` em "${grp}"` : ''} na cadeira "${course.sigla}"`;
+              window.PortalCommunity.logActivity({
+                userId: state.user ? state.user.id : null,
+                authorName: author,
+                actionType: isEx ? 'exame' : 'testes',
+                courseId: course.id,
+                courseSigla: course.sigla,
+                section: state.activeSection,
+                contextLabel: grp || null,
+                summary: summaryText,
+                itemCount: 1,
+              });
+            }
+            state.inlineLinkKey = null;
+            renderCourseView();
+          },
+        });
+      }
+    }
 
     const filtered = applyFilters(sectionSims);
     const filteredPdfs = applyPdfFilters(sectionPdfs);
@@ -3183,13 +3238,16 @@
                 const c = courseById.get(m.course_id);
                 const ucLabel = c ? c.sigla : String(m.course_id || '').toUpperCase();
                 const secLabel = SECTION_LABELS[m.section] || m.section;
-                const ext = String(m.file_ext || 'doc').toUpperCase();
-                const extCls = ext === 'PDF' ? 'badge-ext-pdf' : (ext === 'PPTX' || ext === 'PPT' || ext === 'ODP') ? 'badge-ext-ppt' : (ext === 'DOCX' || ext === 'DOC' || ext === 'ODT' || ext === 'RTF') ? 'badge-ext-doc' : 'badge-ext-html';
+                const isLinkRow = Boolean(window.PortalMaterials && window.PortalMaterials.isLinkMaterial && window.PortalMaterials.isLinkMaterial(m));
+                const badgeInfo = window.PortalMaterials && window.PortalMaterials.getExtBadgeInfo
+                  ? window.PortalMaterials.getExtBadgeInfo(m.file_ext, m)
+                  : { label: String(m.file_ext || 'doc').toUpperCase(), cls: 'badge-ext-html' };
+                const sizeLabel = isLinkRow ? (m.filename || 'Link externo') : fmtSize(m.size_bytes);
                 return `
                   <tr>
                     <td>
                       <div class="admin-mat-title-cell">
-                        <span class="badge ${extCls}">${escapeHtml(ext)}</span>
+                        <span class="badge ${badgeInfo.cls}">${escapeHtml(badgeInfo.label)}</span>
                         <div>
                           <strong>${escapeHtml(m.titulo)}</strong>
                           <div class="sidebar-user-handle">${escapeHtml(m.grupo || 'Geral')}</div>
@@ -3198,7 +3256,7 @@
                     </td>
                     <td>${escapeHtml(ucLabel)} · ${escapeHtml(secLabel)}</td>
                     <td>${escapeHtml(m.author_name || '—')}</td>
-                    <td>${escapeHtml(fmtSize(m.size_bytes))}</td>
+                    <td>${escapeHtml(sizeLabel)}</td>
                     <td>${escapeHtml(formatDateTimePt(m.created_at))}</td>
                     <td>
                       <div class="admin-course-actions">
@@ -3902,8 +3960,14 @@
     const courseObj = state.courses.find(function (c) { return c.id === item.course_id; });
     const secLabel = SECTION_LABELS[item.section] || item.section;
     els.editMatSub.textContent = `${courseObj ? courseObj.sigla : String(item.course_id || '').toUpperCase()} · ${secLabel} · ${item.filename || ''}`;
+    const isLinkItem = Boolean(window.PortalMaterials && window.PortalMaterials.isLinkMaterial && window.PortalMaterials.isLinkMaterial(item));
     els.editMatTitulo.value = item.titulo || '';
     els.editMatGrupo.value = item.grupo || 'Geral';
+    if (els.editMatUrlField && els.editMatUrl) {
+      els.editMatUrlField.classList.toggle('hidden', !isLinkItem);
+      els.editMatUrl.required = isLinkItem;
+      els.editMatUrl.value = isLinkItem ? (item.external_url || '') : '';
+    }
     els.editMatError.classList.add('hidden');
 
     // Sugestões de pastas/grupos existentes
@@ -5251,6 +5315,9 @@
             titulo: els.editMatTitulo.value.trim(),
             grupo: els.editMatGrupo.value.trim() || 'Geral',
           };
+          if (els.editMatUrlField && !els.editMatUrlField.classList.contains('hidden') && els.editMatUrl) {
+            patch.external_url = els.editMatUrl.value.trim();
+          }
           if (isAdmin) {
             if (els.editMatCourse && els.editMatCourse.value) {
               patch.course_id = els.editMatCourse.value;

@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.3`  
+> **Versão Atual:** `v4.4`  
 > **Última Atualização:** 3 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.4` (10-Dez-2026) — Links Externos (Google Docs, Drive, Slides, Notion & Web):**
+  - **Base de Dados & Edge Function (`fase14_external_links_v44.sql`, `publish-simulator/index.ts`):** adicionada coluna `external_url` com validação `CHECK (^https?://)` em `public.materials`, suporte a `file_ext = 'link'`, edição de URL permitida ao autor/MOD no trigger `handle_material_before_update` e exclusão segura sem chamadas ao Storage para `storage_path` `link/...`.
+  - **Publicação & Gestão (`materials.js`, `app.js`, `index.html`, `style.css`):** botão e formulário inline `+ Adicionar Link` nas 4 secções (`PowerPoint`, `Resumos`, `Testes de Treino` e `Exame Final`), badges automáticos (`DOCS`, `SLIDES`, `SHEETS`, `DRIVE`, `NOTION`, `LINK`), edição do URL em `#edit-mat-modal` e integração total com Pódio, Votos, Visto, Favoritos, Chat e `Ctrl+K`.
+  - **Visualizador (`material.html`):** pré-visualização embebida direta (`/preview`) para Google Docs, Google Slides, Google Sheets, Google Forms, Google Drive e YouTube com botão primário para abrir na fonte original, e cartão dedicado para sites externos que bloqueiam iframe.
 - **`v4.3` (09-Dez-2026) — Arquitetura, Sandbox de Simuladores, Integridade BD & Desempenho:**
   - **Segurança (`simulador.html`, `publish-simulator/index.ts`, `fase13_seguranca_indices_v43.sql`):** execução de simuladores isolada em `sandbox="allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox"` (origem opaca) via `fetch` + `srcdoc` com shim `localStorage` restrito à `storageKey` do simulador via `postMessage`; CORS stateless por pedido na Edge Function (elimina race condition global); `req.json()` validado com HTTP `400`; ação `delete_material` (BD-primeiro + Storage com `service_role`); validação de caminhos, paralelização `Promise.all` e chunking de 100 em `delete_course`; policy de prefixo `<course_id>/<section>/` no Storage.
   - **Integridade & Desempenho (`podium.js`, `sync.js`, `supabase-client.js`, `materials.js`, `community.js`, `app.js`, `utils.js`):** paridade de pontuação entre Pódio e Moderação (fichas em `testes`/`exame` contabilizadas); fingerprints de tentativas estáveis sem índice posicional e chunking de 200 em `sync.js`; remoção de `raw_attempt` do `SELECT` de Moderação; `chat_reactions` filtrado por `message_id`, RPC atómica `pin_chat_message`, menções O(1) via `Set`; paginação em `fetchMaterialVotes()`; eliminação de `getEnrichedSimulators()` em `renderHub()` e carregamento lazy em `renderCourseView()`; pré-indexação O(N+M) na aba Alunos; `cleanTitle`/`loadCatalog` centralizados em `utils.js` e 5 índices FK adicionados.
@@ -207,5 +211,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/iscte-simulador
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.3): mensagem do commit"
+pub-sim "chore(v4.4): mensagem do commit"
 ```

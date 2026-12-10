@@ -49,7 +49,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=3">
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
+  <link rel="stylesheet" href="assets/css/style.css?v=45">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -78,6 +78,7 @@
     <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 14 20 4"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 4h6l1 6 3 2v2H5v-2l3-2 1-6Z"/></symbol>
     <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 11.8 20.7a5 5 0 0 1-7.1-7.1L14 4.3a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.6 1.6 0 0 1-2.3-2.3l8.5-8.5"/></symbol>
@@ -447,6 +448,7 @@
 
           <div id="inline-sim-publisher" class="inline-sim-publisher"></div>
           <div id="inline-pdf-queue" class="inline-pdf-queue hidden"></div>
+          <div id="inline-link-composer" class="inline-link-composer"></div>
 
           <section class="controls-bar" aria-label="Pesquisa e filtros">
             <div class="search-wrap">
@@ -461,7 +463,7 @@
                 <option value="Banco Oficial">Banco Oficial</option>
                 <option value="Treino">Treino</option>
                 <option value="Prática">Prática</option>
-                <option value="PDF">Ficha PDF / Word</option>
+                <option value="PDF">Ficha PDF / Word / Link</option>
               </select>
               <label for="sort-select" class="sr-only">Ordenar simuladores</label>
               <select id="sort-select" class="control-select">
@@ -730,8 +732,12 @@
       </div>
       <form id="edit-mat-form" class="publish-grid">
         <div class="form-field publish-span-2">
-          <label for="edit-mat-titulo">Título do Ficheiro</label>
+          <label for="edit-mat-titulo">Título</label>
           <input id="edit-mat-titulo" type="text" class="control-input" minlength="1" maxlength="160" required>
+        </div>
+        <div id="edit-mat-url-field" class="form-field publish-span-2 hidden">
+          <label for="edit-mat-url">URL do Link Externo</label>
+          <input id="edit-mat-url" type="url" class="control-input" placeholder="https://docs.google.com/..." maxlength="2000">
         </div>
         <div class="form-field">
           <label for="edit-mat-grupo">Grupo / Pasta</label>

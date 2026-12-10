@@ -7283,3 +7283,121 @@ html:not(.dark-mode) .course-tile.is-empty .course-tile-wm {
     min-height: 32px;
   }
 }
+/* ==========================================================================
+   V4.4 · LINKS EXTERNOS (GOOGLE DOCS, DRIVE, WEB) EM MATERIAIS E TESTES
+   ========================================================================== */
+
+.badge-ext-link {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.badge-ext-drive {
+  background: rgba(13, 148, 136, 0.16);
+  color: #2dd4bf;
+}
+
+html:not(.dark-mode) .badge-ext-drive {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+}
+
+.badge-ext-sheets {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.mat-link-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.inline-link-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.inline-link-composer:empty {
+  display: none;
+}
+
+.mat-link-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-weight: 600;
+}
+
+.mat-link-toggle-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.mat-link-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  animation: rise 0.2s var(--ease);
+}
+
+.mat-link-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.mat-link-form-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.mat-link-form-head strong .icon {
+  color: var(--accent-text);
+}
+
+.mat-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.mat-link-span-2 {
+  grid-column: 1 / -1;
+}
+
+.mat-link-preview-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.mat-link-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .mat-link-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mat-link-form-card {
+    padding: 0.8rem 0.85rem;
+  }
+}

@@ -268,7 +268,7 @@
 
     @media (max-width: 520px) {
       .top-bar .version-chip,
-      #open-raw-btn { display: none !important; }
+      #open-raw-btn:not(.btn-primary) { display: none !important; }
       .btn { padding: 0 0.44rem; }
     }
 
@@ -283,6 +283,7 @@
     <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
     <symbol id="i-thumb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3Z"/><path d="M7 11l4.2-7.2A1.8 1.8 0 0 1 14 5v4h5.2a2 2 0 0 1 2 2.4l-1.3 6.8a2 2 0 0 1-2 1.8H7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 14 20 4"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/></symbol>
     <symbol id="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M10 14l-6 6M20 10h-6V4M14 10l6-6"/></symbol>
@@ -324,6 +325,7 @@
       <div id="status-box" class="status-box">
         <strong id="status-title">A carregar ficheiro...</strong>
         <p id="status-msg">A obter o documento de forma segura a partir do Supabase Storage.</p>
+        <a id="status-open-link" class="btn btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg><span>Abrir link externo</span></a>
       </div>
     </main>
   </div>
@@ -629,6 +631,93 @@
             });
           }
         }).catch(function () {});
+
+        // 4A. Link externo (Google Docs, Google Slides, Google Sheets, Drive, Notion, Web)
+        const isExternalLink = ext === 'link' || Boolean(item.external_url);
+        if (isExternalLink) {
+          const rawUrl = String(item.external_url || '').trim();
+          let parsedUrl = null;
+          try {
+            const u = new URL(rawUrl);
+            if (u.protocol === 'http:' || u.protocol === 'https:') parsedUrl = u;
+          } catch (e) {}
+
+          if (!parsedUrl) {
+            showStatus('Link inválido', 'O endereço guardado neste item não é um URL http(s) válido.');
+            return;
+          }
+
+          const host = parsedUrl.hostname.replace(/^www\./i, '').toLowerCase();
+          let badgeText = 'LINK';
+          let openLabel = 'Abrir link';
+          let embedUrl = null;
+
+          if (host === 'docs.google.com') {
+            const docM = parsedUrl.pathname.match(/^\/(document|presentation|spreadsheets)\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
+            const formM = parsedUrl.pathname.match(/^\/forms\/(?:u\/\d+\/)?d\/(?:e\/)?([a-zA-Z0-9_-]+)/i);
+            if (docM) {
+              const kind = docM[1].toLowerCase();
+              const docId = docM[2];
+              embedUrl = `https://docs.google.com/${kind}/d/${docId}/preview`;
+              if (kind === 'document') { badgeText = 'DOCS'; openLabel = 'Abrir no Docs'; }
+              else if (kind === 'presentation') { badgeText = 'SLIDES'; openLabel = 'Abrir no Slides'; }
+              else { badgeText = 'SHEETS'; openLabel = 'Abrir no Sheets'; }
+            } else if (formM) {
+              badgeText = 'FORMS';
+              openLabel = 'Abrir formulário';
+              const fUrl = new URL(parsedUrl.href);
+              fUrl.searchParams.set('embedded', 'true');
+              embedUrl = fUrl.href;
+            }
+          } else if (host === 'drive.google.com') {
+            badgeText = 'DRIVE';
+            openLabel = 'Abrir no Drive';
+            const fMatch = parsedUrl.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
+            const idParam = parsedUrl.searchParams.get('id');
+            const driveId = (fMatch && fMatch[1]) || (idParam && /^[a-zA-Z0-9_-]+$/.test(idParam) ? idParam : null);
+            if (driveId) {
+              embedUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+            }
+          } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be') {
+            badgeText = 'VÍDEO';
+            openLabel = 'Abrir no YouTube';
+            const ytId = host === 'youtu.be'
+              ? parsedUrl.pathname.replace(/^\//, '').split('/')[0]
+              : parsedUrl.searchParams.get('v');
+            if (ytId && /^[a-zA-Z0-9_-]{6,20}$/.test(ytId)) {
+              embedUrl = `https://www.youtube.com/embed/${ytId}`;
+            }
+          } else if (host === 'notion.so' || host.endsWith('.notion.site')) {
+            badgeText = 'NOTION';
+            openLabel = 'Abrir no Notion';
+          }
+
+          els.extBadge.textContent = badgeText;
+          if (extBadgeSm) extBadgeSm.textContent = badgeText;
+
+          els.downloadBtn.classList.add('hidden');
+          els.openRawBtn.href = parsedUrl.href;
+          els.openRawBtn.rel = 'noopener noreferrer';
+          els.openRawBtn.classList.add('btn-primary');
+          els.openRawBtn.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg><span class="btn-label-hide-sm">${openLabel}</span>`;
+          els.openRawBtn.classList.remove('hidden');
+
+          if (embedUrl) {
+            els.frame.removeAttribute('sandbox');
+            els.frame.setAttribute('referrerpolicy', 'no-referrer');
+            els.frame.src = embedUrl;
+            els.statusBox.classList.add('hidden');
+          } else {
+            const statusOpenBtn = document.getElementById('status-open-link');
+            if (statusOpenBtn) {
+              statusOpenBtn.href = parsedUrl.href;
+              statusOpenBtn.querySelector('span').textContent = `Abrir em ${host}`;
+              statusOpenBtn.classList.remove('hidden');
+            }
+            showStatus(item.titulo, `Este recurso está alojado em ${host} e abre num novo separador.`);
+          }
+          return;
+        }
 
         // 4. Botão de download autenticado via signedUrl direta (sem 50MB em RAM, com fallback Blob)
         els.downloadBtn.classList.remove('hidden');

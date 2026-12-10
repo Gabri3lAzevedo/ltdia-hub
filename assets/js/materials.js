@@ -11,11 +11,19 @@
     exame: ['pdf', 'docx', 'doc', 'odt', 'rtf'],
   };
 
+  const SELECT_WITH_LINK = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, uploaded_by, author_name, created_at';
   const SELECT_WITH_AUTHOR = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, author_name, created_at';
   const SELECT_LEGACY = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, created_at';
 
+  let supportsExternalUrlColumn = true;
   let supportsAuthorColumn = true;
   let supportsVotesTable = true;
+
+  function getMaterialSelect() {
+    if (supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_LINK;
+    if (supportsAuthorColumn) return SELECT_WITH_AUTHOR;
+    return SELECT_LEGACY;
+  }
 
   const U = window.PortalUtils || {};
   const escapeHtml = U.escapeHtml || function (v) { return String(v == null ? '' : v); };
@@ -59,8 +67,60 @@
 
   const formatDatePt = U.formatDatePt;
 
-  function getExtBadgeInfo(ext) {
+  function normalizeExternalUrl(raw) {
+    let str = String(raw || '').trim();
+    if (!str) return null;
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(str)) {
+      if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+([/?#].*)?$/.test(str)) {
+        str = 'https://' + str;
+      } else {
+        return null;
+      }
+    }
+    try {
+      const u = new URL(str);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+      if (!u.hostname || !u.hostname.includes('.')) return null;
+      const href = u.href;
+      if (href.length > 2000) return null;
+      const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+      let provider = host;
+      let badgeLabel = 'LINK';
+      let badgeCls = 'badge-ext-link';
+      if (host === 'docs.google.com') {
+        if (/^\/document\//i.test(u.pathname)) { provider = 'Google Docs'; badgeLabel = 'DOCS'; badgeCls = 'badge-ext-doc'; }
+        else if (/^\/presentation\//i.test(u.pathname)) { provider = 'Google Slides'; badgeLabel = 'SLIDES'; badgeCls = 'badge-ext-ppt'; }
+        else if (/^\/spreadsheets\//i.test(u.pathname)) { provider = 'Google Sheets'; badgeLabel = 'SHEETS'; badgeCls = 'badge-ext-sheets'; }
+        else if (/^\/forms\//i.test(u.pathname)) { provider = 'Google Forms'; badgeLabel = 'FORMS'; badgeCls = 'badge-ext-link'; }
+        else { provider = 'Google Docs'; badgeLabel = 'DOCS'; badgeCls = 'badge-ext-doc'; }
+      } else if (host === 'drive.google.com') {
+        provider = 'Google Drive'; badgeLabel = 'DRIVE'; badgeCls = 'badge-ext-drive';
+      } else if (host === 'notion.so' || host.endsWith('.notion.site')) {
+        provider = 'Notion'; badgeLabel = 'NOTION'; badgeCls = 'badge-ext-link';
+      } else if (host === 'onedrive.live.com' || host.endsWith('.sharepoint.com') || host === '1drv.ms') {
+        provider = 'OneDrive'; badgeLabel = 'LINK'; badgeCls = 'badge-ext-doc';
+      } else if (host === 'canva.com' || host.endsWith('.canva.com')) {
+        provider = 'Canva'; badgeLabel = 'CANVA'; badgeCls = 'badge-ext-ppt';
+      } else if (host === 'youtube.com' || host === 'youtu.be' || host === 'm.youtube.com') {
+        provider = 'YouTube'; badgeLabel = 'VÍDEO'; badgeCls = 'badge-ext-pdf';
+      }
+      return { url: href, hostname: host, provider, badgeLabel, badgeCls };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isLinkMaterial(item) {
+    return Boolean(item && (String(item.file_ext || '').toLowerCase() === 'link' || item.external_url));
+  }
+
+  function getExtBadgeInfo(ext, item) {
     const e = String(ext || '').toLowerCase();
+    if (e === 'link' || (item && item.external_url)) {
+      const info = normalizeExternalUrl(item && (item.external_url || item.filename));
+      if (info) return { label: info.badgeLabel, cls: info.badgeCls };
+      return { label: 'LINK', cls: 'badge-ext-link' };
+    }
     if (e === 'pdf') return { label: 'PDF', cls: 'badge-ext-pdf' };
     if (e === 'pptx' || e === 'ppt' || e === 'odp') return { label: e.toUpperCase(), cls: 'badge-ext-ppt' };
     if (e === 'docx' || e === 'doc' || e === 'odt' || e === 'rtf') return { label: e.toUpperCase(), cls: 'badge-ext-doc' };
@@ -149,15 +209,24 @@
       const to = from + pageSize - 1;
       let res = await client
         .from('materials')
-        .select(supportsAuthorColumn ? SELECT_WITH_AUTHOR : SELECT_LEGACY)
+        .select(getMaterialSelect())
         .order('created_at', { ascending: true })
         .range(from, to);
+
+      if (res.error && supportsExternalUrlColumn && /external_url/i.test(res.error.message || '')) {
+        supportsExternalUrlColumn = false;
+        res = await client
+          .from('materials')
+          .select(getMaterialSelect())
+          .order('created_at', { ascending: true })
+          .range(from, to);
+      }
 
       if (res.error && supportsAuthorColumn && /author_name/i.test(res.error.message || '')) {
         supportsAuthorColumn = false;
         res = await client
           .from('materials')
-          .select(SELECT_LEGACY)
+          .select(getMaterialSelect())
           .order('created_at', { ascending: true })
           .range(from, to);
       }
@@ -226,7 +295,7 @@
     const { data: row, error: dbErr } = await client
       .from('materials')
       .insert(payload)
-      .select(supportsAuthorColumn ? SELECT_WITH_AUTHOR : SELECT_LEGACY)
+      .select(getMaterialSelect())
       .single();
 
     if (dbErr) {
@@ -234,6 +303,50 @@
       throw new Error(`Erro ao registar "${file.name}": ${dbErr.message}`);
     }
 
+    return row;
+  }
+
+  async function createExternalLinkMaterial({ url, courseId, section, grupo, titulo, userId, authorName }) {
+    const norm = normalizeExternalUrl(url);
+    if (!norm) {
+      throw new Error('Link inválido. Cola um endereço válido (ex.: https://docs.google.com/...).');
+    }
+    const cleanTitle = String(titulo || '').trim().slice(0, 160);
+    if (!cleanTitle) {
+      throw new Error('Indica um título para o link.');
+    }
+    const cleanGroup = String(grupo || 'Geral').trim().slice(0, 80) || 'Geral';
+    const rand = Math.random().toString(36).slice(2, 8);
+    const payload = {
+      course_id: courseId,
+      section,
+      grupo: cleanGroup,
+      titulo: cleanTitle,
+      filename: norm.hostname,
+      file_ext: 'link',
+      mime_type: 'text/uri-list',
+      size_bytes: 0,
+      storage_path: `link/${courseId}/${section}/${Date.now()}_${rand}`,
+      external_url: norm.url,
+      uploaded_by: userId || null,
+    };
+    if (supportsAuthorColumn && authorName) {
+      payload.author_name = authorName;
+    }
+
+    const { data: row, error } = await window.PortalDB.client
+      .from('materials')
+      .insert(payload)
+      .select(getMaterialSelect())
+      .single();
+
+    if (error) {
+      const msg = error.message || '';
+      if (/external_url|materials_file_ext_check|file_ext|schema cache/i.test(msg)) {
+        throw new Error('Executa "supabase/sql/fase14_external_links_v44.sql" no Supabase SQL Editor para ativar links externos.');
+      }
+      throw new Error(`Erro ao guardar link: ${msg}`);
+    }
     return row;
   }
 
@@ -248,6 +361,12 @@
     if (typeof patch.section === 'string' && ['powerpoint', 'resumos', 'testes', 'exame'].includes(patch.section)) {
       payload.section = patch.section;
     }
+    if (supportsExternalUrlColumn && typeof patch.external_url === 'string' && patch.external_url.trim()) {
+      const normUrl = normalizeExternalUrl(patch.external_url);
+      if (!normUrl) throw new Error('Link inválido. Usa um endereço http:// ou https:// válido.');
+      payload.external_url = normUrl.url;
+      payload.filename = normUrl.hostname;
+    }
     if (supportsAuthorColumn && typeof patch.author_name === 'string' && patch.author_name.trim()) {
       payload.author_name = patch.author_name.trim();
     }
@@ -258,7 +377,7 @@
       .from('materials')
       .update(payload)
       .eq('id', id)
-      .select(supportsAuthorColumn ? SELECT_WITH_AUTHOR : SELECT_LEGACY)
+      .select(getMaterialSelect())
       .single();
     if (error) throw error;
     return data;
@@ -324,7 +443,7 @@
       .delete()
       .eq('id', item.id);
     if (dbErr) throw dbErr;
-    if (item.storage_path) {
+    if (item.storage_path && !String(item.storage_path).startsWith('link/')) {
       await client.storage.from(BUCKET).remove([item.storage_path]).catch(function () {});
     }
   }
@@ -368,7 +487,7 @@
     const allowed = ALLOWED_EXTS[ctx.section] || ['pdf'];
     const acceptAttr = allowed.map(function (e) { return '.' + e; }).join(',');
     const sectionName = ctx.section === 'powerpoint' ? 'PowerPoint' : 'Resumos';
-    const formatHint = ctx.section === 'powerpoint' ? 'PDF, PPTX, PPT ou Word (.docx/.doc/.odt)' : 'PDF, HTML ou Word (.docx/.doc/.odt/.rtf)';
+    const formatHint = ctx.section === 'powerpoint' ? 'PDF, PPTX, PPT, Word ou Link' : 'PDF, HTML, Word ou Link (Google Docs)';
     const canUpload = Boolean(ctx.userId);
 
     const defaultDir = window.PortalPrefs && window.PortalPrefs.loadPrefs().defaultOrder === 'desc' ? 'desc' : 'asc';
@@ -650,8 +769,13 @@
             <div class="test-accordion-body">
               <div class="simulators-list">
                 ${items.map(function (it) {
-                  const badge = getExtBadgeInfo(it.file_ext);
+                  const isLink = isLinkMaterial(it);
+                  const linkInfo = isLink ? normalizeExternalUrl(it.external_url) : null;
+                  const badge = getExtBadgeInfo(it.file_ext, it);
                   const openUrl = `material.html?id=${encodeURIComponent(it.id)}`;
+                  const metaSizeOrHost = isLink
+                    ? (linkInfo ? linkInfo.provider : (it.filename || 'Link externo'))
+                    : formatBytes(it.size_bytes);
                   const isOwner = Boolean(ctx.userId && it.uploaded_by && it.uploaded_by === ctx.userId);
                   const canManage = Boolean(ctx.isAdmin || isOwner);
                   const isFav = favSet.has(String(it.id));
@@ -659,7 +783,7 @@
                   const voteCount = votesByMat.get(it.id) || 0;
                   const isVoted = myVotes.has(it.id);
                   return `
-                    <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este ficheiro para o Chat">
+                    <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este item para o Chat">
                       <div class="mat-row-lead">
                         <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar material'}" title="${isFav ? 'Remover dos fixados' : 'Fixar material'}">${isFav ? '<svg class="icon" aria-hidden="true"><use href="#i-star-fill"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'}</button>
                         <div class="mat-row-main">
@@ -668,7 +792,7 @@
                             <h3 class="sim-row-title">${escapeHtml(it.titulo)}</h3>
                           </div>
                           <div class="sim-meta">
-                            <span>${escapeHtml(formatBytes(it.size_bytes))}</span>
+                            <span>${escapeHtml(metaSizeOrHost)}</span>
                             <span>${escapeHtml(formatDatePt(it.created_at))}</span>
                             ${it.author_name ? `<span>por ${escapeHtml(it.author_name)}</span>` : ''}
                             ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Mais útil</span></span>' : ''}
@@ -686,9 +810,15 @@
                         <button type="button" class="icon-btn row-link-btn" data-mat-copy-link="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto">
                           <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
                         </button>
-                        <button type="button" class="icon-btn" data-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar">
-                          <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                        </button>
+                        ${isLink && linkInfo ? `
+                          <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo">
+                            <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+                          </a>
+                        ` : `
+                          <button type="button" class="icon-btn" data-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar">
+                            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                          </button>
+                        `}
                         ${canManage ? `
                           <button type="button" class="btn btn-outline btn-xs btn-row-action" data-mat-edit="${escapeHtml(it.id)}" title="Editar título ou grupo" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg><span class="action-label">Editar</span></button>
                           <button type="button" class="btn btn-danger-outline btn-xs btn-row-action" data-mat-delete="${escapeHtml(it.id)}" title="Apagar ficheiro" aria-label="Apagar"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span class="action-label">Apagar</span></button>
@@ -723,6 +853,8 @@
                 </div>
                 <input id="mat-file-input" type="file" accept="${acceptAttr}" multiple class="hidden">
               </div>
+
+              <div id="mat-link-host" class="inline-link-composer"></div>
 
               ${localState.error ? `<p class="form-error">${escapeHtml(localState.error)}</p>` : ''}
 
@@ -800,6 +932,26 @@
       `;
 
       renderListOnly();
+
+      const matLinkHost = container.querySelector('#mat-link-host');
+      if (matLinkHost && canUpload) {
+        mountInlineLinkAdder(matLinkHost, {
+          course: ctx.course,
+          section: ctx.section,
+          existingGroups: groupSuggestions,
+          userId: ctx.userId,
+          authorName: ctx.authorName,
+          showToast: ctx.showToast,
+          onAdded: function (row) {
+            ctx.items = ctx.items.concat([row]);
+            if (typeof ctx.onChange === 'function') {
+              ctx.onChange({ type: 'added', rows: [row] });
+            } else {
+              render();
+            }
+          },
+        });
+      }
 
       const searchInput = container.querySelector('#mat-search-input');
       let matSearchTimer = null;
@@ -1342,6 +1494,181 @@
     return api;
   }
 
+  function mountInlineLinkAdder(container, ctx) {
+    if (!container || !ctx || !ctx.course || !ctx.userId) return null;
+    const secLabels = {
+      powerpoint: 'PowerPoint',
+      resumos: 'Resumos',
+      testes: 'Testes de Treino',
+      exame: 'Exame Final de Treino',
+    };
+    const secName = secLabels[ctx.section] || ctx.section;
+    const isTestOrExam = ctx.section === 'testes' || ctx.section === 'exame';
+    const defaultGrupo = ctx.section === 'exame'
+      ? 'Exame'
+      : (ctx.section === 'testes' ? ((ctx.existingGroups && ctx.existingGroups.find(function (g) { return g && g !== 'Geral'; })) || 'Teste 3') : 'Geral');
+    const st = {
+      open: false,
+      url: '',
+      titulo: '',
+      grupo: defaultGrupo,
+      saving: false,
+      error: '',
+    };
+    const uidPrefix = `mlk-${ctx.course.id}-${ctx.section}`;
+
+    function renderLinkUi() {
+      const defaults = isTestOrExam
+        ? (ctx.section === 'exame'
+            ? ['Exame', 'Exame 1.ª Época', 'Exame Recurso', 'Soluções', 'Geral']
+            : ['Teste 3', 'Teste 2', 'Teste 1', 'Soluções', 'Geral'])
+        : ['Geral', 'Aulas', 'Teste 1', 'Teste 2', 'Teste 3', 'Exame'];
+      const suggestions = Array.from(new Set(defaults.concat(ctx.existingGroups || [])));
+      const preview = st.url ? normalizeExternalUrl(st.url) : null;
+
+      container.innerHTML = `
+        <div class="mat-link-bar">
+          <button type="button" class="btn btn-outline btn-sm mat-link-toggle-btn ${st.open ? 'active' : ''}" data-link-toggle="1" aria-expanded="${st.open ? 'true' : 'false'}">
+            <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
+            <span>${st.open ? 'Fechar formulário de link' : '+ Adicionar Link (Google Docs, Drive, Web)'}</span>
+          </button>
+        </div>
+
+        ${st.open ? `
+          <form class="mat-link-form-card" data-link-form="1">
+            <div class="mat-link-form-head">
+              <strong><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg><span>Adicionar link em ${escapeHtml(ctx.course.sigla)} · ${escapeHtml(secName)}</span></strong>
+              <button type="button" class="icon-btn icon-btn-subtle" data-link-close="1" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+            </div>
+
+            <div class="mat-link-grid">
+              <div class="form-field mat-link-span-2">
+                <label for="${uidPrefix}-url">Link (Google Docs, Drive, Notion, página web...)</label>
+                <input id="${uidPrefix}-url" type="url" class="control-input" value="${escapeHtml(st.url)}" placeholder="https://docs.google.com/document/d/..." maxlength="2000" required ${st.saving ? 'disabled' : ''}>
+                <span id="${uidPrefix}-hint" class="mat-link-preview-host">${preview ? `<span class="badge ${preview.badgeCls}">${escapeHtml(preview.badgeLabel)}</span><span>${escapeHtml(preview.provider)}</span>` : 'Dica: no Google Docs usa "Qualquer pessoa com o link pode ver" para abrir direto no portal.'}</span>
+              </div>
+
+              <div class="form-field">
+                <label for="${uidPrefix}-titulo">Título</label>
+                <input id="${uidPrefix}-titulo" type="text" class="control-input" value="${escapeHtml(st.titulo)}" placeholder="Ex.: Resumo Completo · Unidade 5" maxlength="160" required ${st.saving ? 'disabled' : ''}>
+              </div>
+
+              <div class="form-field">
+                <label for="${uidPrefix}-grupo">${isTestOrExam ? 'Teste / Pasta' : 'Grupo / Pasta'}</label>
+                <input id="${uidPrefix}-grupo" type="text" list="${uidPrefix}-glist" class="control-input" value="${escapeHtml(st.grupo)}" placeholder="${isTestOrExam ? 'Ex.: Teste 3, Exame, Geral' : 'Ex.: Aulas, Teste 3, Geral'}" maxlength="80" ${st.saving ? 'disabled' : ''}>
+                <datalist id="${uidPrefix}-glist">
+                  ${suggestions.map(function (g) { return `<option value="${escapeHtml(g)}"></option>`; }).join('')}
+                </datalist>
+              </div>
+            </div>
+
+            ${st.error ? `<p class="form-error">${escapeHtml(st.error)}</p>` : ''}
+
+            <div class="mat-link-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-link-close="1" ${st.saving ? 'disabled' : ''}>Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm" ${st.saving ? 'disabled' : ''}>${st.saving ? 'A guardar...' : 'Adicionar Link'}</button>
+            </div>
+          </form>
+        ` : ''}
+      `;
+
+      const toggleBtn = container.querySelector('[data-link-toggle]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          st.open = !st.open;
+          st.error = '';
+          renderLinkUi();
+          if (st.open) {
+            const uInp = container.querySelector(`#${uidPrefix}-url`);
+            if (uInp) setTimeout(function () { uInp.focus(); }, 20);
+          }
+        });
+      }
+
+      container.querySelectorAll('[data-link-close]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          st.open = false;
+          st.error = '';
+          renderLinkUi();
+        });
+      });
+
+      const urlInp = container.querySelector(`#${uidPrefix}-url`);
+      const titleInp = container.querySelector(`#${uidPrefix}-titulo`);
+      const grpInp = container.querySelector(`#${uidPrefix}-grupo`);
+      const hintEl = container.querySelector(`#${uidPrefix}-hint`);
+      if (urlInp) {
+        urlInp.addEventListener('input', function () {
+          st.url = urlInp.value;
+          const p = normalizeExternalUrl(st.url);
+          if (hintEl) {
+            hintEl.innerHTML = p
+              ? `<span class="badge ${p.badgeCls}">${escapeHtml(p.badgeLabel)}</span><span>${escapeHtml(p.provider)}</span>`
+              : 'Dica: no Google Docs usa "Qualquer pessoa com o link pode ver" para abrir direto no portal.';
+          }
+        });
+      }
+      if (titleInp) titleInp.addEventListener('input', function () { st.titulo = titleInp.value; });
+      if (grpInp) grpInp.addEventListener('input', function () { st.grupo = grpInp.value; });
+
+      const form = container.querySelector('[data-link-form]');
+      if (form) {
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (st.saving) return;
+          st.url = (urlInp ? urlInp.value : st.url).trim();
+          st.titulo = (titleInp ? titleInp.value : st.titulo).trim();
+          st.grupo = (grpInp ? grpInp.value : st.grupo).trim() || defaultGrupo;
+
+          const norm = normalizeExternalUrl(st.url);
+          if (!norm) {
+            st.error = 'Cola um link válido começado por https:// (ex.: Google Docs, Drive, Notion...).';
+            renderLinkUi();
+            return;
+          }
+          if (!st.titulo) {
+            st.error = 'Escreve um título para o link.';
+            renderLinkUi();
+            return;
+          }
+
+          st.saving = true;
+          st.error = '';
+          renderLinkUi();
+          try {
+            const row = await createExternalLinkMaterial({
+              url: norm.url,
+              courseId: ctx.course.id,
+              section: ctx.section,
+              grupo: st.grupo,
+              titulo: st.titulo,
+              userId: ctx.userId,
+              authorName: ctx.authorName,
+            });
+            st.saving = false;
+            st.open = false;
+            st.url = '';
+            st.titulo = '';
+            if (ctx.showToast) ctx.showToast('Link adicionado ✓');
+            if (typeof ctx.onAdded === 'function') ctx.onAdded(row);
+            else renderLinkUi();
+          } catch (err) {
+            st.saving = false;
+            st.error = (err && err.message) || 'Erro ao adicionar link.';
+            renderLinkUi();
+          }
+        });
+      }
+    }
+
+    renderLinkUi();
+    return {
+      close: function () {
+        if (st.open) { st.open = false; st.error = ''; renderLinkUi(); }
+      },
+    };
+  }
+
   window.PortalMaterials = {
     BUCKET,
     fetchAllMaterials,
@@ -1354,6 +1681,10 @@
     downloadMaterialFile,
     renderMaterialsSection,
     mountPdfBatchQueue,
+    mountInlineLinkAdder,
+    createExternalLinkMaterial,
+    normalizeExternalUrl,
+    isLinkMaterial,
     formatBytes,
     formatDatePt,
     getExtBadgeInfo,

@@ -407,7 +407,7 @@ Deno.serve(async (req: Request) => {
       }
 
       let storageWarning: string | null = null;
-      if (matRow.storage_path) {
+      if (matRow.storage_path && !String(matRow.storage_path).startsWith("link/")) {
         const { error: stErr } = await adminClient.storage
           .from("materials")
           .remove([matRow.storage_path]);
@@ -575,7 +575,7 @@ Deno.serve(async (req: Request) => {
         if (delMatsDbErr) {
           return reply({ error: `Erro ao limpar materiais da BD: ${delMatsDbErr.message}` }, 500);
         }
-        const storagePaths = matRows.map((m: any) => m.storage_path).filter(Boolean);
+        const storagePaths = matRows.map((m: any) => m.storage_path).filter((p: any) => typeof p === "string" && p && !p.startsWith("link/"));
         for (let i = 0; i < storagePaths.length; i += 100) {
           const chunk = storagePaths.slice(i, i + 100);
           await adminClient.storage.from("materials").remove(chunk).catch(() => {});
