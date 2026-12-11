@@ -9,3 +9,4 @@ supabase/passwordSupabase.txt
 *.secret
 .env
 .env.*
+bundle_*.txt

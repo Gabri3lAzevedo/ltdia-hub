@@ -93,9 +93,20 @@ async function createBlob(owner: string, repo: string, pat: string, contentUtf8:
   return data.sha;
 }
 
-async function readRepoJson(owner: string, repo: string, branch: string, pat: string, filePath: string): Promise<any[] | null> {
+async function getBranchHeadSha(owner: string, repo: string, branch: string, pat: string): Promise<string> {
+  const refRes = await ghFetch(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, pat);
+  if (refRes.status === 401) {
+    throw new Error("Token GH_PAT inválido ou expirado no Supabase (GitHub 401). Gera um novo Fine-Grained PAT para 'ltdia-hub' e corre: supabase secrets set GH_PAT=\"...\"");
+  }
+  if (refRes.status >= 300 || !refRes.data?.object?.sha) {
+    throw new Error(`Falha ao ler branch ${branch} (${refRes.status}): ${refRes.data?.message || "erro"}`);
+  }
+  return refRes.data.object.sha;
+}
+
+async function readRepoJson(owner: string, repo: string, ref: string, pat: string, filePath: string): Promise<any[] | null> {
   const { status, data } = await ghFetch(
-    `/repos/${owner}/${repo}/contents/${encodeURI(filePath)}?ref=${encodeURIComponent(branch)}`,
+    `/repos/${owner}/${repo}/contents/${encodeURI(filePath)}?ref=${encodeURIComponent(ref)}`,
     pat,
   );
   if (status === 404) return null;
@@ -108,9 +119,9 @@ async function readRepoJson(owner: string, repo: string, branch: string, pat: st
   return JSON.parse(base64ToUtf8(data.content));
 }
 
-async function fileExistsInRepo(owner: string, repo: string, branch: string, pat: string, filePath: string): Promise<boolean> {
+async function fileExistsInRepo(owner: string, repo: string, ref: string, pat: string, filePath: string): Promise<boolean> {
   const { status } = await ghFetch(
-    `/repos/${owner}/${repo}/contents/${encodeURI(filePath)}?ref=${encodeURIComponent(branch)}`,
+    `/repos/${owner}/${repo}/contents/${encodeURI(filePath)}?ref=${encodeURIComponent(ref)}`,
     pat,
   );
   return status === 200;
@@ -123,12 +134,9 @@ async function commitTreeChanges(
   pat: string,
   message: string,
   treeItems: Array<{ path: string; mode: string; type: string; sha: string | null }>,
+  expectedHeadSha?: string,
 ): Promise<{ commitSha: string; commitUrl: string }> {
-  const refRes = await ghFetch(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, pat);
-  if (refRes.status >= 300 || !refRes.data?.object?.sha) {
-    throw new Error(`Falha ao ler branch ${branch} (${refRes.status}): ${refRes.data?.message || "erro"}`);
-  }
-  const headSha = refRes.data.object.sha;
+  const headSha = expectedHeadSha || await getBranchHeadSha(owner, repo, branch, pat);
 
   const commitRes = await ghFetch(`/repos/${owner}/${repo}/git/commits/${headSha}`, pat);
   if (commitRes.status >= 300 || !commitRes.data?.tree?.sha) {
@@ -408,11 +416,28 @@ Deno.serve(async (req: Request) => {
 
       let storageWarning: string | null = null;
       if (matRow.storage_path && !String(matRow.storage_path).startsWith("link/")) {
-        const { error: stErr } = await adminClient.storage
-          .from("materials")
-          .remove([matRow.storage_path]);
-        if (stErr && !/not found|no such/i.test(stErr.message || "")) {
-          storageWarning = stErr.message;
+        let canRemoveStorage = isAdmin;
+        if (!canRemoveStorage) {
+          const ownRes = await adminClient.rpc("storage_object_owned_by", {
+            p_bucket: "materials",
+            p_path: matRow.storage_path,
+            p_user_id: userId,
+          });
+          if (!ownRes.error) {
+            canRemoveStorage = Boolean(ownRes.data);
+          } else if (/storage_object_owned_by|does not exist|schema cache|404/i.test(ownRes.error.message || "")) {
+            canRemoveStorage = true;
+          }
+        }
+        if (canRemoveStorage) {
+          const { error: stErr } = await adminClient.storage
+            .from("materials")
+            .remove([matRow.storage_path]);
+          if (stErr && !/not found|no such/i.test(stErr.message || "")) {
+            storageWarning = stErr.message;
+          }
+        } else {
+          storageWarning = "Objeto de Storage pertence a outro utilizador e não foi removido.";
         }
       }
 
@@ -440,7 +465,8 @@ Deno.serve(async (req: Request) => {
 
       const coursesJsonPath = "data/courses.json";
       const ucJsonPath = `data/${parsed.id}.json`;
-      const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
+      const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
+      const existingCourses = (await readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, coursesJsonPath)) || [];
 
       if (existingCourses.some((c: any) => c?.id === parsed.id)) {
         return reply({ error: `Já existe uma disciplina com o ID "${parsed.id}".` }, 409);
@@ -458,7 +484,7 @@ Deno.serve(async (req: Request) => {
       newCourse.ficheiro = ucJsonPath;
       const updatedCourses = [...existingCourses, newCourse];
 
-      const ucJsonExists = await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath);
+      const ucJsonExists = await fileExistsInRepo(ghOwner, ghRepo, baseHeadSha, ghPat, ucJsonPath);
       const [coursesBlobSha, ucBlobSha] = await Promise.all([
         createBlob(ghOwner, ghRepo, ghPat, JSON.stringify(updatedCourses, null, 2) + "\n"),
         ucJsonExists ? Promise.resolve(null) : createBlob(ghOwner, ghRepo, ghPat, "[]\n"),
@@ -478,6 +504,7 @@ Deno.serve(async (req: Request) => {
         ghPat,
         `feat(mod): adicionar disciplina ${newCourse.sigla} (${newCourse.nome})`,
         treeItems,
+        baseHeadSha,
       );
 
       return reply({ ok: true, course: newCourse, courses: updatedCourses, ...commit });
@@ -494,7 +521,8 @@ Deno.serve(async (req: Request) => {
       }
 
       const coursesJsonPath = "data/courses.json";
-      const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
+      const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
+      const existingCourses = (await readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, coursesJsonPath)) || [];
       const current = existingCourses.find((c: any) => c?.id === parsed.id);
       if (!current) {
         return reply({ error: `Disciplina "${parsed.id}" não encontrada.` }, 404);
@@ -527,6 +555,7 @@ Deno.serve(async (req: Request) => {
         ghPat,
         `chore(mod): atualizar disciplina ${updatedCourse.sigla} (${updatedCourse.nome})`,
         [{ path: coursesJsonPath, mode: "100644", type: "blob", sha: coursesBlobSha }],
+        baseHeadSha,
       );
 
       return reply({ ok: true, course: updatedCourse, courses: updatedCourses, ...commit });
@@ -544,7 +573,8 @@ Deno.serve(async (req: Request) => {
       }
 
       const coursesJsonPath = "data/courses.json";
-      const existingCourses = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath)) || [];
+      const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
+      const existingCourses = (await readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, coursesJsonPath)) || [];
       const target = existingCourses.find((c: any) => c?.id === id);
       if (!target) {
         return reply({ error: `Disciplina "${id}" não encontrada.` }, 404);
@@ -553,7 +583,7 @@ Deno.serve(async (req: Request) => {
       const rawUcPath = String(target.ficheiro || `data/${id}.json`).trim();
       const ucJsonPath = /^data\/[a-z0-9-]{2,20}\.json$/i.test(rawUcPath) ? rawUcPath : `data/${id}.json`;
       const [ucListRaw, matsRes] = await Promise.all([
-        readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath),
+        readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, ucJsonPath),
         adminClient.from("materials").select("id, storage_path").eq("course_id", id),
       ]);
 
@@ -581,7 +611,7 @@ Deno.serve(async (req: Request) => {
         .filter((p: string) => p.startsWith("simuladores/") && !p.includes(".."));
       const uniquePathsToCheck = Array.from(new Set([ucJsonPath, ...safeSimPaths]));
       const existenceFlags = await Promise.all(
-        uniquePathsToCheck.map((p) => fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, p).catch(() => false)),
+        uniquePathsToCheck.map((p) => fileExistsInRepo(ghOwner, ghRepo, baseHeadSha, ghPat, p).catch(() => false)),
       );
       for (let i = 0; i < uniquePathsToCheck.length; i++) {
         if (existenceFlags[i]) {
@@ -597,6 +627,7 @@ Deno.serve(async (req: Request) => {
         ghPat,
         `chore(mod): remover disciplina ${target.sigla} (${target.nome})`,
         treeItems,
+        baseHeadSha,
       );
 
       if (matRows.length > 0) {
@@ -633,7 +664,8 @@ Deno.serve(async (req: Request) => {
       }
 
       const ucJsonPath = `data/${uc}.json`;
-      const existingList = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath)) || [];
+      const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
+      const existingList = (await readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, ucJsonPath)) || [];
       const target = existingList.find((item: any) => item?.id === simId);
       if (!target) {
         return reply({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
@@ -724,6 +756,7 @@ Deno.serve(async (req: Request) => {
         ghPat,
         `chore(${scope}): editar simulador ${nextTitulo} (autor: ${nextAutor})`,
         [{ path: ucJsonPath, mode: "100644", type: "blob", sha: jsonBlobSha }],
+        baseHeadSha,
       );
 
       return reply({
@@ -742,7 +775,8 @@ Deno.serve(async (req: Request) => {
       }
 
       const ucJsonPath = `data/${uc}.json`;
-      const existingList = (await readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath)) || [];
+      const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
+      const existingList = (await readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, ucJsonPath)) || [];
       const target = existingList.find((item: any) => item?.id === simId);
       if (!target || !target.caminho) {
         return reply({ error: "Simulador não encontrado no catálogo do GitHub." }, 404);
@@ -767,7 +801,7 @@ Deno.serve(async (req: Request) => {
       if (!safeSimPath.startsWith("simuladores/") || safeSimPath.includes("..")) {
         return reply({ error: "Caminho do ficheiro fora da pasta simuladores/." }, 400);
       }
-      if (await fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, safeSimPath)) {
+      if (await fileExistsInRepo(ghOwner, ghRepo, baseHeadSha, ghPat, safeSimPath)) {
         treeItems.push({ path: safeSimPath, mode: "100644", type: "blob", sha: null });
       }
 
@@ -779,6 +813,7 @@ Deno.serve(async (req: Request) => {
         ghPat,
         `chore(${scope}): remover simulador ${target.titulo || simId} (por ${profile.display_name})`,
         treeItems,
+        baseHeadSha,
       );
 
       return reply({
@@ -819,10 +854,11 @@ Deno.serve(async (req: Request) => {
     const ucJsonPath = `data/${uc}.json`;
     const coursesJsonPath = "data/courses.json";
 
+    const baseHeadSha = await getBranchHeadSha(ghOwner, ghRepo, ghBranch, ghPat);
     const [alreadyExists, existingUcListRaw, existingCoursesRaw] = await Promise.all([
-      fileExistsInRepo(ghOwner, ghRepo, ghBranch, ghPat, relPath),
-      readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, ucJsonPath),
-      readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, coursesJsonPath),
+      fileExistsInRepo(ghOwner, ghRepo, baseHeadSha, ghPat, relPath),
+      readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, ucJsonPath),
+      readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, coursesJsonPath),
     ]);
 
     const existingUcList = Array.isArray(existingUcListRaw) ? existingUcListRaw : [];
@@ -855,10 +891,19 @@ Deno.serve(async (req: Request) => {
     const meta = body?.meta || {};
 
     const finalStorageKey = String(meta.storageKey || `sim_${makeSlug(uc)}_${makeSlug(stem)}`).trim();
+    if (
+      !/^[a-zA-Z0-9._-]{3,120}$/.test(finalStorageKey) ||
+      /^(?:portal_|sb-|moodle_sim_dark_mode$)|auth-token/i.test(finalStorageKey)
+    ) {
+      return reply(
+        { error: "Chave localStorage (STORAGE_KEY) inválida ou reservada pelo LTDIA Hub." },
+        400,
+      );
+    }
     const otherCourseLists = await Promise.all(
       existingCourses
         .filter((c: any) => c?.id && c.id !== uc && c.ficheiro)
-        .map((c: any) => readRepoJson(ghOwner, ghRepo, ghBranch, ghPat, String(c.ficheiro)).catch(() => [])),
+        .map((c: any) => readRepoJson(ghOwner, ghRepo, baseHeadSha, ghPat, String(c.ficheiro)).catch(() => [])),
     );
     const allCatalogEntries = [
       ...existingUcList,
@@ -975,7 +1020,7 @@ Deno.serve(async (req: Request) => {
     const scope = isAdmin ? "mod" : "turma";
     const verb = alreadyExists ? "atualizar" : "publicar";
     const commitMsg = `${alreadyExists ? "chore" : "feat"}(${scope}): ${verb} ${newEntry.titulo} (${uc.toUpperCase()} · ${newEntry.teste}) por ${newEntry.autor}`;
-    const commit = await commitTreeChanges(ghOwner, ghRepo, ghBranch, ghPat, commitMsg, treeItems);
+    const commit = await commitTreeChanges(ghOwner, ghRepo, ghBranch, ghPat, commitMsg, treeItems, baseHeadSha);
 
     return reply({
       ok: true,

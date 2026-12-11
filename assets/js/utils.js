@@ -307,9 +307,9 @@
 
   async function loadCatalog(opts) {
     const withTimeline = Boolean(opts && opts.includeTimeline);
-    const coursesPromise = fetch('data/courses.json', { cache: 'no-store' });
+    const coursesPromise = fetch('data/courses.json', { cache: 'no-cache' });
     const timelinePromise = withTimeline
-      ? fetch('data/timeline.json', { cache: 'no-store' })
+      ? fetch('data/timeline.json', { cache: 'no-cache' })
           .then(function (r) { return r.ok ? r.json() : []; })
           .catch(function () { return []; })
       : Promise.resolve([]);
@@ -322,7 +322,7 @@
     const courseSimArrays = await Promise.all(
       courses.map(async function (course) {
         try {
-          const res = await fetch(course.ficheiro, { cache: 'no-store' });
+          const res = await fetch(course.ficheiro, { cache: 'no-cache' });
           if (!res.ok) return [];
           const sims = await res.json();
           if (!Array.isArray(sims)) return [];

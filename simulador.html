@@ -444,7 +444,7 @@
           setSyncStatus('A sincronizar...', 'syncing');
           try {
             await window.PortalSync.flushOfflineQueue(userId, simulators);
-            await window.PortalSync.hydrateSessionData(userId, simulators);
+            await window.PortalSync.hydrateSessionData(userId, simulators, { simulatorId: sim.id, storageKey: sim.storageKey });
             setSyncStatus('Sincronizado ✓', 'ok');
           } catch (e) {
             setSyncStatus(typeof formatOfflinePill === 'function' ? formatOfflinePill() : 'Offline (guarda local)', 'syncing');
@@ -470,20 +470,23 @@
           if (current === lastSnapshot) return;
           const prevSnapshot = lastSnapshot;
           const prevHadLocal = Boolean(prevSnapshot && prevSnapshot !== '[]');
+          const removedFps = typeof window.PortalSync.computeRemovedFingerprints === 'function'
+            ? window.PortalSync.computeRemovedFingerprints(prevSnapshot, current, sim)
+            : [];
           lastSnapshot = current;
           if (!window.PortalDB || navigator.onLine === false) {
-            window.PortalSync.queueOfflineSync(userId, sim, prevHadLocal, prevHadLocal);
+            window.PortalSync.queueOfflineSync(userId, sim, removedFps.length > 0, prevHadLocal, removedFps);
             setSyncStatus(formatOfflinePill(), 'syncing');
             return;
           }
           syncInFlight = true;
           setSyncStatus('A guardar...', 'syncing');
           try {
-            await window.PortalSync.pushSimulatorAttempts(userId, sim, prevHadLocal, prevHadLocal);
+            await window.PortalSync.pushSimulatorAttempts(userId, sim, removedFps.length > 0, prevHadLocal, removedFps);
             setSyncStatus('Guardado na nuvem ✓', 'ok');
           } catch (e) {
             console.warn('Sem rede ao sincronizar — colocado na fila offline:', e && e.message ? e.message : e);
-            window.PortalSync.queueOfflineSync(userId, sim, prevHadLocal, prevHadLocal);
+            window.PortalSync.queueOfflineSync(userId, sim, removedFps.length > 0, prevHadLocal, removedFps);
             setSyncStatus(formatOfflinePill(), 'syncing');
           } finally {
             syncInFlight = false;
@@ -715,7 +718,7 @@
           } else {
             sandboxedHtml = shimScript + sandboxedHtml;
           }
-          els.frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');
+          els.frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups');
           els.frame.srcdoc = sandboxedHtml;
         } catch (loadErr) {
           showError('Este simulador ainda não está em cache offline ou falhou ao carregar: ' + ((loadErr && loadErr.message) || 'erro de rede'));

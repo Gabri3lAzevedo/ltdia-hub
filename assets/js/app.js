@@ -331,7 +331,7 @@
   /* ==================== UTILITÁRIOS ==================== */
 
   const U = window.PortalUtils || {};
-  const escapeHtml = U.escapeHtml || function (v) { return String(v == null ? '' : v); };
+  const escapeHtml = U.escapeHtml || function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   const safeGet = U.safeGet || function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const safeSet = U.safeSet || function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
 

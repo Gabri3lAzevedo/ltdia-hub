@@ -102,9 +102,9 @@
 
   function clearUserLocalData(simulators) {
     const keys = new Set();
-    if (Array.isArray(simulators)) {
-      for (let i = 0; i < simulators.length; i++) {
-        const sk = simulators[i] && simulators[i].storageKey;
+    if (Array.isArray(targetSims)) {
+      for (let i = 0; i < targetSims.length; i++) {
+        const sk = targetSims[i] && targetSims[i].storageKey;
         if (sk) {
           keys.add(sk);
           keys.add(`${sk}_stats`);
@@ -202,7 +202,47 @@
     return rows;
   }
 
-  async function pushSimulatorAttempts(userId, sim, allowDeletes, prevHadLocal) {
+  function parseAttemptsRawString(rawStr) {
+    if (!rawStr) return [];
+    try {
+      const parsed = JSON.parse(rawStr);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') {
+        if (Array.isArray(parsed.attempts)) return parsed.attempts;
+        if (Array.isArray(parsed.tentativas)) return parsed.tentativas;
+        if (Array.isArray(parsed.historico)) return parsed.historico;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function extractFingerprintsFromList(rawList, fallbackTotal) {
+    const out = new Set();
+    const fpCounts = new Map();
+    for (let i = 0; i < rawList.length; i++) {
+      const raw = rawList[i];
+      if (!normalizeAttempt(raw, fallbackTotal)) continue;
+      const baseFp = makeFingerprint(raw, 0);
+      const c = fpCounts.get(baseFp) || 0;
+      fpCounts.set(baseFp, c + 1);
+      out.add(c > 0 ? makeFingerprint(raw, c) : baseFp);
+    }
+    return out;
+  }
+
+  function computeRemovedFingerprints(prevRawStr, currentRawStr, sim) {
+    const fallbackTotal = sim && typeof sim.numPerguntas === 'number' ? sim.numPerguntas : 0;
+    const prevSet = extractFingerprintsFromList(parseAttemptsRawString(prevRawStr), fallbackTotal);
+    if (prevSet.size === 0) return [];
+    const curSet = extractFingerprintsFromList(parseAttemptsRawString(currentRawStr), fallbackTotal);
+    const removed = [];
+    prevSet.forEach(function (fp) {
+      if (!curSet.has(fp)) removed.push(fp);
+    });
+    return removed;
+  }
+
+  async function pushSimulatorAttempts(userId, sim, allowDeletes, prevHadLocal, removedFingerprints) {
     if (!window.PortalDB || !userId || !sim || !sim.storageKey) return { synced: 0, deleted: 0 };
     const client = window.PortalDB.client;
     const rawList = readLocalAttempts(sim.storageKey);
@@ -217,31 +257,25 @@
     }
 
     let deleted = 0;
-    // Só apagar na nuvem quando há tentativas locais ou confirmação de que existiam antes (evita apagar tudo se localStorage foi limpo)
-    const canSafelyDelete = Boolean(allowDeletes) && (rows.length > 0 || prevHadLocal === true);
-    if (canSafelyDelete) {
-      const currentFps = new Set(rows.map(function (r) { return r.fingerprint; }));
-      const { data: existing, error: fetchErr } = await client
-        .from('attempts')
-        .select('id, fingerprint')
-        .eq('user_id', userId)
-        .eq('simulator_id', sim.id);
+    // Tombstones explícitos: só apaga na nuvem os fingerprints removidos localmente desde o snapshot anterior
+    // (nunca apaga tentativas feitas noutro dispositivo ou separador!)
+    const currentFps = new Set(rows.map(function (r) { return r.fingerprint; }));
+    const explicitRemoved = Array.isArray(removedFingerprints)
+      ? Array.from(new Set(removedFingerprints.filter(function (fp) { return typeof fp === 'string' && fp && !currentFps.has(fp); })))
+      : [];
 
-      if (!fetchErr && Array.isArray(existing)) {
-        const toDeleteIds = existing
-          .filter(function (row) { return !currentFps.has(row.fingerprint); })
-          .map(function (row) { return row.id; });
-
-        for (let i = 0; i < toDeleteIds.length; i += 200) {
-          const idChunk = toDeleteIds.slice(i, i + 200);
-          const { error: delErr } = await client
-            .from('attempts')
-            .delete()
-            .in('id', idChunk);
-          if (delErr) throw delErr;
-        }
-        deleted = toDeleteIds.length;
+    if (Boolean(allowDeletes) && explicitRemoved.length > 0) {
+      for (let i = 0; i < explicitRemoved.length; i += 200) {
+        const fpChunk = explicitRemoved.slice(i, i + 200);
+        const { error: delErr } = await client
+          .from('attempts')
+          .delete()
+          .eq('user_id', userId)
+          .eq('simulator_id', sim.id)
+          .in('fingerprint', fpChunk);
+        if (delErr) throw delErr;
       }
+      deleted = explicitRemoved.length;
     }
 
     return { synced: rows.length, deleted };
@@ -292,15 +326,20 @@
     }
   }
 
-  async function hydrateSessionData(userId, simulators) {
+  async function hydrateSessionData(userId, simulators, options) {
     if (!window.PortalDB || !userId) return;
+    const opts = options || {};
+    const targetSimId = opts.simulatorId ? String(opts.simulatorId) : null;
+    const targetSims = targetSimId && Array.isArray(simulators)
+      ? simulators.filter(function (s) { return s && s.id === targetSimId; })
+      : simulators;
     const client = window.PortalDB.client;
     const prevOwner = safeGet(OWNER_UID_KEY);
 
     // Se havia dados locais sem dono (upgrade da versão local) ou do mesmo utilizador, enviar para a nuvem primeiro
     if (!prevOwner || prevOwner === userId) {
       try {
-        await pushAllLocalAttempts(userId, simulators);
+        await pushAllLocalAttempts(userId, targetSims);
       } catch (e) {
         console.warn('Aviso ao migrar tentativas locais:', e.message);
       }
@@ -330,10 +369,12 @@
       for (let page = 0; page < 20; page++) {
         const from = page * pageSize;
         const to = from + pageSize - 1;
-        const { data, error } = await client
+        let q = client
           .from('attempts')
           .select('storage_key, raw_attempt, completed_at')
-          .eq('user_id', userId)
+          .eq('user_id', userId);
+        if (targetSimId) q = q.eq('simulator_id', targetSimId);
+        const { data, error } = await q
           .order('completed_at', { ascending: true })
           .range(from, to);
         if (error) return { data: null, error };
@@ -501,7 +542,7 @@
     else safeSet(OFFLINE_QUEUE_KEY, JSON.stringify(arr));
   }
 
-  function queueOfflineSync(userId, sim, allowDeletes, prevHadLocal) {
+  function queueOfflineSync(userId, sim, allowDeletes, prevHadLocal, removedFingerprints) {
     if (!userId || !sim || !sim.id || !sim.storageKey) return 0;
     const all = readOfflineQueue();
     const prev = all.find(function (it) {
@@ -510,6 +551,15 @@
     const q = all.filter(function (it) {
       return !(it.userId === userId && it.simId === sim.id);
     });
+    const prevRemoved = Array.isArray(prev && prev.removedFingerprints) ? prev.removedFingerprints : [];
+    const nextRemoved = Array.isArray(removedFingerprints) ? removedFingerprints : [];
+    const curLocalFps = extractFingerprintsFromList(
+      readLocalAttempts(sim.storageKey),
+      typeof sim.numPerguntas === 'number' ? sim.numPerguntas : 0
+    );
+    const mergedRemoved = Array.from(new Set(prevRemoved.concat(nextRemoved))).filter(function (fp) {
+      return typeof fp === 'string' && fp && !curLocalFps.has(fp);
+    });
     q.push({
       userId,
       simId: sim.id,
@@ -517,8 +567,9 @@
       teste: sim.teste || 'Geral',
       storageKey: sim.storageKey,
       numPerguntas: typeof sim.numPerguntas === 'number' ? sim.numPerguntas : 0,
-      allowDeletes: Boolean(prev && prev.allowDeletes) || Boolean(allowDeletes),
+      allowDeletes: Boolean(prev && prev.allowDeletes) || Boolean(allowDeletes) || mergedRemoved.length > 0,
       prevHadLocal: Boolean(prev && prev.prevHadLocal) || Boolean(prevHadLocal),
+      removedFingerprints: mergedRemoved,
       queuedAt: Date.now(),
     });
     writeOfflineQueue(q);
@@ -537,45 +588,66 @@
     return q.filter(function (it) { return it.userId === userId; }).length;
   }
 
+  let flushInFlight = null;
+
   async function flushOfflineQueue(userId, simulators) {
     if (!window.PortalDB || !userId || navigator.onLine === false) {
       return { flushed: 0, remaining: getOfflineQueueCount(userId) };
     }
-    const q = readOfflineQueue();
-    if (q.length === 0) return { flushed: 0, remaining: 0 };
-
-    const simMap = new Map();
-    if (Array.isArray(simulators)) {
-      for (let i = 0; i < simulators.length; i++) {
-        if (simulators[i] && simulators[i].id) simMap.set(simulators[i].id, simulators[i]);
-      }
+    if (flushInFlight) {
+      try { await flushInFlight; } catch (e) {}
     }
 
-    const keep = [];
-    let flushed = 0;
-    for (let i = 0; i < q.length; i++) {
-      const item = q[i];
-      if (item.userId !== userId) {
-        keep.push(item);
-        continue;
-      }
-      const simObj = simMap.get(item.simId) || {
-        id: item.simId,
-        courseId: item.courseId,
-        teste: item.teste,
-        storageKey: item.storageKey,
-        numPerguntas: item.numPerguntas,
-      };
-      try {
-        await pushSimulatorAttempts(userId, simObj, item.allowDeletes, item.prevHadLocal);
-        flushed += 1;
-      } catch (e) {
-        keep.push(item);
-      }
-    }
+    const run = async function () {
+      const snapshot = readOfflineQueue();
+      const mine = snapshot.filter(function (it) { return it && it.userId === userId; });
+      if (mine.length === 0) return { flushed: 0, remaining: 0 };
 
-    writeOfflineQueue(keep);
-    return { flushed, remaining: keep.filter(function (it) { return it.userId === userId; }).length };
+      const simMap = new Map();
+      if (Array.isArray(simulators)) {
+        for (let i = 0; i < simulators.length; i++) {
+          if (simulators[i] && simulators[i].id) simMap.set(simulators[i].id, simulators[i]);
+        }
+      }
+
+      const flushedBySim = new Map();
+      let flushed = 0;
+      for (let i = 0; i < mine.length; i++) {
+        const item = mine[i];
+        const simObj = simMap.get(item.simId) || {
+          id: item.simId,
+          courseId: item.courseId,
+          teste: item.teste,
+          storageKey: item.storageKey,
+          numPerguntas: item.numPerguntas,
+        };
+        try {
+          await pushSimulatorAttempts(userId, simObj, item.allowDeletes, item.prevHadLocal, item.removedFingerprints);
+          flushedBySim.set(item.simId, Number(item.queuedAt) || 0);
+          flushed += 1;
+        } catch (e) {}
+      }
+
+      // Re-ler a fila atual antes de gravar para preservar itens adicionados durante os awaits
+      const latest = readOfflineQueue();
+      const remainingAll = latest.filter(function (it) {
+        if (!it || it.userId !== userId) return true;
+        if (!flushedBySim.has(it.simId)) return true;
+        return (Number(it.queuedAt) || 0) > flushedBySim.get(it.simId);
+      });
+      writeOfflineQueue(remainingAll);
+
+      const remainingMine = remainingAll.filter(function (it) { return it && it.userId === userId; }).length;
+      return { flushed, remaining: remainingMine };
+    };
+
+    const p = run();
+    flushInFlight = p;
+    try {
+      return await p;
+    } finally {
+      if (flushInFlight === p) flushInFlight = null;
+    }
   }
 
   window.PortalSync = {
@@ -585,6 +657,7 @@
     makeFingerprint,
     readLocalAttempts,
     clearUserLocalData,
+    computeRemovedFingerprints,
     pushSimulatorAttempts,
     pushAllLocalAttempts,
     syncUserStateToCloud,

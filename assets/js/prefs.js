@@ -201,7 +201,7 @@
     return updatePrefs({ theme: nextTheme }, onApplied);
   }
 
-  const escapeHtml = U.escapeHtml || function (v) { return String(v == null ? '' : v); };
+  const escapeHtml = U.escapeHtml || function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
 
   function buildSeg(label, key, value, options) {
     return `
