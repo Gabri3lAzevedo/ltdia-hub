@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.7`  
+> **Versão Atual:** `v4.8`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.8` (11-Dez-2026) — Reorganização CSS (`@layer`), Contraste WCAG, Camadas & Semântica:**
+  - **Tokens & Contraste (`tokens.css?v=4`, `prefs.js`):** contraste página/superfície/bordas reforçado nos 9 temas; novo token `--on-accent` (WCAG AA >= 4.5:1 nos presets Esmeralda, Ciano e Âmbar + cálculo automático de luminância em cores personalizadas); 10 tokens semânticos de camada (`--z-base` .. `--z-splash`) e limpeza de seletores duplicados em `dracula`/`forest`/`espresso`.
+  - **Arquitetura CSS (`style.css?v=48`):** reorganização integral com `@layer base, components, responsive, utilities;`, fusão de seletores repetidos com preservação estrita da cascata (zero regressões mobile/split-screen), consolidação de 60 blocos `@media` em 14 blocos limpos, redução de 23 `@keyframes` para 11 keyframes semânticos (com `presence-pulse` limitado a 3 ciclos), remoção de 3 blocos redundantes de `prefers-reduced-motion` e CSS morto de `.sidebar-github-link`, reforço de foco em inputs/selects e mínimo tipográfico de `0.75rem` para texto de leitura.
+  - **Semântica (`material.html`, `simulador.html`):** títulos principais promovidos para `<h1>` (`#mat-title` e `#sim-name`) e `.btn-primary` ligado a `var(--on-accent)`.
 - **`v4.7` (11-Dez-2026) — Integridade Multi-Dispositivo, Concorrência GitHub & Proteção de Storage:**
   - **Segurança SQL & Edge Function (`fase17_integridade_sync_v47.sql`, `publish-simulator/index.ts`):** `handle_material_before_insert` valida prefixo `<course_id>/<section>/` e dono real em `storage.objects`; `delete_material` confirma `storage_object_owned_by()` antes de apagar ficheiros; `handle_profile_before_update` mantém `id/username/role/created_at` sempre bloqueados mesmo dentro de `ping_presence`; concorrência otimista real no GitHub via `getBranchHeadSha` + `?ref=<sha>` + `expectedHeadSha`; validação estrita de `meta.storageKey`.
   - **Sincronização, Sandbox & Performance (`sync.js`, `simulador.html`, `utils.js`, `community.js`):** tombstones explícitos em `pushSimulatorAttempts()`/`queueOfflineSync()` (impede apagar tentativas de outros dispositivos); lock + merge-on-write em `flushOfflineQueue()`; `hydrateSessionData()` filtrado por `simulatorId` em `simulador.html`; removido `allow-popups-to-escape-sandbox` do sandbox de simuladores; fallback real de `escapeHtml` nos 5 módulos JS; guarda `sessionToken` em `community.js:initSession()`; `loadCatalog()` em `cache: 'no-cache'` (ETag/304); `auto-catalog.yml` ignora `chore(turma):` e `.gitignore` inclui `bundle_*.txt`.
@@ -222,5 +226,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.7): mensagem do commit"
+pub-sim "chore(v4.8): mensagem do commit"
 ```

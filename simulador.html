@@ -34,8 +34,13 @@
 
           if (p && p.accent === 'custom' && /^#[0-9a-f]{6}$/i.test(p.customAccent || '')) {
             root.style.setProperty('--accent', p.customAccent);
+            var cHex = p.customAccent.slice(1);
+            var toLin = function (ch) { var s = parseInt(ch, 16) / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+            var lum = 0.2126 * toLin(cHex.slice(0, 2)) + 0.7152 * toLin(cHex.slice(2, 4)) + 0.0722 * toLin(cHex.slice(4, 6));
+            root.style.setProperty('--on-accent', (1.05 / (lum + 0.05)) >= 4.5 ? '#ffffff' : '#0b0e17');
           } else {
             root.style.removeProperty('--accent');
+            root.style.removeProperty('--on-accent');
           }
           root.style.removeProperty('--accent-hover');
           root.style.removeProperty('--accent-text');
@@ -55,7 +60,7 @@
     })();
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=4">
   <style>
     :root {
       --bar-bg: var(--bg-surface);
@@ -134,6 +139,7 @@
     }
 
     .sim-name {
+      margin: 0;
       font-size: 0.85rem;
       font-weight: 600;
       white-space: nowrap;
@@ -281,7 +287,7 @@
     <header class="top-bar">
       <div class="top-left">
         <a id="back-btn" class="back-link" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span>LTDIA Hub</span></a>
-        <span id="sim-name" class="sim-name">A carregar simulador...</span>
+        <h1 id="sim-name" class="sim-name">A carregar simulador...</h1>
       </div>
       <div class="top-right">
         <span id="sync-pill" class="sync-pill">A ligar...</span>

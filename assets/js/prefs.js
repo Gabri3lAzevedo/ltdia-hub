@@ -82,9 +82,21 @@
     return '#' + [r, g, b].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
   }
 
+  function computeOnAccentColor(hex) {
+    const rgb = hexToRgb(hex);
+    const toLin = function (c) {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * toLin(rgb.r) + 0.7152 * toLin(rgb.g) + 0.0722 * toLin(rgb.b);
+    const contrastWhite = 1.05 / (lum + 0.05);
+    return contrastWhite >= 4.5 ? '#ffffff' : '#0b0e17';
+  }
+
   function applyCustomAccentVars(root, hex) {
     const validHex = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#2563eb';
     root.style.setProperty('--accent', validHex);
+    root.style.setProperty('--on-accent', computeOnAccentColor(validHex));
     root.style.removeProperty('--accent-hover');
     root.style.removeProperty('--accent-text');
     root.style.removeProperty('--accent-soft');
@@ -92,6 +104,7 @@
 
   function clearCustomAccentVars(root) {
     root.style.removeProperty('--accent');
+    root.style.removeProperty('--on-accent');
     root.style.removeProperty('--accent-hover');
     root.style.removeProperty('--accent-text');
     root.style.removeProperty('--accent-soft');
