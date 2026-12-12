@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.10.5`  
+> **Versão Atual:** `v4.11`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,9 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.11` (12-Dez-2026) — Polimento em Ecrã Apertado (Container Queries), Limpeza do Chat & Animações Clean (`style.css?v=52`, `community.js`):**
+  - **Workspace Responsivo (`style.css`):** introduzidas Container Queries (`container-name: workspace` em `.main-content`) para que `.sim-row`, `.mat-row`, `.controls-bar`, `.continue-banner` e `.kpi-grid` se adaptem à largura real disponível com a sidebar aberta ou em split-screen (eliminando títulos esmagados em colunas verticais).
+  - **Chat Limpo & Animações (`community.js`, `style.css`):** removido o banner `Solta aqui para anexar ao Chat` (e o bug CSS V3.6 que o mantinha visível), mantendo o brilho subtil ao arrastar; implementadas transições fluidas para abrir, fechar, maximizar/restaurar (morph in-place sem reconstruir o DOM) e minimizar/reabrir.
 - **`v4.10.5` (12-Dez-2026) — Hotfix Visualizador HTML (`material.html`):** injetado shim isolado em memória para `localStorage`/`sessionStorage` no `<head>` dos materiais HTML em sandbox (elimina `SecurityError` que deixava o índice lateral vazio e os botões inativos sem expor a sessão do Hub) e adicionado `allow-modals` para permitir `window.print()` ("Imprimir / PDF").
 - **`v4.10.4` (12-Dez-2026) — Mini Índice Lateral das 7 Fases no Guia MAT:** adicionado rail lateral discreto à esquerda (`aside#phase-rail`) com animação suave ao passar o rato (e botão `Fases` em ecrãs `< 1040px`), permitindo rever fases já concluídas ou voltar à fase atual mantendo as fases futuras bloqueadas.
 - **`v4.10.3` (12-Dez-2026) — Hotfix "Ver aqui" (YouTube no Drawer) & 2 Afinamentos Finais do Guia MAT:** `Ver aqui` abre agora `youtube-nocookie.com/embed/<id>` no drawer do wrapper `simulador.html` (fora da sandbox opaca, resolvendo o ecrã preto), acrescentado `(p > 0)` em `lim(x→+∞) ln(x)/xᵖ = 0` e simplificado `leftCss` em `renderTopStrip()`.
@@ -244,5 +247,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.10.5): mensagem do commit"
+pub-sim "chore(v4.11): mensagem do commit"
 ```

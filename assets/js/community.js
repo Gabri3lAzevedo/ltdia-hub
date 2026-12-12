@@ -1854,7 +1854,6 @@
 
         ${buildPresenceStripHtml()}
 
-        <div class="chat-drop-hint" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"></use></svg><span>Solta aqui para anexar ao Chat</span></div>
 
         ${(function () {
           const pm = state.pinnedMessage;
@@ -1981,7 +1980,7 @@
       setChatMode('minimized');
     });
     chatDockEl.querySelector('#chat-btn-expand').addEventListener('click', function () {
-      setChatMode(isExpanded ? 'open' : 'expanded');
+      setChatMode(state.chatMode === 'expanded' ? 'open' : 'expanded');
     });
     chatDockEl.querySelector('#chat-btn-close').addEventListener('click', function () {
       setChatMode('closed');
@@ -2374,7 +2373,115 @@
     });
   }
 
+  let chatAnimToken = 0;
+  let chatAnimTimer = null;
+
+  function isChatMotionReduced() {
+    if (document.documentElement.getAttribute('data-motion') === 'reduced') return true;
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function clearChatAnimClasses() {
+    if (!chatDockEl) return;
+    chatDockEl.classList.remove(
+      'is-chat-entering',
+      'is-chat-closing',
+      'is-chat-minimizing',
+      'is-chat-from-min',
+      'is-chat-restoring',
+      'is-launcher-entering'
+    );
+  }
+
   function setChatMode(nextMode) {
+    const prevMode = state.chatMode;
+    if (prevMode === nextMode && !chatAnimTimer) return;
+
+    const myAnimToken = ++chatAnimToken;
+    if (chatAnimTimer) {
+      clearTimeout(chatAnimTimer);
+      chatAnimTimer = null;
+    }
+    clearChatAnimClasses();
+
+    const reduced = isChatMotionReduced();
+    const mobile = isMobileViewport();
+
+    // 1. Morph in-place entre 'open' e 'expanded' (sem destruir DOM -> transição suave de largura e altura!)
+    if (
+      (prevMode === 'open' || prevMode === 'expanded') &&
+      (nextMode === 'open' || nextMode === 'expanded') &&
+      chatDockEl
+    ) {
+      const winEl = chatDockEl.querySelector('.chat-window');
+      if (winEl && !winEl.classList.contains('is-minimized')) {
+        state.chatMode = nextMode;
+        state.lastOpenMode = nextMode;
+        safeSet(CHAT_STATE_KEY, nextMode);
+        syncBodyClasses();
+        chatDockEl.className = `chat-dock is-${nextMode}`;
+        const nowExp = nextMode === 'expanded';
+        winEl.classList.toggle('is-expanded', nowExp);
+        const expBtn = chatDockEl.querySelector('#chat-btn-expand');
+        if (expBtn) {
+          expBtn.title = nowExp ? 'Tamanho normal' : 'Expandir';
+          expBtn.setAttribute('aria-label', nowExp ? 'Tamanho normal' : 'Expandir');
+          expBtn.innerHTML = nowExp
+            ? '<svg class="icon" aria-hidden="true"><use href="#i-compress"></use></svg>'
+            : '<svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>';
+        }
+        return;
+      }
+    }
+
+    // 2. Animação de saída ao FECHAR (open / expanded / minimized -> closed)
+    if (nextMode === 'closed' && prevMode !== 'closed' && !reduced && chatDockEl && chatDockEl.querySelector('.chat-window')) {
+      chatDockEl.classList.add('is-chat-closing');
+      chatAnimTimer = setTimeout(function () {
+        chatAnimTimer = null;
+        if (myAnimToken !== chatAnimToken) return;
+        state.pickerOpen = false;
+        state.editingMsgId = null;
+        state.mentionState = null;
+        state.unreadDividerBeforeId = null;
+        state.chatMode = 'closed';
+        safeSet(CHAT_STATE_KEY, 'closed');
+        renderChatDock(false);
+        if (chatDockEl) {
+          chatDockEl.classList.add('is-launcher-entering');
+          chatAnimTimer = setTimeout(function () {
+            chatAnimTimer = null;
+            if (chatDockEl) chatDockEl.classList.remove('is-launcher-entering');
+          }, 260);
+        }
+      }, 175);
+      return;
+    }
+
+    // 3. Animação contínua ao MINIMIZAR em desktop (open / expanded -> minimized)
+    if (
+      nextMode === 'minimized' &&
+      (prevMode === 'open' || prevMode === 'expanded') &&
+      !reduced &&
+      !mobile &&
+      chatDockEl &&
+      chatDockEl.querySelector('.chat-window')
+    ) {
+      chatDockEl.classList.add('is-chat-minimizing');
+      chatAnimTimer = setTimeout(function () {
+        chatAnimTimer = null;
+        if (myAnimToken !== chatAnimToken) return;
+        state.pickerOpen = false;
+        state.editingMsgId = null;
+        state.mentionState = null;
+        state.chatMode = 'minimized';
+        safeSet(CHAT_STATE_KEY, 'minimized');
+        renderChatDock(false);
+      }, 225);
+      return;
+    }
+
+    // 4. Commit direto + animação de entrada (abrir ou restaurar de minimizado)
     if (nextMode === 'open' || nextMode === 'expanded') {
       state.lastOpenMode = nextMode;
     }
@@ -2384,7 +2491,7 @@
       state.mentionState = null;
       if (nextMode === 'closed') state.unreadDividerBeforeId = null;
     }
-    const wasHidden = state.chatMode === 'closed' || state.chatMode === 'minimized';
+    const wasHidden = prevMode === 'closed' || prevMode === 'minimized';
     state.chatMode = nextMode;
     safeSet(CHAT_STATE_KEY, nextMode);
     if (nextMode === 'open' || nextMode === 'expanded') {
@@ -2403,16 +2510,30 @@
       pollIncremental();
     }
     renderChatDock(true);
-    if (wasHidden && (nextMode === 'open' || nextMode === 'expanded') && chatDockEl) {
-      chatDockEl.classList.add('is-chat-entering');
-      if (chatDockEl._enterAnimTimer) clearTimeout(chatDockEl._enterAnimTimer);
-      chatDockEl._enterAnimTimer = setTimeout(function () {
-        if (chatDockEl) chatDockEl.classList.remove('is-chat-entering');
-      }, 360);
+
+    if (!reduced && chatDockEl && (nextMode === 'open' || nextMode === 'expanded')) {
+      if (prevMode === 'minimized' && !mobile) {
+        // Desdobramento contínuo a partir de 255x44px até ao tamanho aberto/expandido
+        chatDockEl.classList.add('is-chat-from-min');
+        void chatDockEl.offsetHeight;
+        chatDockEl.classList.remove('is-chat-from-min');
+        chatDockEl.classList.add('is-chat-restoring');
+        chatAnimTimer = setTimeout(function () {
+          chatAnimTimer = null;
+          if (chatDockEl) chatDockEl.classList.remove('is-chat-restoring');
+        }, 320);
+      } else if (wasHidden) {
+        chatDockEl.classList.add('is-chat-entering');
+        chatAnimTimer = setTimeout(function () {
+          chatAnimTimer = null;
+          if (chatDockEl) chatDockEl.classList.remove('is-chat-entering');
+        }, 320);
+      }
     }
-    if ((nextMode === 'open' || nextMode === 'expanded') && !isMobileViewport()) {
+
+    if ((nextMode === 'open' || nextMode === 'expanded') && !mobile) {
       const inp = chatDockEl && chatDockEl.querySelector('#dock-chat-input');
-      if (inp) setTimeout(function () { inp.focus(); }, 30);
+      if (inp) setTimeout(function () { inp.focus(); }, 60);
     }
   }
 
@@ -2484,6 +2605,8 @@
 
   function disconnect() {
     sessionToken += 1;
+    chatAnimToken += 1;
+    if (chatAnimTimer) { clearTimeout(chatAnimTimer); chatAnimTimer = null; }
     if (state.channel && window.PortalDB) {
       try { window.PortalDB.client.removeChannel(state.channel); } catch (e) {}
     }
