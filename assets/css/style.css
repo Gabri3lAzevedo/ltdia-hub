@@ -7448,10 +7448,3 @@ html[data-motion="reduced"] .status-pill.is-online .status-dot {
 .status-pill.is-today .status-dot {
   background: var(--warning-fill);
 }
-
-.admin-visits-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  white-space: nowrap;
-}

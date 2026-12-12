@@ -1060,7 +1060,7 @@
     }
   }
 
-  function pingPresenceDb(force, countVisit) {
+  function pingPresenceDb(force) {
     if (!window.PortalDB || typeof window.PortalDB.pingPresence !== 'function' || !state.ctx || !state.ctx.userId || navigator.onLine === false) return;
     if (state.presenceAway && !force) return;
     const m = state.presenceMeta || {};
@@ -1070,7 +1070,7 @@
     const courseVal = m.screen === 'course' ? (m.courseId || null) : null;
     const key = `${courseVal || ''}:${sectionVal}`;
     const nowMs = Date.now();
-    if (!force && !countVisit && key === state.lastDbPingKey && (nowMs - state.lastDbPingMs) < PRESENCE_DB_THROTTLE_MS) {
+    if (!force && key === state.lastDbPingKey && (nowMs - state.lastDbPingMs) < PRESENCE_DB_THROTTLE_MS) {
       return;
     }
     state.lastDbPingMs = nowMs;
@@ -1078,7 +1078,6 @@
     window.PortalDB.pingPresence({
       courseId: courseVal,
       section: sectionVal,
-      countVisit: Boolean(countVisit),
     });
   }
 
@@ -1124,7 +1123,7 @@
     if (state.presenceAway && !document.hidden && state.ctx && state.ctx.userId) {
       state.presenceAway = false;
       trackPresenceNow();
-      pingPresenceDb(true, false);
+      pingPresenceDb(true);
     }
   }
 
@@ -1141,7 +1140,7 @@
     state.lastActivityMs = Date.now();
     state.presenceAway = Boolean(document.hidden);
     if (!state.presenceAway) {
-      pingPresenceDb(true, true);
+      pingPresenceDb(true);
     }
     pollRecentPresenceDb();
 
@@ -1171,7 +1170,7 @@
         state.presenceAway = false;
         trackPresenceNow();
         if ((nowMs - state.lastDbPingMs) >= PRESENCE_DB_HEARTBEAT_MS) {
-          pingPresenceDb(true, false);
+          pingPresenceDb(true);
         }
       }, PRESENCE_RT_HEARTBEAT_MS);
     }
@@ -1208,7 +1207,7 @@
     if (!document.hidden) {
       state.presenceAway = false;
       trackPresenceNow();
-      pingPresenceDb(false, false);
+      pingPresenceDb(false);
     }
   }
 
@@ -1299,7 +1298,7 @@
       state.lastActivityMs = Date.now();
       state.presenceAway = false;
       trackPresenceNow();
-      pingPresenceDb(true, true);
+      pingPresenceDb(true);
       if (!state.presenceSubscribed) pollRecentPresenceDb();
       if (state.realtimeSubscribed) {
         if (state.chatMode === 'open' || state.chatMode === 'expanded') markChatRead();

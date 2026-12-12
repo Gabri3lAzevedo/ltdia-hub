@@ -185,7 +185,6 @@
       const { data, error } = await client.rpc('ping_presence', {
         p_course_id: o.courseId || null,
         p_section: o.section || null,
-        p_count_visit: Boolean(o.countVisit),
       });
       if (error) {
         if (/ping_presence|does not exist|schema cache|404/i.test(error.message || '')) {
@@ -233,31 +232,15 @@
     }
   }
 
-  async function getVisitStats() {
-    if (!supportsPresenceRpc || navigator.onLine === false) return null;
-    try {
-      const { data, error } = await client.rpc('get_visit_stats');
-      if (error) {
-        if (/get_visit_stats|does not exist|schema cache|404/i.test(error.message || '')) {
-          supportsPresenceRpc = false;
-        }
-        return null;
-      }
-      return data || null;
-    } catch (e) {
-      return null;
-    }
-  }
-
   async function fetchAdminOverview() {
     const fetchProfiles = async function () {
-      const richSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at, is_online, last_seen_at, visit_count, last_course_id, last_section';
+      const richSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at, is_online, last_seen_at, last_course_id, last_section';
       const baseSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at';
       let res = await client
         .from('profiles')
         .select(supportsProfilePresenceCols ? richSel : baseSel)
         .order('created_at', { ascending: true });
-      if (res.error && supportsProfilePresenceCols && /is_online|last_seen_at|visit_count|column|schema cache/i.test(res.error.message || '')) {
+      if (res.error && supportsProfilePresenceCols && /is_online|last_seen_at|column|schema cache/i.test(res.error.message || '')) {
         supportsProfilePresenceCols = false;
         res = await client
           .from('profiles')
@@ -267,10 +250,9 @@
       return res;
     };
 
-    const [profilesRes, attempts, visitStats] = await Promise.all([
+    const [profilesRes, attempts] = await Promise.all([
       fetchProfiles(),
       fetchAllAttemptsPaged(),
-      getVisitStats(),
     ]);
 
     if (profilesRes.error) throw profilesRes.error;
@@ -278,7 +260,6 @@
     return {
       profiles: profilesRes.data || [],
       attempts: attempts || [],
-      visitStats: visitStats || null,
     };
   }
 
@@ -374,6 +355,5 @@
     pingPresence,
     leavePresence,
     getRecentPresence,
-    getVisitStats,
   };
 })();

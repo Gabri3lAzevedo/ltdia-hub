@@ -648,16 +648,15 @@
         // Presença híbrida em tempo real + Heartbeat BD + Visitas
         if (window.PortalDB && navigator.onLine !== false) {
           const simSec = String(sim.tipo || '').toLowerCase() === 'exame' ? 'exame' : 'testes';
-          const pingSimNow = function (countVisit) {
+          const pingSimNow = function () {
             if (typeof window.PortalDB.pingPresence === 'function') {
               window.PortalDB.pingPresence({
                 courseId: sim.courseId || null,
                 section: simSec,
-                countVisit: Boolean(countVisit),
               });
             }
           };
-          pingSimNow(true);
+          pingSimNow();
           try {
             const pCh = window.PortalDB.client.channel('ltdia-presence-live', {
               config: { presence: { key: userId } },
@@ -690,7 +689,7 @@
                 simAway = false;
                 trackSimPresence();
                 simLastDbPing = now;
-                pingSimNow(false);
+                pingSimNow();
               }
             };
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
@@ -713,7 +712,7 @@
               trackSimPresence();
               if ((now - simLastDbPing) >= 45000) {
                 simLastDbPing = now;
-                pingSimNow(false);
+                pingSimNow();
               }
             }, 30000);
             document.addEventListener('visibilitychange', function () {
@@ -731,7 +730,7 @@
               if (navigator.onLine !== false) {
                 trackSimPresence();
                 simLastDbPing = Date.now();
-                pingSimNow(true);
+                pingSimNow();
               }
             });
             const leaveSimPresence = function () {

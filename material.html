@@ -535,16 +535,15 @@
         // 0. Presença híbrida (Realtime + Heartbeat BD + Contador de Visitas) mesmo ao abrir resumos por link direto
         if (window.PortalDB && navigator.onLine !== false) {
           const validSec = ['powerpoint', 'resumos', 'testes', 'exame'].includes(item.section) ? item.section : 'material';
-          const pingMatNow = function (countVisit) {
+          const pingMatNow = function () {
             if (typeof window.PortalDB.pingPresence === 'function') {
               window.PortalDB.pingPresence({
                 courseId: item.course_id || null,
                 section: validSec,
-                countVisit: Boolean(countVisit),
               });
             }
           };
-          pingMatNow(true);
+          pingMatNow();
           try {
             let matProfName = 'Estudante';
             try {
@@ -585,7 +584,7 @@
                 matAway = false;
                 trackMatPresence();
                 matLastDbPing = now;
-                pingMatNow(false);
+                pingMatNow();
               }
             };
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
@@ -605,7 +604,7 @@
               trackMatPresence();
               if ((now - matLastDbPing) >= 45000) {
                 matLastDbPing = now;
-                pingMatNow(false);
+                pingMatNow();
               }
             }, 30000);
             document.addEventListener('visibilitychange', function () {
@@ -623,7 +622,7 @@
               if (navigator.onLine !== false) {
                 trackMatPresence();
                 matLastDbPing = Date.now();
-                pingMatNow(true);
+                pingMatNow();
               }
             });
             const leaveMatPresence = function () {

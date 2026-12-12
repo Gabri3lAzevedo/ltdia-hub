@@ -82,7 +82,6 @@
       profiles: [],
       attempts: [],
       recentChats: [],
-      visitStats: null,
       editingCourseId: null,
       courseSaving: false,
       courseError: '',
@@ -245,8 +244,6 @@
     adminRefreshBtn: document.getElementById('admin-refresh-btn'),
     adminKpiOnline: document.getElementById('admin-kpi-online'),
     adminKpiOnlineSub: document.getElementById('admin-kpi-online-sub'),
-    adminKpiVisits: document.getElementById('admin-kpi-visits'),
-    adminKpiVisitsSub: document.getElementById('admin-kpi-visits-sub'),
     adminKpiUsers: document.getElementById('admin-kpi-users'),
     adminKpiAttempts: document.getElementById('admin-kpi-attempts'),
     adminKpiAverage: document.getElementById('admin-kpi-average'),
@@ -2854,7 +2851,6 @@
       ]);
       state.admin.profiles = data.profiles;
       state.admin.attempts = data.attempts;
-      state.admin.visitStats = data.visitStats || null;
       state.admin.recentChats = Array.isArray(recentChatsRes) ? recentChatsRes : [];
       state.featureIdeas = Array.isArray(ideas) ? ideas : [];
       if (Array.isArray(freshMats)) state.materials = freshMats;
@@ -2895,28 +2891,14 @@
 
     updateAdminLiveKpiOnly();
 
-    if (els.adminKpiVisits) {
-      const vs = state.admin.visitStats;
-      const sumProfVisits = profiles.reduce(function (acc, p) { return acc + (Number(p.visit_count) || 0); }, 0);
-      const totalVisits = vs && typeof vs.total_visits === 'number' ? Math.max(vs.total_visits, sumProfVisits) : sumProfVisits;
-      const todayVisits = vs && typeof vs.visits_today === 'number' ? vs.visits_today : 0;
-      const todayUnique = vs && typeof vs.unique_today === 'number' ? vs.unique_today : 0;
-      els.adminKpiVisits.textContent = String(totalVisits);
-      if (els.adminKpiVisitsSub) {
-        els.adminKpiVisitsSub.textContent = todayVisits > 0
-          ? `${todayVisits} hoje · ${todayUnique} ${todayUnique === 1 ? 'aluno' : 'alunos'}`
-          : '0 visitas hoje';
-      }
-    }
-
     els.adminKpiUsers.textContent = String(profiles.length);
     els.adminKpiAttempts.textContent = String(attempts.length);
 
     if (attempts.length > 0) {
       const avg = Math.round(attempts.reduce(function (acc, a) { return acc + (a.pct || 0); }, 0) / attempts.length);
-      els.adminKpiAverage.textContent = `Média ${avg}% (${formatGrade20(avg)}/20)`;
+      els.adminKpiAverage.textContent = `${avg}% (${formatGrade20(avg)}/20)`;
     } else {
-      els.adminKpiAverage.textContent = 'Sem média ainda';
+      els.adminKpiAverage.textContent = '—';
     }
 
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -3120,7 +3102,6 @@
             isMe,
             count: userAttCount,
             uniqueSims,
-            visits: Number(p.visit_count) || 0,
             contribPts,
             pPptsCount: pPpts.length,
             pResCount: pRes.length,
@@ -3153,7 +3134,6 @@
               <tr>
                 <th>Aluno</th>
                 <th>Estado</th>
-                <th>Visitas</th>
                 <th>Tentativas</th>
                 <th>Contribuições</th>
                 <th>Última Atividade</th>
@@ -3183,10 +3163,6 @@
                   ? `<div class="admin-contrib-cell"><span class="admin-contrib-pts">${r.contribPts} ${r.contribPts === 1 ? 'pt' : 'pts'}</span>${parts.length ? `<span class="sidebar-user-handle">${escapeHtml(parts.join(' · '))}</span>` : ''}</div>`
                   : '<span class="admin-contrib-pts is-zero">0 pts</span>';
 
-                const visitsHtml = r.visits > 0
-                  ? `<div class="admin-visits-cell"><strong>${r.visits}</strong>${r.whereLabel ? `<span class="sidebar-user-handle">${escapeHtml(r.whereLabel)}</span>` : ''}</div>`
-                  : '<span class="sidebar-user-handle">0</span>';
-
                 return `
                   <tr class="clickable-row" data-student-id="${escapeHtml(r.p.id)}">
                     <td>
@@ -3200,7 +3176,6 @@
                       </div>
                     </td>
                     <td>${statusHtml}</td>
-                    <td>${visitsHtml}</td>
                     <td>
                       <strong>${r.count}</strong>
                       <div class="sidebar-user-handle">${r.uniqueSims} / ${state.simulators.length} testes</div>
@@ -3903,9 +3878,8 @@
     renderAvatarInto(els.studentDetailAvatar, p);
     els.studentDetailTitle.textContent = p.display_name;
     const createdTxt = p.created_at ? `Conta criada em ${formatDateOnlyPt(p.created_at)}` : '';
-    const visitsTxt = typeof p.visit_count === 'number' ? `${p.visit_count} ${p.visit_count === 1 ? 'visita' : 'visitas'}` : '';
     const seenTxt = p.last_seen_at ? `Último acesso: ${formatRelativeActivityPt(p.last_seen_at)}` : '';
-    els.studentDetailSub.textContent = [`@${p.username}`, visitsTxt, seenTxt, createdTxt, `${userAtts.length} ${userAtts.length === 1 ? 'tentativa' : 'tentativas'}`].filter(Boolean).join(' · ');
+    els.studentDetailSub.textContent = [`@${p.username}`, seenTxt, createdTxt, `${userAtts.length} ${userAtts.length === 1 ? 'tentativa' : 'tentativas'}`].filter(Boolean).join(' · ');
 
     const cStats = U.countContributions(p, {
       materials: state.materials,
