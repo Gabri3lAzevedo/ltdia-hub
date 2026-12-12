@@ -757,24 +757,36 @@
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase()
-            .replace(/\.pdf$/i, '')
+            .replace(/\.(?:pdf|png|jpe?g|webp)$/i, '')
             .replace(/[^a-z0-9]+/g, ' ')
             .trim();
+        }
+
+        function isSolutionMatName(s) {
+          return /(?:soluc|resoluc)/i.test(normMatName(s));
         }
 
         function matchCourseMaterial(filename) {
           const targetRaw = String(filename || '').trim().toLowerCase();
           const targetNorm = normMatName(filename);
           if (!targetNorm || !Array.isArray(courseMaterialsCache)) return null;
+          const wantSol = isSolutionMatName(filename);
+
           let found = courseMaterialsCache.find(function (m) {
             return String(m.filename || '').trim().toLowerCase() === targetRaw;
           });
           if (found) return found;
-          found = courseMaterialsCache.find(function (m) {
+
+          const sameClass = courseMaterialsCache.filter(function (m) {
+            return isSolutionMatName((m.filename || '') + ' ' + (m.titulo || '')) === wantSol;
+          });
+
+          found = sameClass.find(function (m) {
             return normMatName(m.filename) === targetNorm || normMatName(m.titulo) === targetNorm;
           });
           if (found) return found;
-          return courseMaterialsCache.find(function (m) {
+
+          return sameClass.find(function (m) {
             const nf = normMatName(m.filename);
             const nt = normMatName(m.titulo);
             return (nf && targetNorm.indexOf(nf) >= 0) || (nt && targetNorm.indexOf(nt) >= 0) || (nf && nf.indexOf(targetNorm) >= 0);
