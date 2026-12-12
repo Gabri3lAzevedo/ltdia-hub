@@ -6627,10 +6627,6 @@ html:not(.dark-mode) .htl-course {
   border-radius: calc(var(--radius-xl) - 2px);
 }
 
-.profile-avatar-box {
-  border-radius: var(--radius-lg);
-}
-
 .hub-sec-icon {
   border-radius: var(--radius-md);
 }
