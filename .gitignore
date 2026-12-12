@@ -10,3 +10,4 @@ supabase/passwordSupabase.txt
 .env
 .env.*
 bundle_*.txt
+.claude/
