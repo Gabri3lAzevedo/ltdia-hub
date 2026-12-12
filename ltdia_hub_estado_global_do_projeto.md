@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.10.3`  
+> **Versão Atual:** `v4.10.4`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.10.4` (12-Dez-2026) — Mini Índice Lateral das 7 Fases no Guia MAT:** adicionado rail lateral discreto à esquerda (`aside#phase-rail`) com animação suave ao passar o rato (e botão `Fases` em ecrãs `< 1040px`), permitindo rever fases já concluídas ou voltar à fase atual mantendo as fases futuras bloqueadas.
 - **`v4.10.3` (12-Dez-2026) — Hotfix "Ver aqui" (YouTube no Drawer) & 2 Afinamentos Finais do Guia MAT:** `Ver aqui` abre agora `youtube-nocookie.com/embed/<id>` no drawer do wrapper `simulador.html` (fora da sandbox opaca, resolvendo o ecrã preto), acrescentado `(p > 0)` em `lim(x→+∞) ln(x)/xᵖ = 0` e simplificado `leftCss` em `renderTopStrip()`.
 - **`v4.10.2` (12-Dez-2026) — Auditoria Matemática do Guia MAT, Matching Seguro & Clusters na Pista:** corrigidas as 4 imprecisões matemáticas (diagonalização em ℝ, `P` invertível, `lim(x→±∞)(1+k/x)ˣ=eᵏ`, armadilhas de Cauchy 4(a) e 4(c)), adicionados os 3 recursos oficiais do Moodle em falta (`Exercícios Inversão de funções`, `Ficha limites 2 (PNG)` e `Exercícios Limites e Derivadas`), detalhados os avisos de gralhas oficiais (Passos 6, 10, 14 e 21), completado o modal Fórmulas-Chave, corrigido falso positivo entre soluções e enunciados em `findMaterialMatch()`/`matchCourseMaterial()` com `\u0300-\u036f` literal, e substituída a sobreposição de avatares na pista por cluster pills limpos.
 - **`v4.10.1` (12-Dez-2026) — Hotfix Guia MAT (Fotos Reais na Pista, Tempo Real & YouTube sem `ERR_BLOCKED_BY_RESPONSE`):** corrigido `TypeError` em `.maybeSingle().catch()` no `simulador.html` (restaurando envio de `ltdia-guide-data` com fotos de perfil reais e catálogo de PDFs de MAT), adicionado canal Realtime Broadcast para ver colegas avançar ao vivo + modal "Turma no Guia", abertura segura de links externos (YouTube / `paulohcrocha.com`) pelo wrapper fora da sandbox bloqueando same-origin, e notas pedagógicas nos 8 vídeos.
@@ -242,5 +243,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.10.3): mensagem do commit"
+pub-sim "chore(v4.10.4): mensagem do commit"
 ```

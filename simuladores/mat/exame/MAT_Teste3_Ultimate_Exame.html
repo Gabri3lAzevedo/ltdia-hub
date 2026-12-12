@@ -507,9 +507,196 @@
       .err-form { grid-template-columns: minmax(0, 1fr); }
       .pdf-name { white-space: normal; }
     }
+
+    /* ==================== MINI ÍNDICE LATERAL DISCRETO DAS FASES ==================== */
+    .phase-rail {
+      position: fixed;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .phase-rail-trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 6px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: color-mix(in srgb, var(--surface) 65%, transparent);
+      backdrop-filter: blur(8px);
+      opacity: 0.48;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background-color 0.24s ease;
+    }
+    .phase-rail:hover .phase-rail-trigger,
+    .phase-rail:focus-within .phase-rail-trigger,
+    .phase-rail.is-open .phase-rail-trigger {
+      opacity: 1;
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .pr-dot {
+      width: 6px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background-color 0.2s ease, height 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    }
+    .pr-dot.is-done { background: var(--ok); }
+    .pr-dot.is-current { background: var(--accent); height: 24px; }
+    .pr-dot.is-viewing { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+
+    .phase-rail-panel {
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      width: 248px;
+      padding: 0.65rem;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-strong);
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(-12px, -50%, 0) scale(0.97);
+      transition:
+        opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.22s ease;
+    }
+    .phase-rail:hover .phase-rail-panel,
+    .phase-rail:focus-within .phase-rail-panel,
+    .phase-rail.is-open .phase-rail-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, -50%, 0) scale(1);
+    }
+
+    .phase-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.1rem 0.35rem 0.38rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .pr-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.48rem;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .pr-item:hover:not(:disabled) {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .pr-item.is-viewing {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+      color: var(--text);
+    }
+    .pr-item.is-locked {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .pr-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--surface-alt);
+      color: var(--muted);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .pr-item.is-done .pr-num { background: var(--ok-bg); color: var(--ok); }
+    .pr-item.is-current .pr-num { background: var(--accent); color: #ffffff; }
+    .pr-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.04rem;
+    }
+    .pr-title {
+      font-size: 0.77rem;
+      font-weight: 640;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pr-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-phases-mobile { display: none; }
+
+    @media (max-width: 1039px) {
+      .btn-phases-mobile { display: inline-flex; }
+      .phase-rail {
+        left: 12px;
+        top: 68px;
+        transform: none;
+      }
+      .phase-rail-trigger { display: none; }
+      .phase-rail-panel {
+        position: fixed;
+        left: 12px;
+        top: 68px;
+        transform: translate3d(-14px, 0, 0) scale(0.97);
+      }
+      .phase-rail:hover .phase-rail-panel,
+      .phase-rail:focus-within .phase-rail-panel {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .phase-rail.is-open .phase-rail-panel {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- MINI ÍNDICE LATERAL DISCRETO DAS 7 FASES -->
+  <aside id="phase-rail" class="phase-rail" aria-label="Índice das fases">
+    <div id="phase-rail-dots" class="phase-rail-trigger" title="Passa o rato para ver as 7 fases"></div>
+    <nav id="phase-rail-panel" class="phase-rail-panel" aria-label="Navegação por fases"></nav>
+  </aside>
+
   <div class="page">
     <!-- TOPO: PISTA DA TURMA (CLUSTERS LIMPOS) + FOLHA DE ERROS & FÓRMULAS -->
     <header class="top-strip">
@@ -519,6 +706,7 @@
           <span id="top-pct-text" class="step-counter-pct">0% concluído</span>
         </div>
         <div class="corner-tools">
+          <button id="btn-toggle-phases" type="button" class="btn btn-xs btn-ghost btn-phases-mobile">Fases</button>
           <button id="btn-open-errors" type="button" class="btn btn-xs btn-ghost">Folha de Erros <span id="err-count-dot" class="err-count-dot">0</span></button>
           <button id="btn-open-formulas" type="button" class="btn btn-xs btn-ghost">Fórmulas-Chave</button>
         </div>
@@ -1362,13 +1550,109 @@
         if (el) el.classList.add("hidden");
       }
 
+      function renderPhaseRail() {
+        const dotsHost = document.getElementById("phase-rail-dots");
+        const panelHost = document.getElementById("phase-rail-panel");
+        if (!dotsHost || !panelHost) return;
+
+        const unlocked = getHighestUnlockedStep();
+        const activePhaseObj = STEPS.find(function (s) { return s.id === unlocked; });
+        const viewingStepObj = STEPS.find(function (s) { return s.id === ui.viewingStep; });
+        const activePhaseId = activePhaseObj ? activePhaseObj.phase : "f7";
+        const viewingPhaseId = ui.completedScreen ? null : (viewingStepObj ? viewingStepObj.phase : "f1");
+
+        const shortNames = {
+          f1: "Álgebra Linear",
+          f2: "Pré-Cálculo",
+          f3: "Limites e Assímptotas",
+          f4: "Derivadas e Cauchy",
+          f5: "Polinómios de Taylor",
+          f6: "Exames Anteriores",
+          f7: "Reforço e Véspera",
+        };
+
+        const dotsHtml = [];
+        const itemsHtml = ['<div class="phase-rail-head"><span>7 Fases · 23 Passos</span><span>' + countCompletedSteps() + '/23</span></div>'];
+
+        PHASES.forEach(function (ph) {
+          const phSteps = STEPS.filter(function (s) { return s.phase === ph.id; });
+          const firstStepId = phSteps[0] ? phSteps[0].id : 1;
+          const lastStepId = phSteps[phSteps.length - 1] ? phSteps[phSteps.length - 1].id : 1;
+          const doneInPh = phSteps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+          const isDone = doneInPh === phSteps.length;
+          const isCurrent = ph.id === activePhaseId && countCompletedSteps() < STEPS.length;
+          const isViewing = ph.id === viewingPhaseId;
+          const isLocked = firstStepId > unlocked;
+
+          dotsHtml.push(
+            '<span class="pr-dot' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '"></span>'
+          );
+
+          const targetStep = isCurrent ? unlocked : firstStepId;
+          const statusSub = isDone
+            ? ("Concluída · P" + firstStepId + "–P" + lastStepId)
+            : (isLocked
+                ? ("Bloqueada · P" + firstStepId + "–P" + lastStepId)
+                : (doneInPh + "/" + phSteps.length + " passos · P" + firstStepId + "–P" + lastStepId));
+
+          itemsHtml.push(
+            '<button type="button" class="pr-item' +
+              (isDone ? ' is-done' : '') +
+              (isCurrent ? ' is-current' : '') +
+              (isViewing ? ' is-viewing' : '') +
+              (isLocked ? ' is-locked' : '') +
+              '" data-rail-step="' + targetStep + '"' + (isLocked ? ' disabled' : '') + '>' +
+              '<span class="pr-num">' + (isDone ? '✓' : ph.num) + '</span>' +
+              '<span class="pr-text">' +
+                '<span class="pr-title">' + esc(shortNames[ph.id] || ph.title) + '</span>' +
+                '<span class="pr-sub">' + esc(statusSub) + '</span>' +
+              '</span>' +
+            '</button>'
+          );
+        });
+
+        dotsHost.innerHTML = dotsHtml.join("");
+        panelHost.innerHTML = itemsHtml.join("");
+      }
+
       function renderAll() {
         renderTopStrip();
+        renderPhaseRail();
         renderFocusCard();
         renderErrorsModal();
       }
 
       document.getElementById("btn-open-errors").addEventListener("click", function () { openModal("modal-errors"); });
+
+      const phaseRailEl = document.getElementById("phase-rail");
+      const btnTogglePhases = document.getElementById("btn-toggle-phases");
+      if (btnTogglePhases && phaseRailEl) {
+        btnTogglePhases.addEventListener("click", function (e) {
+          e.stopPropagation();
+          phaseRailEl.classList.toggle("is-open");
+        });
+        document.addEventListener("click", function (e) {
+          if (phaseRailEl.classList.contains("is-open") && !phaseRailEl.contains(e.target) && e.target !== btnTogglePhases) {
+            phaseRailEl.classList.remove("is-open");
+          }
+        });
+      }
+      if (phaseRailEl) {
+        phaseRailEl.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-rail-step]");
+          if (!btn || btn.disabled) return;
+          const targetStep = Number(btn.getAttribute("data-rail-step")) || 1;
+          if (targetStep <= getHighestUnlockedStep()) {
+            ui.completedScreen = false;
+            ui.viewingStep = targetStep;
+            ui.revealedSolStep = null;
+            ui.openEmbedId = null;
+            phaseRailEl.classList.remove("is-open");
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      }
       document.getElementById("btn-open-formulas").addEventListener("click", function () { openModal("modal-formulas"); });
       document.getElementById("race-summary-btn").addEventListener("click", function () { openModal("modal-board"); });
       document.getElementById("race-avatars").addEventListener("click", function (e) {
