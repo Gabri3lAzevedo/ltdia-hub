@@ -409,7 +409,7 @@
           </div>
         </div>
         <div class="mat-drawer-body">
-          <iframe id="mat-drawer-frame" class="mat-drawer-frame hidden" title="Visualizador de PDF"></iframe>
+          <iframe id="mat-drawer-frame" class="mat-drawer-frame hidden" title="Visualizador de Material" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           <div id="mat-drawer-missing" class="mat-drawer-missing hidden">
             <strong>Ficheiro ainda não carregado em MAT</strong>
             <p id="mat-drawer-missing-msg"></p>
@@ -812,6 +812,21 @@
             matDrawerMissingMsg.innerHTML =
               `O ficheiro <code>${String(filename || label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code> ainda não foi encontrado na cadeira <strong>${String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase()}</strong>.<br><br>Carrega-o em <strong>${String(hint || 'MAT → Exame Final de Treino').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> mantendo o nome original e o botão passa a abrir automaticamente.`;
           }
+          matDrawerNewTab.textContent = 'Abrir em nova aba ↗';
+          matDrawerBackdrop.classList.remove('hidden');
+        }
+
+        function openVideoInDrawer(videoId, title) {
+          if (!matDrawerBackdrop) return;
+          const cleanId = String(videoId || '').trim();
+          if (!/^[a-zA-Z0-9_-]{11}$/.test(cleanId)) return;
+          matDrawerTitle.textContent = title || 'Vídeo YouTube';
+          matDrawerNewTab.href = `https://www.youtube.com/watch?v=${cleanId}`;
+          matDrawerNewTab.textContent = 'Abrir no YouTube ↗';
+          matDrawerNewTab.classList.remove('hidden');
+          matDrawerMissing.classList.add('hidden');
+          matDrawerFrame.classList.remove('hidden');
+          matDrawerFrame.src = `https://www.youtube-nocookie.com/embed/${cleanId}?rel=0`;
           matDrawerBackdrop.classList.remove('hidden');
         }
 
@@ -974,6 +989,10 @@
           }
           if (e.data.type === 'ltdia-guide-open-external' && typeof e.data.url === 'string') {
             openExternalFromGuide(e.data.url);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-open-video' && typeof e.data.videoId === 'string') {
+            openVideoInDrawer(e.data.videoId, e.data.title);
             return;
           }
           if (e.data.type === 'ltdia-sim-storage') {

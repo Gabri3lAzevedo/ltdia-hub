@@ -634,7 +634,7 @@
           <div class="f-row">
             <span class="f-label">Limites Notáveis</span>
             <span class="f-math">lim(x→0) sin(x)/x = 1 &nbsp;|&nbsp; lim(x→0) (eˣ − 1)/x = 1 &nbsp;|&nbsp; lim(x→0) ln(1 + x)/x = 1</span>
-            <span class="f-math">lim(x→±∞) (1 + k/x)ˣ = eᵏ &nbsp;|&nbsp; lim(x→+∞) eˣ/xᵖ = +∞ &nbsp;|&nbsp; lim(x→+∞) ln(x)/xᵖ = 0</span>
+            <span class="f-math">lim(x→±∞) (1 + k/x)ˣ = eᵏ &nbsp;|&nbsp; lim(x→+∞) eˣ/xᵖ = +∞ &nbsp;|&nbsp; lim(x→+∞) ln(x)/xᵖ = 0 (p &gt; 0)</span>
           </div>
           <div class="f-row">
             <span class="f-label">Continuidade &amp; Assímptotas</span>
@@ -998,7 +998,7 @@
           const hasMe = grp.some(function (r) { return r.isMe; });
           const isSingle = grp.length === 1;
           const alignCls = basePct <= 10 ? " is-left" : (basePct >= 90 ? " is-right" : "");
-          const leftCss = basePct <= 10 ? (basePct + "%") : (basePct >= 90 ? (basePct + "%") : (basePct + "%"));
+          const leftCss = basePct + "%";
           const maxShow = grp.length > 3 ? 2 : 3;
           const shown = grp.slice(0, maxShow);
           const extra = grp.length - shown.length;
@@ -1156,7 +1156,7 @@
                 '<div class="video-actions-left">' +
                   '<a class="btn btn-xs btn-primary" href="' + esc(ytUrl) + '" data-open-ext="' + esc(ytUrl) + '" target="_blank" rel="noopener noreferrer">Abrir YouTube ↗</a>' +
                   '<button type="button" class="btn btn-xs" data-copy-url="' + esc(ytUrl) + '">Copiar link</button>' +
-                  '<button type="button" class="btn btn-xs btn-ghost" data-toggle-embed="' + esc(v.id) + '">' + (embedOpen ? 'Fechar player' : 'Ver aqui') + '</button>' +
+                  '<button type="button" class="btn btn-xs btn-ghost" data-open-video="' + esc(v.id) + '" data-video-title="' + esc(v.title) + '">Ver aqui</button>' +
                 '</div>' +
                 '<div class="video-actions-right">' +
                   '<button type="button" class="btn btn-xs ' + (vWatched ? 'btn-ok' : '') + '" data-toggle-video-done="' + esc(v.subId) + '">' + (vWatched ? 'Vídeo visto ✓' : 'Marcar como visto') + '</button>' +
@@ -1457,11 +1457,17 @@
           }
           return;
         }
-        const embBtn = e.target.closest("[data-toggle-embed]");
-        if (embBtn) {
-          const vid = embBtn.getAttribute("data-toggle-embed");
-          ui.openEmbedId = ui.openEmbedId === vid ? null : vid;
-          renderFocusCard();
+        const vidBtn = e.target.closest("[data-open-video]");
+        if (vidBtn) {
+          const vid = vidBtn.getAttribute("data-open-video");
+          const vtitle = vidBtn.getAttribute("data-video-title") || "Vídeo YouTube";
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "ltdia-guide-open-video", videoId: vid, title: vtitle }, "*");
+              return;
+            }
+          } catch (err) {}
+          openExternalSafe("https://www.youtube.com/watch?v=" + vid);
           return;
         }
         const vDoneBtn = e.target.closest("[data-toggle-video-done]");
