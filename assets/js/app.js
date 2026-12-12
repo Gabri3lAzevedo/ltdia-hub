@@ -1284,6 +1284,9 @@
   }
 
   async function handleLogout() {
+    if (window.PortalCommunity) {
+      try { window.PortalCommunity.disconnect(); } catch (e) {}
+    }
     try {
       await window.PortalDB.signOut();
     } catch (e) {}
@@ -1311,7 +1314,6 @@
       U.safeRemove('portal_mat_seen');
       U.safeRemove('portal_cached_profile');
     }
-    if (window.PortalCommunity) window.PortalCommunity.disconnect();
     updateNotifBadges(0);
     state.admin.loaded = false;
     state.admin.profiles = [];

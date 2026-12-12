@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.9`  
+> **Versão Atual:** `v4.9.1`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,9 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.9.1` (12-Dez-2026) — Hotfix Trocar Perfil (`sync.js`) & Cascata CSS (`style.css`):**
+  - **Logout (`sync.js`, `app.js`):** corrigido `ReferenceError: targetSims is not defined` em `clearUserLocalData()` (regressão da `v4.7` que impedia "Trocar perfil") e movido `PortalCommunity.disconnect()` para antes de `signOut()` em `handleLogout()` para o `leave_presence` levar o JWT válido.
+  - **Cascata CSS (`style.css?v=49`):** restaurada a ordem original de `style.css` anterior à `v4.8` (corrigindo avatares `128px` na sidebar/Moderação e modificadores sobrepostos) mantendo intactas as melhorias seguras (`tokens.css` WCAG, `--on-accent`, foco visível, tokens `--z-*`, `presence-pulse` limitado a 3 ciclos e remoção dos 3 blocos redundantes de `prefers-reduced-motion`).
 - **`v4.9` (11-Dez-2026) — Presença Precisa em Tempo Real & Dia Civil ("Hoje"):**
   - **Base de Dados (`fase18_presenca_precisa_v49.sql`):** adicionada coluna `is_online` (protegida no trigger) em `public.profiles`, nova RPC `leave_presence()` chamada em `pagehide`/inatividade e janela de fallback reduzida de 3 min para 90 s (`get_recent_presence(1)` exige `is_online = true`).
   - **Presença Real (`supabase-client.js`, `community.js`, `material.html`, `simulador.html`):** Realtime passa a ser fonte autoritativa quando `SUBSCRIBED` (eliminando fantasmas da BD após fecho de separador); `leavePresence()` via `fetch({ keepalive: true })` em `pagehide`, grace de 15 s ao ocultar separador, timeout de inatividade de 5 min e sweep local de expiração a cada 30 s.
@@ -230,5 +233,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.9): mensagem do commit"
+pub-sim "chore(v4.9.1): mensagem do commit"
 ```

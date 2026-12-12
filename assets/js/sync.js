@@ -102,9 +102,9 @@
 
   function clearUserLocalData(simulators) {
     const keys = new Set();
-    if (Array.isArray(targetSims)) {
-      for (let i = 0; i < targetSims.length; i++) {
-        const sk = targetSims[i] && targetSims[i].storageKey;
+    if (Array.isArray(simulators)) {
+      for (let i = 0; i < simulators.length; i++) {
+        const sk = simulators[i] && simulators[i].storageKey;
         if (sk) {
           keys.add(sk);
           keys.add(`${sk}_stats`);
@@ -426,9 +426,9 @@
 
     // Atualizar chaves de tentativas preservando eventuais tentativas offline ainda não enviadas (sem escrita duplicada)
     const writtenKeys = new Set();
-    if (Array.isArray(simulators)) {
-      for (let i = 0; i < simulators.length; i++) {
-        const sk = simulators[i] && simulators[i].storageKey;
+    if (Array.isArray(targetSims)) {
+      for (let i = 0; i < targetSims.length; i++) {
+        const sk = targetSims[i] && targetSims[i].storageKey;
         if (!sk || writtenKeys.has(sk)) continue;
         writtenKeys.add(sk);
         if (byKey.has(sk)) {
