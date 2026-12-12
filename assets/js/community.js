@@ -48,8 +48,12 @@
     dbOnlineUsers: [],
     onlineUsers: [],
     presenceTimer: null,
+    hidePresenceTimer: null,
     lastDbPingMs: 0,
     lastDbPingKey: '',
+    lastActivityMs: 0,
+    presenceAway: false,
+    activityBound: false,
     realtimeSubscribed: false,
     pollTimer: null,
     timeTickTimer: null,
@@ -934,9 +938,12 @@
     }
   }
 
-  const PRESENCE_STALE_MS = 3 * 60 * 1000;
-  const PRESENCE_HEARTBEAT_MS = 60 * 1000;
-  const PRESENCE_DB_THROTTLE_MS = 15 * 1000;
+  const PRESENCE_STALE_MS = 90 * 1000;
+  const PRESENCE_RT_HEARTBEAT_MS = 30 * 1000;
+  const PRESENCE_DB_HEARTBEAT_MS = 45 * 1000;
+  const PRESENCE_DB_THROTTLE_MS = 12 * 1000;
+  const PRESENCE_HIDE_GRACE_MS = 15 * 1000;
+  const PRESENCE_IDLE_MS = 5 * 60 * 1000;
 
   function formatPresenceSectionLabel(sec) {
     const map = {
@@ -976,28 +983,34 @@
   function mergePresenceSources() {
     const nowMs = Date.now();
     const byUid = new Map();
-    const dbList = Array.isArray(state.dbOnlineUsers) ? state.dbOnlineUsers : [];
-    for (let i = 0; i < dbList.length; i++) {
-      const d = dbList[i];
-      if (!d || !d.user_id) continue;
-      const seenMs = d.last_seen_at ? (new Date(d.last_seen_at).getTime() || 0) : 0;
-      if (seenMs > 0 && (nowMs - seenMs) > PRESENCE_STALE_MS) continue;
-      const uidKey = String(d.user_id).toLowerCase();
-      byUid.set(uidKey, {
-        user_id: d.user_id,
-        name: d.display_name || 'Colega',
-        screen: d.last_section || (d.last_course_id ? 'course' : 'hub'),
-        course_id: d.last_course_id || null,
-        course_sigla: d.last_course_id ? String(d.last_course_id).toUpperCase() : null,
-        section: d.last_section || null,
-        updated_at: seenMs || nowMs,
-        source: 'db',
-      });
+    // Quando o WebSocket Realtime está SUBSCRIBED, é fonte autoritativa instantânea (< 1s ao fechar aba);
+    // dbOnlineUsers entra apenas como fallback quando o WebSocket não está ligado.
+    if (!state.presenceSubscribed) {
+      const dbList = Array.isArray(state.dbOnlineUsers) ? state.dbOnlineUsers : [];
+      for (let i = 0; i < dbList.length; i++) {
+        const d = dbList[i];
+        if (!d || !d.user_id) continue;
+        const seenMs = d.last_seen_at ? (new Date(d.last_seen_at).getTime() || 0) : 0;
+        if (seenMs > 0 && (nowMs - seenMs) > PRESENCE_STALE_MS) continue;
+        const uidKey = String(d.user_id).toLowerCase();
+        byUid.set(uidKey, {
+          user_id: d.user_id,
+          name: d.display_name || 'Colega',
+          screen: d.last_section || (d.last_course_id ? 'course' : 'hub'),
+          course_id: d.last_course_id || null,
+          course_sigla: d.last_course_id ? String(d.last_course_id).toUpperCase() : null,
+          section: d.last_section || null,
+          updated_at: seenMs || nowMs,
+          source: 'db',
+        });
+      }
     }
     const rtList = Array.isArray(state.realtimeOnlineUsers) ? state.realtimeOnlineUsers : [];
     for (let i = 0; i < rtList.length; i++) {
       const r = rtList[i];
       if (!r || !r.user_id) continue;
+      const ts = Number(r.updated_at) || 0;
+      if (ts > 0 && (nowMs - ts) > PRESENCE_STALE_MS) continue;
       const uidKey = String(r.user_id).toLowerCase();
       byUid.set(uidKey, r);
     }
@@ -1049,6 +1062,7 @@
 
   function pingPresenceDb(force, countVisit) {
     if (!window.PortalDB || typeof window.PortalDB.pingPresence !== 'function' || !state.ctx || !state.ctx.userId || navigator.onLine === false) return;
+    if (state.presenceAway && !force) return;
     const m = state.presenceMeta || {};
     const sectionVal = m.screen === 'course'
       ? (m.section || 'powerpoint')
@@ -1071,13 +1085,14 @@
   async function pollRecentPresenceDb() {
     if (!window.PortalDB || typeof window.PortalDB.getRecentPresence !== 'function' || !state.ctx || !state.ctx.userId || navigator.onLine === false) return;
     try {
-      const rows = await window.PortalDB.getRecentPresence(3);
+      const rows = await window.PortalDB.getRecentPresence(1);
       state.dbOnlineUsers = Array.isArray(rows) ? rows : [];
       refreshPresenceUI();
     } catch (e) {}
   }
 
   function trackPresenceNow() {
+    if (state.presenceAway || document.hidden) return;
     if (!state.presenceChannel || !state.presenceSubscribed || !state.ctx || !state.ctx.userId) return;
     const prof = state.ctx.currentProfile || {};
     const m = state.presenceMeta || {};
@@ -1092,24 +1107,73 @@
     }).catch(function () {});
   }
 
-  function handlePresencePageHide() {
+  function goOfflinePresenceNow() {
+    state.presenceAway = true;
     if (state.presenceChannel && typeof state.presenceChannel.untrack === 'function') {
       try { state.presenceChannel.untrack(); } catch (e) {}
     }
+    if (window.PortalDB && typeof window.PortalDB.leavePresence === 'function') {
+      window.PortalDB.leavePresence();
+    }
+  }
+
+  function handleUserActivity() {
+    const nowMs = Date.now();
+    if ((nowMs - state.lastActivityMs) < 5000 && !state.presenceAway) return;
+    state.lastActivityMs = nowMs;
+    if (state.presenceAway && !document.hidden && state.ctx && state.ctx.userId) {
+      state.presenceAway = false;
+      trackPresenceNow();
+      pingPresenceDb(true, false);
+    }
+  }
+
+  function handlePresencePageHide() {
+    if (state.hidePresenceTimer) {
+      clearTimeout(state.hidePresenceTimer);
+      state.hidePresenceTimer = null;
+    }
+    goOfflinePresenceNow();
   }
 
   function subscribePresence() {
     if (!window.PortalDB || !state.ctx || !state.ctx.userId || state.presenceChannel) return;
-    pingPresenceDb(true, true);
+    state.lastActivityMs = Date.now();
+    state.presenceAway = Boolean(document.hidden);
+    if (!state.presenceAway) {
+      pingPresenceDb(true, true);
+    }
     pollRecentPresenceDb();
+
+    if (!state.activityBound) {
+      state.activityBound = true;
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evName) {
+        window.addEventListener(evName, handleUserActivity, { passive: true });
+      });
+    }
 
     if (!state.presenceTimer) {
       state.presenceTimer = setInterval(function () {
-        if (document.hidden || navigator.onLine === false || !state.ctx || !state.ctx.userId) return;
+        if (navigator.onLine === false || !state.ctx || !state.ctx.userId) return;
+        const nowMs = Date.now();
+        // Evict de fantasmas locais mesmo sem eventos de rede
+        if (state.presenceChannel && state.presenceSubscribed) {
+          state.realtimeOnlineUsers = extractOnlineUsersFromChannel(state.presenceChannel);
+          refreshPresenceUI();
+        } else {
+          pollRecentPresenceDb();
+        }
+        if (document.hidden) return;
+        if ((nowMs - state.lastActivityMs) >= PRESENCE_IDLE_MS) {
+          if (!state.presenceAway) goOfflinePresenceNow();
+          return;
+        }
+        state.presenceAway = false;
         trackPresenceNow();
-        pingPresenceDb(true, false);
-        pollRecentPresenceDb();
-      }, PRESENCE_HEARTBEAT_MS);
+        if ((nowMs - state.lastDbPingMs) >= PRESENCE_DB_HEARTBEAT_MS) {
+          pingPresenceDb(true, false);
+        }
+      }, PRESENCE_RT_HEARTBEAT_MS);
     }
 
     try {
@@ -1125,7 +1189,11 @@
         .subscribe(function (status) {
           state.presenceSubscribed = (status === 'SUBSCRIBED');
           if (state.presenceSubscribed) {
-            trackPresenceNow();
+            state.dbOnlineUsers = [];
+            if (!state.presenceAway && !document.hidden) trackPresenceNow();
+            refreshPresenceUI();
+          } else {
+            pollRecentPresenceDb();
           }
         });
       window.addEventListener('pagehide', handlePresencePageHide);
@@ -1136,8 +1204,12 @@
 
   function updatePresence(patch) {
     state.presenceMeta = Object.assign({}, state.presenceMeta, patch || {});
-    trackPresenceNow();
-    pingPresenceDb(false, false);
+    state.lastActivityMs = Date.now();
+    if (!document.hidden) {
+      state.presenceAway = false;
+      trackPresenceNow();
+      pingPresenceDb(false, false);
+    }
   }
 
   function attachRefToChat(ref) {
@@ -1209,10 +1281,26 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden || !state.ctx || !state.ctx.userId) return;
+      if (!state.ctx || !state.ctx.userId) return;
+      if (document.hidden) {
+        if (state.hidePresenceTimer) clearTimeout(state.hidePresenceTimer);
+        state.hidePresenceTimer = setTimeout(function () {
+          state.hidePresenceTimer = null;
+          if (document.hidden && state.ctx && state.ctx.userId) {
+            goOfflinePresenceNow();
+          }
+        }, PRESENCE_HIDE_GRACE_MS);
+        return;
+      }
+      if (state.hidePresenceTimer) {
+        clearTimeout(state.hidePresenceTimer);
+        state.hidePresenceTimer = null;
+      }
+      state.lastActivityMs = Date.now();
+      state.presenceAway = false;
       trackPresenceNow();
       pingPresenceDb(true, true);
-      pollRecentPresenceDb();
+      if (!state.presenceSubscribed) pollRecentPresenceDb();
       if (state.realtimeSubscribed) {
         if (state.chatMode === 'open' || state.chatMode === 'expanded') markChatRead();
         return;
@@ -2401,16 +2489,27 @@
       try { window.PortalDB.client.removeChannel(state.channel); } catch (e) {}
     }
     window.removeEventListener('pagehide', handlePresencePageHide);
+    if (state.activityBound) {
+      state.activityBound = false;
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evName) {
+        window.removeEventListener(evName, handleUserActivity);
+      });
+    }
+    if (state.hidePresenceTimer) {
+      clearTimeout(state.hidePresenceTimer);
+      state.hidePresenceTimer = null;
+    }
     if (state.presenceTimer) {
       clearInterval(state.presenceTimer);
       state.presenceTimer = null;
     }
+    goOfflinePresenceNow();
     if (state.presenceChannel && window.PortalDB) {
-      try { if (typeof state.presenceChannel.untrack === 'function') state.presenceChannel.untrack(); } catch (e) {}
       try { window.PortalDB.client.removeChannel(state.presenceChannel); } catch (e) {}
     }
     state.presenceChannel = null;
     state.presenceSubscribed = false;
+    state.presenceAway = false;
     state.realtimeOnlineUsers = [];
     state.dbOnlineUsers = [];
     state.onlineUsers = [];

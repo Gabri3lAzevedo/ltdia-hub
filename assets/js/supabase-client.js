@@ -50,10 +50,19 @@
     return Array.isArray(data) ? data : [];
   }
 
+  let cachedAccessToken = null;
+  try {
+    client.auth.onAuthStateChange(function (_ev, sess) {
+      cachedAccessToken = (sess && sess.access_token) || null;
+    });
+  } catch (e) {}
+
   async function getSession() {
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
-    return data.session || null;
+    const sess = data.session || null;
+    cachedAccessToken = (sess && sess.access_token) || null;
+    return sess;
   }
 
   async function getMyProfile(userId) {
@@ -190,11 +199,27 @@
     }
   }
 
+  function leavePresence() {
+    if (!supportsPresenceRpc || navigator.onLine === false || !cachedAccessToken) return;
+    try {
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/leave_presence`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${cachedAccessToken}`,
+        },
+        body: '{}',
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   async function getRecentPresence(minutes) {
     if (!supportsPresenceRpc || navigator.onLine === false) return [];
     try {
       const { data, error } = await client.rpc('get_recent_presence', {
-        p_minutes: Number(minutes) || 3,
+        p_minutes: Number(minutes) || 1,
       });
       if (error) {
         if (/get_recent_presence|does not exist|schema cache|404/i.test(error.message || '')) {
@@ -226,13 +251,13 @@
 
   async function fetchAdminOverview() {
     const fetchProfiles = async function () {
-      const richSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at, last_seen_at, visit_count, last_course_id, last_section';
+      const richSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at, is_online, last_seen_at, visit_count, last_course_id, last_section';
       const baseSel = 'id, username, display_name, avatar_bg, avatar_emoji, avatar_img, role, created_at';
       let res = await client
         .from('profiles')
         .select(supportsProfilePresenceCols ? richSel : baseSel)
         .order('created_at', { ascending: true });
-      if (res.error && supportsProfilePresenceCols && /last_seen_at|visit_count|column|schema cache/i.test(res.error.message || '')) {
+      if (res.error && supportsProfilePresenceCols && /is_online|last_seen_at|visit_count|column|schema cache/i.test(res.error.message || '')) {
         supportsProfilePresenceCols = false;
         res = await client
           .from('profiles')
@@ -347,6 +372,7 @@
     resetProfilePassword,
     deleteMaterial,
     pingPresence,
+    leavePresence,
     getRecentPresence,
     getVisitStats,
   };

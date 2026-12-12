@@ -561,12 +561,21 @@
 
   function formatRelativeActivityPt(isoStr) {
     if (!isoStr) return '—';
-    const ms = new Date(isoStr).getTime();
+    const dt = new Date(isoStr);
+    const ms = dt.getTime();
     if (!ms || isNaN(ms)) return '—';
-    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
-    if (diffSec < 90) return 'agora mesmo';
+    const now = new Date();
+    const diffSec = Math.max(0, Math.floor((now.getTime() - ms) / 1000));
+    if (diffSec < 60) return 'agora mesmo';
     if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)} min`;
-    if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)} h`;
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (ms >= todayStart) return `há ${Math.floor(diffSec / 3600)} h`;
+    const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
+    if (ms >= yesterdayStart) {
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return `ontem às ${hh}:${mm}`;
+    }
     return formatDateTimePt(isoStr);
   }
 
@@ -3023,10 +3032,12 @@
     }
 
     if (state.admin.tab === 'students') {
-      const nowMs = Date.now();
-      const liveCutoff = nowMs - 2 * 60 * 1000;
-      const recentCutoff = nowMs - 30 * 60 * 1000;
-      const todayCutoff = nowMs - 24 * 60 * 60 * 1000;
+      const nowDate = new Date();
+      const nowMs = nowDate.getTime();
+      const todayStartMs = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+      const liveCutoff = nowMs - 90 * 1000;
+      const recentCutoff = Math.max(todayStartMs, nowMs - 15 * 60 * 1000);
+      const todayCutoff = todayStartMs;
       const myUidLower = state.user && state.user.id ? String(state.user.id).toLowerCase() : '';
       const liveByUid = new Map();
       (state.onlineUsers || []).forEach(function (u) {
@@ -3092,7 +3103,8 @@
           }
 
           const seenMs = p.last_seen_at ? (new Date(p.last_seen_at).getTime() || 0) : 0;
-          const isOnline = Boolean(liveEntry) || isMe || (seenMs >= liveCutoff);
+          const dbMarkedOnline = p.is_online !== false && seenMs >= liveCutoff;
+          const isOnline = Boolean(liveEntry) || isMe || dbMarkedOnline;
           const isRecent = !isOnline && (lastMs >= recentCutoff);
           const isToday = !isOnline && !isRecent && (lastMs >= todayCutoff);
           const whereCourseId = (liveEntry && liveEntry.course_id) || p.last_course_id || null;
@@ -3152,9 +3164,9 @@
                 if (r.isOnline) {
                   statusPill = `<span class="status-pill is-online" title="Ligado agora em tempo real"><span class="status-dot"></span>Online${r.isMe ? ' (Tu)' : ''}</span>`;
                 } else if (r.isRecent) {
-                  statusPill = '<span class="status-pill is-recent" title="Esteve no site nos últimos 30 minutos"><span class="status-dot"></span>Recente</span>';
+                  statusPill = '<span class="status-pill is-recent" title="Esteve no site nos últimos 15 minutos"><span class="status-dot"></span>Recente</span>';
                 } else if (r.isToday) {
-                  statusPill = '<span class="status-pill is-today" title="Esteve no site nas últimas 24 horas"><span class="status-dot"></span>Hoje</span>';
+                  statusPill = '<span class="status-pill is-today" title="Esteve no site hoje (desde as 00:00)"><span class="status-dot"></span>Hoje</span>';
                 }
                 const whereSub = (r.isOnline || r.isRecent) && r.whereLabel
                   ? `<span class="status-where">${escapeHtml(r.whereLabel)}</span>`

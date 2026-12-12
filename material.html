@@ -568,22 +568,67 @@
                 updated_at: Date.now(),
               }).catch(function () {});
             };
+            let matAway = Boolean(document.hidden);
+            let matLastAct = Date.now();
+            let matLastDbPing = Date.now();
+            let matHideTimer = null;
+            const goMatOffline = function () {
+              matAway = true;
+              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
+              if (typeof window.PortalDB.leavePresence === 'function') window.PortalDB.leavePresence();
+            };
+            const markMatActivity = function () {
+              const now = Date.now();
+              if ((now - matLastAct) < 5000 && !matAway) return;
+              matLastAct = now;
+              if (matAway && !document.hidden && navigator.onLine !== false) {
+                matAway = false;
+                trackMatPresence();
+                matLastDbPing = now;
+                pingMatNow(false);
+              }
+            };
+            ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
+              window.addEventListener(ev, markMatActivity, { passive: true });
+            });
             pCh.subscribe(function (status) {
-              if (status === 'SUBSCRIBED') trackMatPresence();
+              if (status === 'SUBSCRIBED' && !matAway && !document.hidden) trackMatPresence();
             });
             setInterval(function () {
               if (document.hidden || navigator.onLine === false) return;
+              const now = Date.now();
+              if ((now - matLastAct) >= 5 * 60 * 1000) {
+                if (!matAway) goMatOffline();
+                return;
+              }
+              matAway = false;
               trackMatPresence();
-              pingMatNow(false);
-            }, 60000);
+              if ((now - matLastDbPing) >= 45000) {
+                matLastDbPing = now;
+                pingMatNow(false);
+              }
+            }, 30000);
             document.addEventListener('visibilitychange', function () {
-              if (!document.hidden && navigator.onLine !== false) {
+              if (document.hidden) {
+                if (matHideTimer) clearTimeout(matHideTimer);
+                matHideTimer = setTimeout(function () {
+                  matHideTimer = null;
+                  if (document.hidden) goMatOffline();
+                }, 15000);
+                return;
+              }
+              if (matHideTimer) { clearTimeout(matHideTimer); matHideTimer = null; }
+              matLastAct = Date.now();
+              matAway = false;
+              if (navigator.onLine !== false) {
                 trackMatPresence();
+                matLastDbPing = Date.now();
                 pingMatNow(true);
               }
             });
             const leaveMatPresence = function () {
-              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
+              if (matHideTimer) { clearTimeout(matHideTimer); matHideTimer = null; }
+              goMatOffline();
               try { client.removeChannel(pCh); } catch (e) {}
             };
             window.addEventListener('pagehide', leaveMatPresence);

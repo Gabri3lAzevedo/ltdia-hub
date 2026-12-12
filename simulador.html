@@ -673,22 +673,70 @@
                 updated_at: Date.now(),
               }).catch(function () {});
             };
+            let simAway = Boolean(document.hidden);
+            let simLastAct = Date.now();
+            let simLastDbPing = Date.now();
+            let simHideTimer = null;
+            const goSimOffline = function () {
+              simAway = true;
+              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
+              if (typeof window.PortalDB.leavePresence === 'function') window.PortalDB.leavePresence();
+            };
+            const markSimActivity = function () {
+              const now = Date.now();
+              if ((now - simLastAct) < 5000 && !simAway) return;
+              simLastAct = now;
+              if (simAway && !document.hidden && navigator.onLine !== false) {
+                simAway = false;
+                trackSimPresence();
+                simLastDbPing = now;
+                pingSimNow(false);
+              }
+            };
+            ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
+              window.addEventListener(ev, markSimActivity, { passive: true });
+            });
+            window.addEventListener('message', function (ev) {
+              if (ev.source === els.frame.contentWindow) markSimActivity();
+            });
             pCh.subscribe(function (status) {
-              if (status === 'SUBSCRIBED') trackSimPresence();
+              if (status === 'SUBSCRIBED' && !simAway && !document.hidden) trackSimPresence();
             });
             setInterval(function () {
               if (document.hidden || navigator.onLine === false) return;
+              const now = Date.now();
+              if ((now - simLastAct) >= 5 * 60 * 1000) {
+                if (!simAway) goSimOffline();
+                return;
+              }
+              simAway = false;
               trackSimPresence();
-              pingSimNow(false);
-            }, 60000);
+              if ((now - simLastDbPing) >= 45000) {
+                simLastDbPing = now;
+                pingSimNow(false);
+              }
+            }, 30000);
             document.addEventListener('visibilitychange', function () {
-              if (!document.hidden && navigator.onLine !== false) {
+              if (document.hidden) {
+                if (simHideTimer) clearTimeout(simHideTimer);
+                simHideTimer = setTimeout(function () {
+                  simHideTimer = null;
+                  if (document.hidden) goSimOffline();
+                }, 15000);
+                return;
+              }
+              if (simHideTimer) { clearTimeout(simHideTimer); simHideTimer = null; }
+              simLastAct = Date.now();
+              simAway = false;
+              if (navigator.onLine !== false) {
                 trackSimPresence();
+                simLastDbPing = Date.now();
                 pingSimNow(true);
               }
             });
             const leaveSimPresence = function () {
-              try { if (typeof pCh.untrack === 'function') pCh.untrack(); } catch (e) {}
+              if (simHideTimer) { clearTimeout(simHideTimer); simHideTimer = null; }
+              goSimOffline();
               try { window.PortalDB.client.removeChannel(pCh); } catch (e) {}
             };
             window.addEventListener('pagehide', leaveSimPresence);

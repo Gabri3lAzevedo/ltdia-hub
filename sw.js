@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v4.8 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v4.9 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v4.8';
+const CACHE_NAME = 'ltdia-hub-v4.9';
 const CORE_SHELL = [
   './',
   './index.html',

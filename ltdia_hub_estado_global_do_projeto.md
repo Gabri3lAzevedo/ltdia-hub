@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.8`  
+> **Versão Atual:** `v4.9`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.9` (11-Dez-2026) — Presença Precisa em Tempo Real & Dia Civil ("Hoje"):**
+  - **Base de Dados (`fase18_presenca_precisa_v49.sql`):** adicionada coluna `is_online` (protegida no trigger) em `public.profiles`, nova RPC `leave_presence()` chamada em `pagehide`/inatividade e janela de fallback reduzida de 3 min para 90 s (`get_recent_presence(1)` exige `is_online = true`).
+  - **Presença Real (`supabase-client.js`, `community.js`, `material.html`, `simulador.html`):** Realtime passa a ser fonte autoritativa quando `SUBSCRIBED` (eliminando fantasmas da BD após fecho de separador); `leavePresence()` via `fetch({ keepalive: true })` em `pagehide`, grace de 15 s ao ocultar separador, timeout de inatividade de 5 min e sweep local de expiração a cada 30 s.
+  - **Moderação (`app.js`):** estado `Hoje` calculado pelo dia civil (desde as 00:00) em vez de 24h rolantes, `Recente` ajustado para 15 min no dia atual, `Online` ligado a `is_online !== false` (90 s) e `formatRelativeActivityPt()` com distinção `ontem às HH:MM`.
 - **`v4.8` (11-Dez-2026) — Reorganização CSS (`@layer`), Contraste WCAG, Camadas & Semântica:**
   - **Tokens & Contraste (`tokens.css?v=4`, `prefs.js`):** contraste página/superfície/bordas reforçado nos 9 temas; novo token `--on-accent` (WCAG AA >= 4.5:1 nos presets Esmeralda, Ciano e Âmbar + cálculo automático de luminância em cores personalizadas); 10 tokens semânticos de camada (`--z-base` .. `--z-splash`) e limpeza de seletores duplicados em `dracula`/`forest`/`espresso`.
   - **Arquitetura CSS (`style.css?v=48`):** reorganização integral com `@layer base, components, responsive, utilities;`, fusão de seletores repetidos com preservação estrita da cascata (zero regressões mobile/split-screen), consolidação de 60 blocos `@media` em 14 blocos limpos, redução de 23 `@keyframes` para 11 keyframes semânticos (com `presence-pulse` limitado a 3 ciclos), remoção de 3 blocos redundantes de `prefers-reduced-motion` e CSS morto de `.sidebar-github-link`, reforço de foco em inputs/selects e mínimo tipográfico de `0.75rem` para texto de leitura.
@@ -226,5 +230,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.8): mensagem do commit"
+pub-sim "chore(v4.9): mensagem do commit"
 ```
