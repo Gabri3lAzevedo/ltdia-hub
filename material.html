@@ -879,11 +879,15 @@
           }
           const htmlText = await blob.text();
           els.openRawBtn.classList.add('hidden');
-          els.frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+          els.frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');
+          const storageShim = '<script>(function(){function makeMemStorage(){var map={};var api={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(map,k)?map[k]:null;},setItem:function(k,v){map[String(k)]=String(v);},removeItem:function(k){delete map[String(k)];},clear:function(){map={};},key:function(i){return Object.keys(map)[i]||null;}};Object.defineProperty(api,"length",{get:function(){return Object.keys(map).length;}});return api;}try{void window.localStorage;}catch(e){try{Object.defineProperty(window,"localStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}try{void window.sessionStorage;}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}})();<\/script>';
           const keyBridge = '<script>(function(){document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName||"").toUpperCase();if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable))return;if(e.key==="f"||e.key==="F"||e.key==="Escape"||e.key==="ArrowLeft"||e.key==="ArrowRight"){try{window.parent.postMessage({type:"ltdia-mat-key",key:e.key},"*");}catch(err){}}});})();<\/script>';
-          const bridgedHtml = /<\/body>/i.test(htmlText)
-            ? htmlText.replace(/<\/body>/i, keyBridge + '</body>')
-            : (htmlText + keyBridge);
+          let bridgedHtml = /<head[^>]*>/i.test(htmlText)
+            ? htmlText.replace(/<head[^>]*>/i, function (m) { return m + storageShim; })
+            : (storageShim + htmlText);
+          bridgedHtml = /<\/body>/i.test(bridgedHtml)
+            ? bridgedHtml.replace(/<\/body>/i, keyBridge + '</body>')
+            : (bridgedHtml + keyBridge);
           els.frame.srcdoc = bridgedHtml;
           els.statusBox.classList.add('hidden');
           return;
