@@ -85,12 +85,12 @@
       gap: 1.05rem;
     }
 
-    /* ==================== TOPO MINIMALISTA + PISTA DA TURMA (3A & 4B) ==================== */
+    /* ==================== TOPO + PISTA DA TURMA ==================== */
     .top-strip {
       display: flex;
       flex-direction: column;
-      gap: 0.7rem;
-      padding: 0.85rem 1rem 0.95rem;
+      gap: 0.65rem;
+      padding: 0.85rem 1rem 0.9rem;
       border-radius: var(--r-lg);
       border: 1px solid var(--border);
       background: var(--surface);
@@ -121,11 +121,7 @@
       font-size: 0.76rem;
       font-weight: 750;
     }
-    .step-counter-pct {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.79rem;
-    }
+    .step-counter-pct { color: var(--muted); font-weight: 600; font-size: 0.79rem; }
 
     .corner-tools {
       display: flex;
@@ -134,19 +130,19 @@
       flex-wrap: wrap;
     }
 
-    /* Pista de corrida 0 -> 23 com mini-avatares */
     .race-wrap {
       display: flex;
       flex-direction: column;
-      gap: 0.28rem;
-      padding-top: 0.55rem;
+      gap: 0.32rem;
+      padding-top: 0.4rem;
     }
 
     .race-track-shell {
       position: relative;
-      height: 30px;
+      height: 36px;
       display: flex;
       align-items: center;
+      margin: 0 6px;
     }
 
     .race-track {
@@ -177,42 +173,99 @@
       top: 50%;
       transform: translate(-50%, -50%);
       pointer-events: auto;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 2px solid var(--surface);
-      display: grid;
-      place-items: center;
-      font-size: 0.74rem;
-      color: #ffffff;
-      overflow: hidden;
-      cursor: default;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      transition: left 0.35s ease, transform 0.15s ease;
-      z-index: 2;
-    }
-    .race-racer img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .race-racer.is-me {
       width: 28px;
       height: 28px;
       border-radius: 7px;
+      border: 2px solid var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+      transition: left 0.35s ease, transform 0.15s ease;
+      z-index: 3;
+      padding: 0;
+    }
+    .race-racer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .race-racer.is-me {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       border: 2px solid var(--accent);
-      z-index: 5;
-      box-shadow: 0 0 0 2px var(--surface), 0 3px 10px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+      box-shadow: 0 0 0 2px var(--surface), 0 3px 12px rgba(0, 0, 0, 0.48);
     }
     .race-racer:hover {
-      transform: translate(-50%, -58%) scale(1.14);
-      z-index: 10;
+      transform: translate(-50%, -56%) scale(1.16);
+      z-index: 12;
     }
 
     .race-legend {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.71rem;
+      gap: 0.5rem;
+      font-size: 0.72rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
+    .race-summary-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .race-summary-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    /* Lista da Turma no modal */
+    .board-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .board-row {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      padding: 0.62rem 0.78rem;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .board-row.is-me {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg));
+    }
+    .board-rank {
+      width: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .board-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      color: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .board-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .board-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.24rem; }
+    .board-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.84rem; }
+    .board-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board-step { font-size: 0.76rem; font-weight: 700; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .board-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .board-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #22c55e); }
 
     /* ==================== BOTÕES ==================== */
     .btn {
@@ -235,28 +288,11 @@
     .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--accent) 88%, #000);
-      border-color: var(--accent);
-    }
-    .btn-ok {
-      background: var(--ok-bg);
-      border-color: color-mix(in srgb, var(--ok) 48%, var(--border));
-      color: var(--ok);
-    }
-    .btn-ok:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--ok) 22%, var(--surface));
-    }
-    .btn-ghost {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--text-2);
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: var(--accent); }
+    .btn-ok { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 48%, var(--border)); color: var(--ok); }
+    .btn-ok:hover:not(:disabled) { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-2); }
     .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
     .btn-xs { min-height: 30px; padding: 0.24rem 0.62rem; font-size: 0.76rem; }
     .btn-danger { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 38%, var(--border)); background: transparent; }
@@ -277,7 +313,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* ==================== CARTÃO DO PASSO ATUAL (FULL FOCO) ==================== */
+    /* ==================== CARTÃO DO PASSO ATUAL ==================== */
     .focus-card {
       border-radius: var(--r-lg);
       border: 1px solid var(--border);
@@ -289,33 +325,10 @@
       gap: 1.05rem;
     }
 
-    .focus-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .focus-meta-left {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
-    .phase-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.14rem 0.56rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 720;
-    }
+    .focus-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .focus-meta-left { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .phase-tag { font-size: 0.74rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+    .badge { display: inline-flex; align-items: center; padding: 0.14rem 0.56rem; border-radius: 999px; font-size: 0.72rem; font-weight: 720; }
     .b-video { background: var(--accent-soft); color: var(--accent-text); }
     .b-slides { background: var(--info-bg); color: var(--info); }
     .b-ficha { background: var(--warn-bg); color: var(--warn); }
@@ -324,19 +337,8 @@
     .b-vespera { background: rgba(236, 72, 153, 0.16); color: #f472b6; }
     .b-review { background: var(--ok-bg); color: var(--ok); }
 
-    .focus-title {
-      margin: 0;
-      font-size: clamp(1.18rem, 2.5vw, 1.45rem);
-      font-weight: 780;
-      letter-spacing: -0.02em;
-      line-height: 1.28;
-    }
-
-    .focus-desc {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--text-2);
-    }
+    .focus-title { margin: 0; font-size: clamp(1.18rem, 2.5vw, 1.45rem); font-weight: 780; letter-spacing: -0.02em; line-height: 1.28; }
+    .focus-desc { margin: 0; font-size: 0.9rem; color: var(--text-2); }
 
     .alert-box {
       padding: 0.6rem 0.85rem;
@@ -348,7 +350,7 @@
       font-weight: 560;
     }
 
-    /* ==================== PLAYER DE VÍDEOS 1-A-1 (5B) ==================== */
+    /* ==================== PLAYER DE VÍDEOS 1-A-1 ==================== */
     .video-stage {
       border: 1px solid var(--border);
       border-radius: var(--r-md);
@@ -356,375 +358,102 @@
       padding: 0.95rem 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
-
-    .video-stage-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .video-counter {
-      font-size: 0.77rem;
-      font-weight: 750;
-      color: var(--accent-text);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .video-dots {
-      display: flex;
-      align-items: center;
-      gap: 0.32rem;
-    }
+    .video-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .video-counter { font-size: 0.77rem; font-weight: 750; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.03em; }
+    .video-dots { display: flex; align-items: center; gap: 0.32rem; }
     .vdot {
-      width: 26px;
-      height: 24px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 750;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: all 0.14s ease;
+      width: 26px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.74rem; font-weight: 750;
+      cursor: pointer; display: grid; place-items: center; transition: all 0.14s ease;
     }
-    .vdot.is-active {
-      border-color: var(--accent);
-      color: var(--text);
-      background: var(--accent-soft);
-    }
-    .vdot.is-done {
-      border-color: color-mix(in srgb, var(--ok) 60%, var(--border));
-      background: var(--ok-bg);
-      color: var(--ok);
-    }
+    .vdot.is-active { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+    .vdot.is-done { border-color: color-mix(in srgb, var(--ok) 60%, var(--border)); background: var(--ok-bg); color: var(--ok); }
+    .video-main-title { margin: 0; font-size: 0.96rem; font-weight: 700; line-height: 1.35; }
+    .video-main-sub { font-size: 0.79rem; color: var(--muted); margin-top: 0.15rem; }
+    .video-note { margin: 0; font-size: 0.81rem; color: var(--text-2); padding: 0.45rem 0.65rem; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); }
+    .video-embed { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-sm); border: 1px solid var(--border); background: #000; }
+    .video-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .video-actions-left, .video-actions-right { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 
-    .video-main-title {
-      margin: 0;
-      font-size: 0.96rem;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .video-main-sub {
-      font-size: 0.79rem;
-      color: var(--muted);
-    }
-
-    .video-embed {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: #000;
-    }
-
-    .video-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .video-actions-left, .video-actions-right {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    /* ==================== BOTÕES DE PDFs DO HUB (2B), SOLUÇÕES (S2) & CONSULTA (7) ==================== */
-    .res-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.42rem;
-    }
-    .res-label {
-      font-size: 0.74rem;
-      font-weight: 750;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
+    /* ==================== PDFs, SOLUÇÕES & CONSULTA ==================== */
+    .res-group { display: flex; flex-direction: column; gap: 0.42rem; }
+    .res-label { font-size: 0.74rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 
     .pdf-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.62rem 0.85rem;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.62rem 0.85rem; border-radius: var(--r-sm); border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); text-align: left; cursor: pointer;
       transition: border-color 0.14s ease, background-color 0.14s ease;
     }
     .pdf-btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
-    .pdf-btn-left {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      min-width: 0;
-      flex: 1;
-    }
-    .pdf-tag {
-      padding: 0.12rem 0.44rem;
-      border-radius: 6px;
-      font-size: 0.69rem;
-      font-weight: 800;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      flex-shrink: 0;
-    }
+    .pdf-btn-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
+    .pdf-tag { padding: 0.12rem 0.44rem; border-radius: 6px; font-size: 0.69rem; font-weight: 800; background: var(--accent-soft); color: var(--accent-text); flex-shrink: 0; }
     .pdf-tag.is-sol { background: var(--ok-bg); color: var(--ok); }
     .pdf-tag.is-ref { background: var(--info-bg); color: var(--info); }
-    .pdf-name {
-      font-size: 0.85rem;
-      font-weight: 630;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .pdf-status {
-      font-size: 0.73rem;
-      font-weight: 650;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
+    .pdf-name { font-size: 0.85rem; font-weight: 630; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-status { font-size: 0.73rem; font-weight: 650; color: var(--muted); flex-shrink: 0; }
     .pdf-status.is-ready { color: var(--ok); }
     .pdf-status.is-missing { color: var(--warn); }
 
-    /* Solução oculta por omissão (S2) */
     .sol-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      padding: 0.65rem 0.8rem;
-      border-radius: var(--r-sm);
-      border: 1px dashed var(--border-strong);
+      display: flex; flex-direction: column; gap: 0.45rem; padding: 0.65rem 0.8rem;
+      border-radius: var(--r-sm); border: 1px dashed var(--border-strong);
       background: color-mix(in srgb, var(--surface-alt) 55%, transparent);
     }
-    .sol-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    .sol-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .sol-note { font-size: 0.78rem; color: var(--muted); }
 
-    /* Material de Consulta colapsável (7 Sim) */
-    .consulta-box {
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      background: var(--surface-alt);
-      overflow: hidden;
-    }
-    .consulta-box > summary {
-      padding: 0.55rem 0.8rem;
-      font-size: 0.8rem;
-      font-weight: 680;
-      color: var(--text-2);
-      cursor: pointer;
-      user-select: none;
-    }
-    .consulta-body {
-      padding: 0 0.75rem 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.38rem;
-    }
+    .consulta-box { border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-alt); overflow: hidden; }
+    .consulta-box > summary { padding: 0.55rem 0.8rem; font-size: 0.8rem; font-weight: 680; color: var(--text-2); cursor: pointer; user-select: none; }
+    .consulta-body { padding: 0 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.38rem; }
+    .links-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 
-    /* Links externos (Quizzes) */
-    .links-row {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
+    /* ==================== SUB-TAREFAS & QUIZ ==================== */
+    .subs-box { display: flex; flex-direction: column; gap: 0.42rem; padding: 0.75rem 0.85rem; border-radius: var(--r-md); background: var(--surface-alt); border: 1px solid var(--border); }
+    .sub-item { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.87rem; cursor: pointer; padding: 0.22rem 0.15rem; }
+    .sub-item input { margin-top: 0.18rem; width: 17px; height: 17px; accent-color: #16a34a; flex-shrink: 0; cursor: pointer; }
+    .sub-item.is-checked span { text-decoration: line-through; color: var(--muted); }
 
-    /* ==================== SUB-TAREFAS DO PASSO ==================== */
-    .subs-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.42rem;
-      padding: 0.75rem 0.85rem;
-      border-radius: var(--r-md);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-    }
-    .sub-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-      font-size: 0.87rem;
-      cursor: pointer;
-      padding: 0.22rem 0.15rem;
-    }
-    .sub-item input {
-      margin-top: 0.18rem;
-      width: 17px;
-      height: 17px;
-      accent-color: #16a34a;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .sub-item.is-checked span {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    /* Nota opcional nos quizzes */
-    .quiz-note-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-    .quiz-note-box label {
-      font-size: 0.76rem;
-      font-weight: 650;
-      color: var(--muted);
-    }
+    .quiz-note-box { display: flex; flex-direction: column; gap: 0.3rem; }
+    .quiz-note-box label { font-size: 0.76rem; font-weight: 650; color: var(--muted); }
     .text-input, .field-select, .field-textarea {
-      width: 100%;
-      padding: 0.46rem 0.72rem;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--bg);
-      font-size: 0.84rem;
+      width: 100%; padding: 0.46rem 0.72rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--bg); font-size: 0.84rem;
     }
-    .text-input:focus, .field-select:focus, .field-textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
+    .text-input:focus, .field-select:focus, .field-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .quiz-summary { padding: 0.7rem 0.85rem; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.81rem; }
 
-    .quiz-summary {
-      padding: 0.7rem 0.85rem;
-      border-radius: var(--r-sm);
-      border: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-      font-size: 0.81rem;
-    }
-
-    /* ==================== RODAPÉ DE NAVEGAÇÃO ESTRITA (1A) ==================== */
-    .focus-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--border);
-    }
-    .footer-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    /* ==================== RODAPÉ NAVEGAÇÃO ==================== */
+    .focus-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+    .footer-hint { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .footer-hint.is-ready { color: var(--ok); }
-    .footer-right {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
+    .footer-right { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 
-    /* Ecrã final 23/23 concluído */
-    .done-hero {
-      text-align: center;
-      padding: 2rem 1.2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.8rem;
-    }
-    .done-badge {
-      padding: 0.28rem 0.8rem;
-      border-radius: 999px;
-      background: var(--ok-bg);
-      color: var(--ok);
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-    .done-actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 0.4rem;
-    }
+    .done-hero { text-align: center; padding: 2rem 1.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+    .done-badge { padding: 0.28rem 0.8rem; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font-size: 0.8rem; font-weight: 800; }
+    .done-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 0.4rem; }
 
-    /* ==================== MODAIS (FOLHA DE ERROS & FÓRMULAS-CHAVE) ==================== */
+    /* ==================== MODAIS ==================== */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(4, 6, 14, 0.72);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
+      position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 14, 0.72);
+      backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem;
     }
     .modal-card {
-      width: 100%;
-      max-width: 720px;
-      max-height: calc(100vh - 2rem);
-      max-height: calc(100dvh - 2rem);
-      overflow-y: auto;
-      border-radius: var(--r-lg);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      padding: 1.2rem 1.3rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
+      width: 100%; max-width: 720px; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);
+      overflow-y: auto; border-radius: var(--r-lg); border: 1px solid var(--border-strong);
+      background: var(--surface); box-shadow: var(--shadow); padding: 1.2rem 1.3rem;
+      display: flex; flex-direction: column; gap: 0.9rem;
     }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.65rem;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
     .modal-head h2 { margin: 0; font-size: 1.05rem; font-weight: 760; }
 
-    .err-form {
-      display: grid;
-      grid-template-columns: 185px 1fr;
-      gap: 0.5rem;
-      padding: 0.75rem;
-      border-radius: var(--r-md);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-    }
+    .err-form { display: grid; grid-template-columns: 185px 1fr; gap: 0.5rem; padding: 0.75rem; border-radius: var(--r-md); background: var(--surface-alt); border: 1px solid var(--border); }
     .err-form .span-2 { grid-column: 1 / -1; }
     .field-textarea { resize: vertical; min-height: 58px; }
-
     .err-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .err-item {
-      padding: 0.7rem 0.85rem;
-      border-radius: var(--r-md);
-      border: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.7rem;
-    }
+    .err-item { padding: 0.7rem 0.85rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg); display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem; }
     .err-item.is-mastered { opacity: 0.58; border-style: dashed; }
     .err-item-main { display: flex; flex-direction: column; gap: 0.22rem; min-width: 0; flex: 1; }
     .err-item-head { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
@@ -732,52 +461,18 @@
     .err-item-fix { margin: 0; font-size: 0.8rem; color: var(--ok); }
     .err-item-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
 
-    .formulas-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
-    }
-    .formula-card {
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      background: var(--bg);
-      padding: 0.85rem 0.95rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-    .formula-card h3 {
-      margin: 0;
-      font-size: 0.9rem;
-      font-weight: 760;
-      color: var(--accent-text);
-    }
-    .f-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding: 0.35rem 0.55rem;
-      border-radius: var(--r-sm);
-      background: var(--surface);
-    }
+    .formulas-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .formula-card { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .formula-card h3 { margin: 0; font-size: 0.9rem; font-weight: 760; color: var(--accent-text); }
+    .f-row { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.35rem 0.55rem; border-radius: var(--r-sm); background: var(--surface); }
     .f-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
     .f-math { font-family: var(--mono); font-size: 0.81rem; overflow-x: auto; }
     .f-note { font-size: 0.76rem; color: var(--text-2); }
 
     .toast {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      z-index: 90;
-      padding: 0.58rem 0.9rem;
-      border-radius: var(--r-md);
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--accent);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.81rem;
-      font-weight: 620;
-      box-shadow: var(--shadow);
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 90; padding: 0.58rem 0.9rem;
+      border-radius: var(--r-md); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
+      background: var(--surface); color: var(--text); font-size: 0.81rem; font-weight: 620; box-shadow: var(--shadow);
     }
 
     @media (max-width: 600px) {
@@ -812,7 +507,7 @@
         </div>
         <div class="race-legend">
           <span>Passo 1</span>
-          <span id="race-summary">Tu estás no Passo 1</span>
+          <button id="race-summary-btn" type="button" class="race-summary-btn" title="Ver progresso da turma">Tu estás no Passo 1</button>
           <span>Passo 23</span>
         </div>
       </div>
@@ -820,6 +515,17 @@
 
     <!-- CARTÃO ÚNICO DO PASSO ATUAL (1A) -->
     <main id="focus-card" class="focus-card"></main>
+  </div>
+
+  <!-- MODAL: TURMA NA PISTA -->
+  <div id="modal-board" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-board-title">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h2 id="modal-board-title">Turma no Guia — Teste 3 de MAT</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-board">Fechar</button>
+      </div>
+      <div id="board-list" class="board-list"></div>
+    </div>
   </div>
 
   <!-- MODAL: FOLHA DE ERROS -->
@@ -897,7 +603,7 @@
       const THEME_KEY = "moodle_sim_dark_mode";
       const QTD_EXAME = 23;
 
-      const DATA = {"phases": [{"id": "f1", "num": 1, "title": "Álgebra Linear: Valores Próprios e Diagonalização"}, {"id": "f2", "num": 2, "title": "Pré-Cálculo: Funções, Logaritmos e Trigonometria Inversa"}, {"id": "f3", "num": 3, "title": "Limites, Continuidade e Assímptotas"}, {"id": "f4", "num": 4, "title": "Cálculo Diferencial: Derivadas, Cauchy e Gráficos"}, {"id": "f5", "num": 5, "title": "Polinómios de Taylor"}, {"id": "f6", "num": 6, "title": "Simulação Real de Exames Anteriores (Sem Consulta)"}, {"id": "f7", "num": 7, "title": "Reforço Cirúrgico & Véspera do Teste (18/12)"}], "steps": [{"id": 1, "phase": "f1", "cat": "video", "badge": "Vídeos · 53 min", "title": "Ver os 5 vídeos de Valores/Vetores Próprios e Diagonalização", "desc": "Assiste por ordem, 1 vídeo de cada vez. Marca cada vídeo como visto para desbloquear o Passo 2.", "videos": [{"id": "dOjwaSYpRjY", "subId": "1_v1", "title": "Entenda Autovetores Visualmente! Nova Ferramenta de Álgebra Linear", "channel": "Baixa Impedância", "dur": "6m52s"}, {"id": "ynXJNZ0YDyU", "subId": "1_v2", "title": "Autovalores, Autovetores e Diagonalização — Calculando", "channel": "Responde Aí", "dur": "10m00s"}, {"id": "c9wynYH2-qI", "subId": "1_v3", "title": "Valores e vetores próprios I", "channel": "IEEE Academic Portugal (IST)", "dur": "9m41s"}, {"id": "_wVyExgeVcU", "subId": "1_v4", "title": "Valores e vetores próprios II (ℝ³ e caso não-diagonalizável)", "channel": "IEEE Academic Portugal (IST)", "dur": "14m35s"}, {"id": "9QtrEmKEl68", "subId": "1_v5", "title": "Diagonalização de Matriz — Parte 2: Forma Diagonal da TL", "channel": "Matemateca", "dur": "11m34s"}], "subs": [{"id": "1_v1", "text": "Vídeo 1: Entenda Autovetores Visualmente (6m52s)"}, {"id": "1_v2", "text": "Vídeo 2: Calculando autovalores e autovetores (10m00s)"}, {"id": "1_v3", "text": "Vídeo 3: Valores e vetores próprios I — IST (9m41s)"}, {"id": "1_v4", "text": "Vídeo 4: Valores e vetores próprios II — IST (14m35s)"}, {"id": "1_v5", "text": "Vídeo 5: Forma Diagonal da Transformação Linear (11m34s)"}]}, {"id": 2, "phase": "f1", "cat": "slides", "badge": "Slides", "title": "Rever \"Álgebra Linear, Slides 8\" e \"Slides 9\"", "desc": "Focar no atalho 2×2 com traço e determinante, AP = PD, potências Aᵏ = PDᵏP⁻¹ e vetor de equilíbrio (λ = 1).", "pdfs": [{"file": "Álgebra Linear, Slides 8, Valores e vetores próprios.pdf", "label": "Álgebra Linear — Slides 8 (Valores e vetores próprios)", "hint": "MAT → PowerPoint"}, {"file": "Álgebra Linear, Slides 9, Diagonalização.pdf", "label": "Álgebra Linear — Slides 9 (Diagonalização)", "hint": "MAT → PowerPoint"}], "consulta": [{"file": "20 - Algebra linear - valores e vectoresproprios - Jupyter Notebook.pdf", "label": "20 - Álgebra linear (Jupyter Notebook — só consulta)", "hint": "MAT → PowerPoint"}], "subs": [{"id": "2_s8", "text": "Rever Slides 8 (polinómio característico + atalho 2×2 com tr/det)"}, {"id": "2_s9", "text": "Rever Slides 9 (AP = PD, Aᵏ e equilíbrio λ = 1)"}]}, {"id": 3, "phase": "f1", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver à mão toda a ficha \"Valores e vectores proprios.pdf\"", "desc": "Resolver tudo em papel sem saltar as alíneas sem solução 4(b) e 4(c), e fazer a tradução final de 4(a) de volta para P₂.", "alert": "Não saltar 4(b) e 4(c) (sem solução oficial) nem a tradução final de 4(a) para P₂.", "pdfs": [{"file": "Valores e vectores proprios.pdf", "label": "Ficha: Valores e vectores proprios.pdf", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Valores e vectores proprios - cSolucao.pdf", "label": "Solução: Valores e vectores proprios - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "3_base", "text": "Resolver Ex. 1, 2 e 3 à mão"}, {"id": "3_4a", "text": "Resolver 4(a) incluindo tradução final para P₂"}, {"id": "3_4bc", "text": "Resolver 4(b) e 4(c) e conferir as contas"}]}, {"id": 4, "phase": "f1", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Valores/Vetores Próprios e Diagonalização", "desc": "Testar velocidade e precisão nos quizzes do portal do professor.", "links": [{"label": "Abrir Quizzes de Álgebra Linear", "url": "https://paulohcrocha.com/algebra-linear/#quizzes"}], "quizKey": "q_al_vp", "quizPlaceholder": "Ex.: 7/10 — erro de sinal em A−λI e ordem das colunas de P", "subs": [{"id": "4_vp", "text": "Fazer quizzes de Valores e Vetores Próprios"}, {"id": "4_diag", "text": "Fazer quizzes de Diagonalização"}]}, {"id": 5, "phase": "f2", "cat": "slides", "badge": "Slides · Leitura rápida", "title": "Ler \"6 - Funcoes-Logaritmos\", \"7 - Funcoes trigonometricas inversas\" e \"7_Descomplicando a Trigonometria.pdf\"", "desc": "Rever rapidamente domínios, contradomínios, propriedades de logaritmos/exponenciais e funções trigonométricas inversas.", "pdfs": [{"file": "6 - Funcoes-Logaritmos-sPython - Jupyter Notebook.pdf", "label": "6 - Funções: Logaritmos", "hint": "MAT → PowerPoint"}, {"file": "7 - Funcoes-Funcoes trigonometricas inversas-sPython - Jupyter Notebook.pdf", "label": "7 - Funções Trigonométricas Inversas", "hint": "MAT → PowerPoint"}, {"file": "7_Descomplicando a Trigonometria.pdf", "label": "7_Descomplicando a Trigonometria.pdf", "hint": "MAT → PowerPoint / Resumos"}], "consulta": [{"file": "0 - Revisoes - Jupyter Notebook.pdf", "label": "0 - Revisões", "hint": "MAT → PowerPoint"}, {"file": "1 - Funcoes-Generalidades-sPython - Jupyter Notebook.pdf", "label": "1 - Funções: Generalidades", "hint": "MAT → PowerPoint"}, {"file": "2 - Funcoes-IntroducaoEstudoFuncoes-sPython - Jupyter Notebook.pdf", "label": "2 - Introdução ao Estudo de Funções", "hint": "MAT → PowerPoint"}, {"file": "3 - Funcoes-FuncaoExponencial_FuncoesTrigonometricas-sPython - Jupyter Notebook.pdf", "label": "3 - Exponencial e Trigonométricas", "hint": "MAT → PowerPoint"}, {"file": "4 - Funcoes-OperacoesComFuncoes-sPython - Jupyter Notebook.pdf", "label": "4 - Operações com Funções", "hint": "MAT → PowerPoint"}, {"file": "5 - Funcoes-RaizesPotenciasExpoenteFraccionario-sPython - Jupyter Notebook.pdf", "label": "5 - Raízes e Potências", "hint": "MAT → PowerPoint"}], "subs": [{"id": "5_log", "text": "Ler \"6 - Funcoes-Logaritmos\""}, {"id": "5_triginv", "text": "Ler \"7 - Funcoes trigonometricas inversas\""}, {"id": "5_descomp", "text": "Ler \"7_Descomplicando a Trigonometria.pdf\""}]}, {"id": 6, "phase": "f2", "cat": "ficha", "badge": "Fichas (à mão)", "title": "Resolver \"MA - Trigonometria inversa.pdf\" e Ex. 1–6 de \"Exponenciais, logaritmos, trigonometria e limites.pdf\"", "desc": "Resolver à mão incluindo as alíneas 3(c)–(h) e corrigindo as gralhas oficiais no Ex. 5.", "alert": "Atenção: fazer 3(c)–(h) e corrigir as gralhas oficiais no Ex. 5.", "pdfs": [{"file": "MA - Trigonometria inversa.pdf", "label": "Ficha: MA - Trigonometria inversa.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exponenciais, logaritmos, trigonometria e limites.pdf", "label": "Ficha: Exponenciais, logaritmos, trigonometria e limites.pdf (Ex. 1–6)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "MA - Trigonometria inversa - com resolucao.pdf", "label": "Solução: MA - Trigonometria inversa - com resolucao.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exponenciais, logaritmos, trigonometria e limites - cSolucao.pdf", "label": "Solução: Exponenciais, logaritmos... - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "6_trig", "text": "Resolver toda a ficha \"MA - Trigonometria inversa.pdf\""}, {"id": "6_ex13", "text": "Resolver Ex. 1–3 (incluindo 3(c)–(h))"}, {"id": "6_ex46", "text": "Resolver Ex. 4–6 (corrigindo gralhas oficiais do Ex. 5)"}]}, {"id": 7, "phase": "f2", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Exponenciais, Logaritmos, Trigonometria, Composição e Inversas", "desc": "Consolidar pré-cálculo no portal do professor antes de avançar para limites.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_funcoes", "quizPlaceholder": "Ex.: 8/10 — atenção ao contradomínio de arccos/arcsin", "subs": [{"id": "7_exp", "text": "Quizzes de Exponenciais e Logaritmos"}, {"id": "7_trig", "text": "Quizzes de Trigonometria e Inversas"}, {"id": "7_comp", "text": "Quizzes de Composição e Funções Inversas"}]}, {"id": 8, "phase": "f3", "cat": "video", "badge": "Vídeos · 29 min", "title": "Ver os 2 primeiros vídeos de Cálculo (Limites, Continuidade e Assímptotas)", "desc": "Levantamento de indeterminações seguido de continuidade lateral, limites notáveis e assímptota oblíqua.", "videos": [{"id": "ChB77_9RJOM", "subId": "8_v1", "title": "Indeterminação e cálculo de limites — Cálculo 1 (#8)", "channel": "Equaciona Com Paulo Pereira", "dur": "15m02s"}, {"id": "7VzjuAY9pcE", "subId": "8_v2", "title": "Limites — Continuidade — Assíntotas (12.º ano)", "channel": "Explicamat", "dur": "14m24s"}], "subs": [{"id": "8_v1", "text": "Vídeo 1: Indeterminação e cálculo de limites (15m02s)"}, {"id": "8_v2", "text": "Vídeo 2: Limites, Continuidade e Assímptotas (14m24s)"}]}, {"id": 9, "phase": "f3", "cat": "slides", "badge": "Slides", "title": "Ler os pontos-chave dos Slides 9, 10, 11 e 12", "desc": "Rever limites num ponto, cálculo de limites, teoremas de continuidade (Bolzano/Weierstrass) e cálculo de assímptotas.", "pdfs": [{"file": "9 - Funcoes-LimiteNumPonto-sPython - Jupyter Notebook.pdf", "label": "9 - Limite num Ponto", "hint": "MAT → PowerPoint"}, {"file": "10 - Funcoes-ContinuidadeCalculoLimites-sPython - Jupyter Notebook.pdf", "label": "10 - Continuidade e Cálculo de Limites", "hint": "MAT → PowerPoint"}, {"file": "11 - Funcoes-TeoremasContinuidade - Jupyter Notebook.pdf", "label": "11 - Teoremas de Continuidade", "hint": "MAT → PowerPoint"}, {"file": "12 - Funcoes-Assímptotas - Jupyter Notebook.pdf", "label": "12 - Assímptotas", "hint": "MAT → PowerPoint"}], "subs": [{"id": "9_s9", "text": "Ler \"9 - LimiteNumPonto\""}, {"id": "9_s10", "text": "Ler \"10 - ContinuidadeCalculoLimites\""}, {"id": "9_s11", "text": "Ler \"11 - TeoremasContinuidade\""}, {"id": "9_s12", "text": "Ler \"12 - Assímptotas\""}]}, {"id": 10, "phase": "f3", "cat": "ficha", "badge": "Fichas (ordem exata)", "title": "Resolver limites por ordem: Ex. 7 → Ficha Limites 1 (Ex. 1–3) → Exercícios Genéricos (Ex. 1–3)", "desc": "Seguir exatamente a progressão das 3 fichas à mão.", "alert": "Na \"Ficha Limites 1.pdf\", fazer apenas Ex. 1, 2 e 3 (saltar Ex. 4 e 5).", "pdfs": [{"file": "Exponenciais, logaritmos, trigonometria e limites.pdf", "label": "1.º — Ex. 7: Exponenciais, logaritmos, trigonometria e limites.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Ficha Limites 1.pdf", "label": "2.º — Ex. 1, 2 e 3: Ficha Limites 1.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exercicios genericos funcoes.pdf", "label": "3.º — Ex. 1, 2 e 3: Exercicios genericos funcoes.pdf", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Exponenciais, logaritmos, trigonometria e limites - cSolucao.pdf", "label": "Solução: Exponenciais, logaritmos... - cSolucao.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exercicios genericos funcoes - cSolucao.pdf", "label": "Solução: Exercicios genericos funcoes - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "10_1", "text": "Ex. 7 de \"Exponenciais, logaritmos, trigonometria e limites.pdf\""}, {"id": "10_2", "text": "Ex. 1, 2 e 3 de \"Ficha Limites 1.pdf\" (saltar Ex. 4 e 5)"}, {"id": "10_3", "text": "Ex. 1, 2 e 3 de \"Exercicios genericos funcoes.pdf\""}]}, {"id": 11, "phase": "f3", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Limites, Continuidade e Assímptotas", "desc": "Consolidar o bloco de limites e continuidade antes de entrar em derivadas.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_limites", "quizPlaceholder": "Ex.: 9/10 — rever assímptota oblíqua quando x → −∞", "subs": [{"id": "11_lim", "text": "Quizzes de Limites"}, {"id": "11_cont", "text": "Quizzes de Continuidade e Assímptotas"}]}, {"id": 12, "phase": "f4", "cat": "video", "badge": "Vídeo + Slides · 20 min", "title": "Ver o 3.º vídeo de Cálculo (Gráfico com f' e f'') e rever \"13-Funcoes-CalculoDiferencial\"", "desc": "Ver o roteiro completo de estudo de função com 1.ª e 2.ª derivadas e rever as regras de derivação nos slides.", "videos": [{"id": "X3_FkHr3loQ", "subId": "12_v3", "title": "Construção de Gráfico — Cálculo 1 (#39) Aplicação de Derivadas", "channel": "Equaciona Com Paulo Pereira", "dur": "19m48s"}], "pdfs": [{"file": "13-Funcoes-CalculoDiferencial-sPython - Jupyter Notebook.pdf", "label": "13 - Funções: Cálculo Diferencial", "hint": "MAT → PowerPoint"}], "subs": [{"id": "12_v3", "text": "Ver vídeo Construção de Gráfico com f' e f'' (19m48s)"}, {"id": "12_s13", "text": "Rever regras de derivação em \"13-Funcoes-CalculoDiferencial\""}]}, {"id": 13, "phase": "f4", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver em \"Derivadas limites e polinomios de Taylor.pdf\": Ex. 1 (amostra), Ex. 2, Ex. 3 e Ex. 4", "desc": "Fazer a amostra do Ex. 1 (b, c, g, i, j, m, n, r, t, u), derivada da inversa (Ex. 2 e 3) e Regra de Cauchy (Ex. 4).", "alert": "Atenção à ressalva na alínea 4(c) da Regra de Cauchy (confirmar sempre 0/0 ou ∞/∞ antes de derivar).", "pdfs": [{"file": "Derivadas limites e polinomios de Taylor.pdf", "label": "Ficha: Derivadas limites e polinomios de Taylor.pdf (Ex. 1–4)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Derivadas limites e polinomios de Taylor - cSolucao.pdf", "label": "Solução: Derivadas limites e polinomios de Taylor - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "13_ex1", "text": "Ex. 1 — Amostra: (b, c, g, i, j, m, n, r, t, u)"}, {"id": "13_ex23", "text": "Ex. 2 e Ex. 3 — Derivada da função inversa"}, {"id": "13_ex4", "text": "Ex. 4 — Regra de Cauchy (com ressalva em 4(c))"}]}, {"id": 14, "phase": "f4", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver Ex. 4 e 5 de \"Exercicios genericos funcoes.pdf\"", "desc": "Estudo completo das 3 funções racionais (domínio, assímptotas, f', f'', quadro de sinais e esboço) mais o problema das nódoas.", "pdfs": [{"file": "Exercicios genericos funcoes.pdf", "label": "Ficha: Exercicios genericos funcoes.pdf (Ex. 4 e 5)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Exercicios genericos funcoes - cSolucao.pdf", "label": "Solução: Exercicios genericos funcoes - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "14_ex4", "text": "Ex. 4 — Estudo completo das 3 funções racionais"}, {"id": "14_ex5", "text": "Ex. 5 — Problema das nódoas"}]}, {"id": 15, "phase": "f4", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Derivadas, Regra de Cauchy e Estudo de Funções", "desc": "Consolidar derivadas, derivada da inversa, Regra de Cauchy e interpretação de gráficos.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_derivadas", "quizPlaceholder": "Ex.: 8/10 — erro na regra da cadeia com arctan", "subs": [{"id": "15_der", "text": "Quizzes de Regras de Derivação e Inversa"}, {"id": "15_cauchy", "text": "Quizzes de Regra de Cauchy e Estudo de Funções"}]}, {"id": 16, "phase": "f5", "cat": "ficha", "badge": "Slides + Ficha", "title": "Ler \"15 - Polinomios de Taylor\" e resolver Ex. 5 (a, d, h, j, k) e Ex. 6 (a, b, f)", "desc": "Dominar o polinómio de Taylor de ordem n em torno de x = a e a estimativa do erro pelo resto de Lagrange.", "pdfs": [{"file": "15 - Polinomios de Taylor - Jupyter Notebook.pdf", "label": "15 - Polinómios de Taylor (Slides)", "hint": "MAT → PowerPoint"}, {"file": "Derivadas limites e polinomios de Taylor.pdf", "label": "Ficha: Derivadas limites e polinomios de Taylor.pdf (Ex. 5 e 6)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Derivadas limites e polinomios de Taylor - cSolucao.pdf", "label": "Solução: Derivadas limites e polinomios de Taylor - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "16_s15", "text": "Ler \"15 - Polinomios de Taylor\""}, {"id": "16_ex5", "text": "Ex. 5 — Resolver 5 alíneas: (a, d, h, j, k)"}, {"id": "16_ex6", "text": "Ex. 6 — Resolver 3 alíneas: (a, b, f)"}]}, {"id": 17, "phase": "f5", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Polinómios de Taylor", "desc": "Fechar o bloco de Taylor no portal do professor.", "alert": "Só ler \"14 - Problemas de optimmizacao\" (abaixo em Material de Consulta) se confirmares que entra no Teste 3.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "consulta": [{"file": "14 - Problemas de optimmizacao - Jupyter Notebook.pdf", "label": "14 - Problemas de Otimização (só se entrar no Teste 3)", "hint": "MAT → PowerPoint"}], "quizKey": "q_pc_taylor", "quizPlaceholder": "Ex.: 9/10 — atenção ao fatorial k! no denominador", "subs": [{"id": "17_qt", "text": "Completar quizzes de Polinómios de Taylor"}, {"id": "17_opt", "text": "Confirmar se Problemas de Otimização entra no Teste 3"}]}, {"id": 18, "phase": "f6", "cat": "exame", "badge": "Exame · Sem consulta", "title": "2025-26 MApl Exame 1 — Ex. 3, 5, 6, 8 e 9", "desc": "Resolver sem consulta. No fim, revelar a resolução oficial, corrigir linha a linha e anotar cada deslize na Folha de Erros.", "isExam": true, "pdfs": [{"file": "2025-26 MApl Exame1.pdf", "label": "2025-26 MApl Exame1.pdf (Ex. 3, 5, 6, 8 e 9)", "hint": "MAT → Exame Final"}], "solutions": [{"file": "2025-26 MApl Exame1 - resolucao - publicar.pdf", "label": "Resolução oficial: 2025-26 MApl Exame1 - resolucao", "hint": "MAT → Exame Final"}], "subs": [{"id": "18_solve", "text": "Resolver sem consulta Ex. 3, 5, 6, 8 e 9"}, {"id": "18_corr", "text": "Corrigir linha a linha pela resolução oficial e registar erros"}]}, {"id": 19, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2024-25 MApl Exame 2 (Ex. 1, 2, 3, 8 a/c/d/e) e Exame 1 - novo (Ex. 1, 2, 6, 7, 9)", "desc": "Dupla sessão de exames recentes sem consulta. Regista todos os erros de cálculo ou justificação na Folha de Erros.", "isExam": true, "pdfs": [{"file": "2024-25 MApl Exame2.pdf", "label": "2024-25 MApl Exame2.pdf (Ex. 1, 2, 3 e 8 a/c/d/e)", "hint": "MAT → Exame Final"}, {"file": "2024-25 MApl Exame1 - novo.pdf", "label": "2024-25 MApl Exame1 - novo.pdf (Ex. 1, 2, 6, 7 e 9)", "hint": "MAT → Exame Final"}], "subs": [{"id": "19_e2", "text": "2024-25 Exame 2 — Ex. 1, 2, 3 e 8(a, c, d, e)"}, {"id": "19_e1", "text": "2024-25 Exame 1 (novo) — Ex. 1, 2, 6, 7 e 9"}]}, {"id": 20, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2023-24 MApl Exame 2 (Ex. 1, 2, 3, 10) e Exame 1 (Ex. 5, 9, 10, 11)", "desc": "Resolver sem consulta e apontar na Folha de Erros tudo o que te fez hesitar.", "isExam": true, "pdfs": [{"file": "2023-24 MApl Exame2.pdf", "label": "2023-24 MApl Exame2.pdf (Ex. 1, 2, 3 e 10)", "hint": "MAT → Exame Final"}, {"file": "2023-24 MApl Exame1.pdf", "label": "2023-24 MApl Exame1.pdf (Ex. 5, 9, 10 e 11)", "hint": "MAT → Exame Final"}], "subs": [{"id": "20_e2", "text": "2023-24 Exame 2 — Ex. 1, 2, 3 e 10"}, {"id": "20_e1", "text": "2023-24 Exame 1 — Ex. 5, 9, 10 e 11"}]}, {"id": 21, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2022-23 MApl Exame 2 (Ex. 1, 2, 3, 4 j/k/l) e Exame 1 (Ex. 1, 2, 3, 4 b–e, 6, 8)", "desc": "Último bloco de exames anteriores sem consulta.", "alert": "O Ex. 9 de \"2022-23 MApl Exame1.pdf\" é idêntico ao Ex. 6 de 2024-25 (já feito no Passo 19) — podes saltar.", "isExam": true, "pdfs": [{"file": "2022-23 MApl Exame2.pdf", "label": "2022-23 MApl Exame2.pdf (Ex. 1, 2, 3 e 4 j/k/l)", "hint": "MAT → Exame Final"}, {"file": "2022-23 MApl Exame1.pdf", "label": "2022-23 MApl Exame1.pdf (Ex. 1, 2, 3, 4 b–e, 6 e 8)", "hint": "MAT → Exame Final"}], "subs": [{"id": "21_e2", "text": "2022-23 Exame 2 — Ex. 1, 2, 3 e 4(j, k, l)"}, {"id": "21_e1", "text": "2022-23 Exame 1 — Ex. 1, 2, 3, 4(b–e), 6 e 8"}]}, {"id": 22, "phase": "f7", "cat": "quiz", "badge": "Reforço cirúrgico", "title": "Refazer os piores quizzes e reforçar 1–2 tópicos fracos com \"TME II\"", "desc": "Repete apenas os quizzes onde tiveste pior resultado e usa a ficha TME II só nos 1 ou 2 tópicos onde ainda estiveres a errar.", "showQuizSummary": true, "links": [{"label": "Quizzes Álgebra Linear", "url": "https://paulohcrocha.com/algebra-linear/#quizzes"}, {"label": "Quizzes Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "pdfs": [{"file": "TME II, Fichas de exercícios v0.2.pdf", "label": "Reforço: TME II, Fichas de exercícios v0.2.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "22_q", "text": "Refazer os quizzes com pior pontuação nos 2 portais"}, {"id": "22_tme", "text": "Reforçar 1–2 tópicos fracos em \"TME II, Fichas de exercícios v0.2.pdf\""}]}, {"id": 23, "phase": "f7", "cat": "vespera", "badge": "Véspera · 18/12", "title": "Véspera (18/12): rever apenas Folha de Erros e Fórmulas-Chave", "desc": "Consolidação calma antes do Teste 3. Rever unicamente os erros acumulados nos Passos 18–22 e as fórmulas essenciais.", "alert": "Regra de ouro em 18/12: ZERO matéria nova.", "isVespera": true, "subs": [{"id": "23_err", "text": "Rever todos os itens pendentes na Folha de Erros"}, {"id": "23_f1", "text": "Rever critérios de diagonalização, AP = PD e atalho 2×2"}, {"id": "23_f2", "text": "Rever identidades trigonométricas e derivadas de inversas"}, {"id": "23_f3", "text": "Rever fórmula de Taylor, resto de Lagrange e limites notáveis"}]}]};
+      const DATA = {"phases": [{"id": "f1", "num": 1, "title": "Álgebra Linear: Valores Próprios e Diagonalização"}, {"id": "f2", "num": 2, "title": "Pré-Cálculo: Funções, Logaritmos e Trigonometria Inversa"}, {"id": "f3", "num": 3, "title": "Limites, Continuidade e Assímptotas"}, {"id": "f4", "num": 4, "title": "Cálculo Diferencial: Derivadas, Cauchy e Gráficos"}, {"id": "f5", "num": 5, "title": "Polinómios de Taylor"}, {"id": "f6", "num": 6, "title": "Simulação Real de Exames Anteriores (Sem Consulta)"}, {"id": "f7", "num": 7, "title": "Reforço Cirúrgico & Véspera do Teste (18/12)"}], "steps": [{"id": 1, "phase": "f1", "cat": "video", "badge": "Vídeos · 53 min", "title": "Ver os 5 vídeos de Valores/Vetores Próprios e Diagonalização", "desc": "Assiste por ordem, 1 vídeo de cada vez. Marca cada vídeo como visto para desbloquear o Passo 2.", "alert": "Alinhamento com a UC: \"autovalor\" = valor próprio, \"autovetor\" = vetor próprio. Nos vídeos 3 e 4 (IST), M = SDS⁻¹ é exatamente A = PDP⁻¹.", "videos": [{"id": "dOjwaSYpRjY", "subId": "1_v1", "title": "Entenda Autovetores Visualmente! Nova Ferramenta de Álgebra Linear", "channel": "Baixa Impedância (PT-BR)", "dur": "6m52s", "note": "Intuição geométrica 2D: alongamento, cisalhamento, projeção (λ = 0), múltiplo da identidade e rotação de 90° (sem λ reais)."}, {"id": "ynXJNZ0YDyU", "subId": "1_v2", "title": "Autovalores, Autovetores e Diagonalização — Calculando", "channel": "Responde Aí (PT-BR)", "dur": "10m00s", "note": "Cálculo de det(A − λI) = 0, (A − λI)v = 0 e atalhos do traço, determinante (2×2) e matrizes triangulares."}, {"id": "c9wynYH2-qI", "subId": "1_v3", "title": "Valores e vetores próprios I", "channel": "IEEE Academic Portugal · IST (PT-PT)", "dur": "9m41s", "note": "Terminologia exata da UC: por que aparece linha nula em Gauss e dedução coluna a coluna de AP = PD ⇒ A = PDP⁻¹ (M = SDS⁻¹)."}, {"id": "_wVyExgeVcU", "subId": "1_v4", "title": "Valores e vetores próprios II", "channel": "IEEE Academic Portugal · IST (PT-PT)", "dur": "14m35s", "note": "Matrizes 3×3: um exemplo diagonalizável com espaço próprio de dimensão 2 (Σ m_g = 3) e outro não diagonalizável."}, {"id": "9QtrEmKEl68", "subId": "1_v5", "title": "DIAGONALIZAÇÃO DE MATRIZ - PARTE 2: Forma Diagonal da Transformação Linear", "channel": "Matemateca (PT-BR)", "dur": "11m34s", "note": "Passagem de T(x, y, z) para matriz na base canónica, λ repetido e ordem obrigatória das colunas de P face à diagonal de D."}], "subs": [{"id": "1_v1", "text": "Vídeo 1: Entenda Autovetores Visualmente (6m52s)"}, {"id": "1_v2", "text": "Vídeo 2: Calculando autovalores e autovetores (10m00s)"}, {"id": "1_v3", "text": "Vídeo 3: Valores e vetores próprios I — IST (9m41s)"}, {"id": "1_v4", "text": "Vídeo 4: Valores e vetores próprios II — IST (14m35s)"}, {"id": "1_v5", "text": "Vídeo 5: Forma Diagonal da Transformação Linear (11m34s)"}]}, {"id": 2, "phase": "f1", "cat": "slides", "badge": "Slides", "title": "Rever \"Álgebra Linear, Slides 8\" e \"Slides 9\"", "desc": "Focar no atalho 2×2 com traço e determinante, AP = PD, potências Aᵏ = PDᵏP⁻¹ e vetor de equilíbrio (λ = 1).", "pdfs": [{"file": "Álgebra Linear, Slides 8, Valores e vetores próprios.pdf", "label": "Álgebra Linear — Slides 8 (Valores e vetores próprios)", "hint": "MAT → PowerPoint"}, {"file": "Álgebra Linear, Slides 9, Diagonalização.pdf", "label": "Álgebra Linear — Slides 9 (Diagonalização)", "hint": "MAT → PowerPoint"}], "consulta": [{"file": "20 - Algebra linear - valores e vectoresproprios - Jupyter Notebook.pdf", "label": "20 - Álgebra linear (Jupyter Notebook — só consulta)", "hint": "MAT → PowerPoint"}], "subs": [{"id": "2_s8", "text": "Rever Slides 8 (polinómio característico + atalho 2×2 com tr/det)"}, {"id": "2_s9", "text": "Rever Slides 9 (AP = PD, Aᵏ e equilíbrio λ = 1)"}]}, {"id": 3, "phase": "f1", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver à mão toda a ficha \"Valores e vectores proprios.pdf\"", "desc": "Resolver tudo em papel sem saltar as alíneas sem solução 4(b) e 4(c), e fazer a tradução final de 4(a) de volta para P₂.", "alert": "Não saltar 4(b) e 4(c) (sem solução oficial) nem a tradução final de 4(a) para P₂.", "pdfs": [{"file": "Valores e vectores proprios.pdf", "label": "Ficha: Valores e vectores proprios.pdf", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Valores e vectores proprios - cSolucao.pdf", "label": "Solução: Valores e vectores proprios - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "3_base", "text": "Resolver Ex. 1, 2 e 3 à mão"}, {"id": "3_4a", "text": "Resolver 4(a) incluindo tradução final para P₂"}, {"id": "3_4bc", "text": "Resolver 4(b) e 4(c) e conferir as contas"}]}, {"id": 4, "phase": "f1", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Valores/Vetores Próprios e Diagonalização", "desc": "Testar velocidade e precisão nos quizzes do portal do professor.", "links": [{"label": "Abrir Quizzes de Álgebra Linear", "url": "https://paulohcrocha.com/algebra-linear/#quizzes"}], "quizKey": "q_al_vp", "quizPlaceholder": "Ex.: 7/10 — erro de sinal em A−λI e ordem das colunas de P", "subs": [{"id": "4_vp", "text": "Fazer quizzes de Valores e Vetores Próprios"}, {"id": "4_diag", "text": "Fazer quizzes de Diagonalização"}]}, {"id": 5, "phase": "f2", "cat": "slides", "badge": "Slides · Leitura rápida", "title": "Ler \"6 - Funcoes-Logaritmos\", \"7 - Funcoes trigonometricas inversas\" e \"7_Descomplicando a Trigonometria.pdf\"", "desc": "Rever rapidamente domínios, contradomínios, propriedades de logaritmos/exponenciais e funções trigonométricas inversas.", "pdfs": [{"file": "6 - Funcoes-Logaritmos-sPython - Jupyter Notebook.pdf", "label": "6 - Funções: Logaritmos", "hint": "MAT → PowerPoint"}, {"file": "7 - Funcoes-Funcoes trigonometricas inversas-sPython - Jupyter Notebook.pdf", "label": "7 - Funções Trigonométricas Inversas", "hint": "MAT → PowerPoint"}, {"file": "7_Descomplicando a Trigonometria.pdf", "label": "7_Descomplicando a Trigonometria.pdf", "hint": "MAT → PowerPoint / Resumos"}], "consulta": [{"file": "0 - Revisoes - Jupyter Notebook.pdf", "label": "0 - Revisões", "hint": "MAT → PowerPoint"}, {"file": "1 - Funcoes-Generalidades-sPython - Jupyter Notebook.pdf", "label": "1 - Funções: Generalidades", "hint": "MAT → PowerPoint"}, {"file": "2 - Funcoes-IntroducaoEstudoFuncoes-sPython - Jupyter Notebook.pdf", "label": "2 - Introdução ao Estudo de Funções", "hint": "MAT → PowerPoint"}, {"file": "3 - Funcoes-FuncaoExponencial_FuncoesTrigonometricas-sPython - Jupyter Notebook.pdf", "label": "3 - Exponencial e Trigonométricas", "hint": "MAT → PowerPoint"}, {"file": "4 - Funcoes-OperacoesComFuncoes-sPython - Jupyter Notebook.pdf", "label": "4 - Operações com Funções", "hint": "MAT → PowerPoint"}, {"file": "5 - Funcoes-RaizesPotenciasExpoenteFraccionario-sPython - Jupyter Notebook.pdf", "label": "5 - Raízes e Potências", "hint": "MAT → PowerPoint"}], "subs": [{"id": "5_log", "text": "Ler \"6 - Funcoes-Logaritmos\""}, {"id": "5_triginv", "text": "Ler \"7 - Funcoes trigonometricas inversas\""}, {"id": "5_descomp", "text": "Ler \"7_Descomplicando a Trigonometria.pdf\""}]}, {"id": 6, "phase": "f2", "cat": "ficha", "badge": "Fichas (à mão)", "title": "Resolver \"MA - Trigonometria inversa.pdf\" e Ex. 1–6 de \"Exponenciais, logaritmos, trigonometria e limites.pdf\"", "desc": "Resolver à mão incluindo as alíneas 3(c)–(h) e corrigindo as gralhas oficiais no Ex. 5.", "alert": "Atenção: fazer 3(c)–(h) e corrigir as gralhas oficiais no Ex. 5.", "pdfs": [{"file": "MA - Trigonometria inversa.pdf", "label": "Ficha: MA - Trigonometria inversa.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exponenciais, logaritmos, trigonometria e limites.pdf", "label": "Ficha: Exponenciais, logaritmos, trigonometria e limites.pdf (Ex. 1–6)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "MA - Trigonometria inversa - com resolucao.pdf", "label": "Solução: MA - Trigonometria inversa - com resolucao.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exponenciais, logaritmos, trigonometria e limites - cSolucao.pdf", "label": "Solução: Exponenciais, logaritmos... - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "6_trig", "text": "Resolver toda a ficha \"MA - Trigonometria inversa.pdf\""}, {"id": "6_ex13", "text": "Resolver Ex. 1–3 (incluindo 3(c)–(h))"}, {"id": "6_ex46", "text": "Resolver Ex. 4–6 (corrigindo gralhas oficiais do Ex. 5)"}]}, {"id": 7, "phase": "f2", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Exponenciais, Logaritmos, Trigonometria, Composição e Inversas", "desc": "Consolidar pré-cálculo no portal do professor antes de avançar para limites.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_funcoes", "quizPlaceholder": "Ex.: 8/10 — atenção ao contradomínio de arccos/arcsin", "subs": [{"id": "7_exp", "text": "Quizzes de Exponenciais e Logaritmos"}, {"id": "7_trig", "text": "Quizzes de Trigonometria e Inversas"}, {"id": "7_comp", "text": "Quizzes de Composição e Funções Inversas"}]}, {"id": 8, "phase": "f3", "cat": "video", "badge": "Vídeos · 29 min", "title": "Ver os 2 primeiros vídeos de Cálculo (Limites, Continuidade e Assímptotas)", "desc": "Levantamento de indeterminações seguido de continuidade lateral, limites notáveis e assímptotas.", "videos": [{"id": "ChB77_9RJOM", "subId": "8_v1", "title": "Indeterminação e cálculo de limites - Cálculo 1 (#8)", "channel": "Equaciona Com Paulo Pereira (PT-BR)", "dur": "15m02s", "note": "Indeterminações (0/0, ∞/∞, ∞−∞), fatorização algébrica e conjugado — desbloqueia Ex. 1(a, e) e Ex. 7(g, j)."}, {"id": "7VzjuAY9pcE", "subId": "8_v2", "title": "Limites - Continuidade - Assíntotas 12.º ano", "channel": "Explicamat (PT-PT)", "dur": "14m24s", "note": "Rigor de Portugal: continuidade lateral num ponto de transição, propriedades de ln/eˣ, limite notável e assímptotas."}], "subs": [{"id": "8_v1", "text": "Vídeo 1: Indeterminação e cálculo de limites (15m02s)"}, {"id": "8_v2", "text": "Vídeo 2: Limites, Continuidade e Assímptotas (14m24s)"}]}, {"id": 9, "phase": "f3", "cat": "slides", "badge": "Slides", "title": "Ler os pontos-chave dos Slides 9, 10, 11 e 12", "desc": "Rever limites num ponto, cálculo de limites, teoremas de continuidade (Bolzano/Weierstrass) e cálculo de assímptotas.", "pdfs": [{"file": "9 - Funcoes-LimiteNumPonto-sPython - Jupyter Notebook.pdf", "label": "9 - Limite num Ponto", "hint": "MAT → PowerPoint"}, {"file": "10 - Funcoes-ContinuidadeCalculoLimites-sPython - Jupyter Notebook.pdf", "label": "10 - Continuidade e Cálculo de Limites", "hint": "MAT → PowerPoint"}, {"file": "11 - Funcoes-TeoremasContinuidade - Jupyter Notebook.pdf", "label": "11 - Teoremas de Continuidade", "hint": "MAT → PowerPoint"}, {"file": "12 - Funcoes-Assímptotas - Jupyter Notebook.pdf", "label": "12 - Assímptotas", "hint": "MAT → PowerPoint"}], "subs": [{"id": "9_s9", "text": "Ler \"9 - LimiteNumPonto\""}, {"id": "9_s10", "text": "Ler \"10 - ContinuidadeCalculoLimites\""}, {"id": "9_s11", "text": "Ler \"11 - TeoremasContinuidade\""}, {"id": "9_s12", "text": "Ler \"12 - Assímptotas\""}]}, {"id": 10, "phase": "f3", "cat": "ficha", "badge": "Fichas (ordem exata)", "title": "Resolver limites por ordem: Ex. 7 → Ficha Limites 1 (Ex. 1–3) → Exercícios Genéricos (Ex. 1–3)", "desc": "Seguir exatamente a progressão das 3 fichas à mão.", "alert": "Na \"Ficha Limites 1.pdf\", fazer apenas Ex. 1, 2 e 3 (saltar Ex. 4 e 5).", "pdfs": [{"file": "Exponenciais, logaritmos, trigonometria e limites.pdf", "label": "1.º — Ex. 7: Exponenciais, logaritmos, trigonometria e limites.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Ficha Limites 1.pdf", "label": "2.º — Ex. 1, 2 e 3: Ficha Limites 1.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exercicios genericos funcoes.pdf", "label": "3.º — Ex. 1, 2 e 3: Exercicios genericos funcoes.pdf", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Exponenciais, logaritmos, trigonometria e limites - cSolucao.pdf", "label": "Solução: Exponenciais, logaritmos... - cSolucao.pdf", "hint": "MAT → Testes de Treino"}, {"file": "Exercicios genericos funcoes - cSolucao.pdf", "label": "Solução: Exercicios genericos funcoes - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "10_1", "text": "Ex. 7 de \"Exponenciais, logaritmos, trigonometria e limites.pdf\""}, {"id": "10_2", "text": "Ex. 1, 2 e 3 de \"Ficha Limites 1.pdf\" (saltar Ex. 4 e 5)"}, {"id": "10_3", "text": "Ex. 1, 2 e 3 de \"Exercicios genericos funcoes.pdf\""}]}, {"id": 11, "phase": "f3", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Limites, Continuidade e Assímptotas", "desc": "Consolidar o bloco de limites e continuidade antes de entrar em derivadas.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_limites", "quizPlaceholder": "Ex.: 9/10 — rever assímptota oblíqua quando x → −∞", "subs": [{"id": "11_lim", "text": "Quizzes de Limites"}, {"id": "11_cont", "text": "Quizzes de Continuidade e Assímptotas"}]}, {"id": 12, "phase": "f4", "cat": "video", "badge": "Vídeo + Slides · 20 min", "title": "Ver o 3.º vídeo de Cálculo (Gráfico com f' e f'') e rever \"13-Funcoes-CalculoDiferencial\"", "desc": "Ver o roteiro completo de estudo de função com 1.ª e 2.ª derivadas e rever as regras de derivação nos slides.", "videos": [{"id": "X3_FkHr3loQ", "subId": "12_v3", "title": "Construção de Gráfico - Cálculo 1 (#39) Aplicação incrível de Derivadas", "channel": "Equaciona Com Paulo Pereira (PT-BR)", "dur": "19m48s", "note": "Roteiro exato do Ex. 4: domínio/interseções → f' (monotonia e extremos) → f'' (concavidades e inflexão) → esboço. Podes saltar o anúncio entre 0:57 e 2:04."}], "pdfs": [{"file": "13-Funcoes-CalculoDiferencial-sPython - Jupyter Notebook.pdf", "label": "13 - Funções: Cálculo Diferencial", "hint": "MAT → PowerPoint"}], "subs": [{"id": "12_v3", "text": "Ver vídeo Construção de Gráfico com f' e f'' (19m48s)"}, {"id": "12_s13", "text": "Rever regras de derivação em \"13-Funcoes-CalculoDiferencial\""}]}, {"id": 13, "phase": "f4", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver em \"Derivadas limites e polinomios de Taylor.pdf\": Ex. 1 (amostra), Ex. 2, Ex. 3 e Ex. 4", "desc": "Fazer a amostra do Ex. 1 (b, c, g, i, j, m, n, r, t, u), derivada da inversa (Ex. 2 e 3) e Regra de Cauchy (Ex. 4).", "alert": "Atenção à ressalva na alínea 4(c) da Regra de Cauchy (confirmar sempre 0/0 ou ∞/∞ antes de derivar).", "pdfs": [{"file": "Derivadas limites e polinomios de Taylor.pdf", "label": "Ficha: Derivadas limites e polinomios de Taylor.pdf (Ex. 1–4)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Derivadas limites e polinomios de Taylor - cSolucao.pdf", "label": "Solução: Derivadas limites e polinomios de Taylor - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "13_ex1", "text": "Ex. 1 — Amostra: (b, c, g, i, j, m, n, r, t, u)"}, {"id": "13_ex23", "text": "Ex. 2 e Ex. 3 — Derivada da função inversa"}, {"id": "13_ex4", "text": "Ex. 4 — Regra de Cauchy (com ressalva em 4(c))"}]}, {"id": 14, "phase": "f4", "cat": "ficha", "badge": "Ficha (à mão)", "title": "Resolver Ex. 4 e 5 de \"Exercicios genericos funcoes.pdf\"", "desc": "Estudo completo das 3 funções racionais (domínio, assímptotas verticais/horizontais, f', f'', quadro de sinais e esboço) mais o problema das nódoas.", "pdfs": [{"file": "Exercicios genericos funcoes.pdf", "label": "Ficha: Exercicios genericos funcoes.pdf (Ex. 4 e 5)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Exercicios genericos funcoes - cSolucao.pdf", "label": "Solução: Exercicios genericos funcoes - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "14_ex4", "text": "Ex. 4 — Estudo completo das 3 funções racionais"}, {"id": "14_ex5", "text": "Ex. 5 — Problema das nódoas"}]}, {"id": 15, "phase": "f4", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Derivadas, Regra de Cauchy e Estudo de Funções", "desc": "Consolidar derivadas, derivada da inversa, Regra de Cauchy e interpretação de gráficos.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "quizKey": "q_pc_derivadas", "quizPlaceholder": "Ex.: 8/10 — erro na regra da cadeia com arctan", "subs": [{"id": "15_der", "text": "Quizzes de Regras de Derivação e Inversa"}, {"id": "15_cauchy", "text": "Quizzes de Regra de Cauchy e Estudo de Funções"}]}, {"id": 16, "phase": "f5", "cat": "ficha", "badge": "Slides + Ficha", "title": "Ler \"15 - Polinomios de Taylor\" e resolver Ex. 5 (a, d, h, j, k) e Ex. 6 (a, b, f)", "desc": "Dominar o polinómio de Taylor de ordem n em torno de x = a e a estimativa do erro pelo resto de Lagrange.", "pdfs": [{"file": "15 - Polinomios de Taylor - Jupyter Notebook.pdf", "label": "15 - Polinómios de Taylor (Slides)", "hint": "MAT → PowerPoint"}, {"file": "Derivadas limites e polinomios de Taylor.pdf", "label": "Ficha: Derivadas limites e polinomios de Taylor.pdf (Ex. 5 e 6)", "hint": "MAT → Testes de Treino"}], "solutions": [{"file": "Derivadas limites e polinomios de Taylor - cSolucao.pdf", "label": "Solução: Derivadas limites e polinomios de Taylor - cSolucao.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "16_s15", "text": "Ler \"15 - Polinomios de Taylor\""}, {"id": "16_ex5", "text": "Ex. 5 — Resolver 5 alíneas: (a, d, h, j, k)"}, {"id": "16_ex6", "text": "Ex. 6 — Resolver 3 alíneas: (a, b, f)"}]}, {"id": 17, "phase": "f5", "cat": "quiz", "badge": "Quiz", "title": "Quizzes de Polinómios de Taylor", "desc": "Fechar o bloco de Taylor no portal do professor.", "alert": "Só ler \"14 - Problemas de optimmizacao\" (abaixo em Material de Consulta) se confirmares que entra no Teste 3.", "links": [{"label": "Abrir Quizzes de Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "consulta": [{"file": "14 - Problemas de optimmizacao - Jupyter Notebook.pdf", "label": "14 - Problemas de Otimização (só se entrar no Teste 3)", "hint": "MAT → PowerPoint"}], "quizKey": "q_pc_taylor", "quizPlaceholder": "Ex.: 9/10 — atenção ao fatorial k! no denominador", "subs": [{"id": "17_qt", "text": "Completar quizzes de Polinómios de Taylor"}, {"id": "17_opt", "text": "Confirmar se Problemas de Otimização entra no Teste 3"}]}, {"id": 18, "phase": "f6", "cat": "exame", "badge": "Exame · Sem consulta", "title": "2025-26 MApl Exame 1 — Ex. 3, 5, 6, 8 e 9", "desc": "Resolver sem consulta. No fim, revelar a resolução oficial, corrigir linha a linha e anotar cada deslize na Folha de Erros.", "isExam": true, "pdfs": [{"file": "2025-26 MApl Exame1.pdf", "label": "2025-26 MApl Exame1.pdf (Ex. 3, 5, 6, 8 e 9)", "hint": "MAT → Exame Final"}], "solutions": [{"file": "2025-26 MApl Exame1 - resolucao - publicar.pdf", "label": "Resolução oficial: 2025-26 MApl Exame1 - resolucao", "hint": "MAT → Exame Final"}], "subs": [{"id": "18_solve", "text": "Resolver sem consulta Ex. 3, 5, 6, 8 e 9"}, {"id": "18_corr", "text": "Corrigir linha a linha pela resolução oficial e registar erros"}]}, {"id": 19, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2024-25 MApl Exame 2 (Ex. 1, 2, 3, 8 a/c/d/e) e Exame 1 - novo (Ex. 1, 2, 6, 7, 9)", "desc": "Dupla sessão de exames recentes sem consulta. Regista todos os erros de cálculo ou justificação na Folha de Erros.", "isExam": true, "pdfs": [{"file": "2024-25 MApl Exame2.pdf", "label": "2024-25 MApl Exame2.pdf (Ex. 1, 2, 3 e 8 a/c/d/e)", "hint": "MAT → Exame Final"}, {"file": "2024-25 MApl Exame1 - novo.pdf", "label": "2024-25 MApl Exame1 - novo.pdf (Ex. 1, 2, 6, 7 e 9)", "hint": "MAT → Exame Final"}], "subs": [{"id": "19_e2", "text": "2024-25 Exame 2 — Ex. 1, 2, 3 e 8(a, c, d, e)"}, {"id": "19_e1", "text": "2024-25 Exame 1 (novo) — Ex. 1, 2, 6, 7 e 9"}]}, {"id": 20, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2023-24 MApl Exame 2 (Ex. 1, 2, 3, 10) e Exame 1 (Ex. 5, 9, 10, 11)", "desc": "Resolver sem consulta e apontar na Folha de Erros tudo o que te fez hesitar.", "isExam": true, "pdfs": [{"file": "2023-24 MApl Exame2.pdf", "label": "2023-24 MApl Exame2.pdf (Ex. 1, 2, 3 e 10)", "hint": "MAT → Exame Final"}, {"file": "2023-24 MApl Exame1.pdf", "label": "2023-24 MApl Exame1.pdf (Ex. 5, 9, 10 e 11)", "hint": "MAT → Exame Final"}], "subs": [{"id": "20_e2", "text": "2023-24 Exame 2 — Ex. 1, 2, 3 e 10"}, {"id": "20_e1", "text": "2023-24 Exame 1 — Ex. 5, 9, 10 e 11"}]}, {"id": 21, "phase": "f6", "cat": "exame", "badge": "Exames · Sem consulta", "title": "2022-23 MApl Exame 2 (Ex. 1, 2, 3, 4 j/k/l) e Exame 1 (Ex. 1, 2, 3, 4 b–e, 6, 8)", "desc": "Último bloco de exames anteriores sem consulta.", "alert": "O Ex. 9 de \"2022-23 MApl Exame1.pdf\" é idêntico ao Ex. 6 de 2024-25 (já feito no Passo 19) — podes saltar.", "isExam": true, "pdfs": [{"file": "2022-23 MApl Exame2.pdf", "label": "2022-23 MApl Exame2.pdf (Ex. 1, 2, 3 e 4 j/k/l)", "hint": "MAT → Exame Final"}, {"file": "2022-23 MApl Exame1.pdf", "label": "2022-23 MApl Exame1.pdf (Ex. 1, 2, 3, 4 b–e, 6 e 8)", "hint": "MAT → Exame Final"}], "subs": [{"id": "21_e2", "text": "2022-23 Exame 2 — Ex. 1, 2, 3 e 4(j, k, l)"}, {"id": "21_e1", "text": "2022-23 Exame 1 — Ex. 1, 2, 3, 4(b–e), 6 e 8"}]}, {"id": 22, "phase": "f7", "cat": "quiz", "badge": "Reforço cirúrgico", "title": "Refazer os piores quizzes e reforçar 1–2 tópicos fracos com \"TME II\"", "desc": "Repete apenas os quizzes onde tiveste pior resultado e usa a ficha TME II só nos 1 ou 2 tópicos onde ainda estiveres a errar.", "showQuizSummary": true, "links": [{"label": "Quizzes Álgebra Linear", "url": "https://paulohcrocha.com/algebra-linear/#quizzes"}, {"label": "Quizzes Pré-Cálculo", "url": "https://paulohcrocha.com/pre-calculo/#quizzes"}], "pdfs": [{"file": "TME II, Fichas de exercícios v0.2.pdf", "label": "Reforço: TME II, Fichas de exercícios v0.2.pdf", "hint": "MAT → Testes de Treino"}], "subs": [{"id": "22_q", "text": "Refazer os quizzes com pior pontuação nos 2 portais"}, {"id": "22_tme", "text": "Reforçar 1–2 tópicos fracos em \"TME II, Fichas de exercícios v0.2.pdf\""}]}, {"id": 23, "phase": "f7", "cat": "vespera", "badge": "Véspera · 18/12", "title": "Véspera (18/12): rever apenas Folha de Erros e Fórmulas-Chave", "desc": "Consolidação calma antes do Teste 3. Rever unicamente os erros acumulados nos Passos 18–22 e as fórmulas essenciais.", "alert": "Regra de ouro em 18/12: ZERO matéria nova.", "isVespera": true, "subs": [{"id": "23_err", "text": "Rever todos os itens pendentes na Folha de Erros"}, {"id": "23_f1", "text": "Rever critérios de diagonalização, AP = PD e atalho 2×2"}, {"id": "23_f2", "text": "Rever identidades trigonométricas e derivadas de inversas"}, {"id": "23_f3", "text": "Rever fórmula de Taylor, resto de Lagrange e limites notáveis"}]}]};
       const PHASES = DATA.phases;
       const STEPS = DATA.steps;
 
@@ -975,6 +681,17 @@
         }
       }
 
+      function openExternalSafe(url) {
+        if (!url) return;
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "ltdia-guide-open-external", url: url }, "*");
+            return;
+          }
+        } catch (e) {}
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
       function applyTheme() {
         const isDark = localStorage.getItem(THEME_KEY) !== "false";
         document.documentElement.classList.toggle("dark-mode", isDark);
@@ -1015,12 +732,9 @@
       function loadLocalState() {
         try {
           const raw = localStorage.getItem(STATS_KEY);
-          if (raw) {
-            state = normalizeState(JSON.parse(raw));
-          }
+          if (raw) state = normalizeState(JSON.parse(raw));
         } catch (e) {}
-        const unlocked = getHighestUnlockedStep();
-        ui.viewingStep = unlocked;
+        ui.viewingStep = getHighestUnlockedStep();
         ui.completedScreen = countCompletedSteps() === STEPS.length;
       }
 
@@ -1092,6 +806,65 @@
         }) || null;
       }
 
+      function buildMergedRacers() {
+        const completed = countCompletedSteps();
+        const unlocked = getHighestUnlockedStep();
+        const pct = Math.round((completed / QTD_EXAME) * 100);
+        const myId = ui.myUserId ? String(ui.myUserId).toLowerCase() : null;
+        const mp = ui.myProfile || {};
+
+        const racers = [];
+        let foundMe = false;
+
+        (ui.board || []).forEach(function (r) {
+          if (!r || !r.user_id) return;
+          const isMe = Boolean(myId && String(r.user_id).toLowerCase() === myId);
+          if (isMe) {
+            foundMe = true;
+            racers.push(Object.assign({}, r, {
+              display_name: mp.display_name || r.display_name || "Tu",
+              avatar_bg: mp.avatar_bg || r.avatar_bg || "#ef4444",
+              avatar_emoji: mp.avatar_emoji || r.avatar_emoji || "🎓",
+              avatar_img: mp.avatar_img !== undefined ? mp.avatar_img : (r.avatar_img || null),
+              isMe: true,
+              current_step: unlocked,
+              completed_steps: completed,
+              pct: pct,
+            }));
+          } else {
+            racers.push(Object.assign({}, r, { isMe: false }));
+          }
+        });
+
+        if (!foundMe) {
+          racers.push({
+            user_id: myId || "__me__",
+            display_name: mp.display_name || "Tu",
+            avatar_bg: mp.avatar_bg || "#ef4444",
+            avatar_emoji: mp.avatar_emoji || "🎓",
+            avatar_img: mp.avatar_img || null,
+            current_step: unlocked,
+            completed_steps: completed,
+            pct: pct,
+            isMe: true,
+          });
+        }
+
+        racers.sort(function (a, b) {
+          if ((b.completed_steps || 0) !== (a.completed_steps || 0)) return (b.completed_steps || 0) - (a.completed_steps || 0);
+          if ((b.current_step || 1) !== (a.current_step || 1)) return (b.current_step || 1) - (a.current_step || 1);
+          return String(a.display_name || "").localeCompare(String(b.display_name || ""), "pt");
+        });
+        return racers;
+      }
+
+      function renderAvatarInner(r) {
+        if (r && r.avatar_img && /^data:image\//i.test(r.avatar_img)) {
+          return '<img src="' + esc(r.avatar_img) + '" alt="' + esc(r.display_name || '') + '">';
+        }
+        return esc((r && r.avatar_emoji) || "🎓");
+      }
+
       function renderTopStrip() {
         const completed = countCompletedSteps();
         const unlocked = getHighestUnlockedStep();
@@ -1106,67 +879,79 @@
         const openErrs = state.errors.filter(function (e) { return !e.mastered; }).length;
         document.getElementById("err-count-dot").textContent = String(openErrs);
 
-        const myId = ui.myUserId ? String(ui.myUserId).toLowerCase() : "__me__";
-        const racers = [];
-        let foundMe = false;
+        const racers = buildMergedRacers();
 
-        (ui.board || []).forEach(function (r) {
-          if (!r || !r.user_id) return;
-          const isMe = String(r.user_id).toLowerCase() === myId;
-          if (isMe) {
-            foundMe = true;
-            racers.push(Object.assign({}, r, {
-              isMe: true,
-              current_step: unlocked,
-              completed_steps: completed,
-              pct: pct,
-            }));
-          } else {
-            racers.push(Object.assign({}, r, { isMe: false }));
-          }
+        // Agrupar colegas no mesmo passo com ligeiro desvio horizontal para as fotos serem todas visíveis
+        const groups = {};
+        racers.forEach(function (r) {
+          const posPct = Math.max(2, Math.min(98, Math.round((Number(r.completed_steps || 0) / QTD_EXAME) * 100)));
+          const k = String(posPct);
+          if (!groups[k]) groups[k] = [];
+          groups[k].push(r);
         });
 
-        if (!foundMe) {
-          const mp = ui.myProfile || {};
-          racers.push({
-            user_id: myId,
-            display_name: mp.display_name || "Tu",
-            avatar_bg: mp.avatar_bg || "#ef4444",
-            avatar_emoji: mp.avatar_emoji || "🎓",
-            avatar_img: mp.avatar_img || null,
-            current_step: unlocked,
-            completed_steps: completed,
-            pct: pct,
-            isMe: true,
+        const avatarsHtml = [];
+        Object.keys(groups).forEach(function (k) {
+          const grp = groups[k];
+          const basePct = Number(k);
+          const half = (grp.length - 1) / 2;
+          grp.forEach(function (r, idx) {
+            const dx = Math.round((idx - half) * 18);
+            const bg = /^#[0-9a-f]{6}$/i.test(r.avatar_bg || "") ? r.avatar_bg : "#475569";
+            const tip = (r.isMe ? (r.display_name + " (Tu)") : r.display_name) +
+              " · " + (r.completed_steps >= QTD_EXAME ? "Concluído (100%)" : ("Passo " + (r.current_step || 1) + " (" + (r.pct || 0) + "%)"));
+            avatarsHtml.push(
+              '<button type="button" class="race-racer' + (r.isMe ? ' is-me' : '') + '" data-open-board="1" style="left:calc(' + basePct + '% + ' + dx + 'px);background:' + bg + ';" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+                renderAvatarInner(r) +
+              '</button>'
+            );
           });
+        });
+
+        document.getElementById("race-avatars").innerHTML = avatarsHtml.join("");
+
+        const others = racers.filter(function (r) { return !r.isMe; });
+        const summaryBtn = document.getElementById("race-summary-btn");
+        if (others.length === 0) {
+          summaryBtn.textContent = "Tu: Passo " + unlocked + " · Ver turma";
+        } else {
+          const preview = others.slice(0, 3).map(function (r) {
+            return r.display_name + " (P" + (r.current_step || 1) + ")";
+          }).join(" · ");
+          const extra = others.length > 3 ? (" +" + (others.length - 3)) : "";
+          summaryBtn.textContent = "Turma: " + preview + extra;
         }
 
-        const byStepCount = {};
-        const avatarsHtml = racers.map(function (r) {
-          const posPct = Math.max(2, Math.min(98, Math.round((Number(r.completed_steps || 0) / QTD_EXAME) * 100)));
-          const bucketKey = String(posPct);
-          const stackIdx = byStepCount[bucketKey] || 0;
-          byStepCount[bucketKey] = stackIdx + 1;
-          const offsetY = stackIdx === 0 ? 0 : (stackIdx % 2 === 1 ? -4 : 4);
+        // Atualizar também o modal da turma se estiver aberto
+        const boardModal = document.getElementById("modal-board");
+        if (boardModal && !boardModal.classList.contains("hidden")) {
+          renderBoardModal(racers);
+        }
+      }
+
+      function renderBoardModal(racersOpt) {
+        const racers = racersOpt || buildMergedRacers();
+        const host = document.getElementById("board-list");
+        if (!host) return;
+        host.innerHTML = racers.map(function (r, idx) {
           const bg = /^#[0-9a-f]{6}$/i.test(r.avatar_bg || "") ? r.avatar_bg : "#475569";
-          const inner = r.avatar_img && /^data:image\//i.test(r.avatar_img)
-            ? '<img src="' + esc(r.avatar_img) + '" alt="">'
-            : esc(r.avatar_emoji || "🎓");
-          const tip = (r.isMe ? (r.display_name + " (Tu)") : r.display_name) +
-            " · " + (r.completed_steps >= QTD_EXAME ? "Concluído (100%)" : ("Passo " + (r.current_step || 1) + " (" + (r.pct || 0) + "%)"));
+          const stepTxt = (r.completed_steps || 0) >= QTD_EXAME
+            ? "23/23 · Concluído!"
+            : ("Passo " + (r.current_step || 1) + " (" + (r.completed_steps || 0) + "/23 · " + (r.pct || 0) + "%)");
           return (
-            '<span class="race-racer' + (r.isMe ? ' is-me' : '') + '" style="left:' + posPct + '%;background:' + bg + ';margin-top:' + offsetY + 'px;" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
-              inner +
-            '</span>'
+            '<div class="board-row' + (r.isMe ? ' is-me' : '') + '">' +
+              '<span class="board-rank">#' + (idx + 1) + '</span>' +
+              '<span class="board-av" style="background:' + bg + ';">' + renderAvatarInner(r) + '</span>' +
+              '<div class="board-info">' +
+                '<div class="board-top">' +
+                  '<strong>' + esc(r.display_name || "Estudante") + (r.isMe ? ' (Tu)' : '') + '</strong>' +
+                  '<span class="board-step">' + esc(stepTxt) + '</span>' +
+                '</div>' +
+                '<div class="board-bar"><span style="width:' + Math.max(0, Math.min(100, Number(r.pct) || 0)) + '%;"></span></div>' +
+              '</div>' +
+            '</div>'
           );
         }).join("");
-
-        document.getElementById("race-avatars").innerHTML = avatarsHtml;
-
-        const othersCount = Math.max(0, racers.length - 1);
-        document.getElementById("race-summary").textContent = othersCount > 0
-          ? ("Tu: Passo " + unlocked + " · " + othersCount + (othersCount === 1 ? " colega na pista" : " colegas na pista"))
-          : ("Tu estás no Passo " + unlocked + " de 23");
       }
 
       function badgeClass(cat) {
@@ -1249,12 +1034,13 @@
                 '<h2 class="video-main-title">' + esc(v.title) + '</h2>' +
                 '<div class="video-main-sub">' + esc(v.channel) + '</div>' +
               '</div>' +
+              (v.note ? '<p class="video-note">' + esc(v.note) + '</p>' : '') +
               (embedOpen
                 ? '<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/' + esc(v.id) + '" title="' + esc(v.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
                 : '') +
               '<div class="video-actions">' +
                 '<div class="video-actions-left">' +
-                  '<a class="btn btn-xs btn-primary" href="' + esc(ytUrl) + '" target="_blank" rel="noopener noreferrer">Abrir YouTube ↗</a>' +
+                  '<a class="btn btn-xs btn-primary" href="' + esc(ytUrl) + '" data-open-ext="' + esc(ytUrl) + '" target="_blank" rel="noopener noreferrer">Abrir YouTube ↗</a>' +
                   '<button type="button" class="btn btn-xs" data-copy-url="' + esc(ytUrl) + '">Copiar link</button>' +
                   '<button type="button" class="btn btn-xs btn-ghost" data-toggle-embed="' + esc(v.id) + '">' + (embedOpen ? 'Fechar player' : 'Ver aqui') + '</button>' +
                 '</div>' +
@@ -1286,7 +1072,7 @@
               '<div class="links-row">' +
                 step.links.map(function (lk) {
                   return (
-                    '<a class="btn btn-primary" href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + ' ↗</a>' +
+                    '<a class="btn btn-primary" href="' + esc(lk.url) + '" data-open-ext="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + ' ↗</a>' +
                     '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(lk.url) + '">Copiar link</button>'
                   );
                 }).join("") +
@@ -1453,6 +1239,7 @@
       }
 
       function openModal(id) {
+        if (id === "modal-board") renderBoardModal();
         const el = document.getElementById(id);
         if (el) el.classList.remove("hidden");
       }
@@ -1469,6 +1256,10 @@
 
       document.getElementById("btn-open-errors").addEventListener("click", function () { openModal("modal-errors"); });
       document.getElementById("btn-open-formulas").addEventListener("click", function () { openModal("modal-formulas"); });
+      document.getElementById("race-summary-btn").addEventListener("click", function () { openModal("modal-board"); });
+      document.getElementById("race-avatars").addEventListener("click", function (e) {
+        if (e.target.closest("[data-open-board]")) openModal("modal-board");
+      });
 
       document.querySelectorAll(".modal-backdrop").forEach(function (bd) {
         bd.addEventListener("click", function (e) {
@@ -1502,6 +1293,14 @@
       });
 
       cardHost.addEventListener("click", function (e) {
+        // Links externos (YouTube / paulohcrocha.com): abrir via wrapper parent fora da sandbox (evita ERR_BLOCKED_BY_RESPONSE!)
+        const extLink = e.target.closest("[data-open-ext]");
+        if (extLink) {
+          e.preventDefault();
+          openExternalSafe(extLink.getAttribute("data-open-ext"));
+          return;
+        }
+
         const pdfBtn = e.target.closest("[data-open-pdf]");
         if (pdfBtn) {
           try {
@@ -1690,6 +1489,7 @@
           if (Array.isArray(e.data.materials)) ui.materials = e.data.materials;
           if (Array.isArray(e.data.board)) ui.board = e.data.board;
           if (e.data.state) mergeCloudState(e.data.state);
+          else if (!e.data.hasCloudRow) persistState(true);
           renderAll();
           return;
         }

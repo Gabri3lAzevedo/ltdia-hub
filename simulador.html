@@ -723,6 +723,17 @@
         let courseMaterialsCache = [];
         let activeGuideId = null;
         let guideBoardTimer = null;
+        let guideBroadcastChannel = null;
+
+        function openExternalFromGuide(rawUrl) {
+          try {
+            const parsed = new URL(String(rawUrl || '').trim());
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+            // Segurança: nunca permitir escape para a mesma origem do LTDIA Hub
+            if (parsed.origin === window.location.origin) return;
+            window.open(parsed.href, '_blank', 'noopener,noreferrer');
+          } catch (e) {}
+        }
 
         function isMatDrawerOpen() {
           return Boolean(matDrawerBackdrop && !matDrawerBackdrop.classList.contains('hidden'));
@@ -818,28 +829,45 @@
           return [];
         }
 
+        async function fetchOwnGuideRow(guideId) {
+          if (!window.PortalDB || navigator.onLine === false) return null;
+          try {
+            const { data, error } = await window.PortalDB.client
+              .from('study_guide_progress')
+              .select('current_step, completed_steps, total_steps, pct, state, updated_at')
+              .eq('guide_id', guideId)
+              .eq('user_id', userId)
+              .maybeSingle();
+            return error ? null : (data || null);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function pushFreshGuideBoard(guideId) {
+          const freshBoard = await loadGuideBoard(guideId);
+          try {
+            if (els.frame.contentWindow) {
+              els.frame.contentWindow.postMessage({ type: 'ltdia-guide-board', board: freshBoard }, '*');
+            }
+          } catch (e) {}
+        }
+
         async function handleGuideInit(guideId) {
           if (!/^[a-z0-9._-]{3,80}$/.test(guideId || '')) return;
           activeGuideId = guideId;
-          const [mats, ownRes, board] = await Promise.all([
+          const [mats, ownRow, board] = await Promise.all([
             loadGuideMaterials(),
-            (window.PortalDB && navigator.onLine !== false)
-              ? window.PortalDB.client
-                  .from('study_guide_progress')
-                  .select('current_step, completed_steps, total_steps, pct, state, updated_at')
-                  .eq('guide_id', guideId)
-                  .eq('user_id', userId)
-                  .maybeSingle()
-                  .catch(function () { return { data: null }; })
-              : Promise.resolve({ data: null }),
+            fetchOwnGuideRow(guideId),
             loadGuideBoard(guideId),
           ]);
-          const ownState = ownRes && ownRes.data && ownRes.data.state ? ownRes.data.state : null;
+          const ownState = ownRow && ownRow.state ? ownRow.state : null;
           try {
             if (els.frame.contentWindow) {
               els.frame.contentWindow.postMessage({
                 type: 'ltdia-guide-data',
                 userId: userId,
+                hasCloudRow: Boolean(ownRow),
                 profile: profile ? {
                   display_name: profile.display_name,
                   avatar_bg: profile.avatar_bg,
@@ -854,16 +882,23 @@
               }, '*');
             }
           } catch (e) {}
+
+          if (window.PortalDB && !guideBroadcastChannel) {
+            try {
+              guideBroadcastChannel = window.PortalDB.client
+                .channel('ltdia-guide-' + guideId)
+                .on('broadcast', { event: 'board-refresh' }, function () {
+                  if (activeGuideId) pushFreshGuideBoard(activeGuideId);
+                })
+                .subscribe();
+            } catch (e) {}
+          }
+
           if (!guideBoardTimer) {
-            guideBoardTimer = setInterval(async function () {
+            guideBoardTimer = setInterval(function () {
               if (document.hidden || !activeGuideId || navigator.onLine === false) return;
-              const freshBoard = await loadGuideBoard(activeGuideId);
-              try {
-                if (els.frame.contentWindow) {
-                  els.frame.contentWindow.postMessage({ type: 'ltdia-guide-board', board: freshBoard }, '*');
-                }
-              } catch (e) {}
-            }, 60000);
+              pushFreshGuideBoard(activeGuideId);
+            }, 30000);
           }
         }
 
@@ -895,10 +930,12 @@
               throw error;
             }
             setSyncStatus('Guardado na nuvem ✓', 'ok');
-            const freshBoard = await loadGuideBoard(guideId);
-            if (els.frame.contentWindow) {
-              els.frame.contentWindow.postMessage({ type: 'ltdia-guide-board', board: freshBoard }, '*');
+            if (guideBroadcastChannel) {
+              try {
+                guideBroadcastChannel.send({ type: 'broadcast', event: 'board-refresh', payload: { uid: userId } });
+              } catch (e) {}
             }
+            await pushFreshGuideBoard(guideId);
           } catch (e) {
             setSyncStatus('Guardado local', 'syncing');
           }
@@ -921,6 +958,10 @@
           }
           if (e.data.type === 'ltdia-guide-open-material') {
             openMaterialInDrawer(e.data.filename, e.data.label, e.data.hint);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-open-external' && typeof e.data.url === 'string') {
+            openExternalFromGuide(e.data.url);
             return;
           }
           if (e.data.type === 'ltdia-sim-storage') {
