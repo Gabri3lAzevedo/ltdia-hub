@@ -275,6 +275,95 @@
     @media (max-width: 420px) {
       .top-bar .version-chip { display: none !important; }
     }
+
+    /* Drawer de PDFs do Hub (usado por Guias de Estudo) */
+    .mat-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 14, 0.64);
+      backdrop-filter: blur(2px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .mat-drawer {
+      width: min(900px, 94vw);
+      height: 100%;
+      background: var(--bar-bg);
+      border-left: 1px solid var(--bar-border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.48);
+    }
+    .mat-drawer-head {
+      height: 48px;
+      padding: 0 0.85rem;
+      border-bottom: 1px solid var(--bar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+    .mat-drawer-title {
+      font-size: 0.84rem;
+      font-weight: 680;
+      color: var(--bar-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .mat-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .mat-drawer-body {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .mat-drawer-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      flex: 1;
+      background: #0b0e17;
+    }
+    .mat-drawer-missing {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--bar-text);
+      background: var(--bar-bg);
+    }
+    .mat-drawer-missing p {
+      margin: 0;
+      max-width: 440px;
+      font-size: 0.85rem;
+      color: var(--bar-muted);
+      line-height: 1.5;
+    }
+    .mat-drawer-missing code {
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      background: var(--bar-btn-bg);
+      border: 1px solid var(--bar-border);
+      font-size: 0.8rem;
+      color: var(--bar-text);
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
@@ -309,6 +398,25 @@
         <a class="back-link" href="index.html">Voltar ao LTDIA Hub</a>
       </div>
     </main>
+
+    <div id="mat-drawer-backdrop" class="mat-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mat-drawer-title">
+      <aside class="mat-drawer">
+        <div class="mat-drawer-head">
+          <span id="mat-drawer-title" class="mat-drawer-title">Material</span>
+          <div class="mat-drawer-actions">
+            <a id="mat-drawer-newtab" class="back-link hidden" href="#" target="_blank" rel="noopener">Abrir em nova aba ↗</a>
+            <button id="mat-drawer-close" type="button" class="back-link">Fechar</button>
+          </div>
+        </div>
+        <div class="mat-drawer-body">
+          <iframe id="mat-drawer-frame" class="mat-drawer-frame hidden" title="Visualizador de PDF"></iframe>
+          <div id="mat-drawer-missing" class="mat-drawer-missing hidden">
+            <strong>Ficheiro ainda não carregado em MAT</strong>
+            <p id="mat-drawer-missing-msg"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
@@ -581,9 +689,16 @@
           if (key === 'f' || key === 'F') {
             if (ev) ev.preventDefault();
             setFocusMode(!document.body.classList.contains('is-focus-mode'));
-          } else if (key === 'Escape' && document.body.classList.contains('is-focus-mode')) {
-            if (ev) ev.preventDefault();
-            setFocusMode(false);
+          } else if (key === 'Escape') {
+            if (typeof isMatDrawerOpen === 'function' && isMatDrawerOpen()) {
+              if (ev) ev.preventDefault();
+              closeMatDrawer();
+              return;
+            }
+            if (document.body.classList.contains('is-focus-mode')) {
+              if (ev) ev.preventDefault();
+              setFocusMode(false);
+            }
           }
         }
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
@@ -596,11 +711,216 @@
           handleFocusKey(e.key, e);
         });
 
+        // Drawer de PDFs + Ponte de Guias de Estudo (progresso separado das notas + pista da turma)
+        const matDrawerBackdrop = document.getElementById('mat-drawer-backdrop');
+        const matDrawerTitle = document.getElementById('mat-drawer-title');
+        const matDrawerNewTab = document.getElementById('mat-drawer-newtab');
+        const matDrawerClose = document.getElementById('mat-drawer-close');
+        const matDrawerFrame = document.getElementById('mat-drawer-frame');
+        const matDrawerMissing = document.getElementById('mat-drawer-missing');
+        const matDrawerMissingMsg = document.getElementById('mat-drawer-missing-msg');
+
+        let courseMaterialsCache = [];
+        let activeGuideId = null;
+        let guideBoardTimer = null;
+
+        function isMatDrawerOpen() {
+          return Boolean(matDrawerBackdrop && !matDrawerBackdrop.classList.contains('hidden'));
+        }
+
+        function closeMatDrawer() {
+          if (!matDrawerBackdrop) return;
+          matDrawerBackdrop.classList.add('hidden');
+          if (matDrawerFrame) matDrawerFrame.src = 'about:blank';
+        }
+
+        if (matDrawerClose) matDrawerClose.addEventListener('click', closeMatDrawer);
+        if (matDrawerBackdrop) {
+          matDrawerBackdrop.addEventListener('click', function (ev) {
+            if (ev.target === matDrawerBackdrop) closeMatDrawer();
+          });
+        }
+
+        function normMatName(s) {
+          return String(s || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/\.pdf$/i, '')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+        }
+
+        function matchCourseMaterial(filename) {
+          const targetRaw = String(filename || '').trim().toLowerCase();
+          const targetNorm = normMatName(filename);
+          if (!targetNorm || !Array.isArray(courseMaterialsCache)) return null;
+          let found = courseMaterialsCache.find(function (m) {
+            return String(m.filename || '').trim().toLowerCase() === targetRaw;
+          });
+          if (found) return found;
+          found = courseMaterialsCache.find(function (m) {
+            return normMatName(m.filename) === targetNorm || normMatName(m.titulo) === targetNorm;
+          });
+          if (found) return found;
+          return courseMaterialsCache.find(function (m) {
+            const nf = normMatName(m.filename);
+            const nt = normMatName(m.titulo);
+            return (nf && targetNorm.indexOf(nf) >= 0) || (nt && targetNorm.indexOf(nt) >= 0) || (nf && nf.indexOf(targetNorm) >= 0);
+          }) || null;
+        }
+
+        function openMaterialInDrawer(filename, label, hint) {
+          if (!matDrawerBackdrop) return;
+          const found = matchCourseMaterial(filename);
+          matDrawerTitle.textContent = label || filename || 'Material';
+          if (found && found.id) {
+            const urlDirect = `material.html?id=${encodeURIComponent(found.id)}`;
+            matDrawerNewTab.href = urlDirect;
+            matDrawerNewTab.classList.remove('hidden');
+            matDrawerMissing.classList.add('hidden');
+            matDrawerFrame.classList.remove('hidden');
+            matDrawerFrame.src = `${urlDirect}&embed=1`;
+          } else {
+            matDrawerNewTab.classList.add('hidden');
+            matDrawerFrame.classList.add('hidden');
+            matDrawerFrame.src = 'about:blank';
+            matDrawerMissing.classList.remove('hidden');
+            matDrawerMissingMsg.innerHTML =
+              `O ficheiro <code>${String(filename || label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code> ainda não foi encontrado na cadeira <strong>${String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase()}</strong>.<br><br>Carrega-o em <strong>${String(hint || 'MAT → Exame Final de Treino').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> mantendo o nome original e o botão passa a abrir automaticamente.`;
+          }
+          matDrawerBackdrop.classList.remove('hidden');
+        }
+
+        async function loadGuideMaterials() {
+          if (!window.PortalDB || navigator.onLine === false || !sim.courseId) return [];
+          try {
+            const { data, error } = await window.PortalDB.client
+              .from('materials')
+              .select('id, section, grupo, titulo, filename, file_ext, external_url')
+              .eq('course_id', sim.courseId);
+            if (!error && Array.isArray(data)) {
+              courseMaterialsCache = data;
+              return data;
+            }
+          } catch (e) {}
+          return courseMaterialsCache;
+        }
+
+        async function loadGuideBoard(guideId) {
+          if (!window.PortalDB || navigator.onLine === false || !guideId) return [];
+          try {
+            const { data, error } = await window.PortalDB.client.rpc('get_study_guide_board', {
+              p_guide_id: guideId,
+            });
+            if (!error && Array.isArray(data)) return data;
+          } catch (e) {}
+          return [];
+        }
+
+        async function handleGuideInit(guideId) {
+          if (!/^[a-z0-9._-]{3,80}$/.test(guideId || '')) return;
+          activeGuideId = guideId;
+          const [mats, ownRes, board] = await Promise.all([
+            loadGuideMaterials(),
+            (window.PortalDB && navigator.onLine !== false)
+              ? window.PortalDB.client
+                  .from('study_guide_progress')
+                  .select('current_step, completed_steps, total_steps, pct, state, updated_at')
+                  .eq('guide_id', guideId)
+                  .eq('user_id', userId)
+                  .maybeSingle()
+                  .catch(function () { return { data: null }; })
+              : Promise.resolve({ data: null }),
+            loadGuideBoard(guideId),
+          ]);
+          const ownState = ownRes && ownRes.data && ownRes.data.state ? ownRes.data.state : null;
+          try {
+            if (els.frame.contentWindow) {
+              els.frame.contentWindow.postMessage({
+                type: 'ltdia-guide-data',
+                userId: userId,
+                profile: profile ? {
+                  display_name: profile.display_name,
+                  avatar_bg: profile.avatar_bg,
+                  avatar_emoji: profile.avatar_emoji,
+                  avatar_img: profile.avatar_img,
+                } : null,
+                state: ownState,
+                board: board,
+                materials: (mats || []).map(function (m) {
+                  return { id: m.id, filename: m.filename, titulo: m.titulo, section: m.section };
+                }),
+              }, '*');
+            }
+          } catch (e) {}
+          if (!guideBoardTimer) {
+            guideBoardTimer = setInterval(async function () {
+              if (document.hidden || !activeGuideId || navigator.onLine === false) return;
+              const freshBoard = await loadGuideBoard(activeGuideId);
+              try {
+                if (els.frame.contentWindow) {
+                  els.frame.contentWindow.postMessage({ type: 'ltdia-guide-board', board: freshBoard }, '*');
+                }
+              } catch (e) {}
+            }, 60000);
+          }
+        }
+
+        async function handleGuideSave(msg) {
+          const guideId = String(msg.guideId || activeGuideId || '').trim();
+          if (!/^[a-z0-9._-]{3,80}$/.test(guideId)) return;
+          if (!window.PortalDB || navigator.onLine === false) {
+            setSyncStatus('Offline (guarda local)', 'syncing');
+            return;
+          }
+          setSyncStatus('A guardar...', 'syncing');
+          try {
+            const { error } = await window.PortalDB.client
+              .from('study_guide_progress')
+              .upsert({
+                guide_id: guideId,
+                user_id: userId,
+                current_step: Number(msg.currentStep) || 1,
+                completed_steps: Number(msg.completedSteps) || 0,
+                total_steps: Number(msg.totalSteps) || 23,
+                pct: Number(msg.pct) || 0,
+                state: msg.state && typeof msg.state === 'object' ? msg.state : {},
+              }, { onConflict: 'guide_id,user_id' });
+            if (error) {
+              if (/study_guide_progress|does not exist|schema cache/i.test(error.message || '')) {
+                setSyncStatus('Guardado local (falta SQL)', 'syncing');
+                return;
+              }
+              throw error;
+            }
+            setSyncStatus('Guardado na nuvem ✓', 'ok');
+            const freshBoard = await loadGuideBoard(guideId);
+            if (els.frame.contentWindow) {
+              els.frame.contentWindow.postMessage({ type: 'ltdia-guide-board', board: freshBoard }, '*');
+            }
+          } catch (e) {
+            setSyncStatus('Guardado local', 'syncing');
+          }
+        }
+
         // Ponte segura postMessage entre iframe sandboxed (origem opaca) e o wrapper do portal
         window.addEventListener('message', function (e) {
           if (e.source !== els.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
           if (e.data.type === 'ltdia-sim-key' && typeof e.data.key === 'string') {
             handleFocusKey(e.data.key, null);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-init' && typeof e.data.guideId === 'string') {
+            handleGuideInit(e.data.guideId);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-save') {
+            handleGuideSave(e.data);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-open-material') {
+            openMaterialInDrawer(e.data.filename, e.data.label, e.data.hint);
             return;
           }
           if (e.data.type === 'ltdia-sim-storage') {

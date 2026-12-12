@@ -282,6 +282,10 @@
       #back-btn span { display: none; }
       #back-btn { padding: 0 0.48rem; }
     }
+
+    body.is-embed-drawer .top-bar,
+    body.is-embed-drawer .mat-mobile-bar,
+    body.is-embed-drawer .focus-exit-btn { display: none !important; }
   </style>
 </head>
 <body>
@@ -428,6 +432,8 @@
         try {
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id');
+        const isEmbedDrawer = params.get('embed') === '1';
+        if (isEmbedDrawer) document.body.classList.add('is-embed-drawer');
         if (!id) {
           showStatus('Material não encontrado', 'Falta o identificador do ficheiro no endereço.');
           return;
@@ -532,8 +538,8 @@
           }
         });
 
-        // 0. Presença híbrida (Realtime + Heartbeat BD + Contador de Visitas) mesmo ao abrir resumos por link direto
-        if (window.PortalDB && navigator.onLine !== false) {
+        // 0. Presença híbrida (Realtime + Heartbeat BD) — omitida em modo embed dentro do drawer
+        if (!isEmbedDrawer && window.PortalDB && navigator.onLine !== false) {
           const validSec = ['powerpoint', 'resumos', 'testes', 'exame'].includes(item.section) ? item.section : 'material';
           const pingMatNow = function () {
             if (typeof window.PortalDB.pingPresence === 'function') {

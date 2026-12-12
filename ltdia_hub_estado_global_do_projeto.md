@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.9.3`  
+> **Versão Atual:** `v4.10`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.10` (12-Dez-2026) — Ultimate Guia de Estudo Full-Focus (MAT Teste 3), Drawer PDF & Pista da Turma (`fase20_guia_estudo_v410.sql`):**
+  - **Base de Dados (`fase20_guia_estudo_v410.sql`):** nova tabela dedicada `public.study_guide_progress` (separada de `attempts`, sem afetar médias da Moderação) com RLS privada para `state` (notas/erros) e RPC `get_study_guide_board()` autenticada para a pista da turma.
+  - **Ponte & Drawer PDF (`simulador.html`, `material.html`):** abertura direta de PDFs de MAT num drawer sobreposto (com botão "Abrir em nova aba ↗", fecho por `Esc` e modo `?embed=1` limpo em `material.html`), sincronização do guia e atualização periódica da pista.
+  - **Guia Full-Focus (`simuladores/mat/exame/MAT_Teste3_Ultimate_Exame.html`):** 1 passo por ecrã com bloqueio estrito até concluir sub-tarefas (recuo livre), pista de corrida minimalista com mini-avatares no topo, vídeos 1-a-1, soluções escondidas atrás de "Mostrar solução", secções colapsáveis "Material de Consulta", notas opcionais nos quizzes e modais discretos para Folha de Erros e Fórmulas-Chave.
 - **`v4.9.3` (12-Dez-2026) — Remoção do Contador de Visitas (`fase19_remover_visitas_v493.sql`):** removidos o cartão KPI "Visitas", a coluna "Visitas" na Moderação, o texto de visitas no detalhe do aluno, `getVisitStats()`, `site_visits_daily` e `profiles.visit_count`; `ping_presence()` simplificada sem `FOR UPDATE`, mantendo intacta toda a presença online em tempo real (`is_online`, `last_seen_at`, `Online Agora` e `Ativos (7 dias)`).
 - **`v4.9.2` (12-Dez-2026) — Hotfix Cantos dos Avatares Pequenos (`style.css?v=50`):** removida regra duplicada `.profile-avatar-box { border-radius: var(--radius-lg); }` na secção V3.7 que sobrepunha `.profile-avatar-sm` (`9px`), `.profile-avatar-xs` (`6px`) e `.profile-avatar-podium` (`--radius-md`), restaurando os avatares quadrados com cantos arredondados na Sidebar, Moderação, Novidades e Chat.
 - **`v4.9.1` (12-Dez-2026) — Hotfix Trocar Perfil (`sync.js`) & Cascata CSS (`style.css`):**
@@ -235,5 +239,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.9.3): mensagem do commit"
+pub-sim "chore(v4.10): mensagem do commit"
 ```
