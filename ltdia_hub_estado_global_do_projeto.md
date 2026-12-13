@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.12`  
+> **Versão Atual:** `v4.13`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.13` (13-Dez-2026) — Suporte a Áudios Explicativos Associados a PowerPoints/Resumos (`fase22_audios_materiais_v413.sql`):**
+  - **Base de Dados (`fase22_audios_materiais_v413.sql`):** adicionados os formatos `.m4a`, `.mp3`, `.wav`, `.ogg`, `.opus`, `.aac`, `.flac` e `.webm` (+ MIME types no bucket `materials`), nova coluna `linked_material_id` em `public.materials` e triggers `BEFORE INSERT`/`BEFORE UPDATE` unificados.
+  - **Gestão & Associação (`materials.js`, `app.js`, `index.html`, `style.css?v=54`):** botão rápido 🎧 em cada PowerPoint/Resumo para anexar áudio pré-associado, seletor inline `Associar a:` na fila de upload (com auto-sugestão pelo nome), sub-linhas `.mat-audio-subrow` encaixadas por baixo do documento pai e associação editável em `edit-mat-modal`.
+  - **Leitor Integrado (`material.html`):** barra de leitor de áudio docked no fundo ao abrir PowerPoints/Resumos com áudio associado (ouvir enquanto se veem os slides, com `-15s`/`+15s`, velocidade `0.75×`–`2×`, memória de posição e recolha para pill flutuante) + leitor de áudio dedicado estilo podcast para áudios autónomos.
 - **`v4.12` (13-Dez-2026) — Proteção Anti-Duplicados Multi-Camada em Materiais (`fase21_antiduplicados_v412.sql`, `materials.js`):**
   - **Base de Dados (`fase21_antiduplicados_v412.sql`):** adicionada coluna `content_hash` (SHA-256) com índice `UNIQUE` parcial em `(course_id, section, content_hash)` e validação atómica no trigger `BEFORE INSERT` para SHA-256, nome normalizado + tamanho (ignorando sufixos `(1)` / `- cópia` e protegendo ficheiros antigos sem hash) e URLs externos normalizados.
   - **Frontend (`materials.js`, `style.css?v=53`):** cálculo de SHA-256 via `crypto.subtle.digest` e consulta live à BD ao adicionar ficheiros/links e antes de enviar para o Storage; duplicados exatos e repetidos no mesmo lote são bloqueados automaticamente, enquanto nomes parecidos com tamanho diferente ou ficheiros já presentes noutra secção exibem aviso inline `.mat-queue-warn`.
@@ -250,5 +254,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.12): mensagem do commit"
+pub-sim "chore(v4.13): mensagem do commit"
 ```

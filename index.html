@@ -53,7 +53,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
-  <link rel="stylesheet" href="assets/css/style.css?v=53">
+  <link rel="stylesheet" href="assets/css/style.css?v=54">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -115,6 +115,7 @@
     <symbol id="i-wm-neural" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="7" r="1.8"/><circle cx="4.5" cy="17" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/><path d="M6.2 6.6 10.2 5.9M6.2 7.8l4.1 3.3M6.2 16.2l4.1-3.3M6.2 17.4l4 .7M13.6 6.4l4.4 4.4M13.8 12h3.9M13.6 17.6l4.4-4.4"/></symbol>
     <symbol id="i-wm-gantt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5v15h17"/><rect x="6" y="6.5" width="6.5" height="2.6" rx="1.2"/><rect x="9.5" y="11" width="8" height="2.6" rx="1.2"/><rect x="13.5" y="15.5" width="5.5" height="2.6" rx="1.2"/><path d="M12.5 5v14" stroke-dasharray="1.8 2"/></symbol>
     <symbol id="i-sort-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12M4 10l4-4 4 4M16 18V6M12 14l4 4 4-4"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></symbol>
   </svg>
 
   <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite"></div>
@@ -741,6 +742,10 @@
         <div id="edit-mat-url-field" class="form-field publish-span-2 hidden">
           <label for="edit-mat-url">URL do Link Externo</label>
           <input id="edit-mat-url" type="url" class="control-input" placeholder="https://docs.google.com/..." maxlength="2000">
+        </div>
+        <div id="edit-mat-linked-field" class="form-field publish-span-2 hidden">
+          <label for="edit-mat-linked">Associado ao documento (abre em conjunto nos slides)</label>
+          <select id="edit-mat-linked" class="control-select"></select>
         </div>
         <div class="form-field">
           <label for="edit-mat-grupo">Grupo / Pasta</label>

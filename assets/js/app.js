@@ -307,6 +307,8 @@
     editMatTitulo: document.getElementById('edit-mat-titulo'),
     editMatUrlField: document.getElementById('edit-mat-url-field'),
     editMatUrl: document.getElementById('edit-mat-url'),
+    editMatLinkedField: document.getElementById('edit-mat-linked-field'),
+    editMatLinked: document.getElementById('edit-mat-linked'),
     editMatGrupo: document.getElementById('edit-mat-grupo'),
     editMatGroupList: document.getElementById('edit-mat-group-list'),
     editMatCourse: document.getElementById('edit-mat-course'),
@@ -2665,9 +2667,12 @@
                 const isPP = state.activeSection === 'powerpoint';
                 let summaryText = '';
                 if (count === 1) {
-                  summaryText = isPP
-                    ? `${author} adicionou o PowerPoint "${first.titulo}"${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`
-                    : `${author} adicionou o resumo "${first.titulo}"${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`;
+                  const firstIsAudio = Boolean(window.PortalMaterials && window.PortalMaterials.isAudioMaterial && window.PortalMaterials.isAudioMaterial(first));
+                  summaryText = firstIsAudio
+                    ? `${author} adicionou o áudio "${first.titulo}"${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`
+                    : (isPP
+                        ? `${author} adicionou o PowerPoint "${first.titulo}"${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`
+                        : `${author} adicionou o resumo "${first.titulo}"${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`);
                 } else {
                   summaryText = isPP
                     ? `${author} adicionou ${count} PowerPoints${grupo ? ` em "${grupo}"` : ''} na cadeira "${course.sigla}"`
@@ -4123,6 +4128,23 @@
       els.editMatUrl.required = isLinkItem;
       els.editMatUrl.value = isLinkItem ? (item.external_url || '') : '';
     }
+    const isAudioItem = Boolean(window.PortalMaterials && window.PortalMaterials.isAudioMaterial && window.PortalMaterials.isAudioMaterial(item));
+    if (els.editMatLinkedField && els.editMatLinked) {
+      els.editMatLinkedField.classList.toggle('hidden', !isAudioItem);
+      if (isAudioItem) {
+        const docs = state.materials
+          .filter(function (m) {
+            return m.id !== item.id && m.course_id === item.course_id && m.section === item.section && !(window.PortalMaterials && window.PortalMaterials.isAudioMaterial && window.PortalMaterials.isAudioMaterial(m));
+          })
+          .sort(function (a, b) { return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt', { numeric: true, sensitivity: 'base' }); });
+        els.editMatLinked.innerHTML = '<option value="">Nenhum (áudio autónomo)</option>' + docs.map(function (d) {
+          const sel = String(item.linked_material_id || '') === String(d.id) ? ' selected' : '';
+          return `<option value="${escapeHtml(d.id)}"${sel}>${escapeHtml(d.titulo)}</option>`;
+        }).join('');
+      } else {
+        els.editMatLinked.innerHTML = '';
+      }
+    }
     els.editMatError.classList.add('hidden');
 
     // Sugestões de pastas/grupos existentes
@@ -5472,6 +5494,9 @@
           };
           if (els.editMatUrlField && !els.editMatUrlField.classList.contains('hidden') && els.editMatUrl) {
             patch.external_url = els.editMatUrl.value.trim();
+          }
+          if (els.editMatLinkedField && !els.editMatLinkedField.classList.contains('hidden') && els.editMatLinked) {
+            patch.linked_material_id = els.editMatLinked.value || null;
           }
           if (isAdmin) {
             if (els.editMatCourse && els.editMatCourse.value) {

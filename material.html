@@ -286,6 +286,254 @@
     body.is-embed-drawer .top-bar,
     body.is-embed-drawer .mat-mobile-bar,
     body.is-embed-drawer .focus-exit-btn { display: none !important; }
+
+    /* Leitor de Áudio (Standalone + Docked junto aos slides) */
+    .audio-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      background:
+        radial-gradient(38rem 20rem at 50% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%),
+        var(--page-bg);
+      overflow-y: auto;
+    }
+    .audio-card {
+      width: min(560px, 100%);
+      padding: 1.6rem 1.5rem;
+      border-radius: var(--radius-lg, 16px);
+      border: 1px solid var(--bar-border);
+      background: var(--bar-bg);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .audio-card-head {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+    .audio-emblem {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--accent) 18%, var(--bar-btn-bg));
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--bar-border));
+      color: var(--accent-text, var(--accent));
+    }
+    .audio-emblem .icon { width: 26px; height: 26px; }
+    .audio-card-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+    .audio-card-title { margin: 0; font-size: 1.05rem; font-weight: 740; color: var(--bar-text); line-height: 1.3; }
+    .audio-card-sub { font-size: 0.8rem; color: var(--bar-muted); }
+
+    .audio-progress-wrap { display: flex; flex-direction: column; gap: 0.35rem; }
+    .audio-seek {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .audio-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--bar-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .audio-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .audio-transport {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .audio-play-main {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent, #ffffff);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+      transition: transform 0.12s ease, opacity 0.14s ease;
+    }
+    .audio-play-main:hover { opacity: 0.92; }
+    .audio-play-main:active { transform: scale(0.94); }
+    .audio-play-main .icon { width: 20px; height: 20px; }
+    .audio-extras {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .audio-vol-range { width: 76px; accent-color: var(--accent); cursor: pointer; }
+    .audio-speed-btn { font-variant-numeric: tabular-nums; min-width: 48px; justify-content: center; }
+
+    .audio-parent-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-md, 12px);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--bar-border));
+      background: color-mix(in srgb, var(--accent) 10%, var(--bar-btn-bg));
+      color: var(--bar-text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 640;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .audio-parent-link:hover {
+      background: color-mix(in srgb, var(--accent) 18%, var(--bar-btn-bg));
+      border-color: var(--accent);
+    }
+
+    /* Docked Audio Companion Bar (junto aos PowerPoints / Resumos) */
+    .audio-dock {
+      flex-shrink: 0;
+      border-top: 1px solid var(--bar-border);
+      background: var(--bar-bg);
+      padding: 0.52rem 0.9rem calc(0.52rem + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      z-index: 25;
+      box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.24);
+    }
+    .audio-dock-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      flex: 0 1 240px;
+    }
+    .audio-dock-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--accent) 18%, var(--bar-btn-bg));
+      color: var(--accent-text, var(--accent));
+    }
+    .audio-dock-titles { min-width: 0; display: flex; flex-direction: column; }
+    .audio-dock-title {
+      font-size: 0.8rem;
+      font-weight: 680;
+      color: var(--bar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-dock-sub {
+      font-size: 0.7rem;
+      color: var(--bar-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-dock-select {
+      max-width: 210px;
+      height: 28px;
+      padding: 0 0.45rem;
+      border-radius: 7px;
+      border: 1px solid var(--bar-border);
+      background: var(--bar-btn-bg);
+      color: var(--bar-text);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .audio-dock-transport {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .audio-dock-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent, #ffffff);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .audio-dock-play:active { transform: scale(0.94); }
+    .audio-dock-seek-wrap {
+      flex: 1 1 180px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 150px;
+    }
+    .audio-dock-time {
+      font-size: 0.73rem;
+      color: var(--bar-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .audio-dock-right {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .audio-dock-pill {
+      position: fixed;
+      right: 0.9rem;
+      bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 38px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--bar-border));
+      background: var(--bar-bg);
+      color: var(--bar-text);
+      font-size: 0.78rem;
+      font-weight: 680;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+    .audio-dock-pill.is-playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+    .audio-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      display: none;
+    }
+    .audio-dock-pill.is-playing .audio-pill-dot { display: inline-block; }
+
+    @media (max-width: 680px) {
+      .audio-dock { padding: 0.48rem 0.65rem calc(0.48rem + env(safe-area-inset-bottom, 0px)); gap: 0.45rem; }
+      .audio-dock-info { flex: 1 1 100%; }
+      .audio-vol-range { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -299,6 +547,12 @@
     <symbol id="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M10 14l-6 6M20 10h-6V4M14 10l6-6"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 7 5.2Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
   <div class="shell">
     <header class="top-bar">
@@ -332,12 +586,20 @@
 
     <main class="frame-area">
       <iframe id="mat-frame" title="Visualizador de Material"></iframe>
+      <div id="audio-stage" class="audio-stage hidden"></div>
       <div id="status-box" class="status-box">
         <strong id="status-title">A carregar ficheiro...</strong>
         <p id="status-msg">A obter o documento de forma segura a partir do Supabase Storage.</p>
         <a id="status-open-link" class="btn btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg><span>Abrir link externo</span></a>
       </div>
     </main>
+
+    <section id="audio-dock" class="audio-dock hidden" aria-label="Leitor de áudio associado"></section>
+    <button id="audio-dock-pill" type="button" class="audio-dock-pill hidden" title="Mostrar leitor de áudio">
+      <span class="audio-pill-dot" aria-hidden="true"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg>
+      <span id="audio-dock-pill-label">Ouvir áudio</span>
+    </button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
@@ -502,7 +764,55 @@
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
         if (focusExitBtn) focusExitBtn.addEventListener('click', function () { setFocusMode(false); });
 
+        const AUDIO_EXTS_SET = new Set(['m4a', 'mp3', 'wav', 'ogg', 'opus', 'aac', 'flac', 'webm']);
+        const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+        let activeAudioEl = null;
+
+        function fmtAudioTime(sec) {
+          if (!isFinite(sec) || sec < 0) return '0:00';
+          const s = Math.floor(sec);
+          const h = Math.floor(s / 3600);
+          const m = Math.floor((s % 3600) / 60);
+          const r = s % 60;
+          if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+          return `${m}:${String(r).padStart(2, '0')}`;
+        }
+
+        function escHtml(v) {
+          return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function fmtSizeSimple(bytes) {
+          const n = Number(bytes) || 0;
+          if (n <= 0) return '';
+          if (n < 1024 * 1024) return `${(n / 1024).toFixed(1).replace('.', ',')} KB`;
+          return `${(n / (1024 * 1024)).toFixed(2).replace('.', ',')} MB`;
+        }
+
         function handleViewerShortcutKey(key, ev) {
+          if (activeAudioEl) {
+            if (key === ' ') {
+              if (ev) ev.preventDefault();
+              if (activeAudioEl.paused) activeAudioEl.play().catch(function () {});
+              else activeAudioEl.pause();
+              return;
+            }
+            if (key === 'j' || key === 'J') {
+              if (ev) ev.preventDefault();
+              activeAudioEl.currentTime = Math.max(0, (activeAudioEl.currentTime || 0) - 15);
+              return;
+            }
+            if (key === 'l' || key === 'L') {
+              if (ev) ev.preventDefault();
+              activeAudioEl.currentTime = Math.min(activeAudioEl.duration || Infinity, (activeAudioEl.currentTime || 0) + 15);
+              return;
+            }
+          }
           if (key === 'ArrowLeft' && prevMatHref) {
             if (ev) ev.preventDefault();
             window.location.href = prevMatHref;
@@ -869,6 +1179,291 @@
             els.downloadBtn.disabled = false;
           }
         });
+
+        // 4b. Modo Áudio Autónomo (M4A, MP3, WAV, OGG, OPUS, AAC, FLAC, WEBM)
+        if (AUDIO_EXTS_SET.has(ext)) {
+          const { data: signedAudio, error: saErr } = await client.storage
+            .from('materials')
+            .createSignedUrl(item.storage_path, 7200);
+          if (saErr || !signedAudio || !signedAudio.signedUrl) {
+            showStatus('Erro ao carregar áudio', (saErr && saErr.message) || 'Não foi possível gerar link temporário.');
+            return;
+          }
+          let parentDoc = null;
+          if (item.linked_material_id) {
+            try {
+              const pRes = await client.from('materials').select('id, titulo, file_ext').eq('id', item.linked_material_id).maybeSingle();
+              if (pRes && !pRes.error && pRes.data) parentDoc = pRes.data;
+            } catch (e) {}
+          }
+          const stage = document.getElementById('audio-stage');
+          els.frame.classList.add('hidden');
+          els.statusBox.classList.add('hidden');
+          els.openRawBtn.href = signedAudio.signedUrl;
+          els.openRawBtn.textContent = 'Abrir nativo';
+          els.openRawBtn.classList.remove('hidden');
+
+          const metaParts = [ext.toUpperCase(), fmtSizeSimple(item.size_bytes), item.author_name ? `por ${item.author_name}` : ''].filter(Boolean).join(' · ');
+          stage.innerHTML = `
+            <div class="audio-card">
+              <div class="audio-card-head">
+                <div class="audio-emblem" aria-hidden="true"><svg class="icon"><use href="#i-headphones"></use></svg></div>
+                <div class="audio-card-meta">
+                  <h2 class="audio-card-title">${escHtml(item.titulo)}</h2>
+                  <span class="audio-card-sub">${escHtml(metaParts)}</span>
+                </div>
+              </div>
+              <audio id="solo-audio-el" preload="metadata" src="${escHtml(signedAudio.signedUrl)}"></audio>
+              <div class="audio-progress-wrap">
+                <input id="solo-audio-seek" type="range" class="audio-seek" min="0" max="1000" value="0" aria-label="Progresso do áudio">
+                <div class="audio-times">
+                  <span id="solo-audio-cur">0:00</span>
+                  <span id="solo-audio-dur">--:--</span>
+                </div>
+              </div>
+              <div class="audio-controls-row">
+                <div class="audio-transport">
+                  <button id="solo-audio-back" type="button" class="btn" title="Recuar 15 segundos (J)">-15s</button>
+                  <button id="solo-audio-play" type="button" class="audio-play-main" title="Reproduzir / Pausar (Espaço)" aria-label="Reproduzir"><svg class="icon"><use href="#i-play"></use></svg></button>
+                  <button id="solo-audio-fwd" type="button" class="btn" title="Avançar 15 segundos (L)">+15s</button>
+                </div>
+                <div class="audio-extras">
+                  <button id="solo-audio-speed" type="button" class="btn audio-speed-btn" title="Alterar velocidade">1×</button>
+                  <button id="solo-audio-mute" type="button" class="btn" title="Silenciar / Som" aria-label="Som"><svg class="icon"><use href="#i-volume"></use></svg></button>
+                  <input id="solo-audio-vol" type="range" class="audio-vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+                </div>
+              </div>
+              ${parentDoc ? `
+                <a class="audio-parent-link" href="material.html?id=${encodeURIComponent(parentDoc.id)}&audio=${encodeURIComponent(item.id)}">
+                  <span>Abrir junto aos slides: ${escHtml(parentDoc.titulo)}</span>
+                  <span>→</span>
+                </a>
+              ` : ''}
+            </div>
+          `;
+          stage.classList.remove('hidden');
+
+          const aEl = document.getElementById('solo-audio-el');
+          activeAudioEl = aEl;
+          const playBtn = document.getElementById('solo-audio-play');
+          const seekEl = document.getElementById('solo-audio-seek');
+          const curEl = document.getElementById('solo-audio-cur');
+          const durEl = document.getElementById('solo-audio-dur');
+          const speedBtn = document.getElementById('solo-audio-speed');
+          const muteBtn = document.getElementById('solo-audio-mute');
+          const volEl = document.getElementById('solo-audio-vol');
+          const posKey = `ltdia_audio_pos_${item.id}`;
+          let rateIdx = 0;
+
+          function syncPlayIcon() {
+            playBtn.innerHTML = aEl.paused
+              ? '<svg class="icon"><use href="#i-play"></use></svg>'
+              : '<svg class="icon"><use href="#i-pause"></use></svg>';
+            playBtn.setAttribute('aria-label', aEl.paused ? 'Reproduzir' : 'Pausar');
+          }
+          aEl.addEventListener('loadedmetadata', function () {
+            durEl.textContent = fmtAudioTime(aEl.duration);
+            try {
+              const saved = parseFloat(sessionStorage.getItem(posKey) || '0');
+              if (saved > 2 && saved < (aEl.duration - 3)) aEl.currentTime = saved;
+            } catch (e) {}
+          });
+          aEl.addEventListener('timeupdate', function () {
+            curEl.textContent = fmtAudioTime(aEl.currentTime);
+            if (aEl.duration > 0) seekEl.value = String(Math.round((aEl.currentTime / aEl.duration) * 1000));
+            try { sessionStorage.setItem(posKey, String(Math.floor(aEl.currentTime))); } catch (e) {}
+          });
+          aEl.addEventListener('play', syncPlayIcon);
+          aEl.addEventListener('pause', syncPlayIcon);
+          aEl.addEventListener('ended', syncPlayIcon);
+          playBtn.addEventListener('click', function () {
+            if (aEl.paused) aEl.play().catch(function () {});
+            else aEl.pause();
+          });
+          document.getElementById('solo-audio-back').addEventListener('click', function () {
+            aEl.currentTime = Math.max(0, (aEl.currentTime || 0) - 15);
+          });
+          document.getElementById('solo-audio-fwd').addEventListener('click', function () {
+            aEl.currentTime = Math.min(aEl.duration || Infinity, (aEl.currentTime || 0) + 15);
+          });
+          seekEl.addEventListener('input', function () {
+            if (aEl.duration > 0) aEl.currentTime = (Number(seekEl.value) / 1000) * aEl.duration;
+          });
+          speedBtn.addEventListener('click', function () {
+            rateIdx = (rateIdx + 1) % PLAYBACK_RATES.length;
+            aEl.playbackRate = PLAYBACK_RATES[rateIdx];
+            speedBtn.textContent = `${PLAYBACK_RATES[rateIdx]}×`;
+          });
+          muteBtn.addEventListener('click', function () {
+            aEl.muted = !aEl.muted;
+            muteBtn.innerHTML = aEl.muted
+              ? '<svg class="icon"><use href="#i-mute"></use></svg>'
+              : '<svg class="icon"><use href="#i-volume"></use></svg>';
+          });
+          volEl.addEventListener('input', function () {
+            aEl.volume = Number(volEl.value);
+            if (aEl.volume > 0 && aEl.muted) {
+              aEl.muted = false;
+              muteBtn.innerHTML = '<svg class="icon"><use href="#i-volume"></use></svg>';
+            }
+          });
+          return;
+        }
+
+        // 4c. Docked Audio Companion Player: carrega áudios associados a este PowerPoint/Resumo (em paralelo!)
+        (async function mountLinkedAudioDock() {
+          try {
+            const { data: linkedAudios, error: laErr } = await client
+              .from('materials')
+              .select('id, titulo, filename, file_ext, size_bytes, storage_path, author_name, created_at')
+              .eq('linked_material_id', item.id)
+              .order('created_at', { ascending: true });
+            if (laErr || !Array.isArray(linkedAudios) || linkedAudios.length === 0) return;
+
+            const dock = document.getElementById('audio-dock');
+            const pill = document.getElementById('audio-dock-pill');
+            const pillLabel = document.getElementById('audio-dock-pill-label');
+            if (!dock || !pill) return;
+
+            const requestedAudioId = params.get('audio');
+            let currentIdx = requestedAudioId
+              ? Math.max(0, linkedAudios.findIndex(function (a) { return String(a.id) === String(requestedAudioId); }))
+              : 0;
+            let rateIdx = 0;
+            const signedCache = new Map();
+
+            dock.innerHTML = `
+              <audio id="dock-audio-el" preload="metadata"></audio>
+              <div class="audio-dock-info">
+                <span class="audio-dock-icon" aria-hidden="true"><svg class="icon"><use href="#i-headphones"></use></svg></span>
+                <div class="audio-dock-titles">
+                  ${linkedAudios.length > 1
+                    ? `<select id="dock-audio-select" class="audio-dock-select" aria-label="Escolher áudio">${linkedAudios.map(function (a, i) { return `<option value="${i}"${i === currentIdx ? ' selected' : ''}>${escHtml(a.titulo)}</option>`; }).join('')}</select>`
+                    : `<span id="dock-audio-title" class="audio-dock-title">${escHtml(linkedAudios[currentIdx].titulo)}</span>`}
+                  <span id="dock-audio-sub" class="audio-dock-sub"></span>
+                </div>
+              </div>
+              <div class="audio-dock-transport">
+                <button id="dock-audio-back" type="button" class="btn" title="Recuar 15s (J)">-15s</button>
+                <button id="dock-audio-play" type="button" class="audio-dock-play" title="Reproduzir / Pausar (Espaço)" aria-label="Reproduzir"><svg class="icon"><use href="#i-play"></use></svg></button>
+                <button id="dock-audio-fwd" type="button" class="btn" title="Avançar 15s (L)">+15s</button>
+              </div>
+              <div class="audio-dock-seek-wrap">
+                <span id="dock-audio-cur" class="audio-dock-time">0:00</span>
+                <input id="dock-audio-seek" type="range" class="audio-seek" min="0" max="1000" value="0" aria-label="Progresso do áudio">
+                <span id="dock-audio-dur" class="audio-dock-time">--:--</span>
+              </div>
+              <div class="audio-dock-right">
+                <button id="dock-audio-speed" type="button" class="btn audio-speed-btn" title="Velocidade de reprodução">1×</button>
+                <a id="dock-audio-dl" class="btn" href="#" download title="Descarregar áudio" aria-label="Descarregar áudio"><svg class="icon"><use href="#i-download"></use></svg></a>
+                <button id="dock-audio-collapse" type="button" class="btn" title="Minimizar leitor de áudio" aria-label="Minimizar leitor"><svg class="icon"><use href="#i-chevron-down"></use></svg></button>
+              </div>
+            `;
+            dock.classList.remove('hidden');
+
+            const aEl = document.getElementById('dock-audio-el');
+            activeAudioEl = aEl;
+            const playBtn = document.getElementById('dock-audio-play');
+            const seekEl = document.getElementById('dock-audio-seek');
+            const curEl = document.getElementById('dock-audio-cur');
+            const durEl = document.getElementById('dock-audio-dur');
+            const speedBtn = document.getElementById('dock-audio-speed');
+            const subEl = document.getElementById('dock-audio-sub');
+            const dlEl = document.getElementById('dock-audio-dl');
+            const selEl = document.getElementById('dock-audio-select');
+
+            async function loadTrack(idx, autoPlay) {
+              const tr = linkedAudios[idx];
+              if (!tr) return;
+              currentIdx = idx;
+              const metaSub = [String(tr.file_ext || '').toUpperCase(), fmtSizeSimple(tr.size_bytes), tr.author_name ? `por ${tr.author_name}` : ''].filter(Boolean).join(' · ');
+              if (subEl) subEl.textContent = metaSub;
+              if (pillLabel) pillLabel.textContent = tr.titulo.slice(0, 26) + (tr.titulo.length > 26 ? '…' : '');
+              curEl.textContent = '0:00';
+              durEl.textContent = '--:--';
+              seekEl.value = '0';
+
+              let signedUrl = signedCache.get(tr.id);
+              if (!signedUrl) {
+                const sRes = await client.storage.from('materials').createSignedUrl(tr.storage_path, 7200);
+                if (sRes.error || !sRes.data || !sRes.data.signedUrl) return;
+                signedUrl = sRes.data.signedUrl;
+                signedCache.set(tr.id, signedUrl);
+              }
+              aEl.src = signedUrl;
+              aEl.playbackRate = PLAYBACK_RATES[rateIdx];
+              if (dlEl) {
+                dlEl.href = signedUrl;
+                dlEl.download = tr.filename || `${tr.titulo}.${tr.file_ext}`;
+              }
+              if (autoPlay) aEl.play().catch(function () {});
+            }
+
+            function syncDockState() {
+              const playing = !aEl.paused;
+              playBtn.innerHTML = playing
+                ? '<svg class="icon"><use href="#i-pause"></use></svg>'
+                : '<svg class="icon"><use href="#i-play"></use></svg>';
+              playBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
+              pill.classList.toggle('is-playing', playing);
+            }
+
+            aEl.addEventListener('loadedmetadata', function () {
+              durEl.textContent = fmtAudioTime(aEl.duration);
+              const tr = linkedAudios[currentIdx];
+              if (!tr) return;
+              try {
+                const saved = parseFloat(sessionStorage.getItem(`ltdia_audio_pos_${tr.id}`) || '0');
+                if (saved > 2 && saved < (aEl.duration - 3)) aEl.currentTime = saved;
+              } catch (e) {}
+            });
+            aEl.addEventListener('timeupdate', function () {
+              curEl.textContent = fmtAudioTime(aEl.currentTime);
+              if (aEl.duration > 0) seekEl.value = String(Math.round((aEl.currentTime / aEl.duration) * 1000));
+              const tr = linkedAudios[currentIdx];
+              if (tr) {
+                try { sessionStorage.setItem(`ltdia_audio_pos_${tr.id}`, String(Math.floor(aEl.currentTime))); } catch (e) {}
+              }
+            });
+            aEl.addEventListener('play', syncDockState);
+            aEl.addEventListener('pause', syncDockState);
+            aEl.addEventListener('ended', syncDockState);
+
+            playBtn.addEventListener('click', function () {
+              if (aEl.paused) aEl.play().catch(function () {});
+              else aEl.pause();
+            });
+            document.getElementById('dock-audio-back').addEventListener('click', function () {
+              aEl.currentTime = Math.max(0, (aEl.currentTime || 0) - 15);
+            });
+            document.getElementById('dock-audio-fwd').addEventListener('click', function () {
+              aEl.currentTime = Math.min(aEl.duration || Infinity, (aEl.currentTime || 0) + 15);
+            });
+            seekEl.addEventListener('input', function () {
+              if (aEl.duration > 0) aEl.currentTime = (Number(seekEl.value) / 1000) * aEl.duration;
+            });
+            speedBtn.addEventListener('click', function () {
+              rateIdx = (rateIdx + 1) % PLAYBACK_RATES.length;
+              aEl.playbackRate = PLAYBACK_RATES[rateIdx];
+              speedBtn.textContent = `${PLAYBACK_RATES[rateIdx]}×`;
+            });
+            if (selEl) {
+              selEl.addEventListener('change', function () {
+                loadTrack(Number(selEl.value) || 0, !aEl.paused);
+              });
+            }
+            document.getElementById('dock-audio-collapse').addEventListener('click', function () {
+              dock.classList.add('hidden');
+              pill.classList.remove('hidden');
+            });
+            pill.addEventListener('click', function () {
+              pill.classList.add('hidden');
+              dock.classList.remove('hidden');
+            });
+
+            await loadTrack(currentIdx, false);
+          } catch (e) {}
+        })();
 
         // 5. HTML: isolar em sandbox (origem opaca sem acesso a localStorage/sessão do portal)
         if (ext === 'html' || ext === 'htm') {

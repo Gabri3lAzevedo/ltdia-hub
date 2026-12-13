@@ -4,24 +4,29 @@
   const BUCKET = 'materials';
   const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
+  const AUDIO_EXTS = ['m4a', 'mp3', 'wav', 'ogg', 'opus', 'aac', 'flac', 'webm'];
+
   const ALLOWED_EXTS = {
-    powerpoint: ['pdf', 'pptx', 'ppt', 'odp', 'docx', 'doc', 'odt', 'rtf'],
-    resumos: ['pdf', 'html', 'htm', 'docx', 'doc', 'odt', 'rtf'],
+    powerpoint: ['pdf', 'pptx', 'ppt', 'odp', 'docx', 'doc', 'odt', 'rtf'].concat(AUDIO_EXTS),
+    resumos: ['pdf', 'html', 'htm', 'docx', 'doc', 'odt', 'rtf'].concat(AUDIO_EXTS),
     testes: ['pdf', 'docx', 'doc', 'odt', 'rtf'],
     exame: ['pdf', 'docx', 'doc', 'odt', 'rtf'],
   };
 
+  const SELECT_WITH_AUDIO = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, content_hash, linked_material_id, uploaded_by, author_name, created_at';
   const SELECT_WITH_HASH = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, content_hash, uploaded_by, author_name, created_at';
   const SELECT_WITH_LINK = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, uploaded_by, author_name, created_at';
   const SELECT_WITH_AUTHOR = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, author_name, created_at';
   const SELECT_LEGACY = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, created_at';
 
+  let supportsLinkedMaterialColumn = true;
   let supportsContentHashColumn = true;
   let supportsExternalUrlColumn = true;
   let supportsAuthorColumn = true;
   let supportsVotesTable = true;
 
   function getMaterialSelect() {
+    if (supportsLinkedMaterialColumn && supportsContentHashColumn && supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_AUDIO;
     if (supportsContentHashColumn && supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_HASH;
     if (supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_LINK;
     if (supportsAuthorColumn) return SELECT_WITH_AUTHOR;
@@ -117,6 +122,14 @@
     return Boolean(item && (String(item.file_ext || '').toLowerCase() === 'link' || item.external_url));
   }
 
+  function isAudioExt(ext) {
+    return AUDIO_EXTS.includes(String(ext || '').toLowerCase());
+  }
+
+  function isAudioMaterial(item) {
+    return Boolean(item && !isLinkMaterial(item) && isAudioExt(item.file_ext));
+  }
+
   function getExtBadgeInfo(ext, item) {
     const e = String(ext || '').toLowerCase();
     if (e === 'link' || (item && item.external_url)) {
@@ -124,6 +137,7 @@
       if (info) return { label: info.badgeLabel, cls: info.badgeCls };
       return { label: 'LINK', cls: 'badge-ext-link' };
     }
+    if (isAudioExt(e)) return { label: e.toUpperCase(), cls: 'badge-ext-audio' };
     if (e === 'pdf') return { label: 'PDF', cls: 'badge-ext-pdf' };
     if (e === 'pptx' || e === 'ppt' || e === 'odp') return { label: e.toUpperCase(), cls: 'badge-ext-ppt' };
     if (e === 'docx' || e === 'doc' || e === 'odt' || e === 'rtf') return { label: e.toUpperCase(), cls: 'badge-ext-doc' };
@@ -132,6 +146,7 @@
   }
 
   function guessMimeType(ext, fileType) {
+    if (ext === 'm4a') return 'audio/mp4';
     if (fileType && fileType !== 'application/octet-stream') return fileType;
     if (ext === 'pdf') return 'application/pdf';
     if (ext === 'pptx') return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
@@ -142,6 +157,13 @@
     if (ext === 'odt') return 'application/vnd.oasis.opendocument.text';
     if (ext === 'rtf') return 'application/rtf';
     if (ext === 'html' || ext === 'htm') return 'text/html';
+    if (ext === 'mp3') return 'audio/mpeg';
+    if (ext === 'wav') return 'audio/wav';
+    if (ext === 'ogg') return 'audio/ogg';
+    if (ext === 'opus') return 'audio/opus';
+    if (ext === 'aac') return 'audio/aac';
+    if (ext === 'flac') return 'audio/flac';
+    if (ext === 'webm') return 'audio/webm';
     return 'application/octet-stream';
   }
 
@@ -259,6 +281,13 @@
         .from('materials')
         .select(getMaterialSelect())
         .eq('course_id', courseId);
+      if (res.error && supportsLinkedMaterialColumn && /linked_material_id|column|schema cache/i.test(res.error.message || '')) {
+        supportsLinkedMaterialColumn = false;
+        res = await window.PortalDB.client
+          .from('materials')
+          .select(getMaterialSelect())
+          .eq('course_id', courseId);
+      }
       if (res.error && supportsContentHashColumn && /content_hash|column|schema cache/i.test(res.error.message || '')) {
         supportsContentHashColumn = false;
         res = await window.PortalDB.client
@@ -395,6 +424,14 @@
         .order('created_at', { ascending: true })
         .range(from, to);
 
+      if (res.error && supportsLinkedMaterialColumn && /linked_material_id|column|schema cache/i.test(res.error.message || '')) {
+        supportsLinkedMaterialColumn = false;
+        res = await window.PortalDB.client
+          .from('materials')
+          .select(getMaterialSelect())
+          .order('created_at', { ascending: false })
+          .range(from, to);
+      }
       if (res.error && supportsContentHashColumn && /content_hash|column|schema cache/i.test(res.error.message || '')) {
         supportsContentHashColumn = false;
         res = await window.PortalDB.client
@@ -438,7 +475,7 @@
     return all;
   }
 
-  async function uploadSingleMaterial({ file, courseId, section, grupo, titulo, userId, authorName, contentHash, skipLiveCheck }) {
+  async function uploadSingleMaterial({ file, courseId, section, grupo, titulo, userId, authorName, contentHash, linkedMaterialId, skipLiveCheck }) {
     const ext = getExt(file.name);
     const allowed = ALLOWED_EXTS[section] || [];
     if (!allowed.includes(ext)) {
@@ -497,6 +534,9 @@
     if (supportsContentHashColumn && finalHash) {
       payload.content_hash = finalHash;
     }
+    if (supportsLinkedMaterialColumn && isAudioExt(ext) && linkedMaterialId) {
+      payload.linked_material_id = linkedMaterialId;
+    }
     if (supportsAuthorColumn && authorName) {
       payload.author_name = authorName;
     }
@@ -507,6 +547,17 @@
       .select(getMaterialSelect())
       .single();
 
+    if (dbErr && supportsLinkedMaterialColumn && /linked_material_id|column|schema cache/i.test(dbErr.message || '')) {
+      supportsLinkedMaterialColumn = false;
+      delete payload.linked_material_id;
+      const retryLink = await client
+        .from('materials')
+        .insert(payload)
+        .select(getMaterialSelect())
+        .single();
+      row = retryLink.data;
+      dbErr = retryLink.error;
+    }
     if (dbErr && supportsContentHashColumn && /content_hash|column|schema cache/i.test(dbErr.message || '')) {
       supportsContentHashColumn = false;
       delete payload.content_hash;
@@ -524,6 +575,9 @@
       const cleanDup = formatCleanDbDupError(dbErr.message);
       if (cleanDup || dbErr.code === '23505') {
         throw new Error(cleanDup || 'Este ficheiro já existe nesta secção.');
+      }
+      if (isAudioExt(ext) && /materials_file_ext_check|file_ext/i.test(dbErr.message || '')) {
+        throw new Error('Executa "supabase/sql/fase22_audios_materiais_v413.sql" no Supabase SQL Editor para ativar áudios.');
       }
       throw new Error(`Erro ao registar "${file.name}": ${dbErr.message}`);
     }
@@ -603,6 +657,9 @@
     }
     if (supportsAuthorColumn && typeof patch.author_name === 'string' && patch.author_name.trim()) {
       payload.author_name = patch.author_name.trim();
+    }
+    if (supportsLinkedMaterialColumn && patch.linked_material_id !== undefined) {
+      payload.linked_material_id = patch.linked_material_id || null;
     }
     if (patch.uploaded_by !== undefined) {
       payload.uploaded_by = patch.uploaded_by || null;
@@ -721,7 +778,7 @@
     const allowed = ALLOWED_EXTS[ctx.section] || ['pdf'];
     const acceptAttr = allowed.map(function (e) { return '.' + e; }).join(',');
     const sectionName = ctx.section === 'powerpoint' ? 'PowerPoint' : 'Resumos';
-    const formatHint = ctx.section === 'powerpoint' ? 'PDF, PPTX, PPT, Word ou Link' : 'PDF, HTML, Word ou Link (Google Docs)';
+    const formatHint = ctx.section === 'powerpoint' ? 'PDF, PPTX, Word, Áudio (M4A/MP3/WAV) ou Link' : 'PDF, HTML, Word, Áudio (M4A/MP3/WAV) ou Link';
     const canUpload = Boolean(ctx.userId);
 
     const defaultDir = window.PortalPrefs && window.PortalPrefs.loadPrefs().defaultOrder === 'desc' ? 'desc' : 'asc';
@@ -733,6 +790,7 @@
       sortByVotes: false,
       queue: [], // { file, titulo, ext }
       batchGrupo: '',
+      pendingAudioTargetId: null,
       uploading: false,
       progressDone: 0,
       progressTotal: 0,
@@ -758,7 +816,46 @@
       return Array.from(set);
     }
 
-    async function addFilesToQueue(fileList) {
+    function getLinkableDocs() {
+      return (ctx.items || [])
+        .filter(function (m) { return m && !isAudioMaterial(m); })
+        .slice()
+        .sort(function (a, b) {
+          return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt', { numeric: true, sensitivity: 'base' });
+        });
+    }
+
+    function guessLinkedDocId(audioFile) {
+      const docs = getLinkableDocs();
+      if (!docs.length || !audioFile) return '';
+      const aKey = normFileKey(audioFile.name);
+      if (!aKey || aKey.length < 3) return '';
+      const exact = docs.find(function (d) {
+        const dFn = normFileKey(d.filename);
+        const dTi = normFileKey(d.titulo);
+        return (dFn && dFn === aKey) || (dTi && dTi === aKey);
+      });
+      if (exact) return exact.id;
+      const aTokens = aKey.split(' ').filter(function (t) { return t.length >= 2 || /^\d+$/.test(t); });
+      if (!aTokens.length) return '';
+      let bestId = '';
+      let bestScore = 0;
+      for (let i = 0; i < docs.length; i++) {
+        const dKey = `${normFileKey(docs[i].filename)} ${normFileKey(docs[i].titulo)}`;
+        let hits = 0;
+        for (let j = 0; j < aTokens.length; j++) {
+          if (dKey.includes(aTokens[j])) hits++;
+        }
+        const ratio = hits / aTokens.length;
+        if (hits >= 2 && ratio >= 0.55 && hits > bestScore) {
+          bestScore = hits;
+          bestId = docs[i].id;
+        }
+      }
+      return bestId;
+    }
+
+    async function addFilesToQueue(fileList, forcedParentId) {
       const arr = Array.from(fileList || []);
       if (!arr.length) return;
       const rejected = [];
@@ -772,10 +869,14 @@
         } else if (f.size > MAX_SIZE_BYTES) {
           rejected.push(`${f.name} (>50 MB)`);
         } else {
+          const audioFlag = isAudioExt(ext);
+          const autoLinkId = audioFlag ? (forcedParentId || guessLinkedDocId(f)) : '';
           candidates.push({
             file: f,
             titulo: cleanDisplayTitle(f.name),
             ext,
+            isAudio: audioFlag,
+            linkedMaterialId: autoLinkId,
             contentHash: null,
             warning: '',
           });
@@ -835,6 +936,10 @@
         accepted.push(cand);
       }
 
+      if (forcedParentId && accepted.length > 0 && !localState.batchGrupo) {
+        const parentDoc = (ctx.items || []).find(function (m) { return String(m.id) === String(forcedParentId); });
+        if (parentDoc && parentDoc.grupo) localState.batchGrupo = parentDoc.grupo;
+      }
       localState.queue = localState.queue.concat(accepted);
       const notes = [];
       if (rejected.length) {
@@ -876,15 +981,21 @@
       for (let i = 0; i < localState.queue.length; i++) {
         const item = localState.queue[i];
         try {
+          let itemGrupo = grupo;
+          if (item.isAudio && item.linkedMaterialId) {
+            const pDoc = (ctx.items || []).find(function (m) { return String(m.id) === String(item.linkedMaterialId); });
+            if (pDoc && pDoc.grupo && (!grupo || grupo === 'Geral')) itemGrupo = pDoc.grupo;
+          }
           const row = await uploadSingleMaterial({
             file: item.file,
             courseId: ctx.course.id,
             section: ctx.section,
-            grupo,
+            grupo: itemGrupo,
             titulo: item.titulo,
             userId: ctx.userId,
             authorName: ctx.authorName,
             contentHash: item.contentHash,
+            linkedMaterialId: item.isAudio ? (item.linkedMaterialId || null) : null,
           });
           uploadedRows.push(row);
         } catch (err) {
@@ -1003,13 +1114,28 @@
       let html = '<div class="simulators-sections">';
       for (let g = 0; g < groups.length; g++) {
         const groupName = groups[g][0];
-        const items = groups[g][1].slice().sort(function (a, b) {
+        const rawGroupItems = groups[g][1].slice().sort(function (a, b) {
           if (localState.sortByVotes) {
             const diff = (votesByMat.get(b.id) || 0) - (votesByMat.get(a.id) || 0);
             if (diff !== 0) return diff;
           }
           return a.titulo.localeCompare(b.titulo, 'pt', { numeric: true, sensitivity: 'base' }) * dir;
         });
+
+        // Agrupar áudios associados por baixo do respetivo PowerPoint/Resumo pai
+        const visibleIdsInGroup = new Set(rawGroupItems.map(function (x) { return String(x.id); }));
+        const audiosByParent = new Map();
+        const items = [];
+        for (let ri = 0; ri < rawGroupItems.length; ri++) {
+          const it = rawGroupItems[ri];
+          const pid = it.linked_material_id ? String(it.linked_material_id) : '';
+          if (isAudioMaterial(it) && pid && visibleIdsInGroup.has(pid)) {
+            if (!audiosByParent.has(pid)) audiosByParent.set(pid, []);
+            audiosByParent.get(pid).push(it);
+          } else {
+            items.push(it);
+          }
+        }
 
         const isGroupOpen = expandAll
           ? true
@@ -1046,16 +1172,18 @@
                 ${canRenameGroup ? `<button type="button" class="group-rename-btn" data-mat-rename-group="${escapeHtml(groupName)}" title="Renomear categoria" aria-label="Renomear categoria ${escapeHtml(groupName)}"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>` : ''}
               </div>
               <div class="test-summary-right">
-                <span class="test-summary-count">${items.length} ${items.length === 1 ? 'ficheiro' : 'ficheiros'}</span>
+                <span class="test-summary-count">${rawGroupItems.length} ${rawGroupItems.length === 1 ? 'ficheiro' : 'ficheiros'}</span>
               </div>
             </summary>
             <div class="test-accordion-body">
               <div class="simulators-list">
                 ${items.map(function (it) {
                   const isLink = isLinkMaterial(it);
+                  const isAudio = isAudioMaterial(it);
                   const linkInfo = isLink ? normalizeExternalUrl(it.external_url) : null;
                   const badge = getExtBadgeInfo(it.file_ext, it);
                   const openUrl = `material.html?id=${encodeURIComponent(it.id)}`;
+                  const targetBlankAttr = window.PortalPWA && window.PortalPWA.isStandalone() ? '' : ' target="_blank" rel="noopener"';
                   const metaSizeOrHost = isLink
                     ? (linkInfo ? linkInfo.provider : (it.filename || 'Link externo'))
                     : formatBytes(it.size_bytes);
@@ -1065,49 +1193,90 @@
                   const isSeen = seenSet.has(String(it.id));
                   const voteCount = votesByMat.get(it.id) || 0;
                   const isVoted = myVotes.has(it.id);
-                  return `
-                    <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este item para o Chat">
-                      <div class="mat-row-lead">
-                        <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar material'}" title="${isFav ? 'Remover dos fixados' : 'Fixar material'}">${isFav ? '<svg class="icon" aria-hidden="true"><use href="#i-star-fill"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'}</button>
-                        <div class="mat-row-main">
-                          <div class="sim-row-header">
-                            <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
-                            <h3 class="sim-row-title">${escapeHtml(it.titulo)}</h3>
+                  const linkedAudios = audiosByParent.get(String(it.id)) || [];
+
+                  const subAudiosHtml = linkedAudios.length > 0
+                    ? `<div class="mat-audio-sublist">${linkedAudios.map(function (au) {
+                        const auBadge = getExtBadgeInfo(au.file_ext, au);
+                        const auOwner = Boolean(ctx.userId && au.uploaded_by && au.uploaded_by === ctx.userId);
+                        const auCanManage = Boolean(ctx.isAdmin || auOwner);
+                        const auVotes = votesByMat.get(au.id) || 0;
+                        const auVoted = myVotes.has(au.id);
+                        const withSlidesUrl = `material.html?id=${encodeURIComponent(it.id)}&audio=${encodeURIComponent(au.id)}`;
+                        const soloAudioUrl = `material.html?id=${encodeURIComponent(au.id)}`;
+                        return `
+                          <div class="mat-audio-subrow" draggable="true" data-item-id="${escapeHtml(au.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(au.titulo)}">
+                            <div class="mat-audio-sub-lead">
+                              <span class="mat-audio-branch" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg></span>
+                              <span class="badge ${auBadge.cls}">${escapeHtml(auBadge.label)}</span>
+                              <div class="mat-audio-sub-info">
+                                <span class="mat-audio-sub-title">${escapeHtml(au.titulo)}</span>
+                                <span class="mat-audio-sub-meta">${escapeHtml(formatBytes(au.size_bytes))} · ${escapeHtml(formatDatePt(au.created_at))}${au.author_name ? ` · por ${escapeHtml(au.author_name)}` : ''}</span>
+                              </div>
+                            </div>
+                            <div class="mat-audio-sub-actions">
+                              <a class="btn btn-outline btn-xs mat-audio-play-slides" data-mat-open="${escapeHtml(au.id)}" href="${escapeHtml(withSlidesUrl)}"${targetBlankAttr} title="Abrir os slides com este áudio em baixo">Ouvir nos slides</a>
+                              <a class="btn btn-ghost btn-xs" data-mat-open="${escapeHtml(au.id)}" href="${escapeHtml(soloAudioUrl)}"${targetBlankAttr} title="Abrir apenas o leitor de áudio">Ouvir</a>
+                              ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${auVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(au.id)}" aria-pressed="${auVoted ? 'true' : 'false'}" title="${auVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${auVotes}</span></button>` : ''}
+                              <button type="button" class="icon-btn" data-mat-download="${escapeHtml(au.id)}" title="Descarregar ${escapeHtml(au.filename)}" aria-label="Descarregar áudio"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
+                              ${auCanManage ? `
+                                <button type="button" class="icon-btn" data-mat-edit="${escapeHtml(au.id)}" title="Editar áudio ou associação" aria-label="Editar áudio"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>
+                                <button type="button" class="icon-btn icon-btn-danger" data-mat-delete="${escapeHtml(au.id)}" title="Apagar áudio" aria-label="Apagar áudio"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+                              ` : ''}
+                            </div>
                           </div>
-                          <div class="sim-meta">
-                            <span>${escapeHtml(metaSizeOrHost)}</span>
-                            <span>${escapeHtml(formatDatePt(it.created_at))}</span>
-                            ${it.author_name ? `<span>por ${escapeHtml(it.author_name)}</span>` : ''}
-                            ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Mais útil</span></span>' : ''}
-                            ${isSeen ? '<span class="mat-seen-tag"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Visto</span></span>' : ''}
+                        `;
+                      }).join('')}</div>`
+                    : '';
+
+                  return `
+                    <div class="mat-row-bundle ${linkedAudios.length > 0 ? 'has-linked-audio' : ''}">
+                      <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(ctx.section)}" data-ref-course="${escapeHtml(ctx.course.id)}" data-ref-sigla="${escapeHtml(ctx.course.sigla)}" data-ref-section="${escapeHtml(ctx.section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este item para o Chat">
+                        <div class="mat-row-lead">
+                          <button type="button" class="star-btn ${isFav ? 'is-fav' : ''}" data-mat-fav="${escapeHtml(it.id)}" aria-label="${isFav ? 'Remover dos fixados' : 'Fixar material'}" title="${isFav ? 'Remover dos fixados' : 'Fixar material'}">${isFav ? '<svg class="icon" aria-hidden="true"><use href="#i-star-fill"></use></svg>' : '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>'}</button>
+                          <div class="mat-row-main">
+                            <div class="sim-row-header">
+                              <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                              <h3 class="sim-row-title">${escapeHtml(it.titulo)}</h3>
+                              ${linkedAudios.length > 0 ? `<a class="mat-audio-pill" href="material.html?id=${encodeURIComponent(it.id)}&audio=${encodeURIComponent(linkedAudios[0].id)}"${targetBlankAttr} title="Abrir este documento com a explicação em áudio"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg><span>${linkedAudios.length === 1 ? 'Áudio' : `${linkedAudios.length} áudios`}</span></a>` : ''}
+                            </div>
+                            <div class="sim-meta">
+                              <span>${escapeHtml(metaSizeOrHost)}</span>
+                              <span>${escapeHtml(formatDatePt(it.created_at))}</span>
+                              ${it.author_name ? `<span>por ${escapeHtml(it.author_name)}</span>` : ''}
+                              ${topVotedId && it.id === topVotedId && maxVotes > 0 ? '<span class="mat-top-badge"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>Mais útil</span></span>' : ''}
+                              ${isSeen ? '<span class="mat-seen-tag"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Visto</span></span>' : ''}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div class="mat-row-actions">
-                        <a class="btn btn-primary btn-sm" data-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${window.PortalPWA && window.PortalPWA.isStandalone() ? '' : ' target="_blank" rel="noopener"'}>Abrir</a>
-                        <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></button>
-                        ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${voteCount}</span></button>` : ''}
-                        <button type="button" class="icon-btn row-chat-btn" data-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat">
-                          <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
-                        </button>
-                        <button type="button" class="icon-btn row-link-btn" data-mat-copy-link="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto">
-                          <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
-                        </button>
-                        ${isLink && linkInfo ? `
-                          <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo">
-                            <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
-                          </a>
-                        ` : `
-                          <button type="button" class="icon-btn" data-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar">
-                            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                        <div class="mat-row-actions">
+                          <a class="btn btn-primary btn-sm" data-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${targetBlankAttr}>${isAudio ? 'Ouvir' : 'Abrir'}</a>
+                          ${canUpload && !isAudio ? `<button type="button" class="icon-btn mat-add-audio-btn" data-mat-add-audio="${escapeHtml(it.id)}" title="Anexar explicação em áudio (NotebookLM, M4A, MP3...)" aria-label="Anexar áudio"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg></button>` : ''}
+                          <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></button>
+                          ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${voteCount}</span></button>` : ''}
+                          <button type="button" class="icon-btn row-chat-btn" data-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat">
+                            <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
                           </button>
-                        `}
-                        ${canManage ? `
-                          <button type="button" class="btn btn-outline btn-xs btn-row-action" data-mat-edit="${escapeHtml(it.id)}" title="Editar título ou grupo" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg><span class="action-label">Editar</span></button>
-                          <button type="button" class="btn btn-danger-outline btn-xs btn-row-action" data-mat-delete="${escapeHtml(it.id)}" title="Apagar ficheiro" aria-label="Apagar"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span class="action-label">Apagar</span></button>
-                        ` : ''}
-                      </div>
-                    </article>
+                          <button type="button" class="icon-btn row-link-btn" data-mat-copy-link="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto">
+                            <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
+                          </button>
+                          ${isLink && linkInfo ? `
+                            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo">
+                              <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+                            </a>
+                          ` : `
+                            <button type="button" class="icon-btn" data-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar">
+                              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                            </button>
+                          `}
+                          ${canManage ? `
+                            <button type="button" class="btn btn-outline btn-xs btn-row-action" data-mat-edit="${escapeHtml(it.id)}" title="Editar título ou grupo" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg><span class="action-label">Editar</span></button>
+                            <button type="button" class="btn btn-danger-outline btn-xs btn-row-action" data-mat-delete="${escapeHtml(it.id)}" title="Apagar ficheiro" aria-label="Apagar"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span class="action-label">Apagar</span></button>
+                          ` : ''}
+                        </div>
+                      </article>
+                      ${subAudiosHtml}
+                    </div>
                   `;
                 }).join('')}
               </div>
@@ -1135,6 +1304,7 @@
                   <p class="dropzone-sub">Partilhado com a turma em ${escapeHtml(ctx.course.sigla)} como <strong>${escapeHtml(ctx.authorName || 'Estudante')}</strong> · Máx. 50 MB por ficheiro</p>
                 </div>
                 <input id="mat-file-input" type="file" accept="${acceptAttr}" multiple class="hidden">
+                <input id="mat-quick-audio-input" type="file" accept=".m4a,.mp3,.wav,.ogg,.opus,.aac,.flac,.webm,audio/*" multiple class="hidden">
               </div>
 
               <div id="mat-link-host" class="inline-link-composer"></div>
@@ -1159,20 +1329,36 @@
                   </div>
 
                   <div class="mat-queue-list">
-                    ${localState.queue.map(function (qItem, idx) {
-                      const badge = getExtBadgeInfo(qItem.ext);
-                      return `
-                        <div class="mat-queue-item-wrap">
-                          <div class="mat-queue-item">
-                            <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
-                            <input type="text" class="control-input mat-queue-title" data-qidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
-                            <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
-                            <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                    ${(function () {
+                      const linkableDocs = getLinkableDocs();
+                      return localState.queue.map(function (qItem, idx) {
+                        const badge = getExtBadgeInfo(qItem.ext);
+                        const linkSelectHtml = qItem.isAudio && linkableDocs.length > 0
+                          ? `<div class="mat-queue-link-row">
+                              <label for="mat-qlink-${idx}"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg><span>Associar a:</span></label>
+                              <select id="mat-qlink-${idx}" class="control-select mat-queue-link-select" data-qlink="${idx}" ${localState.uploading ? 'disabled' : ''}>
+                                <option value="">Nenhum (áudio autónomo)</option>
+                                ${linkableDocs.map(function (doc) {
+                                  const sel = String(qItem.linkedMaterialId || '') === String(doc.id) ? ' selected' : '';
+                                  return `<option value="${escapeHtml(doc.id)}"${sel}>${escapeHtml(doc.titulo)}${doc.grupo && doc.grupo !== 'Geral' ? ` (${escapeHtml(doc.grupo)})` : ''}</option>`;
+                                }).join('')}
+                              </select>
+                            </div>`
+                          : '';
+                        return `
+                          <div class="mat-queue-item-wrap">
+                            <div class="mat-queue-item">
+                              <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                              <input type="text" class="control-input mat-queue-title" data-qidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
+                              <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
+                              <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                            </div>
+                            ${linkSelectHtml}
+                            ${qItem.warning ? `<div class="mat-queue-warn">${escapeHtml(qItem.warning)}</div>` : ''}
                           </div>
-                          ${qItem.warning ? `<div class="mat-queue-warn">${escapeHtml(qItem.warning)}</div>` : ''}
-                        </div>
-                      `;
-                    }).join('')}
+                        `;
+                      }).join('');
+                    })()}
                   </div>
 
                   ${localState.uploading ? `
@@ -1323,6 +1509,18 @@
             } catch (err) {
               if (ctx.showToast) ctx.showToast((err && err.message) || 'Erro ao renomear categoria.');
               renameGrpBtn.disabled = false;
+            }
+            return;
+          }
+
+          const addAudioBtn = e.target.closest('[data-mat-add-audio]');
+          if (addAudioBtn) {
+            e.preventDefault();
+            localState.pendingAudioTargetId = addAudioBtn.getAttribute('data-mat-add-audio') || null;
+            const qaInp = container.querySelector('#mat-quick-audio-input');
+            if (qaInp) {
+              qaInp.value = '';
+              qaInp.click();
             }
             return;
           }
@@ -1522,6 +1720,31 @@
           render();
         });
       }
+
+      const quickAudioInput = container.querySelector('#mat-quick-audio-input');
+      if (quickAudioInput) {
+        quickAudioInput.addEventListener('change', function (e) {
+          const files = e.target.files;
+          const targetId = localState.pendingAudioTargetId;
+          localState.pendingAudioTargetId = null;
+          if (files && files.length) {
+            addFilesToQueue(files, targetId).then(function () {
+              const qBox = container.querySelector('.mat-queue-box');
+              if (qBox) qBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+          }
+          quickAudioInput.value = '';
+        });
+      }
+
+      container.querySelectorAll('[data-qlink]').forEach(function (sel) {
+        sel.addEventListener('change', function (e) {
+          const idx = parseInt(sel.getAttribute('data-qlink'), 10);
+          if (!isNaN(idx) && localState.queue[idx]) {
+            localState.queue[idx].linkedMaterialId = e.target.value || '';
+          }
+        });
+      });
 
       container.querySelectorAll('[data-qremove]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -2016,7 +2239,10 @@
     mountInlineLinkAdder,
     createExternalLinkMaterial,
     normalizeExternalUrl,
+    AUDIO_EXTS,
     isLinkMaterial,
+    isAudioExt,
+    isAudioMaterial,
     formatBytes,
     formatDatePt,
     getExtBadgeInfo,
