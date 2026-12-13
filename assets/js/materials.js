@@ -11,15 +11,18 @@
     exame: ['pdf', 'docx', 'doc', 'odt', 'rtf'],
   };
 
+  const SELECT_WITH_HASH = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, content_hash, uploaded_by, author_name, created_at';
   const SELECT_WITH_LINK = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, uploaded_by, author_name, created_at';
   const SELECT_WITH_AUTHOR = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, author_name, created_at';
   const SELECT_LEGACY = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, created_at';
 
+  let supportsContentHashColumn = true;
   let supportsExternalUrlColumn = true;
   let supportsAuthorColumn = true;
   let supportsVotesTable = true;
 
   function getMaterialSelect() {
+    if (supportsContentHashColumn && supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_HASH;
     if (supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_LINK;
     if (supportsAuthorColumn) return SELECT_WITH_AUTHOR;
     return SELECT_LEGACY;
@@ -198,6 +201,185 @@
     return true;
   }
 
+  const SEC_LABEL_MAP = {
+    powerpoint: 'PowerPoint',
+    resumos: 'Resumos',
+    testes: 'Testes de Treino',
+    exame: 'Exame Final de Treino',
+  };
+
+  function normFileKey(rawName) {
+    return String(rawName || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\.[a-z0-9]{1,8}$/i, '')
+      .replace(/\s*\(\d+\)\s*$/g, '')
+      .replace(/\s*[-_]\s*(?:c[oó]pia|copy)(?:\s*\d+)?\s*$/i, '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function normUrlKey(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    if (!s) return '';
+    try {
+      const u = new URL(s);
+      const base = `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${u.pathname}${u.search}${u.hash}`;
+      return base.replace(/\/+$/, '');
+    } catch (e) {
+      return s.replace(/\/+$/, '');
+    }
+  }
+
+  async function computeFileSha256(file) {
+    if (!file || !window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function') {
+      return null;
+    }
+    try {
+      const buf = await file.arrayBuffer();
+      const digest = await window.crypto.subtle.digest('SHA-256', buf);
+      const bytes = new Uint8Array(digest);
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return hex;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchCourseMaterialsLive(courseId, fallbackItems) {
+    const fb = Array.isArray(fallbackItems) ? fallbackItems : [];
+    if (!window.PortalDB || !courseId || navigator.onLine === false) return fb;
+    try {
+      let res = await window.PortalDB.client
+        .from('materials')
+        .select(getMaterialSelect())
+        .eq('course_id', courseId);
+      if (res.error && supportsContentHashColumn && /content_hash|column|schema cache/i.test(res.error.message || '')) {
+        supportsContentHashColumn = false;
+        res = await window.PortalDB.client
+          .from('materials')
+          .select(getMaterialSelect())
+          .eq('course_id', courseId);
+      }
+      if (!res.error && Array.isArray(res.data)) {
+        return res.data;
+      }
+    } catch (e) {}
+    return fb;
+  }
+
+  function formatCleanDbDupError(rawMsg) {
+    const m = String(rawMsg || '').match(/DUPLICATE_MATERIAL:\s*(.+)/i);
+    if (m && m[1]) return m[1].trim();
+    if (/idx_materials_unique_content_hash|duplicate key value/i.test(String(rawMsg || ''))) {
+      return 'Este ficheiro já existe nesta secção (conteúdo idêntico).';
+    }
+    return '';
+  }
+
+  function analyzeFileDuplicate({ file, contentHash, titulo, section, courseItems }) {
+    const list = Array.isArray(courseItems) ? courseItems : [];
+    const fnKey = normFileKey(file && file.name);
+    const titleKey = normFileKey(titulo || (file && cleanDisplayTitle(file.name)));
+    const fSize = Number(file && file.size) || 0;
+    const fHash = contentHash ? String(contentHash).toLowerCase() : '';
+
+    const sameSec = [];
+    const otherSec = [];
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m || isLinkMaterial(m)) continue;
+      if (m.section === section) sameSec.push(m);
+      else otherSec.push(m);
+    }
+
+    // 1. Bloqueio forte na mesma secção: SHA-256 idêntico (mesmo se o ficheiro foi renomeado!)
+    if (fHash) {
+      const byHash = sameSec.find(function (m) {
+        return m.content_hash && String(m.content_hash).toLowerCase() === fHash;
+      });
+      if (byHash) {
+        const who = byHash.author_name || 'Colega';
+        return {
+          blocked: true,
+          reason: `conteúdo idêntico a "${byHash.titulo || byHash.filename}" (por ${who})`,
+          match: byHash,
+        };
+      }
+    }
+
+    // 2. Bloqueio forte na mesma secção: nome normalizado + tamanho exato (cobre ficheiros antigos sem hash)
+    if (fnKey && fSize > 0) {
+      const byNameSize = sameSec.find(function (m) {
+        return Number(m.size_bytes) === fSize && normFileKey(m.filename) === fnKey;
+      });
+      if (byNameSize) {
+        const who = byNameSize.author_name || 'Colega';
+        return {
+          blocked: true,
+          reason: `já carregado por ${who} ("${byNameSize.titulo || byNameSize.filename}")`,
+          match: byNameSize,
+        };
+      }
+    }
+
+    // 3. Aviso suave: conteúdo idêntico (hash ou nome+tamanho) noutra secção da mesma cadeira
+    const crossSec = otherSec.find(function (m) {
+      if (fHash && m.content_hash && String(m.content_hash).toLowerCase() === fHash) return true;
+      return Boolean(fnKey && fSize > 0 && Number(m.size_bytes) === fSize && normFileKey(m.filename) === fnKey);
+    });
+    if (crossSec) {
+      const secLbl = SEC_LABEL_MAP[crossSec.section] || crossSec.section;
+      const who = crossSec.author_name || 'Colega';
+      return {
+        blocked: false,
+        warning: `Ficheiro igual já existe em ${secLbl} (por ${who}). Confirma se queres duplicar aqui.`,
+        match: crossSec,
+      };
+    }
+
+    // 4. Aviso suave: mesmo nome ou título na mesma secção mas tamanho/conteúdo diferente (possível versão atualizada)
+    const similarName = sameSec.find(function (m) {
+      const mFn = normFileKey(m.filename);
+      const mTit = normFileKey(m.titulo);
+      return (fnKey && mFn && mFn === fnKey) || (titleKey && mTit && mTit === titleKey);
+    });
+    if (similarName) {
+      const who = similarName.author_name || 'Colega';
+      return {
+        blocked: false,
+        warning: `Já existe "${similarName.titulo || similarName.filename}" (por ${who}, ${formatBytes(similarName.size_bytes)}). Confirma se é uma versão atualizada.`,
+        match: similarName,
+      };
+    }
+
+    return null;
+  }
+
+  function analyzeLinkDuplicate({ url, section, courseItems }) {
+    const list = Array.isArray(courseItems) ? courseItems : [];
+    const targetUrl = normUrlKey(url);
+    if (!targetUrl) return null;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m || !isLinkMaterial(m)) continue;
+      if (m.section === section && normUrlKey(m.external_url) === targetUrl) {
+        const who = m.author_name || 'Colega';
+        return {
+          blocked: true,
+          reason: `Este link já existe nesta secção ("${m.titulo}", por ${who}).`,
+          match: m,
+        };
+      }
+    }
+    return null;
+  }
+
   async function fetchAllMaterials() {
     if (!window.PortalDB) return [];
     const client = window.PortalDB.client;
@@ -213,6 +395,14 @@
         .order('created_at', { ascending: true })
         .range(from, to);
 
+      if (res.error && supportsContentHashColumn && /content_hash|column|schema cache/i.test(res.error.message || '')) {
+        supportsContentHashColumn = false;
+        res = await window.PortalDB.client
+          .from('materials')
+          .select(getMaterialSelect())
+          .order('created_at', { ascending: false })
+          .range(from, to);
+      }
       if (res.error && supportsExternalUrlColumn && /external_url/i.test(res.error.message || '')) {
         supportsExternalUrlColumn = false;
         res = await client
@@ -248,15 +438,31 @@
     return all;
   }
 
-  async function uploadSingleMaterial({ file, courseId, section, grupo, titulo, userId, authorName }) {
+  async function uploadSingleMaterial({ file, courseId, section, grupo, titulo, userId, authorName, contentHash, skipLiveCheck }) {
     const ext = getExt(file.name);
     const allowed = ALLOWED_EXTS[section] || [];
     if (!allowed.includes(ext)) {
-      const secLblMap = { powerpoint: 'PowerPoint', resumos: 'Resumos', testes: 'Testes de Treino', exame: 'Exame Final de Treino' };
-      throw new Error(`Formato ".${ext || '?'}" não permitido em ${secLblMap[section] || section}.`);
+      throw new Error(`Formato ".${ext || '?'}" não permitido em ${SEC_LABEL_MAP[section] || section}.`);
     }
     if (file.size > MAX_SIZE_BYTES) {
       throw new Error(`"${file.name}" excede o limite de 50 MB.`);
+    }
+
+    const finalHash = contentHash !== undefined ? contentHash : (await computeFileSha256(file));
+
+    // Verificação em tempo real contra a BD ANTES de enviar bytes para o Storage
+    if (!skipLiveCheck) {
+      const liveItems = await fetchCourseMaterialsLive(courseId, []);
+      const dupCheck = analyzeFileDuplicate({
+        file,
+        contentHash: finalHash,
+        titulo,
+        section,
+        courseItems: liveItems,
+      });
+      if (dupCheck && dupCheck.blocked) {
+        throw new Error(`Duplicado bloqueado (${dupCheck.reason}).`);
+      }
     }
 
     const client = window.PortalDB.client;
@@ -288,18 +494,37 @@
       storage_path: storagePath,
       uploaded_by: userId || null,
     };
+    if (supportsContentHashColumn && finalHash) {
+      payload.content_hash = finalHash;
+    }
     if (supportsAuthorColumn && authorName) {
       payload.author_name = authorName;
     }
 
-    const { data: row, error: dbErr } = await client
+    let { data: row, error: dbErr } = await client
       .from('materials')
       .insert(payload)
       .select(getMaterialSelect())
       .single();
 
+    if (dbErr && supportsContentHashColumn && /content_hash|column|schema cache/i.test(dbErr.message || '')) {
+      supportsContentHashColumn = false;
+      delete payload.content_hash;
+      const retry = await client
+        .from('materials')
+        .insert(payload)
+        .select(getMaterialSelect())
+        .single();
+      row = retry.data;
+      dbErr = retry.error;
+    }
+
     if (dbErr) {
       await client.storage.from(BUCKET).remove([storagePath]);
+      const cleanDup = formatCleanDbDupError(dbErr.message);
+      if (cleanDup || dbErr.code === '23505') {
+        throw new Error(cleanDup || 'Este ficheiro já existe nesta secção.');
+      }
       throw new Error(`Erro ao registar "${file.name}": ${dbErr.message}`);
     }
 
@@ -316,6 +541,11 @@
       throw new Error('Indica um título para o link.');
     }
     const cleanGroup = String(grupo || 'Geral').trim().slice(0, 80) || 'Geral';
+    const liveItems = await fetchCourseMaterialsLive(courseId, []);
+    const linkDup = analyzeLinkDuplicate({ url: norm.url, section, courseItems: liveItems });
+    if (linkDup && linkDup.blocked) {
+      throw new Error(linkDup.reason);
+    }
     const rand = Math.random().toString(36).slice(2, 8);
     const payload = {
       course_id: courseId,
@@ -342,6 +572,10 @@
 
     if (error) {
       const msg = error.message || '';
+      const cleanDup = formatCleanDbDupError(msg);
+      if (cleanDup || error.code === '23505') {
+        throw new Error(cleanDup || 'Este link já existe nesta secção.');
+      }
       if (/external_url|materials_file_ext_check|file_ext|schema cache/i.test(msg)) {
         throw new Error('Executa "supabase/sql/fase14_external_links_v44.sql" no Supabase SQL Editor para ativar links externos.');
       }
@@ -524,10 +758,11 @@
       return Array.from(set);
     }
 
-    function addFilesToQueue(fileList) {
+    async function addFilesToQueue(fileList) {
       const arr = Array.from(fileList || []);
+      if (!arr.length) return;
       const rejected = [];
-      const accepted = [];
+      const candidates = [];
 
       for (let i = 0; i < arr.length; i++) {
         const f = arr[i];
@@ -537,33 +772,80 @@
         } else if (f.size > MAX_SIZE_BYTES) {
           rejected.push(`${f.name} (>50 MB)`);
         } else {
-          accepted.push({
+          candidates.push({
             file: f,
             titulo: cleanDisplayTitle(f.name),
             ext,
+            contentHash: null,
+            warning: '',
           });
         }
       }
 
-      accepted.sort(function (a, b) {
+      candidates.sort(function (a, b) {
         return a.file.name.localeCompare(b.file.name, 'pt', { numeric: true, sensitivity: 'base' });
       });
 
-      const dupes = [];
-      for (let i = 0; i < accepted.length; i++) {
-        const f = accepted[i].file;
-        const alreadyInCourse = ctx.items.some(function (m) {
-          return String(m.filename || '').toLowerCase() === f.name.toLowerCase() && Number(m.size_bytes) === Number(f.size);
-        });
-        if (alreadyInCourse) dupes.push(f.name);
+      const [liveItems, hashes] = await Promise.all([
+        fetchCourseMaterialsLive(ctx.course.id, ctx.items),
+        Promise.all(candidates.map(function (c) { return computeFileSha256(c.file); })),
+      ]);
+
+      const blockedDupes = [];
+      const accepted = [];
+      const seenBatchHashes = new Set();
+      const seenBatchKeys = new Set();
+
+      for (let i = 0; i < localState.queue.length; i++) {
+        const q = localState.queue[i];
+        if (q.contentHash) seenBatchHashes.add(q.contentHash);
+        const qk = `${normFileKey(q.file.name)}:${Number(q.file.size) || 0}`;
+        seenBatchKeys.add(qk);
       }
+
+      for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        cand.contentHash = hashes[i] || null;
+        const bk = `${normFileKey(cand.file.name)}:${Number(cand.file.size) || 0}`;
+
+        // 1. Repetido na fila/lote atual
+        if ((cand.contentHash && seenBatchHashes.has(cand.contentHash)) || (cand.file.size > 0 && seenBatchKeys.has(bk))) {
+          blockedDupes.push(`${cand.file.name} (repetido na fila)`);
+          continue;
+        }
+
+        // 2. Comparar com a BD em tempo real (SHA-256 + nome normalizado/tamanho)
+        const check = analyzeFileDuplicate({
+          file: cand.file,
+          contentHash: cand.contentHash,
+          titulo: cand.titulo,
+          section: ctx.section,
+          courseItems: liveItems,
+        });
+        if (check && check.blocked) {
+          blockedDupes.push(`${cand.file.name} (${check.reason})`);
+          continue;
+        }
+        if (check && check.warning) {
+          cand.warning = check.warning;
+        }
+
+        if (cand.contentHash) seenBatchHashes.add(cand.contentHash);
+        seenBatchKeys.add(bk);
+        accepted.push(cand);
+      }
+
       localState.queue = localState.queue.concat(accepted);
       const notes = [];
       if (rejected.length) {
         notes.push(`Ignorados (apenas ${formatHint}, máx. 50 MB): ${rejected.slice(0, 4).join(', ')}${rejected.length > 4 ? '...' : ''}`);
       }
-      if (dupes.length) {
-        notes.push(`Aviso: já existe ficheiro igual nesta secção (${dupes.slice(0, 3).join(', ')}). Confirma antes de carregar.`);
+      if (blockedDupes.length) {
+        notes.push(
+          blockedDupes.length === 1
+            ? `Duplicado bloqueado: ${blockedDupes[0]}.`
+            : `${blockedDupes.length} duplicados bloqueados: ${blockedDupes.slice(0, 3).join('; ')}${blockedDupes.length > 3 ? '...' : ''}.`
+        );
       }
       localState.error = notes.join(' · ');
       render();
@@ -602,6 +884,7 @@
             titulo: item.titulo,
             userId: ctx.userId,
             authorName: ctx.authorName,
+            contentHash: item.contentHash,
           });
           uploadedRows.push(row);
         } catch (err) {
@@ -879,11 +1162,14 @@
                     ${localState.queue.map(function (qItem, idx) {
                       const badge = getExtBadgeInfo(qItem.ext);
                       return `
-                        <div class="mat-queue-item">
-                          <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
-                          <input type="text" class="control-input mat-queue-title" data-qidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
-                          <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
-                          <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                        <div class="mat-queue-item-wrap">
+                          <div class="mat-queue-item">
+                            <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                            <input type="text" class="control-input mat-queue-title" data-qidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
+                            <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
+                            <button type="button" class="icon-btn icon-btn-subtle" data-qremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                          </div>
+                          ${qItem.warning ? `<div class="mat-queue-warn">${escapeHtml(qItem.warning)}</div>` : ''}
                         </div>
                       `;
                     }).join('')}
@@ -1282,9 +1568,10 @@
       error: '',
     };
 
-    function addFiles(fileList) {
+    async function addFiles(fileList) {
       const arr = Array.from(fileList || []);
-      const accepted = [];
+      if (!arr.length) return;
+      const candidates = [];
       const rejected = [];
       for (let i = 0; i < arr.length; i++) {
         const f = arr[i];
@@ -1295,21 +1582,58 @@
         } else if (f.size > MAX_SIZE_BYTES) {
           rejected.push(`${f.name} (>50 MB)`);
         } else {
-          accepted.push({ file: f, titulo: cleanDisplayTitle(f.name), ext });
+          candidates.push({ file: f, titulo: cleanDisplayTitle(f.name), ext, contentHash: null, warning: '' });
         }
       }
-      accepted.sort(function (a, b) {
+      candidates.sort(function (a, b) {
         return a.file.name.localeCompare(b.file.name, 'pt', { numeric: true, sensitivity: 'base' });
       });
 
-      const dupes = [];
       const existing = Array.isArray(ctx.existingItems) ? ctx.existingItems : [];
-      for (let i = 0; i < accepted.length; i++) {
-        const f = accepted[i].file;
-        const already = existing.some(function (m) {
-          return String(m.filename || '').toLowerCase() === f.name.toLowerCase() && Number(m.size_bytes) === Number(f.size);
+      const [liveItems, hashes] = await Promise.all([
+        fetchCourseMaterialsLive(ctx.course.id, existing),
+        Promise.all(candidates.map(function (c) { return computeFileSha256(c.file); })),
+      ]);
+
+      const blockedDupes = [];
+      const accepted = [];
+      const seenBatchHashes = new Set();
+      const seenBatchKeys = new Set();
+
+      for (let i = 0; i < localState.queue.length; i++) {
+        const q = localState.queue[i];
+        if (q.contentHash) seenBatchHashes.add(q.contentHash);
+        seenBatchKeys.add(`${normFileKey(q.file.name)}:${Number(q.file.size) || 0}`);
+      }
+
+      for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        cand.contentHash = hashes[i] || null;
+        const bk = `${normFileKey(cand.file.name)}:${Number(cand.file.size) || 0}`;
+
+        if ((cand.contentHash && seenBatchHashes.has(cand.contentHash)) || (cand.file.size > 0 && seenBatchKeys.has(bk))) {
+          blockedDupes.push(`${cand.file.name} (repetido na fila)`);
+          continue;
+        }
+
+        const check = analyzeFileDuplicate({
+          file: cand.file,
+          contentHash: cand.contentHash,
+          titulo: cand.titulo,
+          section: ctx.section,
+          courseItems: liveItems,
         });
-        if (already) dupes.push(f.name);
+        if (check && check.blocked) {
+          blockedDupes.push(`${cand.file.name} (${check.reason})`);
+          continue;
+        }
+        if (check && check.warning) {
+          cand.warning = check.warning;
+        }
+
+        if (cand.contentHash) seenBatchHashes.add(cand.contentHash);
+        seenBatchKeys.add(bk);
+        accepted.push(cand);
       }
 
       if (localState.queue.length === 0 && accepted.length > 0 && !localState.batchGrupo) {
@@ -1321,8 +1645,12 @@
       if (rejected.length) {
         notes.push(`Ignorados (apenas PDF ou Word nesta fila, máx. 50 MB): ${rejected.slice(0, 4).join(', ')}${rejected.length > 4 ? '...' : ''}`);
       }
-      if (dupes.length) {
-        notes.push(`Aviso: já existe ficheiro igual nesta secção (${dupes.slice(0, 3).join(', ')}).`);
+      if (blockedDupes.length) {
+        notes.push(
+          blockedDupes.length === 1
+            ? `Duplicado bloqueado: ${blockedDupes[0]}.`
+            : `${blockedDupes.length} duplicados bloqueados: ${blockedDupes.slice(0, 3).join('; ')}${blockedDupes.length > 3 ? '...' : ''}.`
+        );
       }
       localState.error = notes.join(' · ');
       render();
@@ -1369,6 +1697,7 @@
             titulo: item.titulo,
             userId: ctx.userId,
             authorName: ctx.authorName,
+            contentHash: item.contentHash,
           });
           uploadedRows.push(row);
         } catch (err) {
@@ -1433,11 +1762,14 @@
               ${localState.queue.map(function (qItem, idx) {
                 const qBadge = getExtBadgeInfo(qItem.ext);
                 return `
-                  <div class="mat-queue-item">
-                    <span class="badge ${qBadge.cls}">${escapeHtml(qBadge.label)}</span>
-                    <input type="text" class="control-input pdf-queue-title" data-pqidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
-                    <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
-                    <button type="button" class="icon-btn icon-btn-subtle" data-pqremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                  <div class="mat-queue-item-wrap">
+                    <div class="mat-queue-item">
+                      <span class="badge ${qBadge.cls}">${escapeHtml(qBadge.label)}</span>
+                      <input type="text" class="control-input pdf-queue-title" data-pqidx="${idx}" value="${escapeHtml(qItem.titulo)}" ${localState.uploading ? 'disabled' : ''}>
+                      <span class="mat-queue-size">${escapeHtml(formatBytes(qItem.file.size))}</span>
+                      <button type="button" class="icon-btn icon-btn-subtle" data-pqremove="${idx}" aria-label="Remover da fila" ${localState.uploading ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+                    </div>
+                    ${qItem.warning ? `<div class="mat-queue-warn">${escapeHtml(qItem.warning)}</div>` : ''}
                   </div>
                 `;
               }).join('')}

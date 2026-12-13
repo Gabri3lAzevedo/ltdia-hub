@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<!--
+  LTDIA Hub v4.11 · 02_estrutura_ecras.html
+  Marcação REAL (classes e hierarquia iguais a index.html + templates JS) dos ecrãs (MAT e F.A.D) e dos visualizadores,
+  preenchida com dados de exemplo. Abre no browser junto com 01_design_system.css.
+  - No site real só um ecrã está visível de cada vez (os outros têm .hidden).
+    Aqui estão empilhados dentro de .demo-frame apenas para visualização.
+  - Os ícones vêm do sprite SVG abaixo (<use href="#i-...">) — é o conjunto real de 57 ícones.
+  - Para mudar tema: <html class="dark-mode" data-theme="amoled|nord|dracula|forest|espresso">
+    ou sem .dark-mode com data-theme="light|sepia|mint". Destaque: data-accent="violet|emerald|cyan|amber|rose".
+-->
+<html lang="pt-PT" class="dark-mode" data-theme="amoled">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LTDIA Hub · Estrutura dos ecrãs</title>
+  <link rel="stylesheet" href="01_design_system.css">
+  <style>
+    /* APENAS para esta página de referência (não existe no site) */
+    .demo-label { margin: 0; padding: .6rem 1rem; font: 700 .75rem/1 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #7c3aed; }
+    .demo-frame { position: relative; height: 760px; overflow: hidden; border-bottom: 4px solid #7c3aed; }
+    .demo-frame .auth-gate, .demo-frame .hub-screen { min-height: 760px; }
+    .demo-frame .sidebar, .demo-frame .chat-dock { position: absolute; }
+  </style>
+</head>
+<body>
+  <!-- Sprite de ícones real (copiado de index.html) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M8 12V9M12 12V8M16 12v-2"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c3.5 3 8.5 3 12 0v-4.5M22 9v6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 21h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 14 20 4"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 4h6l1 6 3 2v2H5v-2l3-2 1-6Z"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 11.8 20.7a5 5 0 0 1-7.1-7.1L14 4.3a3.3 3.3 0 0 1 4.7 4.7l-9.2 9.2a1.6 1.6 0 0 1-2.3-2.3l8.5-8.5"/></symbol>
+    <symbol id="i-thumb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3Z"/><path d="M7 11l4.2-7.2A1.8 1.8 0 0 1 14 5v4h5.2a2 2 0 0 1 2 2.4l-1.3 6.8a2 2 0 0 1-2 1.8H7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5M12 17h.01"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/></symbol>
+    <symbol id="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M10 14l-6 6M20 10h-6V4M14 10l6-6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 19v-5a5 5 0 0 0-5-5H4"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3 14.5 21 10 14 3 9.5 21 3Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L12 3.5Z"/></symbol>
+    <symbol id="i-star-fill" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L12 3.5Z"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2a2 2 0 0 0 2 2h2l4 4v-4l7 2V7l-7 2H6a2 2 0 0 0-2 2Z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M18.5 16.5 19.3 19l2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2 22 22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M5 13a10 10 0 0 1 5.2-2.7"/><path d="M14.8 10.6A10 10 0 0 1 19 13"/><path d="M2 9.5a15 15 0 0 1 5.3-3.2"/><path d="M12.5 5.1A15 15 0 0 1 22 9.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M6.5 19.5A2.5 2.5 0 0 1 4 17"/></symbol>
+    <symbol id="i-wm-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4a3 3 0 0 0-3 3v2.5A2.5 2.5 0 0 1 2.5 12 2.5 2.5 0 0 1 5 14.5V17a3 3 0 0 0 3 3"/><path d="M16 4a3 3 0 0 1 3 3v2.5a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5V17a3 3 0 0 1-3 3"/></symbol>
+    <symbol id="i-wm-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 16v-4"/><path d="M12 16V9"/><path d="M17 16V6"/><path d="m6 9 4-3 4 2 4-4"/></symbol>
+    <symbol id="i-wm-sigma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H6l7 7-7 7h12"/></symbol>
+    <symbol id="i-wm-org" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5V12m0 0-4.5 3.8M12 12l4.5 3.8"/></symbol>
+    <symbol id="i-wm-stage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c4.5 2 11.5 2 16 0v7a8 8 0 0 1-16 0V6Z"/><circle cx="9.5" cy="11" r=".8" fill="currentColor"/><circle cx="14.5" cy="11" r=".8" fill="currentColor"/><path d="M9.5 14.5a3.2 3.2 0 0 0 5 0"/></symbol>
+    <symbol id="i-wm-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><circle cx="6.5" cy="12" r="2"/><circle cx="17.5" cy="12" r="2"/><circle cx="3.8" cy="19.2" r="1.7"/><circle cx="9.2" cy="19.2" r="1.7"/><circle cx="14.8" cy="19.2" r="1.7"/><circle cx="20.2" cy="19.2" r="1.7"/><path d="M10.7 6.1 7.8 10.4M13.3 6.1l2.9 4.3M5.7 13.8 4.4 17.6M7.3 13.8l1.3 3.8M16.7 13.8l-1.3 3.8M18.3 13.8l1.3 3.8"/></symbol>
+    <symbol id="i-wm-integral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 4.2c-1.8-.6-3.1.4-3.4 2.5l-1.6 10.6c-.3 2.1-1.6 3.1-3.4 2.5"/><path d="M14.2 15.8c1.6-2.8 3.2-2.8 4.8 0"/><path d="M13.2 18.8h7.2"/></symbol>
+    <symbol id="i-wm-bellcurve" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18.5h19"/><path d="M3 18c3.6 0 4.8-12 9-12s5.4 12 9 12"/><path d="M12 6v12.5" stroke-dasharray="2 2.2"/></symbol>
+    <symbol id="i-wm-neural" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="7" r="1.8"/><circle cx="4.5" cy="17" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/><path d="M6.2 6.6 10.2 5.9M6.2 7.8l4.1 3.3M6.2 16.2l4.1-3.3M6.2 17.4l4 .7M13.6 6.4l4.4 4.4M13.8 12h3.9M13.6 17.6l4.4-4.4"/></symbol>
+    <symbol id="i-wm-gantt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5v15h17"/><rect x="6" y="6.5" width="6.5" height="2.6" rx="1.2"/><rect x="9.5" y="11" width="8" height="2.6" rx="1.2"/><rect x="13.5" y="15.5" width="5.5" height="2.6" rx="1.2"/><path d="M12.5 5v14" stroke-dasharray="1.8 2"/></symbol>
+    <symbol id="i-sort-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v12M4 10l4-4 4 4M16 18V6M12 14l4 4 4-4"/></symbol>
+  </svg>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 1 · PERFIS  (#auth-gate)                                       -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 1 · Perfis — "Quem está a estudar?"</p>
+<div class="demo-frame">
+  <section id="auth-gate" class="auth-gate" aria-label="Seleção de perfil">
+    <div class="auth-gate-inner">
+      <div class="auth-brand">
+        <!-- logo: quadrado com gradiente roxo→azul→ciano e um "L" branco ligado a um nó (ver favicon no 03_guia_frontend.md) -->
+        <svg class="brand-logo" width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M17 14v35h31" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 36l13-13" fill="none" stroke="#a5f3fc" stroke-width="5" stroke-linecap="round"/><circle cx="45" cy="21" r="9" fill="#a5f3fc"/></svg>
+        <div>
+          <p class="auth-brand-title">LTDIA Hub</p>
+          <p class="auth-brand-sub">ISCTE-Sintra · <span class="version-chip">v4.11</span></p>
+        </div>
+      </div>
+
+      <div id="gate-profiles-view" class="gate-view">
+        <h1 class="gate-heading">Quem está a estudar?</h1>
+        <br>
+        <div id="profiles-grid" class="profiles-grid">
+          <!-- Perfil com emoji: fundo = cor do perfil -->
+          <button type="button" class="profile-tile"><div class="profile-avatar-box" style="background-color:#475569">🐼</div><span class="profile-tile-name">Inês</span></button>
+          <!-- Perfil com foto: contorno 2px na cor do perfil (aqui uma imagem simulada) -->
+          <button type="button" class="profile-tile"><div class="profile-avatar-box" style="border-color:#7c3aed;background:linear-gradient(135deg,#334155,#0f172a)">🧑‍🎓</div><span class="profile-tile-name">Diogo</span></button>
+          <button type="button" class="profile-tile"><div class="profile-avatar-box" style="background-color:#0891b2">🦉</div><span class="profile-tile-name">Sofia</span></button>
+          <button type="button" class="profile-tile"><div class="profile-avatar-box" style="background-color:#475569">🎯</div><span class="profile-tile-name">Tiago</span></button>
+          <!-- Último cartão: criar perfil (tracejado) -->
+          <button type="button" class="profile-tile"><div class="profile-avatar-box profile-avatar-add">+</div><span class="profile-tile-name">Criar Perfil</span></button>
+        </div>
+      </div>
+
+      <!-- Vista 2 (substitui a grelha ao clicar num perfil): login -->
+      <div id="gate-login-view" class="gate-card hidden">
+        <div class="gate-selected-profile"><div class="profile-avatar-box profile-avatar-lg" style="background-color:#475569">🐼</div><h2 class="gate-card-title">Inês</h2></div>
+        <form class="auth-form">
+          <div class="form-field"><label>Perfil</label><input class="control-input input-readonly" value="ines" readonly></div>
+          <div class="form-field"><label>Palavra-passe</label><input type="password" class="control-input" placeholder="Introduz a tua palavra-passe"></div>
+          <div class="auth-form-actions"><button class="btn btn-primary btn-full">Entrar</button><button type="button" class="btn btn-outline btn-full">Voltar</button></div>
+        </form>
+      </div>
+      <!-- Vista 3: "Criar Perfil" = .gate-card.gate-card-wide com pré-visualização do avatar (92px), paleta de cores,
+           grelha de emojis, botão "Carregar foto", Nome do perfil (gera @identificador), Palavra-passe + Confirmar,
+           botões "Criar Perfil e Entrar" / "Cancelar". -->
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 2 · HUB DE CADEIRAS  (#hub-screen)                              -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 2 · Hub de cadeiras — "O que vais estudar hoje?"</p>
+<div class="demo-frame">
+  <div id="hub-screen" class="hub-screen">
+    <header class="hub-topbar">
+      <div class="brand">
+        <svg class="brand-logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M17 14v35h31" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="21" r="9" fill="#a5f3fc"/></svg>
+        <span class="site-title">LTDIA Hub</span>
+        <span class="version-chip">v4.11</span>
+      </div>
+      <div class="hub-actions">
+        <button class="icon-btn" title="Pesquisa rápida (Ctrl+K)"><svg class="icon"><use href="#i-search"></use></svg></button>
+        <button class="icon-btn" title="Novidades Recentes"><svg class="icon"><use href="#i-bell"></use></svg><span class="comm-unread-dot">2</span></button>
+        <button class="btn btn-outline btn-sm btn-podium"><svg class="icon"><use href="#i-trophy"></use></svg><span>Pódio</span></button>
+        <span class="hub-actions-sep" aria-hidden="true"></span>
+        <button class="icon-btn" title="Alternar tema claro ou escuro"><svg class="icon"><use href="#i-sun"></use></svg></button>
+        <button class="icon-btn" title="Preferências"><svg class="icon"><use href="#i-settings"></use></svg></button>
+        <button class="btn btn-outline btn-sm btn-install"><svg class="icon"><use href="#i-download"></use></svg><span>Instalar App</span></button>
+        <div class="profile-chip">
+          <div class="profile-avatar-box profile-avatar-sm" style="background-color:#475569">🎯</div>
+          <strong class="profile-chip-name">Tiago</strong>
+          <button class="btn btn-ghost btn-xs">Editar</button>
+          <button class="btn btn-ghost btn-xs">Trocar perfil</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <h1 class="gate-heading">O que vais estudar hoje?</h1>
+
+      <div class="hub-courses-stage">
+        <div id="courses-grid" class="courses-grid">
+          <!-- Cartão normal: style="--course-color" = cor de courses.json (modo escuro) -->
+          <button class="course-tile" style="--course-color:#2563eb;--tile-i:0">
+            <span class="course-tile-box">
+              <span class="course-tile-wm"><svg viewBox="0 0 24 24"><use href="#i-wm-code"></use></svg></span>
+              <span class="course-tile-sigla">PROG</span>
+              <span class="course-tile-progress"><span class="course-tile-count">12 sim. · 16 mat.</span></span>
+            </span>
+            <span class="course-tile-name">Fundamentos de Programação</span>
+          </button>
+          <button class="course-tile" style="--course-color:#ca92ff;--tile-i:1">
+            <span class="course-tile-box">
+              <span class="course-tile-wm"><svg viewBox="0 0 24 24"><use href="#i-wm-chart"></use></svg></span>
+              <span class="course-tile-sigla">F.A.D</span>
+              <span class="course-tile-progress"><span class="course-tile-count">9 sim. · 18 mat.</span></span>
+            </span>
+            <span class="course-tile-name">Fundamentos de Análise de Dados</span>
+          </button>
+          <button class="course-tile" style="--course-color:#dc2626;--tile-i:2">
+            <span class="course-tile-box">
+              <span class="course-tile-wm"><svg viewBox="0 0 24 24"><use href="#i-wm-sigma"></use></svg></span>
+              <span class="course-tile-sigla">MAT</span>
+              <span class="course-tile-progress"><span class="course-tile-count">1 sim. · 36 mat.</span></span>
+            </span>
+            <span class="course-tile-name">Matemática Aplicada</span>
+          </button>
+          <button class="course-tile" style="--course-color:#ffffff;--tile-i:3">
+            <span class="course-tile-box">
+              <span class="course-tile-wm"><svg viewBox="0 0 24 24"><use href="#i-wm-org"></use></svg></span>
+              <span class="course-tile-sigla">TOT</span>
+              <span class="course-tile-progress"><span class="course-tile-count">18 materiais</span></span>
+            </span>
+            <span class="course-tile-name">Trabalho, Organizações e Tecnologia</span>
+          </button>
+          <!-- Cadeira sem conteúdos: tracejado + "+ Contribuir" -->
+          <button class="course-tile is-empty is-collaborative" style="--course-color:#87e2ea;--tile-i:4">
+            <span class="course-tile-box">
+              <span class="course-tile-wm"><svg viewBox="0 0 24 24"><use href="#i-wm-stage"></use></svg></span>
+              <span class="course-tile-sigla">APTT</span>
+              <span class="course-tile-tag">+ Contribuir</span>
+            </span>
+            <span class="course-tile-name">Apresentações em Público com Técnicas Teatrais</span>
+          </button>
+        </div>
+        <button class="hub-sem-arrow is-next" title="Ver 2.º Semestre"><svg class="icon"><use href="#i-chevron-right"></use></svg></button>
+      </div>
+
+      <!-- Timeline de avaliações (gerada por app.js a partir de data/timeline.json) -->
+      <section id="hub-timeline" class="hub-timeline" aria-label="Próximas avaliações">
+        <div class="htl-head">
+          <span class="htl-title"><svg class="icon"><use href="#i-clock"></use></svg>Próximas avaliações</span>
+          <span class="htl-summary">Próxima: <strong>MAT</strong> em 7 dias</span>
+        </div>
+        <div class="htl-track">
+          <button class="htl-item is-next" style="--ev-color:#dc2626;--tile-i:0"><span class="htl-dot"></span><span class="htl-card"><span class="htl-card-top"><span class="htl-datetime">19 Dez · 10:30</span><span class="htl-countdown">em 7d</span></span><span class="htl-card-body"><span class="htl-course">MAT</span><span class="htl-name">Teste 3</span></span></span></button>
+          <button class="htl-item" style="--ev-color:#dc2626;--tile-i:1"><span class="htl-dot"></span><span class="htl-card"><span class="htl-card-top"><span class="htl-datetime">04 Jan · 14:00</span><span class="htl-countdown">em 23d</span></span><span class="htl-card-body"><span class="htl-course">MAT</span><span class="htl-name">Exame 1.ª Época</span></span></span></button>
+          <button class="htl-item" style="--ev-color:#2563eb;--tile-i:2"><span class="htl-dot"></span><span class="htl-card"><span class="htl-card-top"><span class="htl-datetime">08 Jan · 14:00</span><span class="htl-countdown">em 27d</span></span><span class="htl-card-body"><span class="htl-course">PROG</span><span class="htl-name">Exame 1.ª Época</span></span></span></button>
+          <button class="htl-item" style="--ev-color:#ffffff;--tile-i:3"><span class="htl-dot"></span><span class="htl-card"><span class="htl-card-top"><span class="htl-datetime">11 Jan · 14:00</span><span class="htl-countdown">em 30d</span></span><span class="htl-card-body"><span class="htl-course">TOT</span><span class="htl-name">Teste · 1.ª Época</span></span></span></button>
+          <button class="htl-item" style="--ev-color:#ca92ff;--tile-i:4"><span class="htl-dot"></span><span class="htl-card"><span class="htl-card-top"><span class="htl-datetime">14 Jan · 09:30</span><span class="htl-countdown">em 33d</span></span><span class="htl-card-body"><span class="htl-course">F.A.D</span><span class="htl-name">Exame 1.ª Época</span></span></span></button>
+        </div>
+      </section>
+    </main>
+
+    <div class="chat-dock"><button class="chat-launcher-btn"><svg class="icon"><use href="#i-chat"></use></svg><span>Chat</span></button></div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 3 · CADEIRA  (#app-shell) — secção PowerPoint (materiais)       -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 3a · Cadeira MAT · PowerPoint (materiais)</p>
+<div class="demo-frame">
+  <div id="app-shell" class="app-shell">
+    <!-- A sidebar e o cartão da cadeira usam --course-color (MAT = #dc2626) -->
+    <aside id="sidebar" class="sidebar" style="--course-color:#dc2626">
+      <button class="sidebar-toggle" aria-label="Recolher a barra lateral"><svg class="icon" style="transform:scaleX(-1)"><use href="#i-chevron-right"></use></svg></button>
+      <div class="sidebar-scroll">
+        <div class="sidebar-header">
+          <div class="brand">
+            <svg class="brand-logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M17 14v35h31" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="21" r="9" fill="#a5f3fc"/></svg>
+            <span class="site-title">LTDIA Hub</span><span class="version-chip">v4.11</span>
+          </div>
+        </div>
+        <div class="sidebar-user">
+          <div class="sidebar-user-main">
+            <div class="profile-avatar-box profile-avatar-sm" style="background-color:#475569">🎯</div>
+            <div class="sidebar-user-info"><strong class="sidebar-user-name">Tiago</strong><span class="sidebar-user-handle">@tiago</span></div>
+          </div>
+          <div class="sidebar-user-actions"><button class="btn btn-outline btn-xs">Editar</button><button class="btn btn-ghost btn-xs">Trocar perfil</button></div>
+        </div>
+        <div class="sidebar-course">
+          <div class="sidebar-course-main"><span class="sidebar-course-sigla">MAT</span><span class="sidebar-course-name">Matemática Aplicada</span></div>
+          <button class="btn btn-outline btn-xs btn-full"><svg class="icon"><use href="#i-back"></use></svg><span>Trocar cadeira</span></button>
+        </div>
+        <button class="btn btn-outline btn-xs btn-full sidebar-search-btn"><svg class="icon"><use href="#i-search"></use></svg><span>Pesquisar</span><kbd class="sidebar-kbd">Ctrl+K</kbd></button>
+        <nav class="sidebar-nav">
+          <button class="nav-item active"><svg class="icon"><use href="#i-slides"></use></svg><span class="nav-item-text">PowerPoint</span><span class="nav-count">22</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-notes"></use></svg><span class="nav-item-text">Resumos</span><span class="nav-count">2</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-practice"></use></svg><span class="nav-item-text">Testes de Treino</span><span class="nav-count">12</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-exam"></use></svg><span class="nav-item-text">Exame Final de Treino</span><span class="nav-count">1</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-row">
+            <button class="btn btn-ghost btn-full"><svg class="icon"><use href="#i-sun"></use></svg><span>Modo Claro</span></button>
+            <button class="icon-btn" title="Preferências"><svg class="icon"><use href="#i-settings"></use></svg></button>
+          </div>
+          <div class="sidebar-data-actions">
+            <button class="btn btn-outline btn-sm" title="Exportar progresso para JSON"><svg class="icon"><use href="#i-download"></use></svg><span class="btn-label">Exportar</span></button>
+            <button class="btn btn-outline btn-sm" title="Importar progresso de JSON"><svg class="icon"><use href="#i-upload"></use></svg><span class="btn-label">Importar</span></button>
+          </div>
+          <button class="btn btn-outline btn-sm btn-full btn-install"><svg class="icon"><use href="#i-download"></use></svg><span>Instalar App</span></button>
+          <button class="btn btn-outline btn-sm btn-full btn-podium"><svg class="icon"><use href="#i-trophy"></use></svg><span>Pódio</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <main class="main-content">
+        <div class="view-header">
+          <h1 class="view-title">PowerPoint</h1>
+          <p class="view-subtitle">MAT · Matemática Aplicada</p>
+        </div>
+
+        <!-- Secções PowerPoint/Resumos = #materials-workspace (gerado por materials.js) -->
+        <section class="materials-workspace workspace-stack">
+          <div class="dropzone mat-dropzone-compact" role="button" tabindex="0">
+            <span class="dropzone-icon"><svg class="icon"><use href="#i-folder"></use></svg></span>
+            <div><p class="dropzone-title">Arrasta powerpoint (PDF, PPTX, PPT, Word ou Link) para aqui ou clica para carregar</p>
+            <p class="dropzone-sub">Partilhado com a turma em MAT como <strong>Tiago</strong> · Máx. 50 MB por ficheiro</p></div>
+          </div>
+          <div><button class="btn btn-outline btn-sm"><svg class="icon"><use href="#i-link"></use></svg>+ Adicionar Link (Google Docs, Drive, Web)</button></div>
+
+          <section class="controls-bar">
+            <div class="search-wrap"><svg class="icon search-icon"><use href="#i-search"></use></svg><input type="search" class="control-input" placeholder="Pesquisar em PowerPoint por título, grupo ou autor..."></div>
+            <div class="controls-right">
+              <button class="btn btn-outline"><svg class="icon"><use href="#i-sort-dir"></use></svg>Mais recente</button>
+              <button class="btn btn-toggle" aria-pressed="false"><svg class="icon"><use href="#i-star-fill"></use></svg>Fixados</button>
+              <button class="btn btn-toggle" aria-pressed="false">Por ver</button>
+              <button class="btn btn-toggle" aria-pressed="false"><svg class="icon"><use href="#i-thumb"></use></svg>Mais úteis</button>
+            </div>
+          </section>
+
+          <details class="test-accordion" open>
+            <summary class="test-accordion-summary">
+              <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Geral</h3></div>
+              <div class="test-summary-right"><span class="test-summary-count">22 ficheiros</span></div>
+            </summary>
+            <div class="test-accordion-body">
+              <div class="simulators-list">
+                <!-- Linha de material: ★ · badge · título · meta · ações (Abrir, Visto, Útil, Chat, Link, Descarregar) -->
+                <article class="mat-row" style="--tile-i:0">
+                  <div class="mat-row-lead">
+                    <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+                    <div class="mat-row-main">
+                      <div class="sim-row-header"><span class="badge badge-ext-pdf">PDF</span><h3 class="sim-row-title">Álgebra Linear, Slides 9, Diagonalização</h3></div>
+                      <div class="sim-meta"><span>42,5 KB</span><span>11/12/2026</span><span>por Inês</span></div>
+                    </div>
+                  </div>
+                  <div class="mat-row-actions">
+                    <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                    <button class="mat-seen-btn" title="Marcar como visto"><svg class="icon"><use href="#i-check"></use></svg></button>
+                    <button class="mat-vote-btn" title="Marcar como Útil"><svg class="icon"><use href="#i-thumb"></use></svg><span>0</span></button>
+                    <button class="icon-btn" title="Enviar no Chat"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                    <button class="icon-btn" title="Copiar link direto"><svg class="icon"><use href="#i-link"></use></svg></button>
+                    <button class="icon-btn" title="Descarregar"><svg class="icon"><use href="#i-download"></use></svg></button>
+                  </div>
+                </article>
+                <!-- Estado "visto" + "votado" + "fixado" -->
+                <article class="mat-row is-seen" style="--tile-i:1">
+                  <div class="mat-row-lead">
+                    <button class="star-btn is-fav"><svg class="icon"><use href="#i-star-fill"></use></svg></button>
+                    <div class="mat-row-main">
+                      <div class="sim-row-header"><span class="badge badge-ext-pdf">PDF</span><h3 class="sim-row-title">Álgebra Linear, Slides 8, Valores e vetores próprios</h3></div>
+                      <div class="sim-meta"><span>42,3 KB</span><span>11/12/2026</span><span>por Diogo</span></div>
+                    </div>
+                  </div>
+                  <div class="mat-row-actions">
+                    <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                    <button class="mat-seen-btn is-seen"><svg class="icon"><use href="#i-check"></use></svg></button>
+                    <button class="mat-vote-btn is-voted"><svg class="icon"><use href="#i-thumb"></use></svg><span>3</span></button>
+                    <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                    <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+                    <button class="icon-btn"><svg class="icon"><use href="#i-download"></use></svg></button>
+                  </div>
+                </article>
+                <article class="mat-row" style="--tile-i:2">
+                  <div class="mat-row-lead">
+                    <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+                    <div class="mat-row-main">
+                      <div class="sim-row-header"><span class="badge badge-ext-link">LINK</span><h3 class="sim-row-title">15 · Polinómios de Taylor (Google Drive)</h3></div>
+                      <div class="sim-meta"><span>Google Drive</span><span>12/12/2026</span><span>por Sofia</span></div>
+                    </div>
+                  </div>
+                  <div class="mat-row-actions">
+                    <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                    <button class="mat-seen-btn"><svg class="icon"><use href="#i-check"></use></svg></button>
+                    <button class="mat-vote-btn"><svg class="icon"><use href="#i-thumb"></use></svg><span>0</span></button>
+                    <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                    <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+                    <button class="icon-btn" title="Abrir diretamente"><svg class="icon"><use href="#i-external"></use></svg></button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+    <div class="chat-dock"><button class="chat-launcher-btn"><svg class="icon"><use href="#i-chat"></use></svg><span>Chat</span></button></div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 3 · CADEIRA — secção Exame Final de Treino (simuladores)        -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 3b · Cadeira MAT · Exame Final de Treino (simuladores) — só a área principal</p>
+<div class="demo-frame" style="height:auto">
+  <div class="main-wrapper" style="margin-left:0">
+    <main class="main-content">
+      <div class="view-header"><h1 class="view-title">Exame Final de Treino</h1><p class="view-subtitle">MAT · Matemática Aplicada</p></div>
+      <div id="student-workspace" class="workspace-stack">
+        <section id="continue-banner" class="continue-banner">
+          <span class="continue-icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+          <div class="continue-info">
+            <span class="continue-eyebrow">Continuar último simulador</span>
+            <strong class="continue-title">Ultimate Guia de Estudo — Teste 3 de MAT (23 Passos)</strong>
+            <div class="continue-meta">Exame · Por iniciar</div>
+          </div>
+          <div class="continue-actions">
+            <a class="btn btn-primary btn-sm" href="#"><span>Continuar</span><svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+            <button class="icon-btn icon-btn-subtle" aria-label="Ocultar atalho"><svg class="icon"><use href="#i-close"></use></svg></button>
+          </div>
+        </section>
+
+        <section class="kpi-grid kpi-grid-3">
+          <article class="kpi-card"><span class="kpi-label">Tentativas</span><strong class="kpi-value">0</strong></article>
+          <article class="kpi-card"><span class="kpi-label">Média</span><strong class="kpi-value">—</strong></article>
+          <article class="kpi-card"><span class="kpi-label">Fixados</span><strong class="kpi-value">0 <svg class="icon icon-star-kpi"><use href="#i-star-fill"></use></svg></strong></article>
+        </section>
+
+        <div class="dropzone mat-dropzone-compact" role="button" tabindex="0">
+          <span class="dropzone-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+          <div><p class="dropzone-title">Arrasta simuladores (.html) ou fichas/exames (.pdf, .docx) para publicar em MAT · Exame Final de Treino</p>
+          <p class="dropzone-sub">Ou clica para escolher · Publicado como <strong>Tiago</strong> com deteção automática de metadados</p></div>
+        </div>
+        <div><button class="btn btn-outline btn-sm"><svg class="icon"><use href="#i-link"></use></svg>+ Adicionar Link (Google Docs, Drive, Web)</button></div>
+
+        <section class="controls-bar">
+          <div class="search-wrap"><svg class="icon search-icon"><use href="#i-search"></use></svg><input type="search" class="control-input" placeholder="Pesquisar por título, unidades ou autor..."></div>
+          <div class="controls-right">
+            <select class="control-select"><option>Ordenar: Padrão (Estudo)</option><option>Ordenar: Melhor nota</option><option>Ordenar: Menos praticados</option><option>Ordenar: N.º de perguntas</option></select>
+            <button class="btn btn-outline"><svg class="icon"><use href="#i-sort-dir"></use></svg>Mais recente</button>
+            <button class="btn btn-toggle" aria-pressed="false"><svg class="icon"><use href="#i-star-fill"></use></svg>Fixados</button>
+          </div>
+        </section>
+
+        <section id="simulators-container" class="simulators-sections">
+          <details class="test-accordion" open>
+            <summary class="test-accordion-summary">
+              <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Exame</h3><span class="test-summary-units">Álgebra Linear, Funções, Limites, Derivadas e Taylor</span></div>
+              <div class="test-summary-right"><span class="test-summary-count">1 simulador</span></div>
+            </summary>
+            <div class="test-accordion-body">
+              <div class="simulators-list">
+                <!-- Linha de simulador: barra laranja à esquerda quando é Exame (.is-exam) -->
+                <article class="sim-row is-exam">
+                  <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+                  <div class="sim-row-main">
+                    <div class="sim-row-header"><span class="badge badge-tipo-exame">Exame</span><h3 class="sim-row-title">Ultimate Guia de Estudo — Teste 3 de MAT (23 Passos)</h3></div>
+                    <div class="sim-meta"><span>23 perguntas</span><span>Álgebra Linear, Funções, Limites, Derivadas e Taylor</span><span>por Inês</span></div>
+                  </div>
+                  <span class="sim-status">Por iniciar</span>
+                  <div class="sim-row-actions">
+                    <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                    <button class="icon-btn" title="Enviar no Chat"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                    <button class="icon-btn" title="Copiar link direto"><svg class="icon"><use href="#i-link"></use></svg></button>
+                  </div>
+                </article>
+                <!-- Variante com progresso (simulador já feito) -->
+                <article class="sim-row">
+                  <button class="star-btn is-fav"><svg class="icon"><use href="#i-star-fill"></use></svg></button>
+                  <div class="sim-row-main">
+                    <div class="sim-row-header"><span class="badge badge-tipo-treino">Treino</span><h3 class="sim-row-title">Simulador Treino · Valores e Vetores Próprios</h3></div>
+                    <div class="sim-meta"><span>30 perguntas</span><span>U4</span><span>por Diogo</span></div>
+                  </div>
+                  <div style="width:180px"><span class="sim-status">Melhor: 85% · 17,0/20</span><div class="progress-track"><span class="progress-fill" style="width:85%"></span></div></div>
+                  <div class="sim-row-actions"><a class="btn btn-primary btn-sm" href="#">Abrir</a></div>
+                </article>
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 3c · CADEIRA F.A.D — PowerPoint (outra cadeira = outra cor)     -->
+<!-- Mesmo shell; só muda --course-color (#ca92ff) e os dados.            -->
+<!-- Títulos dos ficheiros = exemplos plausíveis (os reais estão na BD).  -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 3c · Cadeira F.A.D · PowerPoint (a cor da cadeira muda sidebar e cartão)</p>
+<div class="demo-frame">
+  <div class="app-shell">
+    <aside class="sidebar" style="--course-color:#ca92ff">
+      <button class="sidebar-toggle" aria-label="Recolher a barra lateral"><svg class="icon" style="transform:scaleX(-1)"><use href="#i-chevron-right"></use></svg></button>
+      <div class="sidebar-scroll">
+        <div class="sidebar-header">
+          <div class="brand">
+            <svg class="brand-logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M17 14v35h31" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="21" r="9" fill="#a5f3fc"/></svg>
+            <span class="site-title">LTDIA Hub</span><span class="version-chip">v4.11</span>
+          </div>
+        </div>
+        <div class="sidebar-user">
+          <div class="sidebar-user-main">
+            <div class="profile-avatar-box profile-avatar-sm" style="background-color:#0891b2">🦉</div>
+            <div class="sidebar-user-info"><strong class="sidebar-user-name">Sofia</strong><span class="sidebar-user-handle">@sofia</span></div>
+          </div>
+          <div class="sidebar-user-actions"><button class="btn btn-outline btn-xs">Editar</button><button class="btn btn-ghost btn-xs">Trocar perfil</button></div>
+        </div>
+        <div class="sidebar-course">
+          <div class="sidebar-course-main"><span class="sidebar-course-sigla">F.A.D</span><span class="sidebar-course-name">Fundamentos de Análise de Dados</span></div>
+          <button class="btn btn-outline btn-xs btn-full"><svg class="icon"><use href="#i-back"></use></svg><span>Trocar cadeira</span></button>
+        </div>
+        <button class="btn btn-outline btn-xs btn-full sidebar-search-btn"><svg class="icon"><use href="#i-search"></use></svg><span>Pesquisar</span><kbd class="sidebar-kbd">Ctrl+K</kbd></button>
+        <nav class="sidebar-nav">
+          <button class="nav-item active"><svg class="icon"><use href="#i-slides"></use></svg><span class="nav-item-text">PowerPoint</span><span class="nav-count">14</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-notes"></use></svg><span class="nav-item-text">Resumos</span><span class="nav-count">4</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-practice"></use></svg><span class="nav-item-text">Testes de Treino</span><span class="nav-count">8</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-exam"></use></svg><span class="nav-item-text">Exame Final de Treino</span><span class="nav-count">1</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-row">
+            <button class="btn btn-ghost btn-full"><svg class="icon"><use href="#i-sun"></use></svg><span>Modo Claro</span></button>
+            <button class="icon-btn"><svg class="icon"><use href="#i-settings"></use></svg></button>
+          </div>
+          <div class="sidebar-data-actions">
+            <button class="btn btn-outline btn-sm"><svg class="icon"><use href="#i-download"></use></svg><span class="btn-label">Exportar</span></button>
+            <button class="btn btn-outline btn-sm"><svg class="icon"><use href="#i-upload"></use></svg><span class="btn-label">Importar</span></button>
+          </div>
+          <button class="btn btn-outline btn-sm btn-full btn-install"><svg class="icon"><use href="#i-download"></use></svg><span>Instalar App</span></button>
+          <button class="btn btn-outline btn-sm btn-full btn-podium"><svg class="icon"><use href="#i-trophy"></use></svg><span>Pódio</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <main class="main-content">
+        <div class="view-header"><h1 class="view-title">PowerPoint</h1><p class="view-subtitle">F.A.D · Fundamentos de Análise de Dados</p></div>
+        <section class="materials-workspace workspace-stack">
+          <div class="dropzone mat-dropzone-compact" role="button" tabindex="0">
+            <span class="dropzone-icon"><svg class="icon"><use href="#i-folder"></use></svg></span>
+            <div><p class="dropzone-title">Arrasta powerpoint (PDF, PPTX, PPT, Word ou Link) para aqui ou clica para carregar</p>
+            <p class="dropzone-sub">Partilhado com a turma em F.A.D como <strong>Sofia</strong> · Máx. 50 MB por ficheiro</p></div>
+          </div>
+          <section class="controls-bar">
+            <div class="search-wrap"><svg class="icon search-icon"><use href="#i-search"></use></svg><input type="search" class="control-input" placeholder="Pesquisar em PowerPoint por título, grupo ou autor..."></div>
+            <div class="controls-right">
+              <button class="btn btn-outline"><svg class="icon"><use href="#i-sort-dir"></use></svg>Mais recente</button>
+              <button class="btn btn-toggle" aria-pressed="false"><svg class="icon"><use href="#i-star-fill"></use></svg>Fixados</button>
+              <button class="btn btn-toggle" aria-pressed="false">Por ver</button>
+              <button class="btn btn-toggle" aria-pressed="true"><svg class="icon"><use href="#i-thumb"></use></svg>Mais úteis</button>
+            </div>
+          </section>
+
+          <!-- Vários grupos (categorias criadas pelos alunos) = vários acordeões -->
+          <details class="test-accordion" open>
+            <summary class="test-accordion-summary">
+              <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Teóricas</h3></div>
+              <div class="test-summary-right"><span class="test-summary-count">9 ficheiros</span></div>
+            </summary>
+            <div class="test-accordion-body"><div class="simulators-list">
+              <article class="mat-row">
+                <div class="mat-row-lead">
+                  <button class="star-btn is-fav"><svg class="icon"><use href="#i-star-fill"></use></svg></button>
+                  <div class="mat-row-main">
+                    <div class="sim-row-header"><span class="badge badge-ext-ppt">PPTX</span><h3 class="sim-row-title">Módulo 5 — Correlação & Regressão Linear</h3></div>
+                    <!-- "Mais útil" = troféu no material com mais votos do grupo -->
+                    <div class="sim-meta"><span>3,1 MB</span><span>02/12/2026</span><span>por Inês</span><span class="mat-top-badge"><svg class="icon"><use href="#i-trophy"></use></svg><span>Mais útil</span></span></div>
+                  </div>
+                </div>
+                <div class="mat-row-actions">
+                  <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                  <button class="mat-seen-btn"><svg class="icon"><use href="#i-check"></use></svg></button>
+                  <button class="mat-vote-btn is-voted"><svg class="icon"><use href="#i-thumb"></use></svg><span>5</span></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-download"></use></svg></button>
+                </div>
+              </article>
+              <article class="mat-row is-seen">
+                <div class="mat-row-lead">
+                  <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+                  <div class="mat-row-main">
+                    <div class="sim-row-header"><span class="badge badge-ext-pdf">PDF</span><h3 class="sim-row-title">Módulo 3 — Estatística Descritiva & Outliers</h3></div>
+                    <div class="sim-meta"><span>1,8 MB</span><span>18/11/2026</span><span>por Diogo</span><span class="mat-seen-tag"><svg class="icon"><use href="#i-check"></use></svg><span>Visto</span></span></div>
+                  </div>
+                </div>
+                <div class="mat-row-actions">
+                  <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                  <button class="mat-seen-btn is-seen"><svg class="icon"><use href="#i-check"></use></svg></button>
+                  <button class="mat-vote-btn"><svg class="icon"><use href="#i-thumb"></use></svg><span>2</span></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-download"></use></svg></button>
+                </div>
+              </article>
+              <article class="mat-row">
+                <div class="mat-row-lead">
+                  <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+                  <div class="mat-row-main">
+                    <div class="sim-row-header"><span class="badge badge-ext-pdf">PDF</span><h3 class="sim-row-title">Módulo 2 — Metodologia CRISP-DM</h3></div>
+                    <div class="sim-meta"><span>2,4 MB</span><span>04/11/2026</span><span>por Sofia</span></div>
+                  </div>
+                </div>
+                <div class="mat-row-actions">
+                  <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                  <button class="mat-seen-btn"><svg class="icon"><use href="#i-check"></use></svg></button>
+                  <button class="mat-vote-btn"><svg class="icon"><use href="#i-thumb"></use></svg><span>1</span></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                  <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+                  <!-- Só o autor (ou moderador) vê Editar/Apagar -->
+                  <button class="btn btn-outline btn-xs"><svg class="icon"><use href="#i-edit"></use></svg>Editar</button>
+                  <button class="btn btn-danger-outline btn-xs"><svg class="icon"><use href="#i-trash"></use></svg>Apagar</button>
+                </div>
+              </article>
+            </div></div>
+          </details>
+          <!-- Acordeão fechado -->
+          <details class="test-accordion">
+            <summary class="test-accordion-summary">
+              <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Práticas (Excel)</h3></div>
+              <div class="test-summary-right"><span class="test-summary-count">5 ficheiros</span></div>
+            </summary>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 4 · VISUALIZADOR DE MATERIAL (material.html) — dentro de um PPT -->
+<!-- Barra real; a área do slide é uma recriação (no site é um iframe).   -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 4 · Dentro de um PPT de F.A.D (material.html)</p>
+<div class="demo-frame" style="height:620px">
+  <div class="viewer">
+    <header class="top-bar">
+      <div class="top-left">
+        <!-- botão voltar: mostra a secção de origem (aqui "PowerPoint") -->
+        <a class="vbtn" href="#"><svg class="icon"><use href="#i-back"></use></svg><span>PowerPoint</span></a>
+        <span class="version-chip">v4.11</span>
+        <span class="ext-badge">PPTX</span>
+        <h1 class="mat-title">Módulo 5 — Correlação & Regressão Linear</h1>
+      </div>
+      <div class="top-right">
+        <div class="nav-group">
+          <a class="vbtn" href="#" title="Material anterior (←)"><svg class="icon" style="transform:rotate(180deg)"><use href="#i-chevron-right"></use></svg><span>Ant.</span></a>
+          <a class="vbtn" href="#" title="Material seguinte (→)"><span>Próx.</span><svg class="icon"><use href="#i-chevron-right"></use></svg></a>
+        </div>
+        <button class="vbtn vbtn-seen is-active" title="Marcar como visto"><svg class="icon"><use href="#i-check"></use></svg><span>Visto</span></button>
+        <button class="vbtn vbtn-vote is-active" title="Marcar como Útil"><svg class="icon"><use href="#i-thumb"></use></svg><span>5</span></button>
+        <button class="vbtn vbtn-icon" title="Copiar link direto"><svg class="icon"><use href="#i-link"></use></svg></button>
+        <button class="vbtn vbtn-icon" title="Modo Foco (F)"><svg class="icon"><use href="#i-expand"></use></svg></button>
+        <button class="vbtn vbtn-primary"><svg class="icon"><use href="#i-download"></use></svg><span>Descarregar</span></button>
+      </div>
+    </header>
+    <!-- Área do documento: no site é um <iframe> (PDF nativo; PPTX/Word via visualizador do Office/Google) com fundo branco -->
+    <main class="frame-area" style="display:grid;place-items:center;padding:1.5rem;background:#525659">
+      <div style="width:min(860px,100%);aspect-ratio:16/9;background:#fff;color:#1e293b;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:2.2rem 2.6rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center;font-family:Calibri,Arial,sans-serif">
+        <div>
+          <p style="font-size:.8rem;color:#7c3aed;font-weight:700;letter-spacing:.06em">F.A.D · MÓDULO 5 · SLIDE 7/24</p>
+          <h2 style="font-size:1.6rem;margin:.4rem 0 .8rem;color:#0f172a">Regressão Linear Simples</h2>
+          <p style="font-size:1rem;margin:0 0 .5rem">ŷ = b₀ + b₁·x</p>
+          <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;line-height:1.6">
+            <li>b₁ = r · (s<sub>y</sub> / s<sub>x</sub>)</li><li>R² = r² → % da variação explicada</li><li>No Excel: <code>=PROJ.LIN()</code> / <code>=DECLIVE()</code></li>
+          </ul>
+        </div>
+        <svg viewBox="0 0 200 150" aria-hidden="true">
+          <line x1="20" y1="130" x2="190" y2="130" stroke="#94a3b8"/><line x1="20" y1="10" x2="20" y2="130" stroke="#94a3b8"/>
+          <g fill="#7c3aed"><circle cx="35" cy="112" r="3.5"/><circle cx="50" cy="104" r="3.5"/><circle cx="62" cy="108" r="3.5"/><circle cx="78" cy="88" r="3.5"/><circle cx="92" cy="90" r="3.5"/><circle cx="105" cy="72" r="3.5"/><circle cx="121" cy="70" r="3.5"/><circle cx="135" cy="55" r="3.5"/><circle cx="150" cy="52" r="3.5"/><circle cx="168" cy="36" r="3.5"/></g>
+          <line x1="28" y1="118" x2="178" y2="32" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="120" y="145" font-size="9" fill="#475569">r = 0,96 · R² = 0,92</text>
+        </svg>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 3d · CADEIRA F.A.D — Exame Final de Treino (só área principal)  -->
+<!-- Dados REAIS de data/fad.json                                         -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 3d · Cadeira F.A.D · Exame Final de Treino + Testes de Treino (dados reais de data/fad.json)</p>
+<div class="demo-frame" style="height:auto">
+  <div class="main-wrapper" style="margin-left:0">
+    <main class="main-content">
+      <div class="view-header"><h1 class="view-title">Exame Final de Treino</h1><p class="view-subtitle">F.A.D · Fundamentos de Análise de Dados</p></div>
+      <div class="workspace-stack">
+        <section class="continue-banner">
+          <span class="continue-icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+          <div class="continue-info">
+            <span class="continue-eyebrow">Continuar último simulador</span>
+            <strong class="continue-title">Simulador Final – F.A.D (45 de 135)</strong>
+            <div class="continue-meta">Exame · Última nota 78% (15,6/20)</div>
+          </div>
+          <div class="continue-actions">
+            <a class="btn btn-primary btn-sm" href="#"><span>Continuar</span><svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+            <button class="icon-btn icon-btn-subtle"><svg class="icon"><use href="#i-close"></use></svg></button>
+          </div>
+        </section>
+        <!-- KPIs com dados: Média mostra % e /20 -->
+        <section class="kpi-grid kpi-grid-3">
+          <article class="kpi-card"><span class="kpi-label">Tentativas</span><strong class="kpi-value">3</strong></article>
+          <article class="kpi-card"><span class="kpi-label">Média</span><strong class="kpi-value">71% <span style="font-size:.8rem;color:var(--text-muted);font-weight:600">· 14,2/20</span></strong></article>
+          <article class="kpi-card"><span class="kpi-label">Fixados</span><strong class="kpi-value">1 <svg class="icon icon-star-kpi"><use href="#i-star-fill"></use></svg></strong></article>
+        </section>
+        <details class="test-accordion" open>
+          <summary class="test-accordion-summary">
+            <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Exame</h3><span class="test-summary-units">Aulas 1 a 11</span></div>
+            <div class="test-summary-right"><span class="test-summary-count">1 simulador</span></div>
+          </summary>
+          <div class="test-accordion-body"><div class="simulators-list">
+            <article class="sim-row is-exam">
+              <button class="star-btn is-fav"><svg class="icon"><use href="#i-star-fill"></use></svg></button>
+              <div class="sim-row-main">
+                <div class="sim-row-header"><span class="badge badge-tipo-exame">Exame</span><h3 class="sim-row-title">Simulador Final – F.A.D (45 de 135)</h3></div>
+                <div class="sim-meta"><span>45 perguntas</span><span>Aulas 1 a 11</span><span>por Inês</span></div>
+              </div>
+              <div style="width:180px"><span class="sim-status">Melhor: 78% · 15,6/20</span><div class="progress-track"><span class="progress-fill" style="width:78%"></span></div></div>
+              <div class="sim-row-actions">
+                <a class="btn btn-primary btn-sm" href="#">Abrir</a>
+                <button class="icon-btn"><svg class="icon"><use href="#i-chat"></use></svg></button>
+                <button class="icon-btn"><svg class="icon"><use href="#i-link"></use></svg></button>
+              </div>
+            </article>
+          </div></div>
+        </details>
+
+        <!-- Secção "Testes de Treino" de F.A.D: um acordeão por teste (Teste 1, Teste Moodle) -->
+        <p class="view-subtitle" style="margin-top:.5rem">↓ Mesma cadeira, secção <strong>Testes de Treino</strong> (8 simuladores):</p>
+        <details class="test-accordion" open>
+          <summary class="test-accordion-summary">
+            <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Teste 1</h3></div>
+            <div class="test-summary-right"><span class="test-summary-count">7 simuladores</span></div>
+          </summary>
+          <div class="test-accordion-body"><div class="simulators-list">
+            <article class="sim-row">
+              <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+              <div class="sim-row-main">
+                <div class="sim-row-header"><span class="badge badge-tipo-treino">Treino</span><h3 class="sim-row-title">Diagnóstico Módulo 5 — Correlação & Regressão Linear</h3></div>
+                <div class="sim-meta"><span>12 perguntas</span><span>modulo5</span><span>por Diogo</span></div>
+              </div>
+              <div style="width:180px"><span class="sim-status">Melhor: 92% · 18,4/20</span><div class="progress-track"><span class="progress-fill" style="width:92%"></span></div></div>
+              <div class="sim-row-actions"><a class="btn btn-primary btn-sm" href="#">Abrir</a></div>
+            </article>
+            <article class="sim-row">
+              <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+              <div class="sim-row-main">
+                <div class="sim-row-header"><span class="badge badge-tipo-treino">Treino</span><h3 class="sim-row-title">Diagnóstico Módulo 3 — Estatística Descritiva & Outliers</h3></div>
+                <div class="sim-meta"><span>15 perguntas</span><span>modulo3</span><span>por Diogo</span></div>
+              </div>
+              <span class="sim-status">Por iniciar</span>
+              <div class="sim-row-actions"><a class="btn btn-primary btn-sm" href="#">Abrir</a></div>
+            </article>
+          </div></div>
+        </details>
+        <details class="test-accordion" open>
+          <summary class="test-accordion-summary">
+            <div class="test-summary-left"><span class="test-chevron"><svg class="icon"><use href="#i-chevron-right"></use></svg></span><h3 class="test-summary-title">Teste Moodle</h3></div>
+            <div class="test-summary-right"><span class="test-summary-count">1 simulador</span></div>
+          </summary>
+          <div class="test-accordion-body"><div class="simulators-list">
+            <article class="sim-row">
+              <button class="star-btn"><svg class="icon"><use href="#i-star"></use></svg></button>
+              <div class="sim-row-main">
+                <div class="sim-row-header"><span class="badge badge-tipo-oficial">Banco Oficial</span><h3 class="sim-row-title">Simulador Oficial – Teste Exemplo F.A.D</h3></div>
+                <div class="sim-meta"><span>30 perguntas</span><span>por Inês</span></div>
+              </div>
+              <div style="width:180px"><span class="sim-status">Melhor: 63% · 12,6/20</span><div class="progress-track"><span class="progress-fill" style="width:63%;background:var(--warning-fill)"></span></div></div>
+              <div class="sim-row-actions"><a class="btn btn-primary btn-sm" href="#">Abrir</a></div>
+            </article>
+          </div></div>
+        </details>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ECRÃ 5 · DENTRO DO SIMULADOR (simulador.html) — exame de F.A.D       -->
+<!-- Barra real; o corpo é o HTML do próprio simulador (estilo Moodle),   -->
+<!-- aqui recriado de forma genérica.                                     -->
+<!-- ================================================================== -->
+<p class="demo-label">Ecrã 5 · Dentro do Simulador Final de F.A.D (simulador.html)</p>
+<div class="demo-frame" style="height:600px">
+  <div class="viewer">
+    <header class="top-bar">
+      <div class="top-left">
+        <!-- botão voltar: mostra a secção de origem ("Exame" ou "Testes") -->
+        <a class="vbtn" href="#"><svg class="icon"><use href="#i-back"></use></svg><span>Exame</span></a>
+        <span class="version-chip">v4.11</span>
+        <h1 class="sim-name">Simulador Final – F.A.D (45 de 135)</h1>
+      </div>
+      <div class="top-right">
+        <span class="sync-pill ok">Guardado na nuvem ✓</span>
+        <button class="vbtn vbtn-icon" title="Modo Foco (F)"><svg class="icon"><use href="#i-expand"></use></svg></button>
+        <div class="user-chip"><div class="user-mini-avatar" style="background:#0891b2">🦉</div><span>Sofia</span></div>
+      </div>
+    </header>
+    <main class="frame-area" style="overflow:auto;padding:1.5rem">
+      <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--text-muted)"><span><strong style="color:var(--text-primary)">Pergunta 12</strong> de 45</span><span>⏱ 38:12</span></div>
+        <div class="progress-track"><span class="progress-fill" style="width:27%;background:var(--accent)"></span></div>
+        <div style="padding:1.25rem;border:1px solid var(--border-color);border-radius:var(--radius-lg);background:var(--bg-surface)">
+          <p style="font-weight:650;margin-bottom:1rem">Um coeficiente de correlação de Pearson r = −0,85 entre "horas de ecrã" e "nota final" indica:</p>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <label style="display:flex;gap:.6rem;padding:.65rem .8rem;border:1px solid var(--border-color);border-radius:var(--radius-sm)"><input type="radio" name="q12"> Uma relação linear positiva fraca</label>
+            <label style="display:flex;gap:.6rem;padding:.65rem .8rem;border:1px solid var(--accent-text);border-radius:var(--radius-sm);background:var(--accent-soft)"><input type="radio" name="q12" checked> Uma relação linear negativa forte</label>
+            <label style="display:flex;gap:.6rem;padding:.65rem .8rem;border:1px solid var(--border-color);border-radius:var(--radius-sm)"><input type="radio" name="q12"> Que mais horas de ecrã causam notas mais baixas</label>
+            <label style="display:flex;gap:.6rem;padding:.65rem .8rem;border:1px solid var(--border-color);border-radius:var(--radius-sm)"><input type="radio" name="q12"> Ausência de relação entre as variáveis</label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between"><button class="btn btn-outline">← Anterior</button><button class="btn btn-primary">Seguinte →</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast (canto inferior direito, borda esquerda no destaque) -->
+<div class="toast" style="position:static;margin:1rem">Link copiado para a área de transferência.</div>
+</body>
+</html>

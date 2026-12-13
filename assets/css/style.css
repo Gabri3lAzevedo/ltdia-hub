@@ -7737,3 +7737,21 @@ html[data-motion="reduced"] .chat-mention-popup {
   animation: none !important;
   transition: none !important;
 }
+/* V4.12 · AVISOS INLINE DE DUPLICADOS NA FILA DE UPLOAD */
+.mat-queue-item-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.mat-queue-warn {
+  margin-left: 0.15rem;
+  padding: 0.34rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--warning-fill);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.76rem;
+  font-weight: 560;
+  line-height: 1.35;
+}

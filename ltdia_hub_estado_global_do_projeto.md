@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.11`  
+> **Versão Atual:** `v4.12`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,9 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.12` (13-Dez-2026) — Proteção Anti-Duplicados Multi-Camada em Materiais (`fase21_antiduplicados_v412.sql`, `materials.js`):**
+  - **Base de Dados (`fase21_antiduplicados_v412.sql`):** adicionada coluna `content_hash` (SHA-256) com índice `UNIQUE` parcial em `(course_id, section, content_hash)` e validação atómica no trigger `BEFORE INSERT` para SHA-256, nome normalizado + tamanho (ignorando sufixos `(1)` / `- cópia` e protegendo ficheiros antigos sem hash) e URLs externos normalizados.
+  - **Frontend (`materials.js`, `style.css?v=53`):** cálculo de SHA-256 via `crypto.subtle.digest` e consulta live à BD ao adicionar ficheiros/links e antes de enviar para o Storage; duplicados exatos e repetidos no mesmo lote são bloqueados automaticamente, enquanto nomes parecidos com tamanho diferente ou ficheiros já presentes noutra secção exibem aviso inline `.mat-queue-warn`.
 - **`v4.11` (12-Dez-2026) — Polimento em Ecrã Apertado (Container Queries), Limpeza do Chat & Animações Clean (`style.css?v=52`, `community.js`):**
   - **Workspace Responsivo (`style.css`):** introduzidas Container Queries (`container-name: workspace` em `.main-content`) para que `.sim-row`, `.mat-row`, `.controls-bar`, `.continue-banner` e `.kpi-grid` se adaptem à largura real disponível com a sidebar aberta ou em split-screen (eliminando títulos esmagados em colunas verticais).
   - **Chat Limpo & Animações (`community.js`, `style.css`):** removido o banner `Solta aqui para anexar ao Chat` (e o bug CSS V3.6 que o mantinha visível), mantendo o brilho subtil ao arrastar; implementadas transições fluidas para abrir, fechar, maximizar/restaurar (morph in-place sem reconstruir o DOM) e minimizar/reabrir.
@@ -247,5 +250,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.11): mensagem do commit"
+pub-sim "chore(v4.12): mensagem do commit"
 ```
