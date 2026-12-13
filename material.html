@@ -763,6 +763,11 @@
         }
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
         if (focusExitBtn) focusExitBtn.addEventListener('click', function () { setFocusMode(false); });
+        let savedViewerPrefs = {};
+        try { savedViewerPrefs = JSON.parse(localStorage.getItem('portal_prefs') || '{}') || {}; } catch (e) {}
+        if (!isEmbedDrawer && savedViewerPrefs.startViewerFocusMode === true) {
+          setFocusMode(true);
+        }
 
         const AUDIO_EXTS_SET = new Set(['m4a', 'mp3', 'wav', 'ogg', 'opus', 'aac', 'flac', 'webm']);
         const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
@@ -1253,7 +1258,10 @@
           const muteBtn = document.getElementById('solo-audio-mute');
           const volEl = document.getElementById('solo-audio-vol');
           const posKey = `ltdia_audio_pos_${item.id}`;
-          let rateIdx = 0;
+          const prefRate = Number(savedViewerPrefs.audioDefaultRate) || 1;
+          let rateIdx = Math.max(0, PLAYBACK_RATES.indexOf(prefRate));
+          aEl.playbackRate = PLAYBACK_RATES[rateIdx];
+          speedBtn.textContent = `${PLAYBACK_RATES[rateIdx]}×`;
 
           function syncPlayIcon() {
             playBtn.innerHTML = aEl.paused
@@ -1329,7 +1337,8 @@
             let currentIdx = requestedAudioId
               ? Math.max(0, linkedAudios.findIndex(function (a) { return String(a.id) === String(requestedAudioId); }))
               : 0;
-            let rateIdx = 0;
+            const prefDockRate = Number(savedViewerPrefs.audioDefaultRate) || 1;
+            let rateIdx = Math.max(0, PLAYBACK_RATES.indexOf(prefDockRate));
             const signedCache = new Map();
 
             dock.innerHTML = `
@@ -1354,7 +1363,7 @@
                 <span id="dock-audio-dur" class="audio-dock-time">--:--</span>
               </div>
               <div class="audio-dock-right">
-                <button id="dock-audio-speed" type="button" class="btn audio-speed-btn" title="Velocidade de reprodução">1×</button>
+                <button id="dock-audio-speed" type="button" class="btn audio-speed-btn" title="Velocidade de reprodução">${PLAYBACK_RATES[rateIdx]}×</button>
                 <a id="dock-audio-dl" class="btn" href="#" download title="Descarregar áudio" aria-label="Descarregar áudio"><svg class="icon"><use href="#i-download"></use></svg></a>
                 <button id="dock-audio-collapse" type="button" class="btn" title="Minimizar leitor de áudio" aria-label="Minimizar leitor"><svg class="icon"><use href="#i-chevron-down"></use></svg></button>
               </div>

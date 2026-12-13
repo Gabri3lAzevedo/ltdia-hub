@@ -751,6 +751,16 @@
           applySidebarCollapsed(Boolean(collapsed));
           safeSet(SIDEBAR_COLLAPSED_KEY, collapsed ? 'true' : 'false');
         },
+        onClose: closePrefsModal,
+        showToast: showToast,
+        getMatSeenCount: function () { return state.matSeen ? state.matSeen.size : 0; },
+        getMatFavCount: function () { return (state.matFavorites ? state.matFavorites.size : 0) + (state.favorites ? state.favorites.size : 0); },
+        onClearMatSeen: function () {
+          state.matSeen = new Set();
+          persistMaterialUserState();
+          renderCurrentScreen();
+          showToast('Marcadores "Visto" limpos ✓');
+        },
         onDeleteMyProfile: state.user && state.profile ? handleDeleteMyProfile : null,
       }
     );
@@ -2376,7 +2386,7 @@
       ? (linkInfo ? linkInfo.provider : (it.filename || 'Link externo'))
       : (window.PortalMaterials && window.PortalMaterials.formatBytes ? window.PortalMaterials.formatBytes(it.size_bytes) : '');
     const fmtDate = U.formatDatePt ? U.formatDatePt(it.created_at) : '';
-    const openTarget = (window.PortalPWA && window.PortalPWA.isStandalone()) ? '' : ' target="_blank" rel="noopener"';
+    const openTarget = ((window.PortalPWA && window.PortalPWA.isStandalone()) || getPrefs().openMatSameTab === true) ? '' : ' target="_blank" rel="noopener"';
 
     return `
       <article class="mat-row ${isSeen ? 'is-seen' : ''}" draggable="true" data-item-id="${escapeHtml(it.id)}" data-ref-type="${escapeHtml(section)}" data-ref-kind="mat" data-ref-course="${escapeHtml(course.id)}" data-ref-sigla="${escapeHtml(course.sigla)}" data-ref-section="${escapeHtml(section)}" data-ref-title="${escapeHtml(it.titulo)}" title="Podes arrastar este item para o Chat">
@@ -4838,11 +4848,13 @@
 
       const simMatOpen = e.target.closest('[data-sim-mat-open]');
       if (simMatOpen) {
-        const mid = simMatOpen.getAttribute('data-sim-mat-open');
-        if (mid && !state.matSeen.has(String(mid))) {
-          state.matSeen.add(String(mid));
-          persistMaterialUserState();
-          setTimeout(renderCourseView, 0);
+        if (getPrefs().autoMarkSeen === true) {
+          const mid = simMatOpen.getAttribute('data-sim-mat-open');
+          if (mid && !state.matSeen.has(String(mid))) {
+            state.matSeen.add(String(mid));
+            persistMaterialUserState();
+            setTimeout(renderCourseView, 0);
+          }
         }
         return;
       }
@@ -5753,7 +5765,7 @@
       if (!e.ctrlKey && !e.metaKey && !e.altKey && state.user) {
         const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
-        const canTriggerShortcut = !isTyping && !hasAnyOtherModalOpen() && (!els.cmdkModal || els.cmdkModal.classList.contains('hidden'));
+        const canTriggerShortcut = getPrefs().enableSingleKeyShortcuts !== false && !isTyping && !hasAnyOtherModalOpen() && (!els.cmdkModal || els.cmdkModal.classList.contains('hidden'));
 
         if (canTriggerShortcut && e.key === '/' && state.screen === 'course') {
           const searchEl = (state.activeSection === 'powerpoint' || state.activeSection === 'resumos')

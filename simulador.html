@@ -703,6 +703,10 @@
         }
         if (focusBtn) focusBtn.addEventListener('click', function () { setFocusMode(true); });
         if (focusExitBtn) focusExitBtn.addEventListener('click', function () { setFocusMode(false); });
+        try {
+          const sp = JSON.parse(localStorage.getItem('portal_prefs') || '{}');
+          if (sp && sp.startViewerFocusMode === true) setFocusMode(true);
+        } catch (e) {}
         document.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           const t = e.target;

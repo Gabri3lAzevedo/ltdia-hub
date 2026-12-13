@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v4.13 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v4.14 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v4.13';
+const CACHE_NAME = 'ltdia-hub-v4.14';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const CORE_SHELL = [
   './manifest.webmanifest',
   './assets/fonts/inter-var.woff2',
   './assets/css/tokens.css?v=4',
-  './assets/css/style.css?v=54',
+  './assets/css/style.css?v=55',
   './assets/js/pwa.js',
   './assets/js/utils.js',
   './assets/js/prefs.js',

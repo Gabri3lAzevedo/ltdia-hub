@@ -1183,7 +1183,8 @@
                   const linkInfo = isLink ? normalizeExternalUrl(it.external_url) : null;
                   const badge = getExtBadgeInfo(it.file_ext, it);
                   const openUrl = `material.html?id=${encodeURIComponent(it.id)}`;
-                  const targetBlankAttr = window.PortalPWA && window.PortalPWA.isStandalone() ? '' : ' target="_blank" rel="noopener"';
+                  const openSameTab = Boolean((window.PortalPWA && window.PortalPWA.isStandalone()) || (window.PortalPrefs && window.PortalPrefs.loadPrefs().openMatSameTab === true));
+                  const targetBlankAttr = openSameTab ? '' : ' target="_blank" rel="noopener"';
                   const metaSizeOrHost = isLink
                     ? (linkInfo ? linkInfo.provider : (it.filename || 'Link externo'))
                     : formatBytes(it.size_bytes);
@@ -1527,11 +1528,14 @@
 
           const openLink = e.target.closest('[data-mat-open]');
           if (openLink) {
-            const id = openLink.getAttribute('data-mat-open');
-            if (id && !seenSet.has(id)) {
-              seenSet.add(id);
-              if (typeof ctx.onToggleSeen === 'function') ctx.onToggleSeen(id, true);
-              setTimeout(renderListOnly, 0);
+            const autoMark = Boolean(window.PortalPrefs && window.PortalPrefs.loadPrefs().autoMarkSeen === true);
+            if (autoMark) {
+              const id = openLink.getAttribute('data-mat-open');
+              if (id && !seenSet.has(id)) {
+                seenSet.add(id);
+                if (typeof ctx.onToggleSeen === 'function') ctx.onToggleSeen(id, true);
+                setTimeout(renderListOnly, 0);
+              }
             }
             return;
           }

@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.13`  
+> **Versão Atual:** `v4.14`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.14` (13-Dez-2026) — Definições em 2 Colunas Fixas, Fim do "Visto" Automático & Novas Opções (`prefs.js`, `style.css?v=55`):**
+  - **Fim do "Visto" automático (`materials.js`, `app.js`):** abrir PowerPoints, Resumos, Fichas, Links ou Áudios deixa de marcar automaticamente como "Visto" (agora opcional via `autoMarkSeen`, desligado por omissão).
+  - **Novo Modal de Definições (`index.html`, `prefs.js`, `style.css`):** layout em 2 colunas com altura fixa (`min(640px, 86dvh)`), sidebar esquerda fixa agrupada (`Interface`, `Comportamento`, `Sistema`) e scroll independente com `scrollbar-gutter: stable` à direita — zero saltos nos botões ao trocar de categoria.
+  - **Novas opções úteis (`prefs.js`, `material.html`, `simulador.html`, `app.js`):** ocultar marcas de água nas cadeiras, ocultar botão flutuante do Chat, mostrar/ocultar timeline de avaliações e colegas online, velocidade padrão dos áudios explicativos (`0.75×`–`2×`), abrir materiais na mesma aba, iniciar visualizadores em Modo Foco, aba dedicada `Atalhos` (+ toggle de atalhos de 1 tecla) e limpeza rápida de marcadores "Visto" e posições de áudio.
 - **`v4.13` (13-Dez-2026) — Suporte a Áudios Explicativos Associados a PowerPoints/Resumos (`fase22_audios_materiais_v413.sql`):**
   - **Base de Dados (`fase22_audios_materiais_v413.sql`):** adicionados os formatos `.m4a`, `.mp3`, `.wav`, `.ogg`, `.opus`, `.aac`, `.flac` e `.webm` (+ MIME types no bucket `materials`), nova coluna `linked_material_id` em `public.materials` e triggers `BEFORE INSERT`/`BEFORE UPDATE` unificados.
   - **Gestão & Associação (`materials.js`, `app.js`, `index.html`, `style.css?v=54`):** botão rápido 🎧 em cada PowerPoint/Resumo para anexar áudio pré-associado, seletor inline `Associar a:` na fila de upload (com auto-sugestão pelo nome), sub-linhas `.mat-audio-subrow` encaixadas por baixo do documento pai e associação editável em `edit-mat-modal`.
@@ -254,5 +258,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.13): mensagem do commit"
+pub-sim "chore(v4.14): mensagem do commit"
 ```
