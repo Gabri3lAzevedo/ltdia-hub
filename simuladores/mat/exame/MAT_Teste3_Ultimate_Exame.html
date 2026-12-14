@@ -509,12 +509,13 @@
       .pdf-name { white-space: normal; }
     }
 
-    /* ==================== MINI ÍNDICE LATERAL DISCRETO DAS FASES ==================== */
+    /* ==================== MINI ÍNDICE LATERAL DISCRETO DAS FASES (v4.14.2) ==================== */
     .phase-rail {
       position: fixed;
-      left: 14px;
+      left: 0;
       top: 50%;
       transform: translateY(-50%);
+      padding: 22px 14px 22px 14px;
       z-index: 45;
       display: flex;
       align-items: center;
@@ -522,6 +523,7 @@
     }
 
     .phase-rail-trigger {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -532,11 +534,12 @@
       background: color-mix(in srgb, var(--surface) 65%, transparent);
       backdrop-filter: blur(8px);
       opacity: 0.48;
+      cursor: pointer;
       transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background-color 0.24s ease;
     }
-    .phase-rail:hover .phase-rail-trigger,
-    .phase-rail:focus-within .phase-rail-trigger,
-    .phase-rail.is-open .phase-rail-trigger {
+    .phase-rail.is-hover-open .phase-rail-trigger,
+    .phase-rail.is-open .phase-rail-trigger,
+    .phase-rail:focus-within .phase-rail-trigger {
       opacity: 1;
       border-color: var(--border-strong);
       background: var(--surface);
@@ -555,30 +558,42 @@
 
     .phase-rail-panel {
       position: absolute;
-      left: calc(100% + 10px);
+      left: calc(100% - 4px);
       top: 50%;
-      width: 248px;
+      width: 282px;
+      max-height: min(78vh, 560px);
+      overflow-y: auto;
+      scrollbar-width: thin;
       padding: 0.65rem;
       border-radius: var(--r-md);
       border: 1px solid var(--border-strong);
-      background: color-mix(in srgb, var(--surface) 95%, transparent);
-      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 0.28rem;
+      gap: 0.24rem;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translate3d(-12px, -50%, 0) scale(0.97);
+      transform: translate3d(-10px, -50%, 0) scale(0.97);
       transition:
-        opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.22s ease;
+        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.2s ease;
     }
-    .phase-rail:hover .phase-rail-panel,
-    .phase-rail:focus-within .phase-rail-panel,
-    .phase-rail.is-open .phase-rail-panel {
+    /* Ponte invisível entre a barra vertical e o painel para o rato nunca quebrar o hover */
+    .phase-rail-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -24px;
+      width: 24px;
+    }
+    .phase-rail.is-hover-open .phase-rail-panel,
+    .phase-rail.is-open .phase-rail-panel,
+    .phase-rail:focus-within .phase-rail-panel {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
@@ -589,7 +604,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.1rem 0.35rem 0.38rem;
+      padding: 0.1rem 0.35rem 0.42rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.7rem;
       font-weight: 760;
@@ -598,12 +613,17 @@
       color: var(--muted);
     }
 
+    .pr-group {
+      display: flex;
+      flex-direction: column;
+    }
+
     .pr-item {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.4rem 0.48rem;
+      padding: 0.42rem 0.48rem;
       border-radius: var(--r-sm);
       border: 1px solid transparent;
       background: transparent;
@@ -612,7 +632,7 @@
       cursor: pointer;
       transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .pr-item:hover:not(:disabled) {
+    .pr-item:hover {
       background: var(--surface-alt);
       color: var(--text);
     }
@@ -622,8 +642,10 @@
       color: var(--text);
     }
     .pr-item.is-locked {
-      opacity: 0.45;
-      cursor: default;
+      opacity: 0.62;
+    }
+    .pr-item.is-locked:hover {
+      opacity: 0.88;
     }
     .pr-num {
       width: 20px;
@@ -648,8 +670,8 @@
       gap: 0.04rem;
     }
     .pr-title {
-      font-size: 0.77rem;
-      font-weight: 640;
+      font-size: 0.78rem;
+      font-weight: 650;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -659,6 +681,97 @@
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
+    .pr-chev {
+      font-size: 0.68rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease;
+    }
+    .pr-group.is-expanded .pr-chev {
+      transform: rotate(90deg);
+      color: var(--text);
+    }
+
+    /* Lista expansível de passos dentro de cada fase */
+    .pr-steps-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pr-group.is-expanded .pr-steps-wrap {
+      grid-template-rows: 1fr;
+    }
+    .pr-steps-inner {
+      overflow: hidden;
+    }
+    .pr-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+      margin: 0.18rem 0 0.3rem 0.62rem;
+      padding-left: 0.58rem;
+      border-left: 1.5px solid var(--border);
+    }
+    .pr-step-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.3rem 0.45rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 0.73rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+    }
+    .pr-step-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .pr-step-btn.is-viewing {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--text);
+      font-weight: 660;
+    }
+    .pr-step-btn.is-done {
+      color: var(--muted);
+    }
+    .pr-step-btn.is-locked {
+      opacity: 0.46;
+      cursor: default;
+    }
+    .pr-step-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 0.64rem;
+      font-weight: 800;
+      background: var(--surface-alt);
+      color: var(--muted);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .pr-step-btn.is-done .pr-step-dot {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .pr-step-btn.is-current .pr-step-dot {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .pr-step-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .btn-phases-mobile { display: none; }
 
@@ -667,6 +780,7 @@
       .phase-rail {
         left: 12px;
         top: 68px;
+        padding: 0;
         transform: none;
       }
       .phase-rail-trigger { display: none; }
@@ -674,9 +788,11 @@
         position: fixed;
         left: 12px;
         top: 68px;
+        max-height: calc(100dvh - 84px);
         transform: translate3d(-14px, 0, 0) scale(0.97);
       }
-      .phase-rail:hover .phase-rail-panel,
+      .phase-rail-panel::before { display: none; }
+      .phase-rail.is-hover-open .phase-rail-panel,
       .phase-rail:focus-within .phase-rail-panel {
         opacity: 0;
         visibility: hidden;
@@ -903,6 +1019,7 @@
         isAdmin: false,
         hasCloudRow: false,
         removingUserId: null,
+        railExpandedPhase: null,
       };
 
       let toastTimer = null;
@@ -1573,6 +1690,32 @@
         if (el) el.classList.add("hidden");
       }
 
+      const RAIL_STEP_LABELS = {
+        1: "Ver 5 vídeos (53 min)",
+        2: "Rever Slides 8 e 9",
+        3: "Ficha Valores Próprios",
+        4: "Quizzes Álgebra Linear",
+        5: "Ler Slides 6, 7 e Trig.",
+        6: "Fichas Trig. Inversa e Ex. 1–6",
+        7: "Quizzes + Moodle Inversão",
+        8: "Ver 2 vídeos de Limites",
+        9: "Ler Slides 9, 10, 11 e 12",
+        10: "Fichas Limites (ordem exata)",
+        11: "Quizzes Limites e Assímptotas",
+        12: "Vídeo Gráfico + Slides 13",
+        13: "Ficha Derivadas e Cauchy",
+        14: "Estudo de Funções (Ex. 4–5)",
+        15: "Quizzes + Moodle Lim./Der.",
+        16: "Slides 15 + Ficha Taylor",
+        17: "Quizzes Polinómios de Taylor",
+        18: "Exame 2025-26 (Ex. 3, 5, 6, 8, 9)",
+        19: "Exames 2024-25 (E1 e E2)",
+        20: "Exames 2023-24 (E1 e E2)",
+        21: "Exames 2022-23 (E1 e E2)",
+        22: "Refazer Quizzes + TME II",
+        23: "Véspera: Erros e Fórmulas",
+      };
+
       function renderPhaseRail() {
         const dotsHost = document.getElementById("phase-rail-dots");
         const panelHost = document.getElementById("phase-rail-panel");
@@ -1583,6 +1726,9 @@
         const viewingStepObj = STEPS.find(function (s) { return s.id === ui.viewingStep; });
         const activePhaseId = activePhaseObj ? activePhaseObj.phase : "f7";
         const viewingPhaseId = ui.completedScreen ? null : (viewingStepObj ? viewingStepObj.phase : "f1");
+        if (ui.railExpandedPhase === null) {
+          ui.railExpandedPhase = viewingPhaseId || activePhaseId;
+        }
 
         const shortNames = {
           f1: "Álgebra Linear",
@@ -1606,31 +1752,54 @@
           const isCurrent = ph.id === activePhaseId && countCompletedSteps() < STEPS.length;
           const isViewing = ph.id === viewingPhaseId;
           const isLocked = firstStepId > unlocked;
+          const isExpanded = ui.railExpandedPhase === ph.id;
 
           dotsHtml.push(
             '<span class="pr-dot' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '"></span>'
           );
 
-          const targetStep = isCurrent ? unlocked : firstStepId;
           const statusSub = isDone
             ? ("Concluída · P" + firstStepId + "–P" + lastStepId)
             : (isLocked
                 ? ("Bloqueada · P" + firstStepId + "–P" + lastStepId)
                 : (doneInPh + "/" + phSteps.length + " passos · P" + firstStepId + "–P" + lastStepId));
 
+          const stepsHtml = phSteps.map(function (st) {
+            const stDone = Boolean(state.doneSteps[String(st.id)]);
+            const stCurrent = st.id === unlocked && countCompletedSteps() < STEPS.length;
+            const stViewing = !ui.completedScreen && st.id === ui.viewingStep;
+            const stLocked = st.id > unlocked;
+            const label = RAIL_STEP_LABELS[st.id] || st.title;
+            return (
+              '<button type="button" class="pr-step-btn' +
+                (stDone ? ' is-done' : '') +
+                (stCurrent ? ' is-current' : '') +
+                (stViewing ? ' is-viewing' : '') +
+                (stLocked ? ' is-locked' : '') +
+                '" data-rail-step="' + st.id + '" title="' + esc("Passo " + st.id + " — " + st.title) + '"' + (stLocked ? ' disabled' : '') + '>' +
+                '<span class="pr-step-dot">' + (stDone ? '✓' : st.id) + '</span>' +
+                '<span class="pr-step-label">' + esc(label) + '</span>' +
+              '</button>'
+            );
+          }).join("");
+
           itemsHtml.push(
-            '<button type="button" class="pr-item' +
-              (isDone ? ' is-done' : '') +
-              (isCurrent ? ' is-current' : '') +
-              (isViewing ? ' is-viewing' : '') +
-              (isLocked ? ' is-locked' : '') +
-              '" data-rail-step="' + targetStep + '"' + (isLocked ? ' disabled' : '') + '>' +
-              '<span class="pr-num">' + (isDone ? '✓' : ph.num) + '</span>' +
-              '<span class="pr-text">' +
-                '<span class="pr-title">' + esc(shortNames[ph.id] || ph.title) + '</span>' +
-                '<span class="pr-sub">' + esc(statusSub) + '</span>' +
-              '</span>' +
-            '</button>'
+            '<div class="pr-group' + (isExpanded ? ' is-expanded' : '') + '">' +
+              '<button type="button" class="pr-item' +
+                (isDone ? ' is-done' : '') +
+                (isCurrent ? ' is-current' : '') +
+                (isViewing ? ' is-viewing' : '') +
+                (isLocked ? ' is-locked' : '') +
+                '" data-rail-phase="' + ph.id + '" aria-expanded="' + (isExpanded ? 'true' : 'false') + '">' +
+                '<span class="pr-num">' + (isDone ? '✓' : ph.num) + '</span>' +
+                '<span class="pr-text">' +
+                  '<span class="pr-title">' + esc(shortNames[ph.id] || ph.title) + '</span>' +
+                  '<span class="pr-sub">' + esc(statusSub) + '</span>' +
+                '</span>' +
+                '<span class="pr-chev" aria-hidden="true">▸</span>' +
+              '</button>' +
+              '<div class="pr-steps-wrap"><div class="pr-steps-inner"><div class="pr-steps-list">' + stepsHtml + '</div></div></div>' +
+            '</div>'
           );
         });
 
@@ -1649,28 +1818,80 @@
 
       const phaseRailEl = document.getElementById("phase-rail");
       const btnTogglePhases = document.getElementById("btn-toggle-phases");
+      const railTriggerEl = document.getElementById("phase-rail-dots");
+      let railLeaveTimer = null;
+
+      function cancelRailClose() {
+        if (railLeaveTimer) {
+          clearTimeout(railLeaveTimer);
+          railLeaveTimer = null;
+        }
+      }
+
+      if (phaseRailEl) {
+        phaseRailEl.addEventListener("mouseenter", function () {
+          if (window.innerWidth < 1040) return;
+          cancelRailClose();
+          phaseRailEl.classList.add("is-hover-open");
+        });
+        phaseRailEl.addEventListener("mouseleave", function () {
+          if (window.innerWidth < 1040) return;
+          cancelRailClose();
+          railLeaveTimer = setTimeout(function () {
+            phaseRailEl.classList.remove("is-hover-open");
+            railLeaveTimer = null;
+          }, 340);
+        });
+      }
+
+      if (railTriggerEl && phaseRailEl) {
+        railTriggerEl.addEventListener("click", function (e) {
+          e.stopPropagation();
+          cancelRailClose();
+          const nextPin = !phaseRailEl.classList.contains("is-open");
+          phaseRailEl.classList.toggle("is-open", nextPin);
+          if (!nextPin) phaseRailEl.classList.remove("is-hover-open");
+        });
+      }
+
       if (btnTogglePhases && phaseRailEl) {
         btnTogglePhases.addEventListener("click", function (e) {
           e.stopPropagation();
           phaseRailEl.classList.toggle("is-open");
         });
+      }
+
+      if (phaseRailEl) {
         document.addEventListener("click", function (e) {
           if (phaseRailEl.classList.contains("is-open") && !phaseRailEl.contains(e.target) && e.target !== btnTogglePhases) {
             phaseRailEl.classList.remove("is-open");
+            phaseRailEl.classList.remove("is-hover-open");
           }
         });
-      }
-      if (phaseRailEl) {
+
         phaseRailEl.addEventListener("click", function (e) {
-          const btn = e.target.closest("[data-rail-step]");
-          if (!btn || btn.disabled) return;
-          const targetStep = Number(btn.getAttribute("data-rail-step")) || 1;
+          const phBtn = e.target.closest("[data-rail-phase]");
+          if (phBtn) {
+            e.stopPropagation();
+            cancelRailClose();
+            const pid = phBtn.getAttribute("data-rail-phase");
+            ui.railExpandedPhase = ui.railExpandedPhase === pid ? "" : pid;
+            renderPhaseRail();
+            return;
+          }
+
+          const stepBtn = e.target.closest("[data-rail-step]");
+          if (!stepBtn || stepBtn.disabled) return;
+          const targetStep = Number(stepBtn.getAttribute("data-rail-step")) || 1;
           if (targetStep <= getHighestUnlockedStep()) {
             ui.completedScreen = false;
             ui.viewingStep = targetStep;
+            const stObj = STEPS.find(function (s) { return s.id === targetStep; });
+            if (stObj) ui.railExpandedPhase = stObj.phase;
             ui.revealedSolStep = null;
             ui.openEmbedId = null;
             phaseRailEl.classList.remove("is-open");
+            phaseRailEl.classList.remove("is-hover-open");
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
@@ -1852,6 +2073,8 @@
           ui.openEmbedId = null;
           if (step.id < STEPS.length) {
             ui.viewingStep = step.id + 1;
+            const nxtObj = STEPS.find(function (s) { return s.id === ui.viewingStep; });
+            if (nxtObj) ui.railExpandedPhase = nxtObj.phase;
           } else {
             ui.completedScreen = true;
           }

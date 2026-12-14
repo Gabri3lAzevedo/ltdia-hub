@@ -1199,7 +1199,7 @@
         // Carregar HTML via fetch (suportado pelo Service Worker offline) e executar em sandbox isolado (sem acesso ao JWT)
         try {
           const simUrl = new URL(encodeURI(sim.caminho), window.location.href);
-          const simRes = await fetch(simUrl.href);
+          const simRes = await fetch(simUrl.href, navigator.onLine !== false ? { cache: 'no-cache' } : undefined);
           if (!simRes.ok) throw new Error(`HTTP ${simRes.status} ao carregar simulador.`);
           const rawHtml = await simRes.text();
           const baseHref = simUrl.href.slice(0, simUrl.href.lastIndexOf('/') + 1);
