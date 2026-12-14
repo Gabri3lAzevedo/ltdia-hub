@@ -291,6 +291,7 @@
     .board-step { font-size: 0.76rem; font-weight: 700; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .board-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
     .board-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #22c55e); }
+    .board-remove-btn { flex-shrink: 0; min-height: 28px; padding: 0.2rem 0.55rem; font-size: 0.73rem; }
 
     /* ==================== BOTÕES ==================== */
     .btn {
@@ -899,6 +900,9 @@
         materials: [],
         myUserId: null,
         myProfile: null,
+        isAdmin: false,
+        hasCloudRow: false,
+        removingUserId: null,
       };
 
       let toastTimer = null;
@@ -1048,6 +1052,7 @@
         const currentStep = getHighestUnlockedStep();
         const pct = Math.round((completed / QTD_EXAME) * 100);
         const send = function () {
+          ui.hasCloudRow = true;
           try {
             window.parent.postMessage({
               type: "ltdia-guide-save",
@@ -1123,7 +1128,13 @@
           }
         });
 
-        if (!foundMe) {
+        const hasOwnActivity = Boolean(
+          ui.hasCloudRow ||
+          completed > 0 ||
+          Object.keys(state.doneSubs || {}).length > 0 ||
+          (state.errors && state.errors.length > 0)
+        );
+        if (!foundMe && hasOwnActivity) {
           racers.push({
             user_id: myId || "__me__",
             display_name: mp.display_name || "Tu",
@@ -1233,11 +1244,22 @@
         const racers = racersOpt || buildMergedRacers();
         const host = document.getElementById("board-list");
         if (!host) return;
+        if (!racers.length) {
+          host.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--muted);font-size:0.83rem;border:1px dashed var(--border);border-radius:var(--r-md);">Ainda ninguém iniciou o guia. Marca a tua primeira tarefa para entrares na pista.</div>';
+          return;
+        }
         host.innerHTML = racers.map(function (r, idx) {
           const bg = /^#[0-9a-f]{6}$/i.test(r.avatar_bg || "") ? r.avatar_bg : "#475569";
           const stepTxt = (r.completed_steps || 0) >= QTD_EXAME
             ? "23/23 · Concluído!"
             : ("Passo " + (r.current_step || 1) + " (" + (r.completed_steps || 0) + "/23 · " + (r.pct || 0) + "%)");
+          const uidStr = String(r.user_id || "");
+          const isValidUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uidStr);
+          const canRemove = Boolean(isValidUuid && (ui.isAdmin || r.isMe));
+          const isBusy = ui.removingUserId === uidStr;
+          const removeBtnHtml = canRemove
+            ? '<button type="button" class="btn btn-xs btn-danger board-remove-btn" data-remove-guide-user="' + esc(uidStr) + '" data-remove-guide-name="' + esc(r.display_name || "Estudante") + '" data-remove-is-me="' + (r.isMe ? '1' : '0') + '" title="' + esc(r.isMe ? "Sair deste guia (não apaga a tua conta)" : "Remover " + (r.display_name || "colega") + " deste guia (não apaga a conta)") + '"' + (isBusy ? ' disabled' : '') + '>' + (isBusy ? '...' : (r.isMe ? 'Sair' : 'Remover')) + '</button>'
+            : '';
           return (
             '<div class="board-row' + (r.isMe ? ' is-me' : '') + '">' +
               '<span class="board-rank">#' + (idx + 1) + '</span>' +
@@ -1249,6 +1271,7 @@
                 '</div>' +
                 '<div class="board-bar"><span style="width:' + Math.max(0, Math.min(100, Number(r.pct) || 0)) + '%;"></span></div>' +
               '</div>' +
+              removeBtnHtml +
             '</div>'
           );
         }).join("");
@@ -1659,6 +1682,31 @@
         if (e.target.closest("[data-open-board]")) openModal("modal-board");
       });
 
+      document.getElementById("board-list").addEventListener("click", function (e) {
+        const remBtn = e.target.closest("[data-remove-guide-user]");
+        if (!remBtn || remBtn.disabled) return;
+        const targetUid = remBtn.getAttribute("data-remove-guide-user");
+        const targetName = remBtn.getAttribute("data-remove-guide-name") || "este colega";
+        const isMe = remBtn.getAttribute("data-remove-is-me") === "1";
+        const confirmMsg = isMe
+          ? 'Sair do Ultimate Guia de Estudo de MAT e limpar o teu progresso neste guia?\n\nA tua conta mantém-se intacta e o progresso dos colegas não é afetado.'
+          : ('Remover "' + targetName + '" do Ultimate Guia de Estudo de MAT?\n\nIsto apaga apenas o progresso desta pessoa neste guia. A conta dela e o progresso dos restantes colegas mantêm-se intactos.');
+        if (!window.confirm(confirmMsg)) return;
+        ui.removingUserId = targetUid;
+        renderBoardModal();
+        try {
+          window.parent.postMessage({
+            type: "ltdia-guide-remove-user",
+            guideId: STORAGE_KEY,
+            targetUserId: targetUid,
+          }, "*");
+        } catch (err) {
+          ui.removingUserId = null;
+          renderBoardModal();
+          showToast("Não foi possível comunicar com o LTDIA Hub.");
+        }
+      });
+
       document.querySelectorAll(".modal-backdrop").forEach(function (bd) {
         bd.addEventListener("click", function (e) {
           if (e.target === bd) bd.classList.add("hidden");
@@ -1889,15 +1937,53 @@
         if (e.data.type === "ltdia-guide-data") {
           ui.myUserId = e.data.userId || ui.myUserId;
           ui.myProfile = e.data.profile || ui.myProfile;
+          ui.isAdmin = Boolean(e.data.isAdmin);
+          ui.hasCloudRow = Boolean(e.data.hasCloudRow);
           if (Array.isArray(e.data.materials)) ui.materials = e.data.materials;
           if (Array.isArray(e.data.board)) ui.board = e.data.board;
-          if (e.data.state) mergeCloudState(e.data.state);
-          else if (!e.data.hasCloudRow) persistState(true);
+          if (e.data.state) {
+            mergeCloudState(e.data.state);
+          } else if (!e.data.hasCloudRow) {
+            // Se não existe linha na nuvem (conta nova ou removida do guia), não auto-registar a 0% só por abrir
+            state = normalizeState(null);
+            try { localStorage.removeItem(STATS_KEY); } catch (err) {}
+            ui.viewingStep = 1;
+            ui.completedScreen = false;
+          }
           renderAll();
+          return;
+        }
+        if (e.data.type === "ltdia-guide-remove-result") {
+          ui.removingUserId = null;
+          if (e.data.ok) {
+            if (Array.isArray(e.data.board)) ui.board = e.data.board;
+            if (e.data.isSelf) {
+              ui.hasCloudRow = false;
+              state = normalizeState(null);
+              try { localStorage.removeItem(STATS_KEY); } catch (err) {}
+              ui.viewingStep = 1;
+              ui.completedScreen = false;
+              renderAll();
+              showToast("Saíste do guia de estudo ✓");
+            } else {
+              renderTopStrip();
+              renderBoardModal();
+              showToast("Participante removido do guia ✓");
+            }
+          } else {
+            renderBoardModal();
+            showToast(e.data.error || "Não foi possível remover do guia.");
+          }
           return;
         }
         if (e.data.type === "ltdia-guide-board" && Array.isArray(e.data.board)) {
           ui.board = e.data.board;
+          const myIdLow = ui.myUserId ? String(ui.myUserId).toLowerCase() : "";
+          if (myIdLow) {
+            ui.hasCloudRow = ui.board.some(function (r) {
+              return r && r.user_id && String(r.user_id).toLowerCase() === myIdLow;
+            });
+          }
           renderTopStrip();
         }
       });

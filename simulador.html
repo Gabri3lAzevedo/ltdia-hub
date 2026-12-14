@@ -898,6 +898,7 @@
               els.frame.contentWindow.postMessage({
                 type: 'ltdia-guide-data',
                 userId: userId,
+                isAdmin: Boolean(profile && profile.role === 'admin'),
                 hasCloudRow: Boolean(ownRow),
                 profile: profile ? {
                   display_name: profile.display_name,
@@ -972,6 +973,58 @@
           }
         }
 
+        async function handleGuideRemoveUser(msg) {
+          const guideId = String((msg && msg.guideId) || activeGuideId || '').trim();
+          const targetUserId = String((msg && msg.targetUserId) || '').trim();
+          const postResult = function (payload) {
+            try {
+              if (els.frame.contentWindow) {
+                els.frame.contentWindow.postMessage(Object.assign({ type: 'ltdia-guide-remove-result', targetUserId: targetUserId }, payload), '*');
+              }
+            } catch (err) {}
+          };
+
+          if (!/^[a-z0-9._-]{3,80}$/.test(guideId) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId)) {
+            postResult({ ok: false, error: 'Identificador inválido.' });
+            return;
+          }
+          const isAdminNow = Boolean(profile && profile.role === 'admin');
+          const isSelf = Boolean(userId && targetUserId.toLowerCase() === String(userId).toLowerCase());
+          if (!isAdminNow && !isSelf) {
+            postResult({ ok: false, error: 'Sem permissão para remover outro colega.' });
+            return;
+          }
+          if (!window.PortalDB || navigator.onLine === false) {
+            postResult({ ok: false, error: 'Sem ligação à internet.' });
+            return;
+          }
+
+          setSyncStatus('A remover...', 'syncing');
+          try {
+            const { error } = await window.PortalDB.client
+              .from('study_guide_progress')
+              .delete()
+              .eq('guide_id', guideId)
+              .eq('user_id', targetUserId);
+            if (error) throw error;
+
+            if (isSelf) {
+              try { localStorage.removeItem(`${sim.storageKey}_stats`); } catch (err) {}
+            }
+            setSyncStatus('Sincronizado ✓', 'ok');
+            if (guideBroadcastChannel) {
+              try {
+                guideBroadcastChannel.send({ type: 'broadcast', event: 'board-refresh', payload: { uid: userId, removedUid: targetUserId } });
+              } catch (err) {}
+            }
+            const freshBoard = await loadGuideBoard(guideId);
+            postResult({ ok: true, isSelf: isSelf, board: freshBoard });
+          } catch (err) {
+            setSyncStatus('Erro ao remover', 'syncing');
+            postResult({ ok: false, error: (err && err.message) || 'Não foi possível remover do guia.' });
+          }
+        }
+
         // Ponte segura postMessage entre iframe sandboxed (origem opaca) e o wrapper do portal
         window.addEventListener('message', function (e) {
           if (e.source !== els.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
@@ -985,6 +1038,10 @@
           }
           if (e.data.type === 'ltdia-guide-save') {
             handleGuideSave(e.data);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-remove-user') {
+            handleGuideRemoveUser(e.data);
             return;
           }
           if (e.data.type === 'ltdia-guide-open-material') {
