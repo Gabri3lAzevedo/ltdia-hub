@@ -477,17 +477,21 @@
     }
     .mat-drawer-backdrop.is-split .mat-drawer-split {
       justify-content: stretch;
-      gap: 2px;
-      background: var(--bar-border);
+      gap: 16px;
+      padding: 12px;
+      background: transparent;
+      box-sizing: border-box;
     }
     .mat-drawer-backdrop.is-split .mat-drawer-split.is-swapped {
       flex-direction: row-reverse;
     }
     .mat-drawer-backdrop.is-split .mat-drawer-pane {
-      flex: 1 1 50%;
-      width: 50%;
-      border-left: 0;
-      box-shadow: none;
+      flex: 1 1 0;
+      width: auto;
+      border: 1px solid var(--bar-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
     }
     .mat-drawer-backdrop:not(.is-split) .mat-split-only {
       display: none !important;
