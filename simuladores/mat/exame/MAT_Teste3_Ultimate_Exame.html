@@ -894,6 +894,32 @@
     @media (max-width: 600px) {
       .notes-quick-form { grid-template-columns: minmax(0, 1fr); }
     }
+
+    .pdf-split-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0.45rem;
+    }
+    .pdf-split-row > .pdf-btn {
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-split-open {
+      flex-shrink: 0;
+      border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 700;
+      padding: 0 0.75rem;
+    }
+    .btn-split-open:hover {
+      background: color-mix(in srgb, var(--ok) 24%, var(--surface));
+      border-color: var(--ok);
+    }
+    @media (max-width: 600px) {
+      .pdf-split-row { flex-direction: column; }
+      .btn-split-open { min-height: 34px; }
+    }
   </style>
 </head>
 <body>
@@ -1561,6 +1587,25 @@
         }[cat] || "b-slides";
       }
 
+      function findPairedDoc(step, item, isSol) {
+        if (!step || !item) return null;
+        const pool = isSol ? (step.pdfs || []) : (step.solutions || []);
+        if (!pool.length) return null;
+        const itemNorm = normName(item.file);
+        const match = pool.find(function (cand) {
+          const candNorm = normName(cand.file);
+          if (!candNorm || !itemNorm) return false;
+          return isSol
+            ? (itemNorm.indexOf(candNorm) === 0 || itemNorm.indexOf(candNorm) >= 0)
+            : (candNorm.indexOf(itemNorm) === 0 || candNorm.indexOf(itemNorm) >= 0);
+        });
+        if (match) return match;
+        if (pool.length === 1 && ((step.pdfs || []).length === 1 || (step.solutions || []).length === 1)) {
+          return pool[0];
+        }
+        return null;
+      }
+
       function renderPdfButton(p, tagText, tagCls) {
         const found = findMaterialMatch(p.file);
         const isImg = /\.(?:png|jpe?g|webp)$/i.test(p.file || "");
@@ -1688,7 +1733,23 @@
                 '<button type="button" class="btn btn-xs btn-ghost" id="btn-reveal-sol">' + (revealed ? 'Ocultar solução' : 'Mostrar solução') + '</button>' +
               '</div>' +
               (revealed
-                ? step.solutions.map(function (p) { return renderPdfButton(p, "SOL", "is-sol"); }).join("")
+                ? step.solutions.map(function (p) {
+                    const pairFicha = findPairedDoc(step, p, true);
+                    if (!pairFicha) return renderPdfButton(p, "SOL", "is-sol");
+                    return (
+                      '<div class="pdf-split-row">' +
+                        renderPdfButton(p, "SOL", "is-sol") +
+                        '<button type="button" class="btn btn-xs btn-split-open" ' +
+                          'data-open-split-right="' + esc(pairFicha.file) + '" ' +
+                          'data-open-split-right-label="' + esc(pairFicha.label) + '" ' +
+                          'data-open-split-right-hint="' + esc(pairFicha.hint || "MAT") + '" ' +
+                          'data-open-split-left="' + esc(p.file) + '" ' +
+                          'data-open-split-left-label="' + esc(p.label) + '" ' +
+                          'data-open-split-left-hint="' + esc(p.hint || "MAT") + '" ' +
+                          'title="Abrir Ficha à direita e Solução à esquerda (podes trocar os lados no topo)">◫ Lado a lado</button>' +
+                      '</div>'
+                    );
+                  }).join("")
                 : '') +
             '</div>';
         }
@@ -2458,14 +2519,48 @@
           return;
         }
 
+        const splitBtn = e.target.closest("[data-open-split-right]");
+        if (splitBtn) {
+          try {
+            window.parent.postMessage({
+              type: "ltdia-guide-open-split",
+              right: {
+                filename: splitBtn.getAttribute("data-open-split-right"),
+                label: splitBtn.getAttribute("data-open-split-right-label"),
+                hint: splitBtn.getAttribute("data-open-split-right-hint"),
+                role: "pdf",
+              },
+              left: {
+                filename: splitBtn.getAttribute("data-open-split-left"),
+                label: splitBtn.getAttribute("data-open-split-left-label"),
+                hint: splitBtn.getAttribute("data-open-split-left-hint"),
+                role: "sol",
+              },
+            }, "*");
+          } catch (err) {
+            showToast("Abre este guia dentro do LTDIA Hub para usar a vista lado a lado.");
+          }
+          return;
+        }
+
         const pdfBtn = e.target.closest("[data-open-pdf]");
         if (pdfBtn) {
+          const fname = pdfBtn.getAttribute("data-open-pdf");
+          const step = STEPS.find(function (s) { return s.id === ui.viewingStep; });
+          const isSolClick = isSolutionName(fname);
+          const paired = step ? findPairedDoc(step, { file: fname }, isSolClick) : null;
           try {
             window.parent.postMessage({
               type: "ltdia-guide-open-material",
-              filename: pdfBtn.getAttribute("data-open-pdf"),
+              filename: fname,
               label: pdfBtn.getAttribute("data-pdf-label"),
               hint: pdfBtn.getAttribute("data-pdf-hint"),
+              pair: paired ? {
+                filename: paired.file,
+                label: paired.label,
+                hint: paired.hint || "MAT",
+                role: isSolClick ? "pdf" : "sol",
+              } : null,
             }, "*");
           } catch (err) {
             showToast("Abre este guia dentro do LTDIA Hub para abrir o ficheiro diretamente.");

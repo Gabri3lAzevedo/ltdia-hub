@@ -457,6 +457,65 @@
       cursor: pointer;
     }
     .uf-emerg-btn:hover { background: rgba(239, 68, 68, 0.14); }
+
+    /* Vista Lado a Lado no Drawer de PDFs (Ficha + Solução · v4.15.2) */
+    .mat-drawer-split {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .mat-drawer-pane {
+      width: min(900px, 94vw);
+      height: 100%;
+      min-width: 0;
+    }
+    .mat-drawer-backdrop.is-split {
+      justify-content: stretch;
+    }
+    .mat-drawer-backdrop.is-split .mat-drawer-split {
+      justify-content: stretch;
+      gap: 2px;
+      background: var(--bar-border);
+    }
+    .mat-drawer-backdrop.is-split .mat-drawer-split.is-swapped {
+      flex-direction: row-reverse;
+    }
+    .mat-drawer-backdrop.is-split .mat-drawer-pane {
+      flex: 1 1 50%;
+      width: 50%;
+      border-left: 0;
+      box-shadow: none;
+    }
+    .mat-drawer-backdrop:not(.is-split) .mat-split-only {
+      display: none !important;
+    }
+    .mat-drawer-backdrop.is-split .mat-single-only {
+      display: none !important;
+    }
+    .mat-drawer-pair-btn {
+      border-color: color-mix(in srgb, var(--accent, #ef4444) 55%, var(--bar-border));
+      background: color-mix(in srgb, var(--accent, #ef4444) 14%, var(--bar-btn-bg));
+    }
+    .mat-drawer-pair-btn:hover {
+      border-color: var(--accent, #ef4444);
+      background: color-mix(in srgb, var(--accent, #ef4444) 24%, var(--bar-btn-bg));
+    }
+    @media (max-width: 900px) {
+      .mat-drawer-backdrop.is-split .mat-drawer-split {
+        flex-direction: column;
+      }
+      .mat-drawer-backdrop.is-split .mat-drawer-split.is-swapped {
+        flex-direction: column-reverse;
+      }
+      .mat-drawer-backdrop.is-split .mat-drawer-pane {
+        width: 100%;
+        height: 50%;
+        flex: 1 1 50%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -493,22 +552,45 @@
     </main>
 
     <div id="mat-drawer-backdrop" class="mat-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mat-drawer-title">
-      <aside class="mat-drawer">
-        <div class="mat-drawer-head">
-          <span id="mat-drawer-title" class="mat-drawer-title">Material</span>
-          <div class="mat-drawer-actions">
-            <a id="mat-drawer-newtab" class="back-link hidden" href="#" target="_blank" rel="noopener">Abrir em nova aba ↗</a>
-            <button id="mat-drawer-close" type="button" class="back-link">Fechar</button>
+      <div id="mat-drawer-split" class="mat-drawer-split">
+        <aside id="mat-drawer-left" class="mat-drawer mat-drawer-pane mat-drawer-left hidden">
+          <div class="mat-drawer-head">
+            <span id="mat-drawer-left-title" class="mat-drawer-title">Solução</span>
+            <div class="mat-drawer-actions">
+              <button id="mat-drawer-left-pair-btn" type="button" class="back-link mat-drawer-pair-btn mat-single-only hidden" title="Abrir ficheiro emparelhado lado a lado"></button>
+              <a id="mat-drawer-left-newtab" class="back-link hidden" href="#" target="_blank" rel="noopener">Nova aba ↗</a>
+              <button id="mat-drawer-left-close" type="button" class="back-link" title="Fechar este painel">Fechar</button>
+            </div>
           </div>
-        </div>
-        <div class="mat-drawer-body">
-          <iframe id="mat-drawer-frame" class="mat-drawer-frame hidden" title="Visualizador de Material" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <div id="mat-drawer-missing" class="mat-drawer-missing hidden">
-            <strong>Ficheiro ainda não carregado em MAT</strong>
-            <p id="mat-drawer-missing-msg"></p>
+          <div class="mat-drawer-body">
+            <iframe id="mat-drawer-left-frame" class="mat-drawer-frame hidden" title="Visualizador Esquerdo"></iframe>
+            <div id="mat-drawer-left-missing" class="mat-drawer-missing hidden">
+              <strong>Ficheiro ainda não carregado em MAT</strong>
+              <p id="mat-drawer-left-missing-msg"></p>
+            </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+
+        <aside id="mat-drawer-right" class="mat-drawer mat-drawer-pane mat-drawer-right">
+          <div class="mat-drawer-head">
+            <span id="mat-drawer-title" class="mat-drawer-title">Material</span>
+            <div class="mat-drawer-actions">
+              <button id="mat-drawer-pair-btn" type="button" class="back-link mat-drawer-pair-btn mat-single-only hidden" title="Abrir ficheiro emparelhado lado a lado"></button>
+              <button id="mat-drawer-swap" type="button" class="back-link mat-split-only" title="Trocar painel esquerdo e direito">⇄ Trocar lados</button>
+              <a id="mat-drawer-newtab" class="back-link hidden" href="#" target="_blank" rel="noopener">Nova aba ↗</a>
+              <button id="mat-drawer-close" type="button" class="back-link" title="Fechar este painel">Fechar</button>
+              <button id="mat-drawer-close-all" type="button" class="back-link mat-split-only" title="Fechar ambos os painéis (Esc)">Fechar tudo</button>
+            </div>
+          </div>
+          <div class="mat-drawer-body">
+            <iframe id="mat-drawer-frame" class="mat-drawer-frame hidden" title="Visualizador de Material" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div id="mat-drawer-missing" class="mat-drawer-missing hidden">
+              <strong>Ficheiro ainda não carregado em MAT</strong>
+              <p id="mat-drawer-missing-msg"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
 
     <div id="uf-lock-curtain" class="uf-curtain hidden" role="dialog" aria-modal="true" aria-labelledby="uf-curtain-title">
@@ -834,12 +916,27 @@
 
         // Drawer de PDFs + Ponte de Guias de Estudo (progresso separado das notas + pista da turma)
         const matDrawerBackdrop = document.getElementById('mat-drawer-backdrop');
+        const matDrawerSplit = document.getElementById('mat-drawer-split');
+        const matDrawerLeft = document.getElementById('mat-drawer-left');
+        const matDrawerLeftTitle = document.getElementById('mat-drawer-left-title');
+        const matDrawerLeftPairBtn = document.getElementById('mat-drawer-left-pair-btn');
+        const matDrawerLeftNewTab = document.getElementById('mat-drawer-left-newtab');
+        const matDrawerLeftClose = document.getElementById('mat-drawer-left-close');
+        const matDrawerLeftFrame = document.getElementById('mat-drawer-left-frame');
+        const matDrawerLeftMissing = document.getElementById('mat-drawer-left-missing');
+        const matDrawerLeftMissingMsg = document.getElementById('mat-drawer-left-missing-msg');
+        const matDrawerRight = document.getElementById('mat-drawer-right');
         const matDrawerTitle = document.getElementById('mat-drawer-title');
+        const matDrawerPairBtn = document.getElementById('mat-drawer-pair-btn');
+        const matDrawerSwap = document.getElementById('mat-drawer-swap');
         const matDrawerNewTab = document.getElementById('mat-drawer-newtab');
         const matDrawerClose = document.getElementById('mat-drawer-close');
+        const matDrawerCloseAll = document.getElementById('mat-drawer-close-all');
         const matDrawerFrame = document.getElementById('mat-drawer-frame');
         const matDrawerMissing = document.getElementById('mat-drawer-missing');
         const matDrawerMissingMsg = document.getElementById('mat-drawer-missing-msg');
+        const SPLIT_SWAP_KEY = 'ltdia_guide_split_swap';
+        let drawerPaneState = { left: null, right: null };
 
         let courseMaterialsCache = [];
         let activeGuideId = null;
@@ -861,16 +958,111 @@
           return Boolean(matDrawerBackdrop && !matDrawerBackdrop.classList.contains('hidden'));
         }
 
+        function applyDrawerSplitSwap(swapped, persist) {
+          const val = Boolean(swapped);
+          if (matDrawerSplit) matDrawerSplit.classList.toggle('is-swapped', val);
+          if (persist) {
+            try { localStorage.setItem(SPLIT_SWAP_KEY, val ? '1' : '0'); } catch (e) {}
+          }
+        }
+
+        function readSavedSplitSwap() {
+          try { return localStorage.getItem(SPLIT_SWAP_KEY) === '1'; } catch (e) { return false; }
+        }
+
+        function syncDrawerLayout() {
+          const leftVis = Boolean(matDrawerLeft && !matDrawerLeft.classList.contains('hidden'));
+          const rightVis = Boolean(matDrawerRight && !matDrawerRight.classList.contains('hidden'));
+          const isSplit = leftVis && rightVis;
+          if (matDrawerBackdrop) matDrawerBackdrop.classList.toggle('is-split', isSplit);
+
+          if (matDrawerPairBtn) {
+            const rp = drawerPaneState.right && drawerPaneState.right.pair;
+            if (!isSplit && rightVis && rp && rp.filename) {
+              matDrawerPairBtn.textContent = rp.role === 'sol' ? '◧ Abrir solução à esquerda' : '◧ Abrir ficha à esquerda';
+              matDrawerPairBtn.classList.remove('hidden');
+            } else {
+              matDrawerPairBtn.classList.add('hidden');
+            }
+          }
+          if (matDrawerLeftPairBtn) {
+            const lp = drawerPaneState.left && drawerPaneState.left.pair;
+            if (!isSplit && leftVis && lp && lp.filename) {
+              matDrawerLeftPairBtn.textContent = lp.role === 'sol' ? '◨ Abrir solução ao lado' : '◨ Abrir ficha ao lado';
+              matDrawerLeftPairBtn.classList.remove('hidden');
+            } else {
+              matDrawerLeftPairBtn.classList.add('hidden');
+            }
+          }
+        }
+
         function closeMatDrawer() {
           if (!matDrawerBackdrop) return;
           matDrawerBackdrop.classList.add('hidden');
+          matDrawerBackdrop.classList.remove('is-split');
+          if (matDrawerLeft) matDrawerLeft.classList.add('hidden');
+          if (matDrawerRight) matDrawerRight.classList.remove('hidden');
           if (matDrawerFrame) matDrawerFrame.src = 'about:blank';
+          if (matDrawerLeftFrame) matDrawerLeftFrame.src = 'about:blank';
+          drawerPaneState = { left: null, right: null };
+          syncDrawerLayout();
         }
 
-        if (matDrawerClose) matDrawerClose.addEventListener('click', closeMatDrawer);
+        function closeSingleDrawerPane(side) {
+          const leftVis = Boolean(matDrawerLeft && !matDrawerLeft.classList.contains('hidden'));
+          const rightVis = Boolean(matDrawerRight && !matDrawerRight.classList.contains('hidden'));
+          if (!(leftVis && rightVis)) {
+            closeMatDrawer();
+            return;
+          }
+          if (side === 'left') {
+            if (matDrawerLeft) matDrawerLeft.classList.add('hidden');
+            if (matDrawerLeftFrame) matDrawerLeftFrame.src = 'about:blank';
+            drawerPaneState.left = null;
+          } else {
+            if (matDrawerRight) matDrawerRight.classList.add('hidden');
+            if (matDrawerFrame) matDrawerFrame.src = 'about:blank';
+            drawerPaneState.right = null;
+          }
+          syncDrawerLayout();
+        }
+
+        if (matDrawerClose) matDrawerClose.addEventListener('click', function () { closeSingleDrawerPane('right'); });
+        if (matDrawerLeftClose) matDrawerLeftClose.addEventListener('click', function () { closeSingleDrawerPane('left'); });
+        if (matDrawerCloseAll) matDrawerCloseAll.addEventListener('click', closeMatDrawer);
+        if (matDrawerSwap) {
+          matDrawerSwap.addEventListener('click', function () {
+            const next = !(matDrawerSplit && matDrawerSplit.classList.contains('is-swapped'));
+            applyDrawerSplitSwap(next, true);
+          });
+        }
+        if (matDrawerPairBtn) {
+          matDrawerPairBtn.addEventListener('click', function () {
+            const curR = drawerPaneState.right;
+            if (!curR || !curR.pair || !curR.pair.filename) return;
+            const pairMeta = Object.assign({}, curR.pair, {
+              pair: { filename: curR.filename, label: curR.label, hint: curR.hint, role: curR.pair.role === 'sol' ? 'pdf' : 'sol' },
+            });
+            fillDrawerPane('left', pairMeta);
+            applyDrawerSplitSwap(readSavedSplitSwap(), false);
+            syncDrawerLayout();
+          });
+        }
+        if (matDrawerLeftPairBtn) {
+          matDrawerLeftPairBtn.addEventListener('click', function () {
+            const curL = drawerPaneState.left;
+            if (!curL || !curL.pair || !curL.pair.filename) return;
+            const pairMeta = Object.assign({}, curL.pair, {
+              pair: { filename: curL.filename, label: curL.label, hint: curL.hint, role: curL.pair.role === 'sol' ? 'pdf' : 'sol' },
+            });
+            fillDrawerPane('right', pairMeta);
+            applyDrawerSplitSwap(readSavedSplitSwap(), false);
+            syncDrawerLayout();
+          });
+        }
         if (matDrawerBackdrop) {
           matDrawerBackdrop.addEventListener('click', function (ev) {
-            if (ev.target === matDrawerBackdrop) closeMatDrawer();
+            if (ev.target === matDrawerBackdrop || ev.target === matDrawerSplit) closeMatDrawer();
           });
         }
 
@@ -915,26 +1107,70 @@
           }) || null;
         }
 
-        function openMaterialInDrawer(filename, label, hint) {
-          if (!matDrawerBackdrop) return;
+        function fillDrawerPane(side, spec) {
+          const isLeft = side === 'left';
+          const paneEl = isLeft ? matDrawerLeft : matDrawerRight;
+          const titleEl = isLeft ? matDrawerLeftTitle : matDrawerTitle;
+          const newTabEl = isLeft ? matDrawerLeftNewTab : matDrawerNewTab;
+          const frameEl = isLeft ? matDrawerLeftFrame : matDrawerFrame;
+          const missEl = isLeft ? matDrawerLeftMissing : matDrawerMissing;
+          const missMsgEl = isLeft ? matDrawerLeftMissingMsg : matDrawerMissingMsg;
+          if (!paneEl || !spec) return;
+
+          const filename = spec.filename || '';
+          const label = spec.label || filename || 'Material';
+          const hint = spec.hint || 'MAT → Exame Final de Treino';
           const found = matchCourseMaterial(filename);
-          matDrawerTitle.textContent = label || filename || 'Material';
+
+          titleEl.textContent = label;
           if (found && found.id) {
             const urlDirect = `material.html?id=${encodeURIComponent(found.id)}`;
-            matDrawerNewTab.href = urlDirect;
-            matDrawerNewTab.classList.remove('hidden');
-            matDrawerMissing.classList.add('hidden');
-            matDrawerFrame.classList.remove('hidden');
-            matDrawerFrame.src = `${urlDirect}&embed=1`;
+            newTabEl.href = urlDirect;
+            newTabEl.textContent = 'Nova aba ↗';
+            newTabEl.classList.remove('hidden');
+            missEl.classList.add('hidden');
+            frameEl.classList.remove('hidden');
+            frameEl.src = `${urlDirect}&embed=1`;
           } else {
-            matDrawerNewTab.classList.add('hidden');
-            matDrawerFrame.classList.add('hidden');
-            matDrawerFrame.src = 'about:blank';
-            matDrawerMissing.classList.remove('hidden');
-            matDrawerMissingMsg.innerHTML =
-              `O ficheiro <code>${String(filename || label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code> ainda não foi encontrado na cadeira <strong>${String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase()}</strong>.<br><br>Carrega-o em <strong>${String(hint || 'MAT → Exame Final de Treino').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> mantendo o nome original e o botão passa a abrir automaticamente.`;
+            newTabEl.classList.add('hidden');
+            frameEl.classList.add('hidden');
+            frameEl.src = 'about:blank';
+            missEl.classList.remove('hidden');
+            missMsgEl.innerHTML =
+              `O ficheiro <code>${String(filename || label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code> ainda não foi encontrado na cadeira <strong>${String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase()}</strong>.<br><br>Carrega-o em <strong>${String(hint).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> mantendo o nome original e o botão passa a abrir automaticamente.`;
           }
-          matDrawerNewTab.textContent = 'Abrir em nova aba ↗';
+          paneEl.classList.remove('hidden');
+          drawerPaneState[side] = {
+            filename: filename,
+            label: label,
+            hint: hint,
+            pair: spec.pair || null,
+          };
+        }
+
+        function openMaterialInDrawer(filename, label, hint, pair) {
+          if (!matDrawerBackdrop) return;
+          if (matDrawerLeft) matDrawerLeft.classList.add('hidden');
+          if (matDrawerLeftFrame) matDrawerLeftFrame.src = 'about:blank';
+          drawerPaneState.left = null;
+          fillDrawerPane('right', { filename: filename, label: label, hint: hint, pair: pair || null });
+          applyDrawerSplitSwap(false, false);
+          syncDrawerLayout();
+          matDrawerBackdrop.classList.remove('hidden');
+        }
+
+        function openSplitMaterialsInDrawer(rightSpec, leftSpec) {
+          if (!matDrawerBackdrop || !rightSpec || !leftSpec) return;
+          const rWithPair = Object.assign({}, rightSpec, {
+            pair: { filename: leftSpec.filename, label: leftSpec.label, hint: leftSpec.hint, role: leftSpec.role || 'sol' },
+          });
+          const lWithPair = Object.assign({}, leftSpec, {
+            pair: { filename: rightSpec.filename, label: rightSpec.label, hint: rightSpec.hint, role: rightSpec.role || 'pdf' },
+          });
+          fillDrawerPane('right', rWithPair);
+          fillDrawerPane('left', lWithPair);
+          applyDrawerSplitSwap(readSavedSplitSwap(), false);
+          syncDrawerLayout();
           matDrawerBackdrop.classList.remove('hidden');
         }
 
@@ -942,6 +1178,12 @@
           if (!matDrawerBackdrop) return;
           const cleanId = String(videoId || '').trim();
           if (!/^[a-zA-Z0-9_-]{11}$/.test(cleanId)) return;
+          if (matDrawerLeft) matDrawerLeft.classList.add('hidden');
+          if (matDrawerLeftFrame) matDrawerLeftFrame.src = 'about:blank';
+          if (matDrawerRight) matDrawerRight.classList.remove('hidden');
+          drawerPaneState = { left: null, right: null };
+          applyDrawerSplitSwap(false, false);
+          syncDrawerLayout();
           matDrawerTitle.textContent = title || 'Vídeo YouTube';
           matDrawerNewTab.href = `https://www.youtube.com/watch?v=${cleanId}`;
           matDrawerNewTab.textContent = 'Abrir no YouTube ↗';
@@ -1436,7 +1678,11 @@
             return;
           }
           if (e.data.type === 'ltdia-guide-open-material') {
-            openMaterialInDrawer(e.data.filename, e.data.label, e.data.hint);
+            openMaterialInDrawer(e.data.filename, e.data.label, e.data.hint, e.data.pair || null);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-open-split') {
+            openSplitMaterialsInDrawer(e.data.right, e.data.left);
             return;
           }
           if (e.data.type === 'ltdia-guide-open-external' && typeof e.data.url === 'string') {
