@@ -653,6 +653,16 @@
         }
       }
 
+      function readLocalMatSeen(matId) {
+        try {
+          const raw = localStorage.getItem('portal_prefs');
+          const p = raw ? JSON.parse(raw) : {};
+          return Array.isArray(p.matSeen) && p.matSeen.map(String).includes(String(matId));
+        } catch (e) {
+          return false;
+        }
+      }
+
       function setMatSeen(userId, matId, isSeen) {
         const p = readPortalPrefs();
         const set = new Set(Array.isArray(p.matSeen) ? p.matSeen.map(String) : []);

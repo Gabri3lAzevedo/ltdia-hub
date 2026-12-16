@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.15`  
+> **Versão Atual:** `v4.15.1`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.15.1` (16-Dez-2026) — Remoção Total do "Visto" Automático (`material.html`, `materials.js`, `app.js`, `prefs.js`):** eliminada definitivamente a marcação automática de "Visto" ao abrir materiais (incluindo o disparo residual no arranque de `material.html`) e removida a opção `autoMarkSeen` das Definições — um material só fica "Visto" quando o utilizador clica explicitamente no botão ✓.
 - **`v4.15` (16-Dez-2026) — Estacionamento de Ideias & Modo Ultra Foco (Exclusivo Admin) + Guardião CachyOS KDE (`simulador.html`, `MAT_Teste3_Ultimate_Exame.html`):** adicionados botões exclusivos para o admin (`ui.isAdmin`) no Ultimate Guia de Estudo de MAT: bloco de notas "Ideias" (atalho `N`, tags, rascunho livre, cópia em Markdown, privado via `study_guide_progress.state`) e "Modo Ultra Foco" por passo-alvo (fullscreen + `keyboard.lock`, cortina anti-fuga, desbloqueio automático na meta e integração com o daemon local `127.0.0.1:18423` para `kde-inhibit --notifications` e guarda KWin Plasma 6).
 - **`v4.14.2` (14-Dez-2026) — Índice Lateral Estável + Passos Expansíveis por Fase no Guia MAT:** eliminada a zona morta entre o rail e o painel com ponte invisível + delay de fecho de `340ms` (e clique para fixar aberto), adicionada lista expansível de passos dentro de cada uma das 7 fases para navegação direta e pré-visualização, e aplicado `cache: 'no-cache'` no `fetch` online de `simulador.html`.
 - **`v4.14.1` (14-Dez-2026) — Remover Participantes do Ultimate Guia de Estudo de MAT (`simulador.html`, `MAT_Teste3_Ultimate_Exame.html`):** adicionado botão "Remover" (visível ao moderador em todos os participantes) e "Sair" (para o próprio utilizador) no modal "Turma no Guia" — elimina apenas a entrada dessa pessoa em `study_guide_progress` com atualização em tempo real via Broadcast, sem apagar a conta nem tocar no progresso dos colegas; removido o auto-registo a `0%` ao abrir o guia sem marcar tarefas.
@@ -261,5 +262,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.15): mensagem do commit"
+pub-sim "chore(v4.15.1): mensagem do commit"
 ```

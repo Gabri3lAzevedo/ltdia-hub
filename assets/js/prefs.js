@@ -87,7 +87,6 @@
     defaultOrder: 'desc',        // 'desc' (mais recente) | 'asc' (mais antigo)
     accordionMode: 'first',      // 'first' | 'all' | 'none'
     defaultSection: 'auto',      // 'auto' | 'powerpoint' | 'resumos' | 'testes' | 'exame'
-    autoMarkSeen: false,         // DESLIGADO por omissão: só marca visto manualmente
     openSimNewTab: false,
     openMatSameTab: false,
     startViewerFocusMode: false,
@@ -179,6 +178,7 @@
       saved = {};
     }
     const prefs = Object.assign({}, DEFAULT_PREFS, saved);
+    delete prefs.autoMarkSeen;
 
     const meta = getThemeMeta(prefs.theme);
     if (darkFlag === 'false' && meta.isDark) {
@@ -468,7 +468,6 @@
         <div class="prefs-section">
           <h4 class="prefs-title">Leitura e abertura de ficheiros</h4>
           <div class="prefs-toggles">
-            ${buildToggleRow('autoMarkSeen', 'Marcar como visto automaticamente ao abrir', 'Desligado por omissão: marca manualmente com o botão ✓ quando terminares de estudar.', Boolean(prefs.autoMarkSeen))}
             ${buildToggleRow('openMatSameTab', 'Abrir materiais na mesma aba', 'Abre PowerPoints, PDFs, Resumos e Áudios na aba atual em vez de criar novas abas.', Boolean(prefs.openMatSameTab))}
             ${buildToggleRow('openSimNewTab', 'Abrir simuladores num novo separador', 'Mantém o LTDIA Hub aberto enquanto fazes o simulador ou guia noutra aba.', Boolean(prefs.openSimNewTab))}
             ${buildToggleRow('startViewerFocusMode', 'Iniciar visualizadores em Modo Foco', 'Oculta logo a barra superior ao abrir PDFs, Resumos ou Simuladores (sai com F ou Esc).', Boolean(prefs.startViewerFocusMode))}

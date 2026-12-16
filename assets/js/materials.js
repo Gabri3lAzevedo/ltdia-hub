@@ -1526,19 +1526,6 @@
             return;
           }
 
-          const openLink = e.target.closest('[data-mat-open]');
-          if (openLink) {
-            const autoMark = Boolean(window.PortalPrefs && window.PortalPrefs.loadPrefs().autoMarkSeen === true);
-            if (autoMark) {
-              const id = openLink.getAttribute('data-mat-open');
-              if (id && !seenSet.has(id)) {
-                seenSet.add(id);
-                if (typeof ctx.onToggleSeen === 'function') ctx.onToggleSeen(id, true);
-                setTimeout(renderListOnly, 0);
-              }
-            }
-            return;
-          }
 
           const favBtn = e.target.closest('[data-mat-fav]');
           if (favBtn) {

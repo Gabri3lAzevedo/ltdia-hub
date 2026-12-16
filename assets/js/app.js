@@ -4846,18 +4846,6 @@
         return;
       }
 
-      const simMatOpen = e.target.closest('[data-sim-mat-open]');
-      if (simMatOpen) {
-        if (getPrefs().autoMarkSeen === true) {
-          const mid = simMatOpen.getAttribute('data-sim-mat-open');
-          if (mid && !state.matSeen.has(String(mid))) {
-            state.matSeen.add(String(mid));
-            persistMaterialUserState();
-            setTimeout(renderCourseView, 0);
-          }
-        }
-        return;
-      }
 
       const simMatFav = e.target.closest('[data-sim-mat-fav]');
       if (simMatFav) {
