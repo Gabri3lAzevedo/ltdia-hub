@@ -364,6 +364,99 @@
       color: var(--bar-text);
       word-break: break-word;
     }
+
+    /* Modo Ultra Foco (exclusivo admin) */
+    body.is-ultra-focus .top-bar,
+    body.is-ultra-focus .focus-exit-btn { display: none !important; }
+
+    .uf-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 7, 15, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .uf-curtain-card {
+      width: min(470px, 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: #111522;
+      color: #f3f5fc;
+      padding: 1.6rem 1.5rem;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.9rem;
+    }
+    .uf-curtain-badge {
+      padding: 0.22rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .uf-curtain-card h2 { margin: 0; font-size: 1.2rem; font-weight: 780; }
+    .uf-curtain-card p { margin: 0; font-size: 0.88rem; color: #b8c0dc; line-height: 1.5; }
+    .uf-curtain-primary {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: #ef4444;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 720;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .uf-curtain-primary:hover { background: #dc2626; }
+    .uf-curtain-primary:active { transform: scale(0.98); }
+    .uf-emerg-details {
+      width: 100%;
+      margin-top: 0.35rem;
+      font-size: 0.76rem;
+      color: #7e88a8;
+    }
+    .uf-emerg-details summary { cursor: pointer; user-select: none; }
+    .uf-emerg-box {
+      margin-top: 0.6rem;
+      display: flex;
+      gap: 0.45rem;
+    }
+    .uf-emerg-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid #2b334e;
+      background: #080a12;
+      color: #f3f5fc;
+      font: inherit;
+      font-size: 0.8rem;
+    }
+    .uf-emerg-btn {
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #3c4668;
+      background: transparent;
+      color: #fca5a5;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 680;
+      cursor: pointer;
+    }
+    .uf-emerg-btn:hover { background: rgba(239, 68, 68, 0.14); }
   </style>
 </head>
 <body>
@@ -416,6 +509,22 @@
           </div>
         </div>
       </aside>
+    </div>
+
+    <div id="uf-lock-curtain" class="uf-curtain hidden" role="dialog" aria-modal="true" aria-labelledby="uf-curtain-title">
+      <div class="uf-curtain-card">
+        <span class="uf-curtain-badge">Modo Ultra Foco Ativo</span>
+        <h2 id="uf-curtain-title">Volta ao Ecrã Inteiro</h2>
+        <p id="uf-curtain-msg">O Modo Ultra Foco só desbloqueia quando atingires o passo-alvo.</p>
+        <button id="uf-curtain-resume" type="button" class="uf-curtain-primary">Entrar em Ecrã Inteiro</button>
+        <details class="uf-emerg-details">
+          <summary>Desbloqueio de emergência</summary>
+          <div class="uf-emerg-box">
+            <input id="uf-emerg-input" type="text" class="uf-emerg-input" placeholder='Escreve DESBLOQUEAR' autocomplete="off">
+            <button id="uf-emerg-btn" type="button" class="uf-emerg-btn">Desbloquear</button>
+          </div>
+        </details>
+      </div>
     </div>
   </div>
 
@@ -687,12 +796,20 @@
         }
         function handleFocusKey(key, ev) {
           if (key === 'f' || key === 'F') {
+            if (typeof isUltraFocusLocked === 'function' && isUltraFocusLocked()) {
+              if (ev) ev.preventDefault();
+              return;
+            }
             if (ev) ev.preventDefault();
             setFocusMode(!document.body.classList.contains('is-focus-mode'));
           } else if (key === 'Escape') {
             if (typeof isMatDrawerOpen === 'function' && isMatDrawerOpen()) {
               if (ev) ev.preventDefault();
               closeMatDrawer();
+              return;
+            }
+            if (typeof isUltraFocusLocked === 'function' && isUltraFocusLocked()) {
+              if (ev) ev.preventDefault();
               return;
             }
             if (document.body.classList.contains('is-focus-mode')) {
@@ -735,6 +852,7 @@
             if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
             // Segurança: nunca permitir escape para a mesma origem do LTDIA Hub
             if (parsed.origin === window.location.origin) return;
+            if (typeof markUltraFocusQuizGrace === 'function') markUltraFocusQuizGrace();
             window.open(parsed.href, '_blank', 'noopener,noreferrer');
           } catch (e) {}
         }
@@ -915,6 +1033,29 @@
             }
           } catch (e) {}
 
+          if (profile && profile.role === 'admin') {
+            const persistedLock = readUfLock();
+            const daemonSt = await callUfDaemon('GET', '/status');
+            if (persistedLock && persistedLock.guideId === guideId) {
+              const curStepNow = Number(ownRow && ownRow.current_step) || 1;
+              const compNow = Number(ownRow && ownRow.completed_steps) || 0;
+              const alreadyMet = persistedLock.targetMode === 'complete'
+                ? compNow >= 23
+                : curStepNow >= persistedLock.targetStep;
+              if (alreadyMet) {
+                await stopUltraFocus(true);
+              } else {
+                ufActiveLock = persistedLock;
+                document.body.classList.add('is-ultra-focus');
+                setFocusMode(true);
+                showUfCurtain('start');
+                sendUfStatusToGuide(daemonSt, false);
+              }
+            } else {
+              sendUfStatusToGuide(daemonSt, false);
+            }
+          }
+
           if (window.PortalDB && !guideBroadcastChannel) {
             try {
               guideBroadcastChannel = window.PortalDB.client
@@ -1025,6 +1166,244 @@
           }
         }
 
+        // ==================== MODO ULTRA FOCO + GUARDIÃO LOCAL CACHYOS (127.0.0.1:18423) ====================
+        const UF_LOCK_KEY = 'ltdia_ultrafocus_lock';
+        const UF_DAEMON_URL = 'http://127.0.0.1:18423';
+        const ufCurtain = document.getElementById('uf-lock-curtain');
+        const ufCurtainTitle = document.getElementById('uf-curtain-title');
+        const ufCurtainMsg = document.getElementById('uf-curtain-msg');
+        const ufCurtainResume = document.getElementById('uf-curtain-resume');
+        const ufEmergInput = document.getElementById('uf-emerg-input');
+        const ufEmergBtn = document.getElementById('uf-emerg-btn');
+
+        let ufActiveLock = null;
+        let ufQuizGrace = false;
+        let ufDaemonPollTimer = null;
+
+        function readUfLock() {
+          try {
+            const raw = localStorage.getItem(UF_LOCK_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object' || !parsed.targetStep) return null;
+            if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+              localStorage.removeItem(UF_LOCK_KEY);
+              return null;
+            }
+            return parsed;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function writeUfLock(obj) {
+          ufActiveLock = obj || null;
+          try {
+            if (obj) localStorage.setItem(UF_LOCK_KEY, JSON.stringify(obj));
+            else localStorage.removeItem(UF_LOCK_KEY);
+          } catch (e) {}
+        }
+
+        function isUltraFocusLocked() {
+          return Boolean(ufActiveLock && ufActiveLock.active);
+        }
+
+        function markUltraFocusQuizGrace() {
+          if (isUltraFocusLocked()) ufQuizGrace = true;
+        }
+
+        async function callUfDaemon(method, path, payload) {
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 1800) : null;
+          try {
+            const opts = {
+              method: method,
+              mode: 'cors',
+              headers: payload !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+              body: payload !== undefined ? JSON.stringify(payload) : undefined,
+              signal: ctrl ? ctrl.signal : undefined,
+            };
+            const res = await fetch(UF_DAEMON_URL + path, opts);
+            if (tId) clearTimeout(tId);
+            if (!res.ok) return { online: false };
+            const data = await res.json().catch(function () { return {}; });
+            return Object.assign({ online: true }, data);
+          } catch (e) {
+            if (tId) clearTimeout(tId);
+            return { online: false };
+          }
+        }
+
+        function sendUfStatusToGuide(daemonSnap, reachedFlag) {
+          try {
+            if (els.frame.contentWindow) {
+              els.frame.contentWindow.postMessage({
+                type: 'ltdia-guide-uf-status',
+                lock: ufActiveLock,
+                daemon: daemonSnap || null,
+                reached: Boolean(reachedFlag),
+              }, '*');
+            }
+          } catch (e) {}
+        }
+
+        function formatUfGoalText(lk) {
+          if (!lk) return '';
+          if (lk.targetMode === 'complete') return 'Concluir todo o Guia (23/23)';
+          return `Chegar ao Passo ${lk.targetStep}`;
+        }
+
+        function showUfCurtain(reason) {
+          if (!ufCurtain || !isUltraFocusLocked()) return;
+          if (ufCurtainTitle) {
+            ufCurtainTitle.textContent = reason === 'quiz'
+              ? 'De volta do Quiz?'
+              : (reason === 'start' ? 'Confirmar Ecrã Inteiro' : 'Modo Ultra Foco Ativo');
+          }
+          if (ufCurtainMsg) {
+            const goalTxt = formatUfGoalText(ufActiveLock);
+            ufCurtainMsg.textContent = reason === 'quiz'
+              ? `Objetivo ativo: ${goalTxt}. Clica abaixo para regressar ao ecrã inteiro.`
+              : `Objetivo ativo: ${goalTxt}. Mantém-te em ecrã inteiro até concluir a meta.`;
+          }
+          if (ufCurtainResume) {
+            ufCurtainResume.textContent = reason === 'start'
+              ? `Entrar em Ecrã Inteiro (${formatUfGoalText(ufActiveLock)})`
+              : 'Voltar ao Ecrã Inteiro';
+          }
+          ufCurtain.classList.remove('hidden');
+        }
+
+        function hideUfCurtain() {
+          if (ufCurtain) ufCurtain.classList.add('hidden');
+          if (ufEmergInput) ufEmergInput.value = '';
+        }
+
+        async function enterBrowserFullscreenLocked() {
+          try {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+            if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+              try { await navigator.keyboard.lock(['Escape', 'F11']); } catch (e) {}
+            }
+            ufQuizGrace = false;
+            hideUfCurtain();
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        async function startUltraFocus(msg) {
+          if (!(profile && profile.role === 'admin')) return;
+          const targetStep = Math.max(2, Math.min(23, Number(msg.targetStep) || 23));
+          const targetMode = msg.targetMode === 'complete' ? 'complete' : 'reach';
+          const wantDnd = msg.dnd !== false;
+          const wantKwin = msg.kwin !== false;
+          const lockObj = {
+            active: true,
+            guideId: String(msg.guideId || activeGuideId || 'mat_teste3_ultimate_v1'),
+            targetStep: targetStep,
+            targetMode: targetMode,
+            dnd: wantDnd,
+            kwin: wantKwin,
+            startedAt: Date.now(),
+            expiresAt: Date.now() + 4 * 60 * 60 * 1000,
+          };
+          writeUfLock(lockObj);
+          document.body.classList.add('is-ultra-focus');
+          setFocusMode(true);
+
+          const daemonSnap = await callUfDaemon('POST', '/lock', {
+            targetStep: targetStep,
+            targetMode: targetMode,
+            dnd: wantDnd,
+            kwin: wantKwin,
+            maxMinutes: 240,
+          });
+          sendUfStatusToGuide(daemonSnap, false);
+
+          const fsOk = await enterBrowserFullscreenLocked();
+          if (!fsOk) {
+            showUfCurtain('start');
+          }
+
+          if (!ufDaemonPollTimer) {
+            ufDaemonPollTimer = setInterval(async function () {
+              if (!isUltraFocusLocked()) {
+                clearInterval(ufDaemonPollTimer);
+                ufDaemonPollTimer = null;
+                return;
+              }
+              if (ufActiveLock && ufActiveLock.expiresAt && Date.now() > ufActiveLock.expiresAt) {
+                await stopUltraFocus(false);
+                return;
+              }
+              const st = await callUfDaemon('GET', '/status');
+              if (st.online && st.locked === false && ufActiveLock && (ufActiveLock.dnd || ufActiveLock.kwin)) {
+                await stopUltraFocus(false);
+              }
+            }, 8000);
+          }
+        }
+
+        async function stopUltraFocus(reachedFlag) {
+          writeUfLock(null);
+          ufQuizGrace = false;
+          if (ufDaemonPollTimer) {
+            clearInterval(ufDaemonPollTimer);
+            ufDaemonPollTimer = null;
+          }
+          document.body.classList.remove('is-ultra-focus');
+          hideUfCurtain();
+          setFocusMode(false);
+          try {
+            if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+              navigator.keyboard.unlock();
+            }
+          } catch (e) {}
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+          } catch (e) {}
+          const daemonSnap = await callUfDaemon('POST', '/unlock', {});
+          sendUfStatusToGuide(daemonSnap, reachedFlag);
+        }
+
+        if (ufCurtainResume) {
+          ufCurtainResume.addEventListener('click', function () {
+            enterBrowserFullscreenLocked();
+          });
+        }
+        if (ufEmergBtn && ufEmergInput) {
+          ufEmergBtn.addEventListener('click', function () {
+            if (String(ufEmergInput.value || '').trim().toUpperCase() === 'DESBLOQUEAR') {
+              stopUltraFocus(false);
+            } else {
+              ufEmergInput.focus();
+              ufEmergInput.select();
+            }
+          });
+        }
+
+        document.addEventListener('fullscreenchange', function () {
+          if (!isUltraFocusLocked()) return;
+          if (!document.fullscreenElement) {
+            showUfCurtain(ufQuizGrace ? 'quiz' : 'escaped');
+          } else {
+            hideUfCurtain();
+          }
+        });
+
+        window.addEventListener('beforeunload', function (ev) {
+          if (isUltraFocusLocked()) {
+            ev.preventDefault();
+            ev.returnValue = '';
+          }
+        });
+
         // Ponte segura postMessage entre iframe sandboxed (origem opaca) e o wrapper do portal
         window.addEventListener('message', function (e) {
           if (e.source !== els.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
@@ -1042,6 +1421,18 @@
           }
           if (e.data.type === 'ltdia-guide-remove-user') {
             handleGuideRemoveUser(e.data);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-uf-ping') {
+            callUfDaemon('GET', '/status').then(function (st) { sendUfStatusToGuide(st, false); });
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-uf-start') {
+            startUltraFocus(e.data);
+            return;
+          }
+          if (e.data.type === 'ltdia-guide-uf-unlock') {
+            stopUltraFocus(Boolean(e.data.reached));
             return;
           }
           if (e.data.type === 'ltdia-guide-open-material') {

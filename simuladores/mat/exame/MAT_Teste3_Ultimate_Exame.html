@@ -805,6 +805,95 @@
         transform: translate3d(0, 0, 0) scale(1);
       }
     }
+
+    /* ==================== ADMIN ONLY: BLOCO DE IDEIAS & MODO ULTRA FOCO ==================== */
+    .btn-uf-active {
+      background: rgba(239, 68, 68, 0.18) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent-text) !important;
+      font-weight: 740;
+    }
+    .uf-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+    }
+    .uf-status-banner.is-online {
+      border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .uf-status-banner.is-offline {
+      border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .uf-presets {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .uf-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .uf-check-row input { margin-top: 0.16rem; accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+    .uf-check-row small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 0.1rem; }
+
+    .notes-quick-form {
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      gap: 0.45rem;
+      padding: 0.7rem;
+      border-radius: var(--r-md);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .notes-scratch-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .notes-scratch-wrap label {
+      font-size: 0.73rem;
+      font-weight: 740;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .notes-scratch-area {
+      min-height: 78px;
+      resize: vertical;
+    }
+    .note-tag-badge {
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 750;
+      background: var(--info-bg);
+      color: var(--info);
+    }
+    .note-tag-badge.t-proj { background: var(--purple-bg); color: var(--purple); }
+    .note-tag-badge.t-hub { background: var(--accent-soft); color: var(--accent-text); }
+    .note-tag-badge.t-ver { background: var(--warn-bg); color: var(--warn); }
+
+    @media (max-width: 600px) {
+      .notes-quick-form { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -824,6 +913,8 @@
         </div>
         <div class="corner-tools">
           <button id="btn-toggle-phases" type="button" class="btn btn-xs btn-ghost btn-phases-mobile">Fases</button>
+          <button id="btn-open-uf" type="button" class="btn btn-xs btn-ghost hidden" title="Modo Ultra Foco (exclusivo)">Ultra Foco</button>
+          <button id="btn-open-notes" type="button" class="btn btn-xs btn-ghost hidden" title="Estacionar ideias aleatórias (tecla N)">Ideias <span id="notes-count-dot" class="err-count-dot">0</span></button>
           <button id="btn-open-errors" type="button" class="btn btn-xs btn-ghost">Folha de Erros <span id="err-count-dot" class="err-count-dot">0</span></button>
           <button id="btn-open-formulas" type="button" class="btn btn-xs btn-ghost">Fórmulas-Chave</button>
         </div>
@@ -983,6 +1074,61 @@
     </div>
   </div>
 
+  <!-- MODAL: ESTACIONAMENTO DE IDEIAS (EXCLUSIVO ADMIN · TECLA N) -->
+  <div id="modal-notes" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-notes-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-notes-title">Estacionamento de Ideias (Volta já à Matemática)</h2>
+        <div style="display:flex;gap:0.4rem;align-items:center;">
+          <button id="btn-copy-notes" type="button" class="btn btn-xs btn-ghost" title="Copiar ideias pendentes em Markdown">Copiar</button>
+          <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-notes">Fechar</button>
+        </div>
+      </div>
+      <form id="notes-form" class="notes-quick-form">
+        <select id="note-tag" class="field-select" aria-label="Categoria">
+          <option value="Projeto">Projeto</option>
+          <option value="Feature">Feature</option>
+          <option value="LTDIA Hub">LTDIA Hub</option>
+          <option value="Ver depois">Ver depois</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <input id="note-text" type="text" class="text-input" maxlength="260" placeholder="Anota a ideia rápida aqui (Enter para guardar)..." required autocomplete="off">
+        <button type="submit" class="btn btn-xs btn-primary">+ Guardar</button>
+      </form>
+      <div id="notes-list" class="err-list"></div>
+      <div class="notes-scratch-wrap">
+        <label for="notes-scratchpad">Rascunho livre (guardado automaticamente)</label>
+        <textarea id="notes-scratchpad" class="field-textarea notes-scratch-area" maxlength="4000" placeholder="Qualquer pensamento maior para resolver só depois do Teste 3..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MODO ULTRA FOCO (EXCLUSIVO ADMIN) -->
+  <div id="modal-ultrafocus" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-uf-title">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h2 id="modal-uf-title">Modo Ultra Foco — Trancar até Objetivo</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-ultrafocus">Fechar</button>
+      </div>
+      <div id="uf-modal-body" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: OBJETIVO ULTRA FOCO ATINGIDO (PAUSA) -->
+  <div id="modal-uf-done" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-uf-done-title">
+    <div class="modal-card" style="max-width:480px;text-align:center;">
+      <span class="done-badge" style="margin:0 auto;">Objetivo Ultra Foco Atingido ✓</span>
+      <h2 id="modal-uf-done-title" style="margin:0;font-size:1.25rem;">Pausa Desbloqueada!</h2>
+      <p id="uf-done-desc" class="focus-desc" style="margin:0;">Atingiste o passo escolhido. As notificações e o ecrã normal foram restaurados.</p>
+      <div id="uf-done-ideas-hint" class="hidden" style="font-size:0.82rem;color:var(--info);"></div>
+      <div class="done-actions">
+        <button id="uf-done-next-goal" type="button" class="btn btn-primary">Definir próximo objetivo →</button>
+        <button id="uf-done-open-notes" type="button" class="btn hidden">Ver Ideias estacionadas</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-uf-done">Fazer pausa agora</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -1003,6 +1149,8 @@
         doneSubs: {},
         quizNotes: {},
         errors: [],
+        parkingNotes: [],
+        scratchpad: "",
         updatedAt: 0,
       };
 
@@ -1020,6 +1168,8 @@
         hasCloudRow: false,
         removingUserId: null,
         railExpandedPhase: null,
+        ufLock: null,
+        ufDaemon: null,
       };
 
       let toastTimer = null;
@@ -1103,6 +1253,8 @@
           doneSubs: o.doneSubs && typeof o.doneSubs === "object" ? Object.assign({}, o.doneSubs) : {},
           quizNotes: o.quizNotes && typeof o.quizNotes === "object" ? Object.assign({}, o.quizNotes) : {},
           errors: Array.isArray(o.errors) ? o.errors.filter(function (e) { return e && e.mistake; }) : [],
+          parkingNotes: Array.isArray(o.parkingNotes) ? o.parkingNotes.filter(function (n) { return n && n.text; }) : [],
+          scratchpad: typeof o.scratchpad === "string" ? o.scratchpad : "",
           updatedAt: Number(o.updatedAt) || 0,
         };
       }
@@ -1144,11 +1296,15 @@
         if (c.updatedAt > l.updatedAt) {
           const errMap = new Map();
           l.errors.concat(c.errors).forEach(function (er) { if (er && er.id) errMap.set(er.id, er); });
+          const noteMap = new Map();
+          l.parkingNotes.concat(c.parkingNotes).forEach(function (nt) { if (nt && nt.id) noteMap.set(nt.id, nt); });
           state = {
             doneSteps: c.doneSteps,
             doneSubs: c.doneSubs,
             quizNotes: c.quizNotes,
             errors: Array.from(errMap.values()),
+            parkingNotes: Array.from(noteMap.values()),
+            scratchpad: c.scratchpad || l.scratchpad || "",
             updatedAt: c.updatedAt,
           };
           try { localStorage.setItem(STATS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1807,11 +1963,200 @@
         panelHost.innerHTML = itemsHtml.join("");
       }
 
+      function renderAdminFocusTools() {
+        const notesBtn = document.getElementById("btn-open-notes");
+        const ufBtn = document.getElementById("btn-open-uf");
+        const notesDot = document.getElementById("notes-count-dot");
+        const isAdm = Boolean(ui.isAdmin);
+        if (notesBtn) notesBtn.classList.toggle("hidden", !isAdm);
+        if (ufBtn) ufBtn.classList.toggle("hidden", !isAdm);
+        if (!isAdm) return;
+
+        const openNotes = (state.parkingNotes || []).filter(function (n) { return !n.done; }).length;
+        if (notesDot) notesDot.textContent = String(openNotes);
+
+        if (ufBtn) {
+          const lk = ui.ufLock && ui.ufLock.active ? ui.ufLock : null;
+          ufBtn.classList.toggle("btn-uf-active", Boolean(lk));
+          ufBtn.textContent = lk
+            ? (lk.targetMode === "complete" ? "Ultra Foco → 23/23" : ("Ultra Foco → P" + lk.targetStep))
+            : "Ultra Foco";
+        }
+      }
+
+      function renderNotesModal() {
+        const host = document.getElementById("notes-list");
+        const pad = document.getElementById("notes-scratchpad");
+        if (pad && document.activeElement !== pad) {
+          pad.value = state.scratchpad || "";
+        }
+        if (!host) return;
+        const notes = state.parkingNotes || [];
+        if (!notes.length) {
+          host.innerHTML = '<div style="padding:0.85rem;text-align:center;color:var(--muted);font-size:0.82rem;border:1px dashed var(--border);border-radius:var(--r-md);">Sempre que te lembrar uma ideia de projeto ou feature, estaciona-a aqui e volta logo ao exercício de MAT.</div>';
+          return;
+        }
+        const tagCls = function (t) {
+          if (t === "Projeto") return "t-proj";
+          if (t === "LTDIA Hub") return "t-hub";
+          if (t === "Ver depois") return "t-ver";
+          return "";
+        };
+        const sorted = notes.slice().sort(function (a, b) {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        host.innerHTML = sorted.map(function (nt) {
+          const dt = nt.createdAt ? new Date(nt.createdAt).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "";
+          return (
+            '<article class="err-item' + (nt.done ? ' is-mastered' : '') + '">' +
+              '<div class="err-item-main">' +
+                '<div class="err-item-head">' +
+                  '<span class="note-tag-badge ' + tagCls(nt.tag) + '">' + esc(nt.tag || "Ideia") + '</span>' +
+                  (dt ? '<span class="phase-tag">' + esc(dt) + '</span>' : '') +
+                '</div>' +
+                '<p class="err-item-text">' + esc(nt.text) + '</p>' +
+              '</div>' +
+              '<div class="err-item-actions">' +
+                '<button type="button" class="btn btn-xs ' + (nt.done ? 'btn-ghost' : 'btn-ok') + '" data-note-toggle="' + esc(nt.id) + '">' + (nt.done ? 'Reabrir' : 'Feito') + '</button>' +
+                '<button type="button" class="btn btn-xs btn-danger" data-note-del="' + esc(nt.id) + '">Apagar</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      function renderUltraFocusModal() {
+        const body = document.getElementById("uf-modal-body");
+        if (!body) return;
+        const unlocked = getHighestUnlockedStep();
+        const completed = countCompletedSteps();
+        const daemon = ui.ufDaemon;
+        const daemonOnline = Boolean(daemon && daemon.online);
+        const activeLock = ui.ufLock && ui.ufLock.active ? ui.ufLock : null;
+
+        const statusHtml = daemonOnline
+          ? '<div class="uf-status-banner is-online"><span><strong>Guardião CachyOS ligado</strong> · Notificações KDE (DND) e bloqueio KWin prontos.</span></div>'
+          : '<div class="uf-status-banner is-offline"><span><strong>Modo Browser</strong> · Corre <code>mat-foco restart</code> no terminal para silenciar também o KDE Plasma.</span></div>';
+
+        if (activeLock) {
+          const remaining = activeLock.targetMode === "complete"
+            ? Math.max(0, 23 - completed)
+            : Math.max(0, activeLock.targetStep - unlocked);
+          const goalLabel = activeLock.targetMode === "complete"
+            ? "Concluir todo o Guia (23/23)"
+            : ("Chegar ao Passo " + activeLock.targetStep);
+          body.innerHTML =
+            statusHtml +
+            '<div style="padding:0.9rem;border-radius:var(--r-md);border:1px solid var(--accent);background:var(--accent-soft);display:flex;flex-direction:column;gap:0.35rem;">' +
+              '<strong style="font-size:0.95rem;">Objetivo ativo: ' + esc(goalLabel) + '</strong>' +
+              '<span style="font-size:0.84rem;color:var(--text-2);">' +
+                (remaining === 1 ? "Falta apenas 1 passo para desbloquear a pausa!" : ("Faltam " + remaining + " passos para desbloquear a pausa.")) +
+              '</span>' +
+            '</div>' +
+            '<p class="focus-desc" style="font-size:0.82rem;">O ecrã inteiro e o silêncio de notificações desbloqueiam automaticamente assim que atingires a meta.</p>' +
+            '<details class="consulta-box">' +
+              '<summary>Desbloqueio de emergência (só se precisares mesmo de parar)</summary>' +
+              '<div class="consulta-body" style="padding-top:0.5rem;">' +
+                '<div style="display:flex;gap:0.45rem;">' +
+                  '<input id="uf-modal-emerg-inp" type="text" class="text-input" placeholder="Escreve DESISTO" autocomplete="off">' +
+                  '<button id="uf-modal-emerg-btn" type="button" class="btn btn-xs btn-danger">Desbloquear</button>' +
+                '</div>' +
+              '</div>' +
+            '</details>';
+          return;
+        }
+
+        const curStepObj = STEPS.find(function (s) { return s.id === unlocked; }) || STEPS[0];
+        const phaseSteps = STEPS.filter(function (s) { return s.phase === curStepObj.phase; });
+        const endOfPhaseNext = phaseSteps.length ? Math.min(23, phaseSteps[phaseSteps.length - 1].id + 1) : Math.min(23, unlocked + 2);
+        const defaultTarget = Math.min(23, unlocked + 3);
+        const defaultMode = unlocked >= 23 ? "complete" : "reach";
+
+        const opts = [];
+        for (let st = unlocked + 1; st <= 23; st++) {
+          const diff = st - unlocked;
+          const lbl = RAIL_STEP_LABELS[st] || ("Passo " + st);
+          opts.push('<option value="reach:' + st + '"' + (defaultMode === "reach" && st === defaultTarget ? ' selected' : '') + '>Chegar ao Passo ' + st + ' (concluir ' + diff + (diff === 1 ? ' passo' : ' passos') + ') — ' + esc(lbl) + '</option>');
+        }
+        opts.push('<option value="complete:23"' + (defaultMode === "complete" ? ' selected' : '') + '>Concluir todo o Guia (23/23)</option>');
+
+        const p2 = Math.min(23, unlocked + 2);
+        const p3 = Math.min(23, unlocked + 3);
+        const p5 = Math.min(23, unlocked + 5);
+
+        body.innerHTML =
+          statusHtml +
+          '<div style="display:flex;flex-direction:column;gap:0.45rem;">' +
+            '<span class="res-label">Estás no Passo ' + unlocked + ' · Escolhe até onde vais sem distrações</span>' +
+            '<div class="uf-presets">' +
+              (unlocked < 22 ? '<button type="button" class="btn btn-xs btn-ghost" data-uf-preset="reach:' + p2 + '">+2 passos (P' + p2 + ')</button>' : '') +
+              (unlocked < 21 ? '<button type="button" class="btn btn-xs btn-ghost" data-uf-preset="reach:' + p3 + '">+3 passos (P' + p3 + ')</button>' : '') +
+              (unlocked < 19 ? '<button type="button" class="btn btn-xs btn-ghost" data-uf-preset="reach:' + p5 + '">+5 passos (P' + p5 + ')</button>' : '') +
+              (endOfPhaseNext > unlocked && endOfPhaseNext <= 23 ? '<button type="button" class="btn btn-xs btn-ghost" data-uf-preset="reach:' + endOfPhaseNext + '">Fim da Fase (P' + endOfPhaseNext + ')</button>' : '') +
+              '<button type="button" class="btn btn-xs btn-ghost" data-uf-preset="complete:23">Tudo (23/23)</button>' +
+            '</div>' +
+            '<select id="uf-target-select" class="field-select" aria-label="Passo objetivo">' + opts.join("") + '</select>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:0.45rem;">' +
+            '<label class="uf-check-row">' +
+              '<input id="uf-opt-dnd" type="checkbox" checked>' +
+              '<span><strong>Silenciar notificações (Não Incomodar KDE)</strong><small>Bloqueia todos os popups do sistema, Discord, email e telemóvel até atingires a meta.</small></span>' +
+            '</label>' +
+            '<label class="uf-check-row">' +
+              '<input id="uf-opt-kwin" type="checkbox" checked>' +
+              '<span><strong>Trancar ecrã inteiro e impedir fuga para IDEs/apps (KWin)</strong><small>Mantém esta janela em ecrã inteiro e bloqueia troca para VS Code, Zed, Antigravity, Discord, Steam, etc. (Konsole e Quizzes continuam permitidos).</small></span>' +
+            '</label>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:0.5rem;">' +
+            '<button type="button" class="btn btn-ghost" data-close-modal="modal-ultrafocus">Cancelar</button>' +
+            '<button id="uf-start-btn" type="button" class="btn btn-primary">Ativar Modo Ultra Foco</button>' +
+          '</div>';
+      }
+
+      function checkUltraFocusGoalReached() {
+        const lk = ui.ufLock && ui.ufLock.active ? ui.ufLock : null;
+        if (!lk) return;
+        const unlocked = getHighestUnlockedStep();
+        const completed = countCompletedSteps();
+        const met = lk.targetMode === "complete"
+          ? completed >= 23
+          : unlocked >= lk.targetStep;
+        if (!met) return;
+
+        const reachedLabel = lk.targetMode === "complete"
+          ? "Completaste os 23 passos do Guia de Estudo!"
+          : ("Chegaste ao Passo " + lk.targetStep + "!");
+        ui.ufLock = null;
+        try {
+          window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: true }, "*");
+        } catch (e) {}
+
+        const descEl = document.getElementById("uf-done-desc");
+        const hintEl = document.getElementById("uf-done-ideas-hint");
+        const notesJumpBtn = document.getElementById("uf-done-open-notes");
+        if (descEl) descEl.textContent = reachedLabel + " O ecrã inteiro e as notificações foram restaurados para a tua pausa.";
+        const pendingIdeas = (state.parkingNotes || []).filter(function (n) { return !n.done; }).length;
+        if (hintEl && notesJumpBtn) {
+          if (pendingIdeas > 0) {
+            hintEl.textContent = "Estacionaste " + pendingIdeas + (pendingIdeas === 1 ? " ideia" : " ideias") + " durante o estudo — podes revê-la(s) agora na pausa.";
+            hintEl.classList.remove("hidden");
+            notesJumpBtn.classList.remove("hidden");
+          } else {
+            hintEl.classList.add("hidden");
+            notesJumpBtn.classList.add("hidden");
+          }
+        }
+        openModal("modal-uf-done");
+      }
+
       function renderAll() {
         renderTopStrip();
         renderPhaseRail();
         renderFocusCard();
         renderErrorsModal();
+        renderAdminFocusTools();
+        renderNotesModal();
       }
 
       document.getElementById("btn-open-errors").addEventListener("click", function () { openModal("modal-errors"); });
@@ -1898,6 +2243,152 @@
         });
       }
       document.getElementById("btn-open-formulas").addEventListener("click", function () { openModal("modal-formulas"); });
+
+      document.getElementById("btn-open-notes").addEventListener("click", function () {
+        if (!ui.isAdmin) return;
+        renderNotesModal();
+        openModal("modal-notes");
+        const inp = document.getElementById("note-text");
+        if (inp) setTimeout(function () { inp.focus(); }, 30);
+      });
+
+      document.getElementById("btn-open-uf").addEventListener("click", function () {
+        if (!ui.isAdmin) return;
+        renderUltraFocusModal();
+        openModal("modal-ultrafocus");
+        try { window.parent.postMessage({ type: "ltdia-guide-uf-ping" }, "*"); } catch (e) {}
+      });
+
+      document.getElementById("notes-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const tagEl = document.getElementById("note-tag");
+        const txtEl = document.getElementById("note-text");
+        const txt = (txtEl ? txtEl.value : "").trim();
+        if (!txt) return;
+        state.parkingNotes.unshift({
+          id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          tag: (tagEl && tagEl.value) || "Projeto",
+          text: txt,
+          done: false,
+          createdAt: Date.now(),
+        });
+        txtEl.value = "";
+        persistState(true);
+        renderAdminFocusTools();
+        renderNotesModal();
+        showToast("Ideia estacionada — volta à matemática ✓");
+      });
+
+      document.getElementById("notes-list").addEventListener("click", function (e) {
+        const tog = e.target.closest("[data-note-toggle]");
+        if (tog) {
+          const item = (state.parkingNotes || []).find(function (x) { return x.id === tog.getAttribute("data-note-toggle"); });
+          if (item) {
+            item.done = !item.done;
+            persistState(true);
+            renderAdminFocusTools();
+            renderNotesModal();
+          }
+          return;
+        }
+        const del = e.target.closest("[data-note-del]");
+        if (del) {
+          state.parkingNotes = (state.parkingNotes || []).filter(function (x) { return x.id !== del.getAttribute("data-note-del"); });
+          persistState(true);
+          renderAdminFocusTools();
+          renderNotesModal();
+        }
+      });
+
+      document.getElementById("notes-scratchpad").addEventListener("input", function (e) {
+        state.scratchpad = e.target.value;
+        persistState(false);
+      });
+
+      document.getElementById("btn-copy-notes").addEventListener("click", function () {
+        const pending = (state.parkingNotes || []).filter(function (n) { return !n.done; });
+        const lines = pending.map(function (n) { return "- [" + (n.tag || "Ideia") + "] " + n.text; });
+        if ((state.scratchpad || "").trim()) {
+          lines.push("", "Rascunho:", state.scratchpad.trim());
+        }
+        if (!lines.length) {
+          showToast("Ainda não tens ideias pendentes para copiar.");
+          return;
+        }
+        copyText(lines.join("\n"));
+      });
+
+      document.getElementById("uf-modal-body").addEventListener("click", function (e) {
+        const pre = e.target.closest("[data-uf-preset]");
+        if (pre) {
+          const sel = document.getElementById("uf-target-select");
+          if (sel) sel.value = pre.getAttribute("data-uf-preset");
+          return;
+        }
+        if (e.target.closest("#uf-start-btn")) {
+          const sel = document.getElementById("uf-target-select");
+          const val = sel ? String(sel.value || "reach:23") : "reach:23";
+          const parts = val.split(":");
+          const mode = parts[0] === "complete" ? "complete" : "reach";
+          const stepNum = Number(parts[1]) || 23;
+          const wantDnd = Boolean(document.getElementById("uf-opt-dnd") && document.getElementById("uf-opt-dnd").checked);
+          const wantKwin = Boolean(document.getElementById("uf-opt-kwin") && document.getElementById("uf-opt-kwin").checked);
+          closeModal("modal-ultrafocus");
+          try {
+            window.parent.postMessage({
+              type: "ltdia-guide-uf-start",
+              guideId: STORAGE_KEY,
+              targetStep: stepNum,
+              targetMode: mode,
+              dnd: wantDnd,
+              kwin: wantKwin,
+            }, "*");
+          } catch (err) {}
+          return;
+        }
+        if (e.target.closest("#uf-modal-emerg-btn")) {
+          const inp = document.getElementById("uf-modal-emerg-inp");
+          if (inp && String(inp.value || "").trim().toUpperCase() === "DESISTO") {
+            closeModal("modal-ultrafocus");
+            try { window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: false }, "*"); } catch (err) {}
+            showToast("Modo Ultra Foco desbloqueado.");
+          } else if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }
+      });
+
+      document.getElementById("uf-done-next-goal").addEventListener("click", function () {
+        closeModal("modal-uf-done");
+        renderUltraFocusModal();
+        openModal("modal-ultrafocus");
+        try { window.parent.postMessage({ type: "ltdia-guide-uf-ping" }, "*"); } catch (e) {}
+      });
+
+      document.getElementById("uf-done-open-notes").addEventListener("click", function () {
+        closeModal("modal-uf-done");
+        renderNotesModal();
+        openModal("modal-notes");
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(function (m) { m.classList.add("hidden"); });
+          return;
+        }
+        const t = e.target;
+        const tag = (t && t.tagName ? t.tagName : "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+        if ((e.key === "n" || e.key === "N") && ui.isAdmin) {
+          e.preventDefault();
+          renderNotesModal();
+          openModal("modal-notes");
+          const inp = document.getElementById("note-text");
+          if (inp) setTimeout(function () { inp.focus(); }, 20);
+        }
+      });
       document.getElementById("race-summary-btn").addEventListener("click", function () { openModal("modal-board"); });
       document.getElementById("race-avatars").addEventListener("click", function (e) {
         if (e.target.closest("[data-open-board]")) openModal("modal-board");
@@ -2080,6 +2571,7 @@
           }
           persistState(true);
           renderAll();
+          checkUltraFocusGoalReached();
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -2197,6 +2689,14 @@
             renderBoardModal();
             showToast(e.data.error || "Não foi possível remover do guia.");
           }
+          return;
+        }
+        if (e.data.type === "ltdia-guide-uf-status") {
+          ui.ufLock = e.data.lock || null;
+          if (e.data.daemon) ui.ufDaemon = e.data.daemon;
+          renderAdminFocusTools();
+          const ufMod = document.getElementById("modal-ultrafocus");
+          if (ufMod && !ufMod.classList.contains("hidden")) renderUltraFocusModal();
           return;
         }
         if (e.data.type === "ltdia-guide-board" && Array.isArray(e.data.board)) {
