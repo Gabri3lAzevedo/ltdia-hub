@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.15.3`  
+> **Versão Atual:** `v4.16`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,10 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.16` (17-Dez-2026) — Hardening de Segurança, Desempenho & Limpeza Técnica (`fase23_hardening_perf_v416.sql`):**
+  - **Base de Dados (`fase23_hardening_perf_v416.sql`):** índices `UNIQUE` funcionais parciais para `norm_material_filename + size_bytes` e `norm_material_url` (eliminando race condition TOCTOU) + índice de cobertura em `material_votes`.
+  - **Guardião Ultra Foco CachyOS (`ltdia-ultra-foco.py`, `mat-foco.fish`, `simulador.html`):** scripts KWin movidos de `/tmp` para `$XDG_RUNTIME_DIR/ltdia-ultra-foco` (`0700`) e autenticação obrigatória por token secreto `X-UF-Token` (`0600`) em `/lock` e `/unlock`.
+  - **Desempenho & Higiene (`materials.js`, `simulador.html`, `MAT_Teste3_Ultimate_Exame.html`):** SHA-256 sequencial (sem pico de RAM), eliminação de queries N+1 nos uploads em lote (`skipLiveCheck: true`), remoção de `SELECT_*` redundantes, substituição de `innerHTML` no drawer por nós DOM seguros, restrição de `postMessage` via `parentOrigin`, supressão de polling de 30s quando Realtime Broadcast está ativo e renderização lazy de modais fechados no guia.
 - **`v4.15.3` (16-Dez-2026) — Espaço Aberto na Vista Lado a Lado (`simulador.html`):** adicionado `gap: 16px` transparente e `padding: 12px` com bordas e cantos arredondados em cada painel do drawer dividido.
 - **`v4.15.2` (16-Dez-2026) — Vista Lado a Lado (Ficha + Solução) no Guia de Estudo de MAT (`simulador.html`, `MAT_Teste3_Ultimate_Exame.html`):** o drawer de PDFs suporta agora modo dividido 50/50 (Solução à esquerda + Ficha à direita, com botão `⇄ Trocar lados` que inverte os lados sem recarregar os PDFs e guarda a preferência), botão `◫ Lado a lado` nas soluções reveladas e botão `◧ Abrir solução/ficha à esquerda` no topo do drawer quando apenas um dos ficheiros está aberto.
 - **`v4.15.1` (16-Dez-2026) — Remoção Total do "Visto" Automático (`material.html`, `materials.js`, `app.js`, `prefs.js`):** eliminada definitivamente a marcação automática de "Visto" ao abrir materiais (incluindo o disparo residual no arranque de `material.html`) e removida a opção `autoMarkSeen` das Definições — um material só fica "Visto" quando o utilizador clica explicitamente no botão ✓.
@@ -264,5 +268,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.15.3): mensagem do commit"
+pub-sim "chore(v4.16): mensagem do commit"
 ```

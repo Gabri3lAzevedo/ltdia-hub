@@ -1140,8 +1140,25 @@
             frameEl.classList.add('hidden');
             frameEl.src = 'about:blank';
             missEl.classList.remove('hidden');
-            missMsgEl.innerHTML =
-              `O ficheiro <code>${String(filename || label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code> ainda não foi encontrado na cadeira <strong>${String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase()}</strong>.<br><br>Carrega-o em <strong>${String(hint).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong> mantendo o nome original e o botão passa a abrir automaticamente.`;
+            missMsgEl.textContent = '';
+            const codeEl = document.createElement('code');
+            codeEl.textContent = String(filename || label || '');
+            const siglaEl = document.createElement('strong');
+            siglaEl.textContent = String(sim.courseSigla || sim.courseId || 'MAT').toUpperCase();
+            const hintEl = document.createElement('strong');
+            hintEl.textContent = String(hint);
+            missMsgEl.append(
+              document.createTextNode('O ficheiro '),
+              codeEl,
+              document.createTextNode(' ainda não foi encontrado na cadeira '),
+              siglaEl,
+              document.createTextNode('.'),
+              document.createElement('br'),
+              document.createElement('br'),
+              document.createTextNode('Carrega-o em '),
+              hintEl,
+              document.createTextNode(' mantendo o nome original e o botão passa a abrir automaticamente.')
+            );
           }
           paneEl.classList.remove('hidden');
           drawerPaneState[side] = {
@@ -1263,6 +1280,7 @@
                 type: 'ltdia-guide-data',
                 userId: userId,
                 isAdmin: Boolean(profile && profile.role === 'admin'),
+                parentOrigin: window.location.origin,
                 hasCloudRow: Boolean(ownRow),
                 profile: profile ? {
                   display_name: profile.display_name,
@@ -1316,8 +1334,9 @@
           if (!guideBoardTimer) {
             guideBoardTimer = setInterval(function () {
               if (document.hidden || !activeGuideId || navigator.onLine === false) return;
+              if (guideBroadcastChannel && guideBroadcastChannel.state === 'joined') return;
               pushFreshGuideBoard(activeGuideId);
-            }, 30000);
+            }, 60000);
           }
         }
 
@@ -1425,6 +1444,7 @@
         let ufActiveLock = null;
         let ufQuizGrace = false;
         let ufDaemonPollTimer = null;
+        let ufDaemonToken = null;
 
         function readUfLock() {
           try {
@@ -1459,13 +1479,19 @@
         }
 
         async function callUfDaemon(method, path, payload) {
+          if (method === 'POST' && !ufDaemonToken) {
+            await callUfDaemon('GET', '/status');
+          }
           const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
           const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 1800) : null;
           try {
+            const hdrs = {};
+            if (payload !== undefined) hdrs['Content-Type'] = 'application/json';
+            if (method === 'POST' && ufDaemonToken) hdrs['X-UF-Token'] = ufDaemonToken;
             const opts = {
               method: method,
               mode: 'cors',
-              headers: payload !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+              headers: Object.keys(hdrs).length ? hdrs : undefined,
               body: payload !== undefined ? JSON.stringify(payload) : undefined,
               signal: ctrl ? ctrl.signal : undefined,
             };
@@ -1473,6 +1499,9 @@
             if (tId) clearTimeout(tId);
             if (!res.ok) return { online: false };
             const data = await res.json().catch(function () { return {}; });
+            if (data && typeof data.token === 'string' && data.token) {
+              ufDaemonToken = data.token;
+            }
             return Object.assign({ online: true }, data);
           } catch (e) {
             if (tId) clearTimeout(tId);

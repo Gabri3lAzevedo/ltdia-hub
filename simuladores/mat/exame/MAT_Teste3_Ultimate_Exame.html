@@ -1196,6 +1196,7 @@
         railExpandedPhase: null,
         ufLock: null,
         ufDaemon: null,
+        parentOrigin: null,
       };
 
       let toastTimer = null;
@@ -1361,7 +1362,7 @@
               totalSteps: QTD_EXAME,
               pct: pct,
               state: state,
-            }, "*");
+            }, (ui.parentOrigin || "*"));
           } catch (e) {}
         };
         if (saveDebounce) clearTimeout(saveDebounce);
@@ -1899,6 +1900,8 @@
 
       function openModal(id) {
         if (id === "modal-board") renderBoardModal();
+        else if (id === "modal-errors") renderErrorsModal();
+        else if (id === "modal-notes") renderNotesModal();
         const el = document.getElementById(id);
         if (el) el.classList.remove("hidden");
       }
@@ -2190,7 +2193,7 @@
           : ("Chegaste ao Passo " + lk.targetStep + "!");
         ui.ufLock = null;
         try {
-          window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: true }, "*");
+          window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: true }, (ui.parentOrigin || "*"));
         } catch (e) {}
 
         const descEl = document.getElementById("uf-done-desc");
@@ -2215,9 +2218,11 @@
         renderTopStrip();
         renderPhaseRail();
         renderFocusCard();
-        renderErrorsModal();
         renderAdminFocusTools();
-        renderNotesModal();
+        const errMod = document.getElementById("modal-errors");
+        if (errMod && !errMod.classList.contains("hidden")) renderErrorsModal();
+        const notesMod = document.getElementById("modal-notes");
+        if (notesMod && !notesMod.classList.contains("hidden")) renderNotesModal();
       }
 
       document.getElementById("btn-open-errors").addEventListener("click", function () { openModal("modal-errors"); });
@@ -2403,7 +2408,7 @@
               targetMode: mode,
               dnd: wantDnd,
               kwin: wantKwin,
-            }, "*");
+            }, (ui.parentOrigin || "*"));
           } catch (err) {}
           return;
         }
@@ -2411,7 +2416,7 @@
           const inp = document.getElementById("uf-modal-emerg-inp");
           if (inp && String(inp.value || "").trim().toUpperCase() === "DESISTO") {
             closeModal("modal-ultrafocus");
-            try { window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: false }, "*"); } catch (err) {}
+            try { window.parent.postMessage({ type: "ltdia-guide-uf-unlock", reached: false }, (ui.parentOrigin || "*")); } catch (err) {}
             showToast("Modo Ultra Foco desbloqueado.");
           } else if (inp) {
             inp.focus();
@@ -2472,7 +2477,7 @@
             type: "ltdia-guide-remove-user",
             guideId: STORAGE_KEY,
             targetUserId: targetUid,
-          }, "*");
+          }, (ui.parentOrigin || "*"));
         } catch (err) {
           ui.removingUserId = null;
           renderBoardModal();
@@ -2749,6 +2754,9 @@
           ui.myProfile = e.data.profile || ui.myProfile;
           ui.isAdmin = Boolean(e.data.isAdmin);
           ui.hasCloudRow = Boolean(e.data.hasCloudRow);
+          if (typeof e.data.parentOrigin === "string" && /^https?:\/\//i.test(e.data.parentOrigin)) {
+            ui.parentOrigin = e.data.parentOrigin;
+          }
           if (Array.isArray(e.data.materials)) ui.materials = e.data.materials;
           if (Array.isArray(e.data.board)) ui.board = e.data.board;
           if (e.data.state) {

@@ -15,9 +15,7 @@
 
   const SELECT_WITH_AUDIO = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, content_hash, linked_material_id, uploaded_by, author_name, created_at';
   const SELECT_WITH_HASH = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, content_hash, uploaded_by, author_name, created_at';
-  const SELECT_WITH_LINK = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, external_url, uploaded_by, author_name, created_at';
-  const SELECT_WITH_AUTHOR = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, author_name, created_at';
-  const SELECT_LEGACY = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, created_at';
+  const SELECT_BASE = 'id, course_id, section, grupo, titulo, filename, file_ext, mime_type, size_bytes, storage_path, uploaded_by, author_name, created_at';
 
   let supportsLinkedMaterialColumn = true;
   let supportsContentHashColumn = true;
@@ -26,11 +24,9 @@
   let supportsVotesTable = true;
 
   function getMaterialSelect() {
-    if (supportsLinkedMaterialColumn && supportsContentHashColumn && supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_AUDIO;
-    if (supportsContentHashColumn && supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_HASH;
-    if (supportsAuthorColumn && supportsExternalUrlColumn) return SELECT_WITH_LINK;
-    if (supportsAuthorColumn) return SELECT_WITH_AUTHOR;
-    return SELECT_LEGACY;
+    if (supportsLinkedMaterialColumn && supportsContentHashColumn && supportsExternalUrlColumn) return SELECT_WITH_AUDIO;
+    if (supportsContentHashColumn && supportsExternalUrlColumn) return SELECT_WITH_HASH;
+    return SELECT_BASE;
   }
 
   const U = window.PortalUtils || {};
@@ -253,6 +249,14 @@
     } catch (e) {
       return s.replace(/\/+$/, '');
     }
+  }
+
+  async function computeHashesSequential(candidates) {
+    const out = new Array(candidates.length);
+    for (let i = 0; i < candidates.length; i++) {
+      out[i] = await computeFileSha256(candidates[i].file);
+    }
+    return out;
   }
 
   async function computeFileSha256(file) {
@@ -889,7 +893,7 @@
 
       const [liveItems, hashes] = await Promise.all([
         fetchCourseMaterialsLive(ctx.course.id, ctx.items),
-        Promise.all(candidates.map(function (c) { return computeFileSha256(c.file); })),
+        computeHashesSequential(candidates),
       ]);
 
       const blockedDupes = [];
@@ -996,6 +1000,7 @@
             authorName: ctx.authorName,
             contentHash: item.contentHash,
             linkedMaterialId: item.isAudio ? (item.linkedMaterialId || null) : null,
+            skipLiveCheck: true,
           });
           uploadedRows.push(row);
         } catch (err) {
@@ -1806,7 +1811,7 @@
       const existing = Array.isArray(ctx.existingItems) ? ctx.existingItems : [];
       const [liveItems, hashes] = await Promise.all([
         fetchCourseMaterialsLive(ctx.course.id, existing),
-        Promise.all(candidates.map(function (c) { return computeFileSha256(c.file); })),
+        computeHashesSequential(candidates),
       ]);
 
       const blockedDupes = [];
@@ -1912,6 +1917,7 @@
             userId: ctx.userId,
             authorName: ctx.authorName,
             contentHash: item.contentHash,
+            skipLiveCheck: true,
           });
           uploadedRows.push(row);
         } catch (err) {
