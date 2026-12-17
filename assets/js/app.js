@@ -2407,13 +2407,13 @@
           </div>
         </div>
         <div class="mat-row-actions">
-          <a class="btn btn-primary btn-sm" data-sim-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${openTarget}>Abrir</a>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(openUrl)}"${openTarget}>Abrir</a>
           <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-sim-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto">${uiIcon('check')}</button>
           <button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-sim-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}">${uiIcon('thumb')}<span>${voteCount}</span></button>
           <button type="button" class="icon-btn row-chat-btn" data-sim-mat-chat="${escapeHtml(it.id)}" title="Enviar no Chat" aria-label="Enviar no Chat"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></button>
           <button type="button" class="icon-btn row-link-btn" data-sim-mat-copy="${escapeHtml(it.id)}" title="Copiar link direto" aria-label="Copiar link direto"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></button>
           ${isLink && linkInfo ? `
-            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-sim-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
           ` : `
             <button type="button" class="icon-btn" data-sim-mat-download="${escapeHtml(it.id)}" title="Descarregar ${escapeHtml(it.filename)}" aria-label="Descarregar"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
           `}

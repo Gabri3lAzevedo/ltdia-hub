@@ -1221,8 +1221,8 @@
                               </div>
                             </div>
                             <div class="mat-audio-sub-actions">
-                              <a class="btn btn-outline btn-xs mat-audio-play-slides" data-mat-open="${escapeHtml(au.id)}" href="${escapeHtml(withSlidesUrl)}"${targetBlankAttr} title="Abrir os slides com este áudio em baixo">Ouvir nos slides</a>
-                              <a class="btn btn-ghost btn-xs" data-mat-open="${escapeHtml(au.id)}" href="${escapeHtml(soloAudioUrl)}"${targetBlankAttr} title="Abrir apenas o leitor de áudio">Ouvir</a>
+                              <a class="btn btn-outline btn-xs mat-audio-play-slides" href="${escapeHtml(withSlidesUrl)}"${targetBlankAttr} title="Abrir os slides com este áudio em baixo">Ouvir nos slides</a>
+                              <a class="btn btn-ghost btn-xs" href="${escapeHtml(soloAudioUrl)}"${targetBlankAttr} title="Abrir apenas o leitor de áudio">Ouvir</a>
                               ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${auVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(au.id)}" aria-pressed="${auVoted ? 'true' : 'false'}" title="${auVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${auVotes}</span></button>` : ''}
                               <button type="button" class="icon-btn" data-mat-download="${escapeHtml(au.id)}" title="Descarregar ${escapeHtml(au.filename)}" aria-label="Descarregar áudio"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
                               ${auCanManage ? `
@@ -1256,7 +1256,7 @@
                           </div>
                         </div>
                         <div class="mat-row-actions">
-                          <a class="btn btn-primary btn-sm" data-mat-open="${escapeHtml(it.id)}" href="${escapeHtml(openUrl)}"${targetBlankAttr}>${isAudio ? 'Ouvir' : 'Abrir'}</a>
+                          <a class="btn btn-primary btn-sm" href="${escapeHtml(openUrl)}"${targetBlankAttr}>${isAudio ? 'Ouvir' : 'Abrir'}</a>
                           ${canUpload && !isAudio ? `<button type="button" class="icon-btn mat-add-audio-btn" data-mat-add-audio="${escapeHtml(it.id)}" title="Anexar explicação em áudio (NotebookLM, M4A, MP3...)" aria-label="Anexar áudio"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg></button>` : ''}
                           <button type="button" class="mat-seen-btn ${isSeen ? 'is-seen' : ''}" data-mat-seen="${escapeHtml(it.id)}" aria-pressed="${isSeen ? 'true' : 'false'}" title="${isSeen ? 'Marcar como por ver' : 'Marcar como visto'}" aria-label="Marcar como visto"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></button>
                           ${supportsVotesTable ? `<button type="button" class="mat-vote-btn ${isVoted ? 'is-voted' : ''}" data-mat-vote="${escapeHtml(it.id)}" aria-pressed="${isVoted ? 'true' : 'false'}" title="${isVoted ? 'Remover voto Útil' : 'Marcar como Útil'}"><svg class="icon" aria-hidden="true"><use href="#i-thumb"></use></svg><span>${voteCount}</span></button>` : ''}
@@ -1267,7 +1267,7 @@
                             <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
                           </button>
                           ${isLink && linkInfo ? `
-                            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" data-mat-open="${escapeHtml(it.id)}" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo">
+                            <a class="icon-btn" href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" title="Abrir diretamente em ${escapeHtml(linkInfo.provider)}" aria-label="Abrir link externo">
                               <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
                             </a>
                           ` : `

@@ -1,6 +1,6 @@
 # LTDIA Hub — Estado Global do Projeto & Especificação Técnica
 
-> **Versão Atual:** `v4.16`  
+> **Versão Atual:** `v4.16.1`  
 > **Última Atualização:** 10 de Dezembro de 2026  
 > **Finalidade deste documento:** Fonte única de verdade sobre a arquitetura, funcionalidades ativas, modelo de base de dados (Supabase), Edge Functions, workflows CI/CD, chaves de persistência e histórico de versões do **LTDIA Hub**.
 
@@ -26,6 +26,7 @@ O **LTDIA Hub** é um portal académico colaborativo para a Licenciatura em Tecn
 - **Indicador Visual:** Chip discreto `.version-chip` fixo nas barras superiores (`index.html`, `simulador.html` e `material.html`), sem tapar conteúdo.
 
 ### Histórico de Versões
+- **`v4.16.1` (17-Dez-2026) — Bloqueio Absoluto do "Visto" Automático (`material.html`, `materials.js`, `app.js`, `index.html`, `sw.js`):** injetado guarda `window.__ltdiaManualSeenClick` diretamente na função de gravação de `matSeen` em `material.html` (só autorizado no clique explícito em `#seen-mat-btn`), removidos os atributos `data-mat-open` / `data-sim-mat-open` das listas e adicionado cache-bust `?v=4161` aos scripts JS para invalidar caches HTTP antigas.
 - **`v4.16` (17-Dez-2026) — Hardening de Segurança, Desempenho & Limpeza Técnica (`fase23_hardening_perf_v416.sql`):**
   - **Base de Dados (`fase23_hardening_perf_v416.sql`):** índices `UNIQUE` funcionais parciais para `norm_material_filename + size_bytes` e `norm_material_url` (eliminando race condition TOCTOU) + índice de cobertura em `material_votes`.
   - **Guardião Ultra Foco CachyOS (`ltdia-ultra-foco.py`, `mat-foco.fish`, `simulador.html`):** scripts KWin movidos de `/tmp` para `$XDG_RUNTIME_DIR/ltdia-ultra-foco` (`0700`) e autenticação obrigatória por token secreto `X-UF-Token` (`0600`) em `/lock` e `/unlock`.
@@ -268,5 +269,5 @@ cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
 git pull
 python -m http.server 8000
 # Após validar em http://localhost:8000:
-pub-sim "chore(v4.16): mensagem do commit"
+pub-sim "chore(v4.16.1): mensagem do commit"
 ```

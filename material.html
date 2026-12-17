@@ -664,6 +664,7 @@
       }
 
       function setMatSeen(userId, matId, isSeen) {
+        if (!window.__ltdiaManualSeenClick) return;
         const p = readPortalPrefs();
         const set = new Set(Array.isArray(p.matSeen) ? p.matSeen.map(String) : []);
         if (isSeen) set.add(String(matId));
@@ -967,7 +968,7 @@
         }
 
         // 1. Marcar automaticamente como Visto (mesmo vindo de link direto/Chat/WhatsApp)
-        let currentlySeen = setMatSeen(userId, item.id, true);
+        let currentlySeen = readLocalMatSeen(item.id);
         function refreshSeenBtn() {
           els.seenBtn.classList.toggle('is-active', currentlySeen);
           els.seenBtn.setAttribute('aria-pressed', currentlySeen ? 'true' : 'false');
@@ -976,8 +977,14 @@
         els.seenBtn.classList.remove('hidden');
         refreshSeenBtn();
         els.seenBtn.addEventListener('click', function () {
+          window.__ltdiaManualSeenClick = true;
+          try {
           currentlySeen = setMatSeen(userId, item.id, !currentlySeen);
           refreshSeenBtn();
+        
+          } finally {
+            window.__ltdiaManualSeenClick = false;
+          }
         });
 
         // 2. Botão Copiar Link direto
