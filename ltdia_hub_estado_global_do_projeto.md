@@ -271,3 +271,8 @@ python -m http.server 8000
 # Após validar em http://localhost:8000:
 pub-sim "chore(v4.16.1): mensagem do commit"
 ```
+
+### v4.16.2
+- **MAT — Ultimate Guia de Estudo (`MAT_Teste3_Ultimate_Exame.html`):** removido o vídeo 1 ("Entenda Autovetores Visualmente! Nova Ferramenta de Álgebra Linear", 6m52s) do Passo 1.
+- **Compatibilidade de progresso:** preservados os `subId` estáveis (`1_v2`..`1_v5`) em `DATA.steps[0].videos` e `subs`, renumerando apenas os rótulos visíveis (Vídeos 1–4), o badge (`Vídeos · 46 min`), o título (`Ver os 4 vídeos...`), o alerta de alinhamento (`Nos vídeos 2 e 3 (IST)`) e `RAIL_STEP_LABELS[1]` (`Ver 4 vídeos (46 min)`).
+- **Versão e cache:** atualizado `assets/js/version.js` para `4.16.2` e `CACHE_NAME` em `sw.js` para `ltdia-hub-v4.16.2`.
