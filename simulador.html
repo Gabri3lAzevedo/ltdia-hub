@@ -616,7 +616,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
-  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/sync.js"></script>
   <script>
     (function () {
@@ -1886,11 +1886,13 @@
             'window.addEventListener("message",function(e){if(e.source===window.parent&&e.data&&e.data.type==="ltdia-sim-hydrate"&&e.data.store){Object.keys(e.data.store).forEach(function(k){__store[k]=String(e.data.store[k]);});}});' +
             'document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").replace(/[\u2190\u2192\u276E\u276F]/g,"").trim().toLowerCase();if(tx==="voltar")el.style.display="none";});});' +
             'document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName||"").toUpperCase();if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable))return;if(e.key==="f"||e.key==="F"||e.key==="Escape"){try{window.parent.postMessage({type:"ltdia-sim-key",key:e.key},"*");}catch(err){}}});' +
+            'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var raw=a.getAttribute("href");if(!raw||raw.charAt(0)!=="#")return;e.preventDefault();var frag=raw.slice(1);if(!frag||frag.toLowerCase()==="top"){window.scrollTo({top:0,behavior:"smooth"});return;}var target=document.getElementById(frag);if(!target){try{target=document.getElementById(decodeURIComponent(frag));}catch(err){}}if(!target){var named=document.getElementsByName(frag);if(named&&named.length)target=named[0];}if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}},false);' +
+            'var __lastAct=0;function __notifyAct(){var now=Date.now();if(now-__lastAct<30000)return;__lastAct=now;try{window.parent.postMessage({type:"ltdia-iframe-activity"},"*");}catch(err){}}["pointerdown","keydown","scroll","touchstart"].forEach(function(ev){window.addEventListener(ev,__notifyAct,{passive:true});});' +
             '})();<\/script>';
 
           let sandboxedHtml = rawHtml;
-          if (/<head[^>]*>/i.test(sandboxedHtml)) {
-            sandboxedHtml = sandboxedHtml.replace(/<head[^>]*>/i, function (m) { return m + shimScript; });
+          if (/<head(?:\s[^>]*)?>/i.test(sandboxedHtml)) {
+            sandboxedHtml = sandboxedHtml.replace(/<head(?:\s[^>]*)?>/i, function (m) { return m + shimScript; });
           } else {
             sandboxedHtml = shimScript + sandboxedHtml;
           }
@@ -1906,6 +1908,6 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js"></script>
+  <script src="assets/js/version.js?v=4163"></script>
 </body>
 </html>

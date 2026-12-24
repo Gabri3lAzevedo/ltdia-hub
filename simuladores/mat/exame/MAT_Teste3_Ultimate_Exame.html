@@ -2639,6 +2639,8 @@
         if (e.target.closest("#btn-prev-step")) {
           if (ui.viewingStep > 1) {
             ui.viewingStep -= 1;
+            const prevObj = STEPS.find(function (s) { return s.id === ui.viewingStep; });
+            if (prevObj) ui.railExpandedPhase = prevObj.phase;
             ui.revealedSolStep = null;
             ui.openEmbedId = null;
             renderAll();
@@ -2649,6 +2651,8 @@
 
         if (e.target.closest("#btn-jump-current")) {
           ui.viewingStep = getHighestUnlockedStep();
+          const curObj = STEPS.find(function (s) { return s.id === ui.viewingStep; });
+          if (curObj) ui.railExpandedPhase = curObj.phase;
           ui.revealedSolStep = null;
           ui.openEmbedId = null;
           renderAll();

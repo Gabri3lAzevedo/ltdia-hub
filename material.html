@@ -13,11 +13,32 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
   <script>
     (function () {
-      window.__applyViewerPrefs = function () {
+      window.__applyViewerPrefs = function (forcedSection) {
         try {
+          if (forcedSection) window.__viewerSection = String(forcedSection).toLowerCase();
           var raw = localStorage.getItem('portal_prefs');
           var p = raw ? JSON.parse(raw) : null;
-          var theme = (p && p.theme) || (localStorage.getItem('moodle_sim_dark_mode') === 'false' ? 'light' : 'dark');
+          var hubTheme = (p && p.theme) || (localStorage.getItem('moodle_sim_dark_mode') === 'false' ? 'light' : 'dark');
+          var urlParams = new URLSearchParams(window.location.search);
+          var urlSec = window.__viewerSection || (urlParams.get('section') || '').toLowerCase();
+          var resPref = (p && p.resumosTheme) || 'light';
+          var theme = hubTheme;
+          if (urlSec === 'resumos') {
+            var perMatSaved = null;
+            try {
+              var curId = urlParams.get('id');
+              if (curId) perMatSaved = localStorage.getItem('ltdia_resumo_theme_' + curId);
+            } catch (e) {}
+            if (perMatSaved === 'light') {
+              theme = 'light';
+            } else if (perMatSaved === 'dark') {
+              theme = (hubTheme !== 'light' && hubTheme !== 'sepia' && hubTheme !== 'mint') ? hubTheme : 'dark';
+            } else if (resPref === 'light') {
+              theme = 'light';
+            } else if (resPref === 'dark') {
+              theme = 'dark';
+            }
+          }
           var isDark = theme !== 'light' && theme !== 'sepia' && theme !== 'mint';
           var root = document.documentElement;
           root.classList.toggle('dark-mode', isDark);
@@ -604,7 +625,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
-  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/sync.js"></script>
   <script>
     (function () {
@@ -678,6 +699,7 @@
       }
 
       function sortSiblings(list) {
+        list = Array.isArray(list) ? list.filter(function (x) { return x && !x.linked_material_id; }) : [];
         const p = readPortalPrefs();
         const dir = p.defaultOrder === 'desc' ? -1 : 1;
         const groupsMap = new Map();
@@ -738,6 +760,12 @@
         }
 
         const ext = String(item.file_ext || '').toLowerCase();
+        if (item.section) {
+          window.__viewerSection = String(item.section).toLowerCase();
+          if (window.__viewerSection === 'resumos' && window.__applyViewerPrefs) {
+            window.__applyViewerPrefs('resumos');
+          }
+        }
         document.title = `${item.titulo} · LTDIA Hub`;
         const backBtn = document.getElementById('back-btn');
         if (backBtn && item.course_id) {
@@ -861,6 +889,11 @@
           if (e.source !== els.frame.contentWindow) return;
           if (e.data && e.data.type === 'ltdia-mat-key' && typeof e.data.key === 'string') {
             handleViewerShortcutKey(e.data.key, null);
+          } else if (e.data && e.data.type === 'ltdia-resumo-theme' && (e.data.theme === 'light' || e.data.theme === 'dark')) {
+            try { localStorage.setItem(`ltdia_resumo_theme_${item.id}`, e.data.theme); } catch (err) {}
+            if (item.section === 'resumos' && window.__applyViewerPrefs) {
+              window.__applyViewerPrefs('resumos');
+            }
           }
         });
 
@@ -921,6 +954,11 @@
             };
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
               window.addEventListener(ev, markMatActivity, { passive: true });
+            });
+            window.addEventListener('message', function (ev) {
+              if (ev.source === els.frame.contentWindow && ev.data && ev.data.type === 'ltdia-iframe-activity') {
+                markMatActivity();
+              }
             });
             pCh.subscribe(function (status) {
               if (status === 'SUBSCRIBED' && !matAway && !document.hidden) trackMatPresence();
@@ -1003,9 +1041,10 @@
         Promise.all([
           client
             .from('materials')
-            .select('id, grupo, titulo')
+            .select('id, grupo, titulo, linked_material_id')
             .eq('course_id', item.course_id)
-            .eq('section', item.section),
+            .eq('section', item.section)
+            .is('linked_material_id', null),
           client
             .from('material_votes')
             .select('user_id')
@@ -1501,14 +1540,53 @@
           const htmlText = await blob.text();
           els.openRawBtn.classList.add('hidden');
           els.frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');
-          const storageShim = '<script>(function(){function makeMemStorage(){var map={};var api={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(map,k)?map[k]:null;},setItem:function(k,v){map[String(k)]=String(v);},removeItem:function(k){delete map[String(k)];},clear:function(){map={};},key:function(i){return Object.keys(map)[i]||null;}};Object.defineProperty(api,"length",{get:function(){return Object.keys(map).length;}});return api;}try{void window.localStorage;}catch(e){try{Object.defineProperty(window,"localStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}try{void window.sessionStorage;}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}})();<\/script>';
+          const pNow = readPortalPrefs();
+          const resPrefNow = (pNow && pNow.resumosTheme) || 'light';
+          const perMatKey = `ltdia_resumo_theme_${item.id}`;
+          let savedMatTheme = null;
+          try { savedMatTheme = localStorage.getItem(perMatKey); } catch (e) {}
+          const wantLightHtml = item.section === 'resumos'
+            ? (savedMatTheme ? savedMatTheme === 'light' : (resPrefNow === 'light' || (resPrefNow === 'hub' && !document.documentElement.classList.contains('dark-mode'))))
+            : !document.documentElement.classList.contains('dark-mode');
+          const desiredTheme = wantLightHtml ? 'light' : 'dark';
+          const storageShim = '<script>(function(){' +
+            `var DEFAULT_T=${JSON.stringify(desiredTheme)};` +
+            'var isThemeKey=function(k){return /(?:^|_|-)(?:theme|dark_?mode)$/i.test(String(k||""));};' +
+            'if(DEFAULT_T==="light"){var r=document.documentElement;if(r.getAttribute("data-theme")==="dark")r.setAttribute("data-theme","light");r.classList.remove("dark-mode");}' +
+            'function makeMemStorage(){var map={};var api={' +
+              'getItem:function(k){k=String(k);if(Object.prototype.hasOwnProperty.call(map,k))return map[k];if(isThemeKey(k))return k.toLowerCase().indexOf("dark")>=0?(DEFAULT_T==="dark"?"true":"false"):DEFAULT_T;return null;},' +
+              'setItem:function(k,v){k=String(k);v=String(v);map[k]=v;if(isThemeKey(k)){var norm=(v==="dark"||v==="true")?"dark":"light";try{window.parent.postMessage({type:"ltdia-resumo-theme",theme:norm},"*");}catch(err){}}},' +
+              'removeItem:function(k){delete map[k];},clear:function(){map={};},key:function(i){return Object.keys(map)[i]||null;}};Object.defineProperty(api,"length",{get:function(){return Object.keys(map).length;}});return api;}' +
+            'try{void window.localStorage;}catch(e){try{Object.defineProperty(window,"localStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}' +
+            'try{void window.sessionStorage;}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:makeMemStorage(),configurable:true,writable:true});}catch(err){}}' +
+          '})();<\/script>';
+          const anchorBridge = '<script>(function(){' +
+            'document.addEventListener("click",function(e){' +
+              'var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;' +
+              'if(!a)return;' +
+              'var raw=a.getAttribute("href");' +
+              'if(!raw||raw.charAt(0)!=="#")return;' +
+              'e.preventDefault();' +
+              'var frag=raw.slice(1);' +
+              'if(!frag||frag.toLowerCase()==="top"){window.scrollTo({top:0,behavior:"smooth"});return;}' +
+              'var target=document.getElementById(frag);' +
+              'if(!target){try{target=document.getElementById(decodeURIComponent(frag));}catch(err){}}' +
+              'if(!target){var named=document.getElementsByName(frag);if(named&&named.length)target=named[0];}' +
+              'if(target){target.scrollIntoView({behavior:"smooth",block:"start"});try{if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");target.focus({preventScroll:true});}catch(err){}}' +
+            '},false);' +
+          '})();<\/script>';
+          const activityBridge = '<script>(function(){' +
+            'var last=0;' +
+            'function notify(){var now=Date.now();if(now-last<30000)return;last=now;try{window.parent.postMessage({type:"ltdia-iframe-activity"},"*");}catch(e){}}' +
+            '["pointerdown","keydown","scroll","touchstart"].forEach(function(ev){window.addEventListener(ev,notify,{passive:true});});' +
+          '})();<\/script>';
           const keyBridge = '<script>(function(){document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName||"").toUpperCase();if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable))return;if(e.key==="f"||e.key==="F"||e.key==="Escape"||e.key==="ArrowLeft"||e.key==="ArrowRight"){try{window.parent.postMessage({type:"ltdia-mat-key",key:e.key},"*");}catch(err){}}});})();<\/script>';
-          let bridgedHtml = /<head[^>]*>/i.test(htmlText)
-            ? htmlText.replace(/<head[^>]*>/i, function (m) { return m + storageShim; })
+          let bridgedHtml = /<head(?:\s[^>]*)?>/i.test(htmlText)
+            ? htmlText.replace(/<head(?:\s[^>]*)?>/i, function (m) { return m + storageShim; })
             : (storageShim + htmlText);
           bridgedHtml = /<\/body>/i.test(bridgedHtml)
-            ? bridgedHtml.replace(/<\/body>/i, keyBridge + '</body>')
-            : (bridgedHtml + keyBridge);
+            ? bridgedHtml.replace(/<\/body>/i, function (m) { return anchorBridge + activityBridge + keyBridge + m; })
+            : (bridgedHtml + anchorBridge + activityBridge + keyBridge);
           els.frame.srcdoc = bridgedHtml;
           els.statusBox.classList.add('hidden');
           return;
@@ -1581,6 +1659,6 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js"></script>
+  <script src="assets/js/version.js?v=4163"></script>
 </body>
 </html>

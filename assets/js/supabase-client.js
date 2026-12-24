@@ -179,6 +179,7 @@
   let supportsProfilePresenceCols = true;
 
   async function pingPresence(opts) {
+    touchPresenceTab();
     if (!supportsPresenceRpc || navigator.onLine === false) return null;
     const o = opts || {};
     try {
@@ -198,8 +199,64 @@
     }
   }
 
-  function leavePresence() {
+  const PRESENCE_TABS_KEY = 'ltdia_active_presence_tabs';
+  const PRESENCE_TAB_TTL_MS = 95000;
+  const PRESENCE_TAB_ID = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  let lastLeaveRpcAt = 0;
+
+  function readActivePresenceTabs(now) {
+    try {
+      const raw = localStorage.getItem(PRESENCE_TABS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== 'object') return {};
+      const fresh = {};
+      const keys = Object.keys(parsed);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const ts = Number(parsed[k]);
+        if (Number.isFinite(ts) && (now - ts) < PRESENCE_TAB_TTL_MS) fresh[k] = ts;
+      }
+      return fresh;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function touchPresenceTab() {
+    const now = Date.now();
+    lastLeaveRpcAt = 0;
+    const tabs = readActivePresenceTabs(now);
+    if (!tabs) return;
+    tabs[PRESENCE_TAB_ID] = now;
+    try { localStorage.setItem(PRESENCE_TABS_KEY, JSON.stringify(tabs)); } catch (e) {}
+  }
+
+  function releasePresenceTab(forceClearAll) {
+    const now = Date.now();
+    const tabs = readActivePresenceTabs(now);
+    if (!tabs) return 0;
+    if (forceClearAll) {
+      try { localStorage.removeItem(PRESENCE_TABS_KEY); } catch (e) {}
+      return 0;
+    }
+    delete tabs[PRESENCE_TAB_ID];
+    const remaining = Object.keys(tabs).length;
+    try {
+      if (remaining > 0) localStorage.setItem(PRESENCE_TABS_KEY, JSON.stringify(tabs));
+      else localStorage.removeItem(PRESENCE_TABS_KEY);
+    } catch (e) {}
+    return remaining;
+  }
+
+  function leavePresence(opts) {
+    const force = Boolean(opts && opts.force);
+    const remainingTabs = releasePresenceTab(force);
+    if (!force && remainingTabs > 0) return;
     if (!supportsPresenceRpc || navigator.onLine === false || !cachedAccessToken) return;
+    const now = Date.now();
+    if (!force && (now - lastLeaveRpcAt) < 2000) return;
+    lastLeaveRpcAt = now;
+    const preserveLastSeen = !(opts && opts.preserveLastSeen === false);
     try {
       fetch(`${SUPABASE_URL}/rest/v1/rpc/leave_presence`, {
         method: 'POST',
@@ -209,7 +266,7 @@
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${cachedAccessToken}`,
         },
-        body: '{}',
+        body: JSON.stringify({ p_preserve_last_seen: preserveLastSeen }),
       }).catch(function () {});
     } catch (e) {}
   }

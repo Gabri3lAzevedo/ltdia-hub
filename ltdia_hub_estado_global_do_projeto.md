@@ -276,3 +276,10 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **MAT — Ultimate Guia de Estudo (`MAT_Teste3_Ultimate_Exame.html`):** removido o vídeo 1 ("Entenda Autovetores Visualmente! Nova Ferramenta de Álgebra Linear", 6m52s) do Passo 1.
 - **Compatibilidade de progresso:** preservados os `subId` estáveis (`1_v2`..`1_v5`) em `DATA.steps[0].videos` e `subs`, renumerando apenas os rótulos visíveis (Vídeos 1–4), o badge (`Vídeos · 46 min`), o título (`Ver os 4 vídeos...`), o alerta de alinhamento (`Nos vídeos 2 e 3 (IST)`) e `RAIL_STEP_LABELS[1]` (`Ver 4 vídeos (46 min)`).
 - **Versão e cache:** atualizado `assets/js/version.js` para `4.16.2` e `CACHE_NAME` em `sw.js` para `ltdia-hub-v4.16.2`.
+
+### v4.16.3
+- **Índices em Resumos HTML (`material.html`, `simulador.html`):** injetado `anchorBridge` para links `#...` em iframes `about:srcdoc` e corrigida a regex para `/<head(?:\s[^>]*)?>/i`.
+- **Modo claro default nos Resumos (`assets/js/prefs.js`, `material.html`):** adicionado `resumosTheme: 'light'` em `DEFAULT_PREFS`, modo claro por omissão em toda a janela `material.html` quando `section === 'resumos'`, persistência `window.__viewerSection` contra reversão no evento `storage` e memória por ficheiro (`ltdia_resumo_theme_${item.id}`).
+- **Presença Online (`supabase/sql/fase24_presenca_fix.sql`, `assets/js/supabase-client.js`, `assets/js/community.js`, `material.html`, `simulador.html`):** `DROP FUNCTION` de `leave_presence()` + recriação com `p_preserve_last_seen boolean default true` (anti-`PGRST203`), coordenação multi-aba síncrona em `localStorage`, `beforeunload` em `community.js` e `activityBridge` (throttle 30s) dentro dos iframes ligado a `markMatActivity()`/`markSimActivity()`.
+- **Fixes menores:** sincronizado `ui.railExpandedPhase` em `#btn-prev-step` e `#btn-jump-current` no guia de MAT, filtrados áudios anexados (`linked_material_id IS NULL`) em `Ant./Próx.` e removidos os 2 índices redundantes em `public.material_votes`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `4.16.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v4.16.3` e cache-bust `?v=4163`.

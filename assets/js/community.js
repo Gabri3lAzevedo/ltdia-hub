@@ -1106,13 +1106,13 @@
     }).catch(function () {});
   }
 
-  function goOfflinePresenceNow() {
+  function goOfflinePresenceNow(forceLeave) {
     state.presenceAway = true;
     if (state.presenceChannel && typeof state.presenceChannel.untrack === 'function') {
       try { state.presenceChannel.untrack(); } catch (e) {}
     }
     if (window.PortalDB && typeof window.PortalDB.leavePresence === 'function') {
-      window.PortalDB.leavePresence();
+      window.PortalDB.leavePresence(forceLeave ? { force: true } : undefined);
     }
   }
 
@@ -1196,6 +1196,7 @@
           }
         });
       window.addEventListener('pagehide', handlePresencePageHide);
+      window.addEventListener('beforeunload', handlePresencePageHide);
     } catch (e) {
       console.warn('Presence indisponível:', e && e.message ? e.message : e);
     }
@@ -2611,6 +2612,7 @@
       try { window.PortalDB.client.removeChannel(state.channel); } catch (e) {}
     }
     window.removeEventListener('pagehide', handlePresencePageHide);
+    window.removeEventListener('beforeunload', handlePresencePageHide);
     if (state.activityBound) {
       state.activityBound = false;
       ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evName) {
@@ -2625,7 +2627,7 @@
       clearInterval(state.presenceTimer);
       state.presenceTimer = null;
     }
-    goOfflinePresenceNow();
+    goOfflinePresenceNow(true);
     if (state.presenceChannel && window.PortalDB) {
       try { window.PortalDB.client.removeChannel(state.presenceChannel); } catch (e) {}
     }
