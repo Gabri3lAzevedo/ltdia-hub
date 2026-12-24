@@ -61,6 +61,7 @@
   const DEFAULT_PREFS = {
     // Temas & Cores
     theme: 'dark',
+    resumosTheme: 'light',       // 'light' (padrão) | 'hub' (seguir tema do Hub) | 'dark'
     lastDarkTheme: 'dark',
     lastLightTheme: 'light',
     accent: 'blue',              // preset id ou 'custom'
