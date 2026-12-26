@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.5.0 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.5.1 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -486,7 +486,7 @@ html[data-custom-glow="on"] body::after {
 .podium-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .podium-top-bar .podium-rules-bar { flex: 1; min-width: 240px; }
 
-/* ==================== MODAL RECOMPENSAS v5.5.0 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
+/* ==================== MODAL RECOMPENSAS v5.5.1 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
 .rw-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1229,7 +1229,7 @@ html[data-custom-glow="on"] body::after {
 @media (max-width: 1120px) { .pomo-sound-pop { top: auto; bottom: 66px; right: 12px; transform: none; } }
 
 
-/* ==================== v5.5.0 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
+/* ==================== v5.5.1 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
 /* Camada ambiental leve (Sakura pétalas / Estrelas cadentes / Partículas Aura 67) */
 .rw-theme-fx-layer {
   position: fixed;
@@ -1880,4 +1880,179 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
   .rw-rng-overlay.is-shaking {
     animation: none !important;
   }
+}
+
+
+/* ==================== v5.5.1 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
+
+/* 1. Sidebar: nunca cortar nem transbordar títulos compridos; remover utilitários duplicados e Instalar App */
+.sidebar-data-actions,
+#sidebar-install-btn {
+  display: none !important;
+}
+.sidebar-user-card,
+.sidebar-user-card > div,
+.sidebar-user-info,
+.sidebar-user-meta {
+  min-width: 0;
+  max-width: 100%;
+}
+.sidebar .rw-live-title-slot {
+  display: block;
+  max-width: 100%;
+  width: fit-content;
+  font-size: 0.63rem;
+  padding: 0.08rem 0.42rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn-rewards {
+  border-color: color-mix(in srgb, var(--accent, #22d3ee) 48%, var(--border-strong, #414d70)) !important;
+  background: color-mix(in srgb, var(--accent, #22d3ee) 11%, transparent) !important;
+  color: var(--accent-text, #67e8f9) !important;
+}
+.btn-rewards:hover {
+  background: color-mix(in srgb, var(--accent, #22d3ee) 22%, transparent) !important;
+  border-color: var(--accent, #22d3ee) !important;
+}
+
+/* 2. Chat da Turma: sub-linha dedicada para o Título (nunca esmaga contra a hora/ações!) */
+.chat-title-row {
+  display: flex;
+  align-items: center;
+  margin-top: 0.14rem;
+  margin-bottom: 0.2rem;
+  min-width: 0;
+}
+.chat-title-row .rw-title-badge {
+  margin: 0;
+  max-width: 230px;
+  flex-shrink: 0;
+}
+
+/* 3. Ecrã "Quem está a estudar?": flex público de moldura + efeito no nome */
+.profile-tile .profile-avatar-box[class*="rw-frame-"] {
+  border-color: transparent !important;
+}
+.profile-tile .profile-tile-name[class*="rw-name-"] {
+  font-weight: 800;
+}
+
+/* 4. Cutscenes Progressivas v2 (Elementos Visuais Únicos por Marco) */
+@keyframes rwRngTrainApproach {
+  0% { transform: scale(0.12); opacity: 0; gap: 10px; }
+  25% { opacity: 1; }
+  85% { transform: scale(2.4); gap: 90px; opacity: 1; }
+  100% { transform: scale(4.5); gap: 170px; opacity: 0; }
+}
+.rw-rng-train-lights {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  animation: rwRngTrainApproach 1.62s cubic-bezier(0.32, 0, 0.88, 0.32) forwards;
+}
+.rw-rng-train-lamp {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #67e8f9 42%, #06b6d4 72%, transparent 100%);
+  box-shadow: 0 0 28px #ffffff, 0 0 65px #22d3ee, 0 0 115px #06b6d4;
+}
+
+@keyframes rwRngSunRise {
+  0% { transform: translateY(110px) scale(0.45); opacity: 0; }
+  35% { opacity: 1; }
+  88% { transform: translateY(-10px) scale(1.22); opacity: 1; }
+  100% { transform: translateY(-28px) scale(2.4); opacity: 0; }
+}
+.rw-rng-synth-sun {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fde047 0%, #fb7185 48%, #ff2a85 78%, #6366f1 100%);
+  box-shadow: 0 0 42px rgba(255, 42, 133, 0.85), 0 0 95px rgba(0, 240, 255, 0.45);
+  mask-image: repeating-linear-gradient(180deg, #000 0px, #000 18px, transparent 18px, transparent 24px);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0px, #000 18px, transparent 18px, transparent 24px);
+  animation: rwRngSunRise 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rwRngBlackholeCollapse {
+  0% { transform: scale(0.3); opacity: 0; }
+  20% { transform: scale(1.1); opacity: 1; }
+  74% { transform: scale(1.28); opacity: 1; }
+  88% { transform: scale(0.14); opacity: 1; filter: brightness(2.8); }
+  100% { transform: scale(5.2); opacity: 0; }
+}
+.rw-rng-blackhole {
+  position: relative;
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  background: #000000;
+  box-shadow: 0 0 0 3px #f0abfc, 0 0 36px #d946ef, 0 0 85px #7c3aed, inset 0 0 24px rgba(192, 132, 252, 0.45);
+  animation: rwRngBlackholeCollapse 2.65s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+
+.rw-rng-glitch-code {
+  position: absolute;
+  bottom: 22%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.88rem, 2.2vw, 1.18rem);
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  color: #fde047;
+  text-shadow: -2px 0 #ef4444, 2px 0 #38bdf8;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.rw-rng-glitch-code.is-show {
+  opacity: 1;
+  animation: rwRngFakeGlitch 0.35s steps(2, end) infinite;
+}
+
+@keyframes rwRngCheckeredFlash {
+  0% { opacity: 0; transform: scaleX(0.3); }
+  35% { opacity: 0.24; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.2); }
+}
+.rw-rng-f1-checkers {
+  position: absolute;
+  inset: 0;
+  background-image: conic-gradient(#ffffff 90deg, transparent 90deg 180deg, #ffffff 180deg 270deg, transparent 270deg);
+  background-size: 46px 46px;
+  opacity: 0;
+  pointer-events: none;
+}
+.rw-rng-f1-checkers.is-go {
+  animation: rwRngCheckeredFlash 0.95s ease-out forwards;
+}
+
+@keyframes rwRngGodRaysSpin {
+  0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
+  25% { opacity: 0.65; }
+  85% { transform: rotate(150deg) scale(1.2); opacity: 0.85; }
+  100% { transform: rotate(210deg) scale(1.9); opacity: 0; }
+}
+.rw-rng-godrays {
+  position: absolute;
+  width: 140vmax;
+  height: 140vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0.22) 0deg 8deg,
+    transparent 8deg 22deg,
+    rgba(168, 85, 247, 0.22) 22deg 30deg,
+    transparent 30deg 45deg,
+    rgba(251, 191, 36, 0.20) 45deg 53deg,
+    transparent 53deg 68deg
+  );
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, transparent 64%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, transparent 64%);
+  pointer-events: none;
+  animation: rwRngGodRaysSpin 4.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

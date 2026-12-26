@@ -1,4 +1,4 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.5.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.5.1 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
@@ -288,126 +288,188 @@
     const ac = getCtx();
     if (!ac) return;
     const now = ac.currentTime;
-    const v = 0.28;
+    const v = 0.30;
     try {
-      const tone = function (f, t0, dur, type, amp, fEnd) {
+      const tone = function (f, t0, dur, type, amp, fEnd, filterFreq) {
         const o = ac.createOscillator();
         const g = ac.createGain();
         o.type = type || 'triangle';
         o.frequency.setValueAtTime(f, now + t0);
         if (fEnd) o.frequency.exponentialRampToValueAtTime(fEnd, now + t0 + dur);
         g.gain.setValueAtTime(0.0008, now + t0);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.002, v * (amp || 0.45)), now + t0 + 0.025);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.002, v * (amp || 0.45)), now + t0 + Math.min(0.04, dur * 0.25));
         g.gain.exponentialRampToValueAtTime(0.0005, now + t0 + dur);
-        o.connect(g);
+        if (filterFreq) {
+          const flt = ac.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(filterFreq, now + t0);
+          o.connect(flt);
+          flt.connect(g);
+        } else {
+          o.connect(g);
+        }
         g.connect(ac.destination);
         o.start(now + t0);
-        o.stop(now + t0 + dur + 0.04);
+        o.stop(now + t0 + dur + 0.05);
+      };
+
+      const noiseSweep = function (t0, dur, freqStart, freqEnd, amp) {
+        const src = ac.createBufferSource();
+        src.buffer = createNoiseBuffer(ac, 'pink');
+        const flt = ac.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.Q.value = 1.4;
+        flt.frequency.setValueAtTime(freqStart, now + t0);
+        flt.frequency.exponentialRampToValueAtTime(freqEnd, now + t0 + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.001, now + t0);
+        g.gain.linearRampToValueAtTime(v * amp, now + t0 + dur * 0.72);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + t0 + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(ac.destination);
+        src.start(now + t0);
+        src.stop(now + t0 + dur + 0.06);
       };
 
       if (tier === 'm10') {
-        tone(523.25, 0.08, 0.35, 'sine', 0.45);
-        tone(659.25, 0.28, 0.45, 'triangle', 0.50);
-        tone(1046.5, 0.65, 0.85, 'sine', 0.55);
+        // 10 pts · Comum: chime orgânico esmeralda limpo
+        tone(523.25, 0.08, 0.42, 'sine', 0.46);
+        tone(659.25, 0.36, 0.50, 'triangle', 0.48);
+        tone(1046.5, 0.92, 1.15, 'sine', 0.58);
+        tone(783.99, 0.94, 0.95, 'triangle', 0.34);
         return;
       }
 
       if (tier === 'm20') {
-        // Comboio a acelerar + arpejo piano elétrico
-        tone(95, 0.02, 0.55, 'sawtooth', 0.14, 180);
-        [261.63, 329.63, 392.0, 493.88, 523.25, 659.25].forEach(function (f, i) {
-          tone(f, 0.18 + i * 0.12, 0.65, 'triangle', 0.42);
+        // 20 pts · Incomum: Comboio da CP no túnel (carris acelerados + buzina suave + piano)
+        noiseSweep(0.05, 1.45, 180, 900, 0.32);
+        [0.12, 0.52, 0.88, 1.18].forEach(function (t0) {
+          tone(76, t0, 0.14, 'triangle', 0.46, 36);
+          tone(64, t0 + 0.14, 0.14, 'triangle', 0.42, 32);
         });
-        tone(1046.5, 1.05, 1.0, 'sine', 0.55);
+        // Buzina harmónica suave ao aproximar + acorde piano brilhante no flash (1.55s)
+        tone(311.13, 1.18, 0.45, 'sawtooth', 0.18, 311.13, 850);
+        tone(392.0, 1.18, 0.45, 'sawtooth', 0.15, 392.0, 850);
+        [261.63, 329.63, 392.0, 523.25, 659.25, 1046.5].forEach(function (f, i) {
+          tone(f, 1.56 + i * 0.04, 1.25, 'triangle', 0.36);
+        });
         return;
       }
 
       if (tier === 'm35') {
-        // Synthwave riser + duplo acorde neon
-        tone(110, 0.05, 1.15, 'sawtooth', 0.18, 220);
-        [329.63, 440.0, 554.37].forEach(function (f, i) {
-          tone(f, 0.25 + i * 0.25, 0.45, 'triangle', 0.38);
+        // 35 pts · Raro: Synthwave 84 — baixo analógico pulsante + arpejo retro + flash neon
+        [0.08, 0.34, 0.60, 0.86, 1.12, 1.38, 1.64].forEach(function (t0, i) {
+          tone(i < 4 ? 110 : 146.83, t0, 0.24, 'sawtooth', 0.22, null, 620);
         });
-        [220, 440, 554.37, 659.25, 880].forEach(function (f, i) {
-          tone(f, 1.25 + i * 0.03, 1.25, i % 2 === 0 ? 'triangle' : 'sine', 0.36);
+        [440, 554.37, 659.25, 880, 1108.73].forEach(function (f, i) {
+          tone(f, 0.28 + i * 0.28, 0.42, 'triangle', 0.32);
+        });
+        noiseSweep(0.85, 1.15, 320, 2600, 0.34);
+        tone(110, 2.00, 1.2, 'sine', 0.82, 42);
+        [220, 329.63, 440, 554.37, 659.25, 880, 1318.5].forEach(function (f, i) {
+          tone(f, 2.02 + i * 0.03, 1.55, i % 2 === 0 ? 'sawtooth' : 'triangle', 0.26, null, 2400);
         });
         return;
       }
 
       if (tier === 'm50') {
-        // 3 batidas graves épicas + acorde espiral violeta
-        [0.12, 0.68, 1.24].forEach(function (t0, idx) {
-          tone(74 + idx * 14, t0, 0.42, 'sine', 0.72, 36);
-          tone(440 + idx * 110, t0 + 0.04, 0.48, 'triangle', 0.36);
+        // 50 pts · Épico: Buraco Negro -> Sucção crescente -> Pausa silenciosa -> Supernova!
+        tone(44, 0.05, 2.05, 'sine', 0.72, 140);
+        noiseSweep(0.15, 1.95, 220, 1800, 0.42);
+        [0.25, 0.85, 1.42].forEach(function (t0, idx) {
+          tone(86 + idx * 20, t0, 0.42, 'sine', 0.72, 34);
+          tone(392 + idx * 110, t0 + 0.04, 0.46, 'triangle', 0.34);
         });
-        tone(130, 1.78, 0.85, 'sine', 0.9, 34);
-        [293.66, 369.99, 440.0, 587.33, 739.99, 880.0].forEach(function (f, i) {
-          tone(f, 1.80 + i * 0.035, 1.5, 'triangle', 0.34);
+        // Pausa dramática de silêncio: 2.15s -> 2.55s!
+        // Supernova em t=2.58s
+        tone(175, 2.58, 1.15, 'sine', 1.0, 28);
+        noiseSweep(2.58, 0.9, 1900, 220, 0.45);
+        [146.83, 293.66, 369.99, 440.0, 587.33, 739.99, 880.0, 1174.66].forEach(function (f, i) {
+          tone(f, 2.60 + i * 0.035, 2.1, i % 2 === 0 ? 'triangle' : 'sine', 0.34);
         });
         return;
       }
 
       if (tier === 'm67') {
-        // Fake-out Stor 67: arranca normal -> glitch stutter -> drop massivo dourado!
-        tone(523.25, 0.12, 0.38, 'sine', 0.42);
-        tone(659.25, 0.56, 0.38, 'sine', 0.44);
-        // Glitch freeze stutter (1.28s - 1.72s)
-        [1.28, 1.38, 1.48, 1.58, 1.66].forEach(function (gt, i) {
-          tone(i % 2 === 0 ? 148 : 910, gt, 0.08, 'square', 0.24);
+        // 67 pts · Mítico (Fake-out Stor 67): arranca fofo "Comum" -> glitch longo e tenso (1.10s-2.62s) -> DROP MASSIVO 67!
+        tone(523.25, 0.10, 0.40, 'sine', 0.42);
+        tone(659.25, 0.56, 0.42, 'sine', 0.44);
+        // Glitch longo acelerando em suspense (1.12s -> 2.58s)
+        const glitchTimes = [1.14, 1.38, 1.58, 1.76, 1.92, 2.06, 2.18, 2.28, 2.37, 2.45, 2.52, 2.58];
+        glitchTimes.forEach(function (gt, i) {
+          tone(i % 2 === 0 ? (120 + i * 16) : (980 - i * 32), gt, 0.075, 'square', 0.24 + i * 0.015, null, 1800);
         });
-        // Impacto 67 massivo em t=1.88s
-        tone(160, 1.88, 0.95, 'sine', 1.0, 32);
-        [196.0, 293.66, 392.0, 493.88, 587.33, 783.99, 1174.66].forEach(function (f, i) {
-          tone(f, 1.90 + i * 0.04, 1.9, i % 2 === 0 ? 'triangle' : 'sine', 0.38);
+        tone(55, 1.20, 1.45, 'sawtooth', 0.24, 165, 520);
+        // Pausa 0.22s -> EXPLOSÃO 67 em t=2.88s!
+        tone(190, 2.88, 1.35, 'sine', 1.0, 28);
+        noiseSweep(2.88, 1.1, 2400, 260, 0.48);
+        [196.0, 293.66, 392.0, 493.88, 587.33, 783.99, 987.77, 1174.66, 1567.98].forEach(function (f, i) {
+          tone(f, 2.90 + i * 0.035, 2.55, i % 2 === 0 ? 'triangle' : 'sine', 0.36);
         });
         return;
       }
 
       if (tier === 'm80') {
-        // 5 luzes de partida F1 + lights out + motor rev + acorde vitória!
-        [0.20, 0.62, 1.04, 1.46, 1.88].forEach(function (bt) {
-          tone(440, bt, 0.24, 'square', 0.22);
+        // 80 pts · Lendário (Fórmula 1): 5 bips oficiais -> pausa tensa -> LIGHTS OUT + Motor V10 + Acorde Campeão!
+        [0.25, 0.78, 1.31, 1.84, 2.37].forEach(function (bt) {
+          tone(440, bt, 0.28, 'square', 0.24, null, 1600);
+          tone(880, bt, 0.18, 'sine', 0.14);
         });
-        // Luzes apagam em t=2.38s -> som agudo + rev de motor + impacto
-        tone(880, 2.38, 0.32, 'triangle', 0.48);
-        tone(110, 2.40, 0.85, 'sawtooth', 0.32, 340);
-        tone(150, 2.52, 0.85, 'sine', 0.92, 36);
-        [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          tone(f, 2.55 + i * 0.035, 1.7, 'triangle', 0.36);
+        // Pausa de partida real (2.65s -> 3.22s) -> LIGHTS OUT em 3.25s!
+        tone(987.77, 3.25, 0.32, 'triangle', 0.46);
+        // Rugido de motor V10 a acelerar (2 osc sawtooth desafinados + filtro a abrir)
+        tone(98, 3.26, 1.05, 'sawtooth', 0.34, 460, 1500);
+        tone(147, 3.26, 1.05, 'sawtooth', 0.28, 690, 1900);
+        noiseSweep(3.26, 0.95, 500, 3200, 0.44);
+        // Impacto final em 3.45s
+        tone(165, 3.45, 1.1, 'sine', 0.95, 34);
+        [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+          tone(f, 3.46 + i * 0.035, 2.4, 'triangle', 0.35);
         });
         return;
       }
 
       if (tier === 'm100') {
-        // Eclipse Transcendente: sub drone crescente + coro prismático + explosão total
-        tone(46, 0.0, 2.65, 'sine', 0.72, 138);
-        [0.35, 0.92, 1.48, 2.02].forEach(function (pt, idx) {
-          tone(392 * Math.pow(1.18, idx), pt, 0.65, 'triangle', 0.32 + idx * 0.08);
-          tone(784 * Math.pow(1.18, idx), pt + 0.06, 0.55, 'sine', 0.22 + idx * 0.06);
+        // 100 pts · Transcendente (Eclipse em 3 Atos): Sub cinematográfico + Pad crescendo + Harpa + Explosão Coral!
+        // Ato 1 (0.0s - 2.2s): Drone profundo da lua a aproximar-se + pulsos celestiais
+        tone(42, 0.0, 4.10, 'sine', 0.80, 148);
+        tone(84, 0.2, 3.90, 'triangle', 0.32, 222, 650);
+        noiseSweep(0.4, 3.65, 160, 2800, 0.42);
+        [0.45, 1.15, 1.85, 2.50, 3.10, 3.55].forEach(function (pt, idx) {
+          const base = 329.63 * Math.pow(1.16, idx);
+          tone(base, pt, 0.85, 'triangle', 0.30 + idx * 0.06);
+          tone(base * 2, pt + 0.06, 0.72, 'sine', 0.22 + idx * 0.05);
         });
-        tone(180, 2.68, 1.25, 'sine', 1.0, 30);
-        [130.81, 261.63, 329.63, 392.0, 493.88, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-          tone(f, 2.70 + i * 0.04, 2.35, i % 2 === 0 ? 'triangle' : 'sine', 0.30);
+        // Ato 2 -> Ato 3 (Flash duplo 4.18s & 4.35s): Explosão Transcendente + Coro Multi-Camada + Harpa
+        tone(195, 4.18, 1.6, 'sine', 1.0, 26);
+        noiseSweep(4.18, 1.5, 3200, 220, 0.52);
+        const choir = [130.81, 196.0, 261.63, 329.63, 392.0, 493.88, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        choir.forEach(function (f, i) {
+          tone(f, 4.20 + i * 0.045, 3.3, i % 3 === 0 ? 'sawtooth' : (i % 2 === 0 ? 'triangle' : 'sine'), 0.28, null, i % 3 === 0 ? 1800 : null);
+        });
+        // Cintilação cristalina final durante a leitura do título
+        [5.05, 5.25, 5.45, 5.68, 5.92].forEach(function (st, i) {
+          tone([1046.5, 1318.5, 1567.98, 2093.0, 2637.0][i], st, 0.75, 'sine', 0.22);
         });
         return;
       }
 
       if (tier === 'champion') {
         // Novo 1.º Lugar: fanfarra coroa real
-        tone(140, 0.95, 0.75, 'sine', 0.85, 38);
+        tone(150, 1.15, 0.95, 'sine', 0.88, 36);
         [392.0, 523.25, 659.25, 783.99].forEach(function (f, i) {
-          tone(f, 0.10 + i * 0.18, 0.42, 'triangle', 0.44);
+          tone(f, 0.12 + i * 0.22, 0.52, 'triangle', 0.45);
         });
-        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          tone(f, 0.98 + i * 0.03, 1.4, 'triangle', 0.42);
+        [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          tone(f, 1.18 + i * 0.03, 1.9, 'triangle', 0.40);
         });
         return;
       }
 
       if (tier === 'perfect20') {
-        // Perfeito 20/20
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-          tone(f, 0.06 + i * 0.09, 0.55, 'triangle', 0.45);
+          tone(f, 0.06 + i * 0.10, 0.75, 'triangle', 0.46);
         });
         return;
       }

@@ -1733,13 +1733,14 @@
       const rwChatCls = window.PortalRewards && typeof window.PortalRewards.getChatAccentClassFor === 'function' ? window.PortalRewards.getChatAccentClassFor(rwPerson) : '';
       const inspectAttrs = `data-inspect-uid="${escapeHtml(m.user_id || '')}" data-inspect-name="${escapeHtml(m.author_name || '')}" data-inspect-user="${escapeHtml((prof && prof.username) || '')}"`;
       const clickableAvatar = isGrouped ? avatarSlot : `<span class="rw-inspectable" ${inspectAttrs} title="Inspecionar ${escapeHtml(m.author_name)}">${avatarSlot}</span>`;
+      const rwTitleHtml = !isGrouped && window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(rwPerson, { compact: true }) : '';
 
       html += `
         <div class="chat-msg ${isMe ? 'is-me' : ''} ${isGrouped ? 'is-grouped' : ''} ${isMentioned ? 'is-mentioned' : ''}" data-msg-id="${escapeHtml(m.id)}">
           ${!isMe ? clickableAvatar : ''}
           <div class="chat-bubble ${rwChatCls}">
             <div class="chat-bubble-head">
-              ${isGrouped ? '' : `<strong class="rw-inspectable ${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(rwPerson) : ''}" ${inspectAttrs} title="Inspecionar ${escapeHtml(m.author_name)}">${escapeHtml(m.author_name)}</strong>${window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(rwPerson, { compact: true }) : ''}`}
+              ${isGrouped ? '' : `<strong class="rw-inspectable ${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(rwPerson) : ''}" ${inspectAttrs} title="Inspecionar ${escapeHtml(m.author_name)}">${escapeHtml(m.author_name)}</strong>`}
               <span class="comm-time">${escapeHtml(formatTimeHm(m.created_at))}</span>
               ${m.edited_at ? '<span class="chat-edited-tag">(editada)</span>' : ''}
               <span class="chat-bubble-actions">
@@ -1750,6 +1751,7 @@
                 ${canDel ? `<button type="button" class="chat-action-btn is-danger" data-chat-del="${escapeHtml(m.id)}" title="Apagar mensagem" aria-label="Apagar mensagem"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>` : ''}
               </span>
             </div>
+            ${rwTitleHtml ? `<div class="chat-title-row">${rwTitleHtml}</div>` : ''}
             ${replyQuoteHtml}
             ${bodyHtml}
             ${parsed.refs.length ? `<div class="chat-ref-stack">${parsed.refs.map(buildRefCardHtml).join('')}</div>` : ''}

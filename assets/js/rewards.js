@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.1 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -8,6 +8,7 @@
   const STATS_KEY = 'ltdia_rewards_secret_stats_v1';
   const STREAK_KEY = 'ltdia_rewards_daily_streak_v1';
   const TIMELINE_CACHE_KEY = 'ltdia_timeline_cache_v1';
+  const PUBLIC_COSMETICS_CACHE_KEY = 'ltdia_public_cosmetics_cache_v1';
 
   /* ==================== 1. SISTEMA DE RARIDADE UNIFICADO ==================== */
 
@@ -29,7 +30,7 @@
     return '<span class="rw-rarity-pill ' + r.cls + '">' + esc(r.label) + '</span>';
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.0 ==================== */
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.1 ==================== */
 
   const MILESTONES = [
     {
@@ -425,6 +426,20 @@
     if (cached && typeof cached === 'object') standing = Object.assign(standing, cached);
   } catch (e) {}
 
+  try {
+    const cachedCos = JSON.parse(localStorage.getItem(PUBLIC_COSMETICS_CACHE_KEY) || 'null');
+    if (Array.isArray(cachedCos)) {
+      cachedCos.forEach(function (row) {
+        if (!row) return;
+        if (row.user_id) publicCosmeticsMap.set('uid:' + String(row.user_id).toLowerCase(), row);
+        const uk = String(row.username || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        const dk = String(row.display_name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        if (uk) publicCosmeticsMap.set('u:' + uk, row);
+        if (dk) publicCosmeticsMap.set('d:' + dk, row);
+      });
+    }
+  } catch (e) {}
+
   function esc(v) {
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -630,6 +645,7 @@
           publicCosmeticsMap.clear();
           res.data.forEach(indexPublicCosmeticRow);
           publicCosmeticsLoaded = true;
+          writeJsonLS(PUBLIC_COSMETICS_CACHE_KEY, res.data);
           if (currentUserId) {
             const mine = publicCosmeticsMap.get('uid:' + String(currentUserId).toLowerCase());
             if (mine && Array.isArray(mine.secret_unlocks) && mine.secret_unlocks.length) {
@@ -1050,19 +1066,19 @@
     stopRngCutscene();
     const tier = ev.cutsceneTier || (ev.kind === 'aura67' ? 'aura67' : 'secret');
 
-    // Tempos progressivos por raridade (estilo Sol's RNG)
+    // Tempos progressivos v2: build-up diferenciado + 2.2s a 3.2s de leitura confortável do título!
     const cfgMap = {
-      m10: { flashAt: 720, endAt: 1950, count: 36, shake: false, kicker: '✦ COMUM · MARCO 10 PTS ✦' },
-      m20: { flashAt: 1050, endAt: 2450, count: 55, shake: false, kicker: '✦ INCOMUM · MARCO 20 PTS ✦' },
-      m35: { flashAt: 1320, endAt: 2950, count: 72, shake: false, kicker: '✦ RARO · MARCO 35 PTS ✦' },
-      m50: { flashAt: 1780, endAt: 3550, count: 95, shake: true, kicker: '✦ ÉPICO · MARCO 50 PTS ✦' },
-      m67: { flashAt: 1920, endAt: 4250, count: 120, shake: true, kicker: '✦ MÍTICO · AURA DO STOR 67 ✦' },
-      m80: { flashAt: 2480, endAt: 4550, count: 130, shake: true, kicker: '✦ LENDÁRIO · MARCO 80 PTS · F1 ✦' },
-      m100: { flashAt: 2680, endAt: 5250, count: 160, shake: true, kicker: '✦ TRANSCENDENTE · LENDA 100 PTS ✦' },
-      champion: { flashAt: 1020, endAt: 2850, count: 90, shake: true, kicker: '👑 NOVO CAMPEÃO · 1.º LUGAR 👑' },
-      perfect20: { flashAt: 760, endAt: 2150, count: 75, shake: false, kicker: '⚡ PERFEITO · 20 / 20 ⚡' },
-      aura67: { flashAt: 1850, endAt: 3450, count: 95, shake: true, kicker: '✦ EASTER EGG LENDÁRIO ✦' },
-      secret: { flashAt: 1850, endAt: 3450, count: 80, shake: false, kicker: '✦ TÍTULO SECRETO DESCOBERTO ✦' },
+      m10: { flashAt: 920, endAt: 3250, count: 44, shake: false, kicker: '✦ COMUM · MARCO 10 PTS ✦' },
+      m20: { flashAt: 1560, endAt: 4150, count: 65, shake: false, kicker: '✦ INCOMUM · EXPRESSO DA CP · 20 PTS ✦' },
+      m35: { flashAt: 2020, endAt: 4750, count: 82, shake: false, kicker: '✦ RARO · HORIZONTE SYNTHWAVE · 35 PTS ✦' },
+      m50: { flashAt: 2580, endAt: 5450, count: 115, shake: true, kicker: '✦ ÉPICO · SUPERNOVA · 50 PTS ✦' },
+      m67: { flashAt: 2880, endAt: 6450, count: 135, shake: true, kicker: '✦ MÍTICO · AURA DO STOR 67 ✦' },
+      m80: { flashAt: 3450, endAt: 6750, count: 145, shake: true, kicker: '✦ LENDÁRIO · LIGHTS OUT F1 · 80 PTS ✦' },
+      m100: { flashAt: 4180, endAt: 7950, count: 185, shake: true, kicker: '✦ TRANSCENDENTE · ECLIPSE LENDA 100 PTS ✦' },
+      champion: { flashAt: 1180, endAt: 3750, count: 95, shake: true, kicker: '👑 NOVO CAMPEÃO · 1.º LUGAR 👑' },
+      perfect20: { flashAt: 760, endAt: 2950, count: 80, shake: false, kicker: '⚡ PERFEITO · 20 / 20 ⚡' },
+      aura67: { flashAt: 1850, endAt: 4350, count: 105, shake: true, kicker: '✦ EASTER EGG LENDÁRIO ✦' },
+      secret: { flashAt: 1850, endAt: 4250, count: 88, shake: false, kicker: '✦ TÍTULO SECRETO DESCOBERTO ✦' },
     };
     const cfg = cfgMap[tier] || cfgMap.secret;
     const isGold = tier === 'aura67' || tier === 'm67' || tier === 'champion';
@@ -1070,15 +1086,20 @@
     let extraBg = '';
     if (tier === 'm20' || tier === 'm80') {
       extraBg += '<div class="rw-rng-speed-wrap">';
-      for (let s = 0; s < 10; s++) {
-        extraBg += '<div class="rw-rng-speedline" style="top:' + (8 + s * 9) + '%;animation-delay:' + (s * 0.08).toFixed(2) + 's;"></div>';
+      for (let s = 0; s < 14; s++) {
+        extraBg += '<div class="rw-rng-speedline" style="top:' + (5 + s * 7) + '%;animation-delay:' + (s * 0.065).toFixed(2) + 's;"></div>';
       }
       extraBg += '</div>';
     }
     if (tier === 'm35') {
       extraBg += '<div class="rw-rng-grid-floor"></div>';
     }
+    if (tier === 'm67') {
+      extraBg += '<div id="rw-rng-67-ghost" class="rw-rng-67-ghost">67</div>';
+      extraBg += '<div id="rw-rng-glitch-code" class="rw-rng-glitch-code">ERR://AURA_OVERFLOW · 0x67 · OVERRIDE</div>';
+    }
     if (tier === 'm80') {
+      extraBg += '<div id="rw-rng-f1-checkers" class="rw-rng-f1-checkers"></div>';
       extraBg += '<div id="rw-rng-f1-gantry" class="rw-rng-f1-gantry">' +
         '<span class="rw-rng-f1-light" data-f1="1"></span>' +
         '<span class="rw-rng-f1-light" data-f1="2"></span>' +
@@ -1087,21 +1108,39 @@
         '<span class="rw-rng-f1-light" data-f1="5"></span>' +
       '</div>';
     }
-    if (tier === 'm67') {
-      extraBg += '<div id="rw-rng-67-ghost" class="rw-rng-67-ghost">67</div>';
+    if (tier === 'm100') {
+      extraBg += '<div class="rw-rng-godrays"></div>';
     }
 
     let stageInner = '';
     if (tier === 'champion') {
-      stageInner = '<div class="rw-rng-crown">👑</div><div class="rw-rng-ring r1"></div>';
+      stageInner = '<div class="rw-rng-crown">👑</div><div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div>';
+    } else if (tier === 'm20') {
+      // Comboio da CP: faróis gémeos a aproximar-se no túnel
+      stageInner =
+        '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div>' +
+        '<div class="rw-rng-train-lights"><span class="rw-rng-train-lamp"></span><span class="rw-rng-train-lamp"></span></div>';
+    } else if (tier === 'm35') {
+      // Synthwave 84: sol retro partido + anéis giroscópicos
+      stageInner =
+        '<div class="rw-rng-gyro-a"></div><div class="rw-rng-gyro-b"></div>' +
+        '<div class="rw-rng-synth-sun"></div>';
+    } else if (tier === 'm50') {
+      // Supernova: buraco negro que colapsa e explode
+      stageInner =
+        '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div><div class="rw-rng-ring r3"></div>' +
+        '<div class="rw-rng-gyro-a"></div>' +
+        '<div class="rw-rng-blackhole"></div>';
     } else if (tier === 'm100') {
+      // Eclipse Transcendente em 3 Atos
       stageInner =
         '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div><div class="rw-rng-ring r3"></div>' +
         '<div class="rw-rng-gyro-a"></div><div class="rw-rng-gyro-b"></div>' +
-        '<div class="rw-rng-eclipse"></div>';
+        '<div class="rw-rng-eclipse" style="animation-duration:4.25s;"></div>';
     } else {
-      const need8pt = tier === 'm50' || tier === 'm67' || tier === 'm80';
-      const needGyro = tier === 'm35' || tier === 'm50' || tier === 'm67';
+      // Estrela Sol's RNG (m10, m67 fakeout, m80 F1, perfect20, secret, aura67)
+      const need8pt = tier === 'm67' || tier === 'm80';
+      const needGyro = tier === 'm67';
       stageInner =
         '<div class="rw-rng-ring r1"></div>' +
         (tier !== 'm10' ? '<div class="rw-rng-ring r2"></div>' : '') +
@@ -1118,7 +1157,7 @@
 
     ov.className = 'rw-rng-overlay tier-' + tier + (isGold ? ' is-gold' : '');
     if (tier === 'm67') {
-      // Começa com cor ciano falsa (fake-out!)
+      // Arranca disfarçado de marco Comum ciano (fake-out!)
       ov.style.setProperty('--rng-c', '#06b6d4');
       ov.style.setProperty('--rng-c2', '#38bdf8');
     } else {
@@ -1150,7 +1189,6 @@
       if (e.target.closest('#rw-rng-skip')) finish();
     };
 
-    // Canvas particles (spiral vortex / stardust / rainbow beams for m100)
     const cv = document.getElementById('rw-rng-canvas');
     if (cv) {
       const c2 = cv.getContext('2d');
@@ -1164,9 +1202,9 @@
       const cy = h / 2;
       const maxR = Math.hypot(cx, cy);
       const colorSets = {
-        m10: ['#10b981', '#34d399', '#ffffff'],
-        m20: ['#06b6d4', '#38bdf8', '#ffffff'],
-        m35: ['#6366f1', '#ff2a85', '#00f0ff', '#ffffff'],
+        m10: ['#10b981', '#34d399', '#a7f3d0', '#ffffff'],
+        m20: ['#06b6d4', '#38bdf8', '#bae6fd', '#ffffff'],
+        m35: ['#6366f1', '#ff2a85', '#00f0ff', '#fde047'],
         m50: ['#d946ef', '#a855f7', '#f472b6', '#ffffff'],
         m67: ['#fbbf24', '#38bdf8', '#fde047', '#ffffff'],
         m80: ['#ef4444', '#f97316', '#fbbf24', '#ffffff'],
@@ -1177,14 +1215,14 @@
         secret: ['#c084fc', '#38bdf8', '#f0abfc', '#ffffff'],
       };
       const pal = colorSets[tier] || colorSets.secret;
-      const spiralSpin = (tier === 'm50' || tier === 'm100') ? 0.032 : 0.009;
+      const spiralSpin = (tier === 'm50' || tier === 'm100') ? 0.036 : (tier === 'm67' ? 0.018 : 0.009);
       const dots = [];
       for (let i = 0; i < cfg.count; i++) {
         dots.push({
           ang: Math.random() * Math.PI * 2,
-          dist: 60 + Math.random() * maxR,
-          speed: 2.4 + Math.random() * (tier === 'm100' ? 7.5 : 5.2),
-          size: 1.3 + Math.random() * 2.6,
+          dist: 55 + Math.random() * maxR,
+          speed: 2.4 + Math.random() * (tier === 'm100' ? 8.2 : 5.6),
+          size: 1.3 + Math.random() * 2.8,
           col: pal[i % pal.length],
         });
       }
@@ -1212,7 +1250,6 @@
       rngRaf = requestAnimationFrame(tickStars);
     }
 
-    // Audio
     if (window.PortalFocusAudio) {
       if (tier === 'secret' || tier === 'aura67') {
         if (typeof window.PortalFocusAudio.playSecretCutsceneAudio === 'function') {
@@ -1223,23 +1260,27 @@
       }
     }
 
-    // Coreografia especial Fake-out 67
+    // Coreografia especial Fake-out 67 (glitch longo 1.12s -> 2.65s para máximo suspense!)
     if (tier === 'm67') {
       rngTimers.push(setTimeout(function () {
         ov.classList.add('is-fakeout-glitch');
-      }, 1250));
+        const gc = document.getElementById('rw-rng-glitch-code');
+        if (gc) gc.classList.add('is-show');
+      }, 1120));
       rngTimers.push(setTimeout(function () {
         ov.classList.remove('is-fakeout-glitch');
+        const gc = document.getElementById('rw-rng-glitch-code');
+        if (gc) gc.classList.remove('is-show');
         ov.style.setProperty('--rng-c', '#f59e0b');
         ov.style.setProperty('--rng-c2', '#38bdf8');
         const g67 = document.getElementById('rw-rng-67-ghost');
         if (g67) g67.classList.add('is-show');
-      }, 1780));
+      }, 2660));
     }
 
-    // Coreografia especial 5 luzes F1 (Marco 80)
+    // Coreografia especial 5 luzes F1 + pausa de partida + bandeira axadrezada (Marco 80)
     if (tier === 'm80') {
-      [200, 620, 1040, 1460, 1880].forEach(function (ms, idx) {
+      [250, 780, 1310, 1840, 2370].forEach(function (ms, idx) {
         rngTimers.push(setTimeout(function () {
           const l = ov.querySelector('[data-f1="' + (idx + 1) + '"]');
           if (l) l.classList.add('is-lit');
@@ -1247,11 +1288,13 @@
       });
       rngTimers.push(setTimeout(function () {
         const g = document.getElementById('rw-rng-f1-gantry');
+        const ck = document.getElementById('rw-rng-f1-checkers');
         if (g) g.classList.add('is-go');
-      }, 2380));
+        if (ck) ck.classList.add('is-go');
+      }, 3250));
     }
 
-    // Flash + Shake + Revelação do Título
+    // Flash + Shake + Revelação do Título (com 2.2s a 3.2s de leitura confortável!)
     rngTimers.push(setTimeout(function () {
       const fl = document.getElementById('rw-rng-flash');
       const rev = document.getElementById('rw-rng-reveal');
@@ -1381,6 +1424,8 @@
   /* ==================== 8. MOTOR DE TÍTULOS SECRETOS (15 SECRETOS) ==================== */
 
   function unlockSecret(secretId, reasonText) {
+    // Títulos Secretos só podem ser desbloqueados a partir dos 10 pontos no Pódio
+    if ((Number(standing.points) || 0) < 10) return false;
     const meta = TITLES.find(function (t) { return t.id === secretId && t.cat === 'secret'; });
     if (!meta) return false;
     const list = getSecretUnlocks();
@@ -1971,7 +2016,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.0 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.1 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -2377,6 +2422,7 @@
         keyBuffer67 = (keyBuffer67 + e.key).slice(-2);
         if (keyBuffer67 === '67') {
           keyBuffer67 = '';
+          if ((Number(standing.points) || 0) < 10) return;
           const newly = unlockSecret('sec_stor67', 'Stor 67: "Empenhem-se e farmem muita aura!" — desbloqueaste o Easter Egg secreto!');
           if (!newly) {
             enqueueCelebration({
@@ -2760,7 +2806,8 @@
         '</section>' +
 
         '<section id="rw-sec-titles-sec" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong class="rw-secret-glitch-heading">✦ Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">Conquistas ocultas com cutscene cinematográfica</span></div>' +
+          '<div class="rw-sec-heading"><strong class="rw-secret-glitch-heading">✦ Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">' + (pts < 10 ? ('🔒 Desbloqueia o acesso aos secretos aos 10 pontos (faltam ' + (10 - pts) + ' pts)') : 'Conquistas ocultas com cutscene cinematográfica · Requer 10+ pts') + '</span></div>' +
+          (pts < 10 ? '<div class="rw-status-banner" style="padding:0.65rem 0.9rem;font-size:0.78rem;"><span>🔒 <strong>Títulos Secretos bloqueados:</strong> precisas de atingir o 1.º marco (<strong>10 pontos</strong> no Pódio) para começares a desbloquear conquistas secretas.</span></div>' : '') +
           '<div class="rw-item-grid">' + renderTitleCards(secTitles) + '</div>' +
         '</section>';
       return;
@@ -2996,6 +3043,14 @@
       btn.textContent = '★ Recompensas';
       btn.addEventListener('click', function () { playUiSound('tab'); openRewardsModal('progress'); });
       podiumBtn.insertAdjacentElement('afterend', btn);
+    }
+    const sbRwBtn = document.getElementById('sidebar-rewards-btn');
+    if (sbRwBtn && !sbRwBtn._rwBound) {
+      sbRwBtn._rwBound = true;
+      sbRwBtn.addEventListener('click', function () {
+        playUiSound('tab');
+        openRewardsModal('progress');
+      });
     }
   }
 

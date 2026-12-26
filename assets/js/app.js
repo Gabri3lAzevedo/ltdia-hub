@@ -1059,16 +1059,24 @@
     els.profilesGrid.innerHTML = '<div class="profiles-loading">A carregar perfis...</div>';
 
     try {
-      const profiles = await window.PortalDB.getPublicProfiles();
+      const [profiles] = await Promise.all([
+        window.PortalDB.getPublicProfiles(),
+        window.PortalRewards && typeof window.PortalRewards.fetchPublicCosmetics === 'function'
+          ? window.PortalRewards.fetchPublicCosmetics(false).catch(function () {})
+          : Promise.resolve(),
+      ]);
       state.publicProfiles = profiles;
 
       let html = '';
       for (let i = 0; i < profiles.length; i++) {
         const p = profiles[i];
+        const rawAv = buildAvatarHtml(p, '');
+        const flexAv = window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(rawAv, p) : rawAv;
+        const nameFx = window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(p) : '';
         html += `
           <button type="button" class="profile-tile" data-select-username="${escapeHtml(p.username)}">
-            ${buildAvatarHtml(p, '')}
-            <span class="profile-tile-name">${escapeHtml(p.display_name)}</span>
+            ${flexAv}
+            <span class="profile-tile-name ${nameFx}">${escapeHtml(p.display_name)}</span>
           </button>
         `;
       }
@@ -1101,6 +1109,12 @@
     state.selectedLoginProfile = profile;
     renderAvatarInto(els.loginAvatar, profile);
     els.loginDisplayName.textContent = profile.display_name;
+    if (window.PortalRewards) {
+      const fr = window.PortalRewards.getFrameClassFor(profile);
+      const fx = window.PortalRewards.getNameEffectClassFor(profile);
+      els.loginAvatar.className = 'profile-avatar-box profile-avatar-lg' + (fr ? (' ' + fr) : '');
+      els.loginDisplayName.className = 'login-profile-name' + (fx ? (' ' + fx) : '');
+    }
     els.loginUsername.value = profile.username;
     els.loginPassword.value = '';
     showGateView('login');
@@ -3378,7 +3392,13 @@
 
   function renderAdminPanel() {
     const profiles = state.admin.profiles;
-    const attempts = state.admin.attempts;
+    const attempts = (state.admin.attempts || []).filter(function (a) {
+      const sid = String((a && a.simulator_id) || '');
+      if (/ultimate[-_\s]?guia|ultimate[-_\s]?exame/i.test(sid)) return false;
+      const simObj = (state.simulators || []).find(function (x) { return x.id === sid; });
+      if (simObj && (/ultimate\s+guia/i.test(simObj.titulo || '') || /ultimate[-_\s]?exame/i.test(simObj.ficheiro || ''))) return false;
+      return true;
+    });
 
     updateAdminLiveKpiOnly();
 
@@ -5100,6 +5120,8 @@
     els.themeToggle.addEventListener('click', toggleTheme);
     if (els.sidebarPrefsBtn) els.sidebarPrefsBtn.addEventListener('click', openPrefsModal);
     if (els.sidebarPodiumBtn) els.sidebarPodiumBtn.addEventListener('click', function () { closeMobileSidebar(); openPodiumModal(); });
+    const sidebarRewardsBtn = document.getElementById('sidebar-rewards-btn');
+    if (sidebarRewardsBtn) sidebarRewardsBtn.addEventListener('click', function () { closeMobileSidebar(); if (window.PortalRewards) window.PortalRewards.openRewardsModal('progress'); });
     if (els.mobileNotifBtn) els.mobileNotifBtn.addEventListener('click', function (e) { e.stopPropagation(); if (window.PortalCommunity) window.PortalCommunity.toggleNotifPopover(); });
     if (els.mobilePodiumBtn) els.mobilePodiumBtn.addEventListener('click', openPodiumModal);
     if (els.mobilePrefsBtn) els.mobilePrefsBtn.addEventListener('click', openPrefsModal);

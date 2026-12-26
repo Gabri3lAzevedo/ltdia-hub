@@ -393,3 +393,13 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - **Cartão de Inspeção de Colega** (clique em qualquer perfil no Pódio ou Chat) com Banner Público, estatísticas, marcos e contador de secretos sem spoilers.
   - **Sistema de Raridade Unificado**, **8 Banners de Perfil Públicos**, **Personalização Subtil no Chat (Top 3)**, **4 novos Títulos Secretos** (`Rei da Conversa`, `Caçador de Segredos`, `Fiel ao Hub (agr qual hub)`, `Estudo de Véspera` — total 15) e **Micro-sons de UI** com toggle.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.0` e `?v=550`.
+
+### v5.5.1
+- **Correções & Cutscenes v2 (`rewards.js`, `rewards.css`, `focus-audio.js`, `index.html`, `community.js`, `app.js`, `supabase/sql/fase27_public_cosmetics_anon_v551.sql`):**
+  - **Segredos bloqueados < 10 pts:** títulos secretos só podem ser desbloqueados a partir dos 10 pontos no Pódio.
+  - **Sidebar limpa:** títulos compridos truncam sem transbordar, removidos Importar/Exportar e `Instalar App`, adicionado botão `★ Recompensas` acima do Pódio.
+  - **Fix Chat:** títulos movidos para sub-linha dedicada `.chat-title-row`, eliminando o esmagamento.
+  - **Flex no ecrã `Quem está a estudar?`:** molduras animadas + efeitos de nome visíveis antes do login (via `fase27_public_cosmetics_anon_v551.sql` + cache local instantânea).
+  - **Fix Moderação:** excluídos registos de guias legados (ex: `Ultimate Guia MAT 0/23`) da Média Global, Tentativas, Por Simulador e Atividade Recente.
+  - **Cutscenes Progressivas v2:** identidades visuais distintas por marco (faróis CP, sol Synthwave, buraco negro Supernova, glitch longo no 67, 5 luzes + bandeira F1 + motor V10 nos 80 pts, Eclipse em 3 atos com god rays e coro nos 100 pts) e 2.2s–3.2s de leitura confortável do título.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.1` e `?v=551`.
