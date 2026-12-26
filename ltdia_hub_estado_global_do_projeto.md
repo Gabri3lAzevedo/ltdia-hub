@@ -298,3 +298,8 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.1.0
 - **Motor Genérico do Ultimate Guia (`assets/js/guide-planner.js`, `guia.html`, `data/guides/_template.json`):** novo motor reutilizável para guias JSON com Pomodoro 50/10 multi-dia (pausa longa 20 min a cada 3 blocos), escolha de horários semanais de estudo, autoprevisão adaptativa EWMA + damping bayesiano, sincronização direta com `study_guide_progress` e Pista da Turma (`get_study_guide_board`), incorporando todos os 5 fixes A1 (DST, splits reais, slots futuros e fallback véspera).
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.1.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.1.0` e pré-cache de `guia.html` + `guide-planner.js`.
+
+### v5.2.0
+- **Ultimate Guia v2 (`guia.html`, `assets/js/guide-planner.js`, `data/guides/_template.json`, `docs/ULTIMATE_GUIA_SPEC.md`):** evoluído o motor genérico para replicar o ADN visual do guia de MAT com cor e mini glow radial dinâmicos da cadeira (WCAG AA), blocos inteiros `50-10` com sugestões de revisão leve (`quickReviews`) para sobras de janela, modo de planeamento por horários livres reais ou meta de blocos/dia com rebalanceamento de 1 clique, rail flutuante `Fases / Dias`, aviso discreto de pausa (`Pausa 10m` / `+5 min` / `Ignorar`), drawer interno com vista lado a lado `50/50`, Pista da Turma, Folha de Erros, Resumo-Chave, Ideias e Ultra Foco (admin).
+- **Moderação → Guias (`index.html`, `assets/js/app.js`, `data/guides/index.json`):** adicionada aba dedicada na Moderação com acesso direto a todos os guias, ao Modelo v2 e download de `docs/ULTIMATE_GUIA_SPEC.md`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.2.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.0` e `?v=520`.

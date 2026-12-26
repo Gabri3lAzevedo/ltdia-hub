@@ -12,7 +12,7 @@
   const SESSION_SECTION_KEY = 'portal_session_section';
   const SESSION_ADMIN_TAB_KEY = 'portal_session_admin_tab';
   const SESSION_ADMIN_RETURN_KEY = 'portal_session_admin_return';
-  const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'publish']);
+  const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'guides', 'publish']);
 
   const SEM2_DEFAULT_START_ISO = '2027-01-12T00:00:00';
   const UPCOMING_EXAM_HORIZON_DAYS = 7;
@@ -3135,6 +3135,67 @@
     renderSimulatorsList(filtered, sectionSims.length, filteredPdfs, sectionPdfs.length);
   }
 
+  async function renderAdminGuidesTab() {
+    if (!els.adminContent) return;
+    els.adminContent.innerHTML = '<div class="empty-state"><p>A carregar catálogo de Ultimate Guias...</p></div>';
+    let list = [];
+    try {
+      const res = await fetch('data/guides/index.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch (e) {}
+
+    const q = (state.admin.search || '').trim().toLowerCase();
+    const filtered = list.filter(function (g) {
+      if (!q) return true;
+      return `${g.guideId || ''} ${g.courseId || ''} ${g.title || ''}`.toLowerCase().includes(q);
+    });
+
+    const cardsHtml = filtered.length
+      ? filtered.map(function (g) {
+          const course = (state.courses || []).find(function (c) { return c.id === g.courseId; });
+          const sigla = (course && course.sigla) || String(g.courseId || 'UC').toUpperCase();
+          const colStyle = buildCourseColorStyle(course, 'course');
+          const url = g.url || (`guia.html?guide=${encodeURIComponent(g.guideId)}`);
+          const tag = g.isTemplate ? 'Modelo v2' : (g.isLegacy ? 'Histórico v1' : 'Ativo v2');
+          return `
+            <article class="admin-card" style="padding:1rem;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-surface);display:flex;align-items:center;justify-content:space-between;gap:0.85rem;flex-wrap:wrap;${colStyle}">
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:220px;flex:1;">
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                  <span class="badge" style="background:color-mix(in srgb, var(--course-color, var(--accent)) 18%, transparent);color:var(--course-color, var(--accent-text));">${escapeHtml(sigla)}</span>
+                  <span class="badge">${escapeHtml(tag)}</span>
+                  ${g.examDate ? `<span class="field-hint">Exame: ${escapeHtml(g.examDate)}</span>` : ''}
+                </div>
+                <strong style="font-size:0.95rem;">${escapeHtml(g.title || g.guideId)}</strong>
+                <span class="field-hint">ID: <code>${escapeHtml(g.guideId)}</code></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">Abrir Guia →</a>
+              </div>
+            </article>
+          `;
+        }).join('')
+      : '<div class="empty-state"><p>Nenhum guia encontrado em data/guides/index.json.</p></div>';
+
+    els.adminContent.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div style="padding:0.95rem 1.05rem;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-surface-alt);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+          <div>
+            <strong>Ultimate Guias v2 (Motor 50-10 & Cor por Cadeira)</strong>
+            <p class="field-hint" style="margin:0.2rem 0 0;">Para criar um guia novo com qualquer IA, envia o ficheiro <code>docs/ULTIMATE_GUIA_SPEC.md</code> com os materiais da cadeira e guarda o JSON em <code>data/guides/&lt;id&gt;.json</code>.</p>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a class="btn btn-outline btn-sm" href="docs/ULTIMATE_GUIA_SPEC.md" download="ULTIMATE_GUIA_SPEC.md">Descarregar Spec IA (.md)</a>
+            <a class="btn btn-primary btn-sm" href="guia.html?guide=_template" target="_blank" rel="noopener">Abrir Modelo v2 →</a>
+          </div>
+        </div>
+        ${cardsHtml}
+      </div>
+    `;
+  }
+
   /* ==================== ECRÃ 4 · PAINEL DE MODERAÇÃO ==================== */
 
   function openAdmin(fromScreen) {
@@ -3251,9 +3312,15 @@
       activity: 'Filtrar atividade por aluno ou simulador...',
       courses: 'Filtrar cadeira por sigla, nome ou semestre...',
       ideas: 'Filtrar ideia ou colega...',
+      guides: 'Filtrar guia por cadeira ou título...',
     };
     els.adminSearchInput.placeholder = searchPlaceholders[state.admin.tab] || 'Filtrar...';
     els.adminSearchInput.classList.toggle('hidden', state.admin.tab === 'publish');
+
+    if (state.admin.tab === 'guides') {
+      renderAdminGuidesTab();
+      return;
+    }
 
     if (state.admin.tab === 'materials') {
       renderAdminMaterialsTab();

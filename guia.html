@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" class="dark-mode">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ultimate Guia de Estudo · LTDIA Hub</title>
-  <meta name="theme-color" content="#090b13">
+  <meta name="theme-color" content="#080a12">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
   <script>
@@ -17,7 +17,6 @@
         var root = document.documentElement;
         root.classList.toggle('dark-mode', isDark);
         root.setAttribute('data-theme', theme);
-        if (p && p.accent && p.accent !== 'blue') root.setAttribute('data-accent', p.accent);
       } catch (e) {
         document.documentElement.classList.add('dark-mode');
       }
@@ -26,221 +25,675 @@
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font-sans, 'Inter', system-ui, -apple-system, sans-serif);
-      background: var(--bg-base, #080a12);
-      color: var(--text-primary, #f1f5f9);
-      min-height: 100dvh;
+    :root {
+      color-scheme: light;
+      --bg: #dde6f4;
+      --surface: #f8faff;
+      --surface-alt: #e9f0fb;
+      --hover: #dae5f6;
+      --text: #141b2d;
+      --text-2: #313f5b;
+      --muted: #51617e;
+      --border: #bfcde4;
+      --border-strong: #92a8ce;
+      --course-accent: #1d4ed8;
+      --on-course-accent: #ffffff;
+      --accent: var(--course-accent);
+      --accent-text: var(--course-accent);
+      --accent-soft: color-mix(in srgb, var(--course-accent) 13%, transparent);
+      --ok: #15803d;
+      --ok-bg: rgba(22, 163, 74, 0.13);
+      --warn: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --info: #1d4ed8;
+      --info-bg: rgba(37, 99, 235, 0.12);
+      --purple: #6d28d9;
+      --purple-bg: rgba(124, 58, 237, 0.12);
+      --shadow: 0 6px 24px rgba(20, 27, 45, 0.08);
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 18px;
+      --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    .g-topbar {
-      position: sticky; top: 0; z-index: 30;
+
+    html.dark-mode {
+      color-scheme: dark;
+      --bg: #080a12;
+      --surface: #131724;
+      --surface-alt: #1b2032;
+      --hover: #252c43;
+      --text: #f3f5fc;
+      --text-2: #c9d0e4;
+      --muted: #8f98b8;
+      --border: #283047;
+      --border-strong: #414d70;
+      --course-accent: #2563eb;
+      --on-course-accent: #ffffff;
+      --accent: var(--course-accent);
+      --accent-text: color-mix(in srgb, var(--course-accent) 78%, #ffffff);
+      --accent-soft: color-mix(in srgb, var(--course-accent) 17%, transparent);
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.15);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --info: #60a5fa;
+      --info-bg: rgba(59, 130, 246, 0.16);
+      --purple: #c4b5fd;
+      --purple-bg: rgba(139, 92, 246, 0.17);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px 300px at 50% -60px, color-mix(in srgb, var(--course-accent) 16%, transparent), transparent 72%),
+        radial-gradient(420px 260px at 88% 12%, color-mix(in srgb, var(--course-accent) 7%, transparent), transparent 70%);
+    }
+    html:not(.dark-mode) body::before {
+      background:
+        radial-gradient(620px 280px at 50% -60px, color-mix(in srgb, var(--course-accent) 11%, transparent), transparent 72%);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .hub-bar {
+      position: sticky; top: 0; z-index: 40;
+      height: 52px; padding: 0 1rem;
       display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-      padding: 0.75rem 1.25rem;
-      background: color-mix(in srgb, var(--bg-surface, #141826) 92%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.08));
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .g-topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
-    .g-title { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .g-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .g-btn {
+    body.is-focus-mode .hub-bar { display: none; }
+    .hub-bar-left, .hub-bar-right { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+    .hub-bar-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-ver-pill {
+      padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sync-pill {
+      padding: 0.18rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 650;
+      background: var(--ok-bg); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+      white-space: nowrap;
+    }
+    .sync-pill.is-local { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
+
+    .page {
+      position: relative; z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 4rem;
+      display: flex; flex-direction: column; gap: 1.05rem;
+    }
+
+    .top-strip {
+      display: flex; flex-direction: column; gap: 0.65rem;
+      padding: 0.9rem 1rem 0.95rem;
+      border-radius: var(--r-lg);
+      border: 1px solid color-mix(in srgb, var(--course-accent) 26%, var(--border));
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
+    .step-counter { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+    .step-counter-pill {
+      padding: 0.18rem 0.6rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 0.76rem; font-weight: 750;
+      border: 1px solid color-mix(in srgb, var(--course-accent) 30%, transparent);
+    }
+    .step-counter-pct { color: var(--muted); font-weight: 600; font-size: 0.79rem; }
+    .pomo-mini-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.18rem 0.62rem; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--course-accent) 45%, var(--border));
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 0.76rem; font-weight: 750; font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .pomo-mini-btn.is-running { background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent); }
+    .pomo-mini-btn.is-break { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+    .corner-tools { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
+
+    .race-wrap { display: flex; flex-direction: column; gap: 0.34rem; padding-top: 0.35rem; }
+    .race-track-shell { position: relative; height: 40px; display: flex; align-items: center; }
+    .race-track {
+      position: relative; width: 100%; height: 7px; border-radius: 999px;
+      background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden;
+    }
+    .race-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--course-accent), #22c55e); transition: width 0.3s ease; }
+    .race-avatars { position: absolute; inset: 0; pointer-events: none; }
+    .race-cluster {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface); box-shadow: 0 3px 12px rgba(0,0,0,0.42);
+      cursor: pointer; transition: left 0.35s ease; z-index: 4;
+    }
+    .race-cluster.is-left { transform: translate(0, -50%); }
+    .race-cluster.is-right { transform: translate(-100%, -50%); }
+    .race-cluster.has-me { border-color: var(--course-accent); z-index: 7; }
+    .race-cluster.is-single { padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .race-av {
+      width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--surface);
+      display: grid; place-items: center; font-size: 0.78rem; color: #fff; overflow: hidden; flex-shrink: 0;
+    }
+    .race-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .race-av.is-me { width: 30px; height: 30px; border: 2px solid var(--course-accent); }
+    .race-legend { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .race-summary-btn { border: 0; background: transparent; color: var(--text-2); font-size: 0.74rem; font-weight: 600; cursor: pointer; padding: 0.12rem 0.45rem; border-radius: 6px; }
+    .race-summary-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .today-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      padding: 0.62rem 0.9rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 0.8rem; color: var(--text-2);
+    }
+    .today-strip.is-deficit { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); background: color-mix(in srgb, var(--warn-bg) 55%, var(--surface)); }
+    .today-strip-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+    .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-      padding: 0.48rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
-      border: 1px solid var(--border-color, rgba(255,255,255,0.12));
-      background: var(--bg-surface-alt, #1b2135); color: var(--text-primary, #f1f5f9);
-      cursor: pointer; text-decoration: none;
+      min-height: 35px; padding: 0.38rem 0.82rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 0.82rem; font-weight: 620; cursor: pointer; white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
-    .g-btn:hover { border-color: var(--accent, #2563eb); }
-    .g-btn-primary { background: var(--accent, #2563eb); color: var(--on-accent, #ffffff); border-color: transparent; }
-    .g-btn-sm { padding: 0.34rem 0.65rem; font-size: 0.78rem; }
-    .g-wrap { max-width: 1180px; margin: 0 auto; padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr); gap: 1.15rem; }
-    @media (max-width: 920px) { .g-wrap { grid-template-columns: 1fr; } }
-    .g-card {
-      background: var(--bg-surface, #141826);
-      border: 1px solid var(--border-color, rgba(255,255,255,0.09));
-      border-radius: 16px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem;
+    .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--course-accent); border-color: var(--course-accent); color: var(--on-course-accent); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.93); background: var(--course-accent); border-color: var(--course-accent); }
+    .btn-ok { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 48%, var(--border)); color: var(--ok); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-2); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .btn-xs { min-height: 29px; padding: 0.22rem 0.6rem; font-size: 0.75rem; }
+    .count-dot {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums;
     }
-    .g-kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
-    @media (max-width: 640px) { .g-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .g-kpi {
-      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.07));
-      border-radius: 12px; padding: 0.7rem 0.8rem;
+
+    .focus-card {
+      border-radius: var(--r-lg); border: 1px solid var(--border);
+      background: var(--surface); box-shadow: var(--shadow);
+      padding: 1.35rem 1.4rem; display: flex; flex-direction: column; gap: 1.05rem;
     }
-    .g-kpi-label { font-size: 0.72rem; color: var(--text-muted, #94a3b8); display: block; }
-    .g-kpi-val { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .g-pomo-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-      padding: 0.9rem 1rem; border-radius: 14px;
-      background: color-mix(in srgb, var(--accent, #2563eb) 10%, var(--bg-surface-alt, #1b2135));
-      border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 35%, var(--border-color, rgba(255,255,255,0.1)));
+    .focus-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .phase-tag { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .badge { display: inline-flex; align-items: center; padding: 0.14rem 0.56rem; border-radius: 999px; font-size: 0.72rem; font-weight: 720; }
+    .b-video { background: var(--accent-soft); color: var(--accent-text); }
+    .b-slides { background: var(--info-bg); color: var(--info); }
+    .b-ficha { background: var(--warn-bg); color: var(--warn); }
+    .b-pratica { background: var(--info-bg); color: var(--info); }
+    .b-quiz { background: var(--ok-bg); color: var(--ok); }
+    .b-exame { background: var(--purple-bg); color: var(--purple); }
+    .b-vespera { background: rgba(236, 72, 153, 0.16); color: #f472b6; }
+    .b-done { background: var(--ok-bg); color: var(--ok); }
+    .focus-title { margin: 0; font-size: clamp(1.18rem, 2.5vw, 1.45rem); font-weight: 780; letter-spacing: -0.02em; line-height: 1.28; }
+    .focus-desc { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+    .alert-box {
+      padding: 0.62rem 0.85rem; border-radius: var(--r-sm);
+      border-left: 3px solid var(--warn); background: var(--warn-bg);
+      color: var(--text); font-size: 0.83rem; font-weight: 560; line-height: 1.48;
     }
-    .g-pomo-clock { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-    .g-pomo-phase { font-size: 0.78rem; color: var(--text-secondary, #cbd5e1); }
-    .g-alert {
-      padding: 0.75rem 0.9rem; border-radius: 12px; font-size: 0.84rem;
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--text-primary);
+
+    .video-stage {
+      border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg);
+      padding: 0.95rem 1rem; display: flex; flex-direction: column; gap: 0.7rem;
     }
-    .g-step-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-    .g-badge {
-      display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 600;
-      padding: 0.22rem 0.6rem; border-radius: 999px;
-      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+    .video-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .video-counter { font-size: 0.77rem; font-weight: 750; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.03em; }
+    .video-dots { display: flex; align-items: center; gap: 0.32rem; }
+    .vdot {
+      width: 26px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.74rem; font-weight: 750;
+      cursor: pointer; display: grid; place-items: center;
     }
-    .g-sub-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .g-sub-item {
-      display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.75rem;
-      border-radius: 10px; background: var(--bg-surface-alt, #1b2135);
-      border: 1px solid var(--border-color, rgba(255,255,255,0.07)); cursor: pointer;
+    .vdot.is-active { border-color: var(--course-accent); color: var(--text); background: var(--accent-soft); }
+    .vdot.is-done { border-color: color-mix(in srgb, var(--ok) 60%, var(--border)); background: var(--ok-bg); color: var(--ok); }
+    .video-main-title { margin: 0; font-size: 0.96rem; font-weight: 700; }
+    .video-main-sub { font-size: 0.79rem; color: var(--muted); }
+    .video-note { margin: 0; font-size: 0.81rem; color: var(--text-2); padding: 0.45rem 0.65rem; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); }
+    .video-embed { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-sm); border: 1px solid var(--border); background: #000; }
+    .video-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .video-actions-left, .video-actions-right { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+    .res-group { display: flex; flex-direction: column; gap: 0.42rem; }
+    .res-label { font-size: 0.74rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .pdf-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.62rem 0.85rem; border-radius: var(--r-sm); border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); text-align: left; cursor: pointer;
     }
-    .g-sub-item input { margin-top: 0.18rem; accent-color: var(--accent, #2563eb); }
-    .g-sub-item.is-done span { text-decoration: line-through; opacity: 0.65; }
-    .g-day-group { display: flex; flex-direction: column; gap: 0.45rem; }
-    .g-day-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary, #cbd5e1); margin: 0.3rem 0 0; }
-    .g-block {
-      padding: 0.65rem 0.75rem; border-radius: 11px;
-      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.08));
-      display: flex; flex-direction: column; gap: 0.35rem;
+    .pdf-btn:hover { border-color: var(--course-accent); background: var(--surface-alt); }
+    .pdf-btn-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
+    .pdf-tag { padding: 0.12rem 0.44rem; border-radius: 6px; font-size: 0.69rem; font-weight: 800; background: var(--accent-soft); color: var(--accent-text); flex-shrink: 0; }
+    .pdf-tag.is-sol { background: var(--ok-bg); color: var(--ok); }
+    .pdf-name { font-size: 0.84rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-open-lbl { font-size: 0.75rem; font-weight: 650; color: var(--ok); flex-shrink: 0; }
+    .sol-box {
+      padding: 0.75rem 0.9rem; border-radius: var(--r-md);
+      border: 1px dashed var(--border-strong); background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+      display: flex; flex-direction: column; gap: 0.55rem;
     }
-    .g-block-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted, #94a3b8); font-variant-numeric: tabular-nums; }
-    .g-block-step { font-size: 0.82rem; display: flex; justify-content: space-between; gap: 0.5rem; cursor: pointer; }
-    .g-block-step:hover { color: var(--accent-text, #60a5fa); }
-    .g-modal-bg {
-      position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 14, 0.72);
-      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    .sol-box-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+    .check-box {
+      padding: 0.85rem 0.95rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 0.5rem;
     }
-    .g-modal-bg.hidden, .hidden { display: none !important; }
-    .g-modal {
-      width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
-      background: var(--bg-surface, #141826); border: 1px solid var(--border-strong, rgba(255,255,255,0.16));
-      border-radius: 16px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.85rem;
+    .sub-row { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; font-size: 0.86rem; }
+    .sub-row input { margin-top: 0.22rem; accent-color: var(--course-accent); width: 16px; height: 16px; cursor: pointer; }
+    .sub-row.is-done span { text-decoration: line-through; color: var(--muted); }
+    .quiz-note-input {
+      width: 100%; padding: 0.55rem 0.75rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem;
     }
-    .g-sched-row { display: grid; grid-template-columns: 78px 1fr 1fr; gap: 0.5rem; align-items: center; }
-    .g-input {
-      width: 100%; padding: 0.42rem 0.55rem; border-radius: 8px; font-size: 0.84rem;
-      background: var(--bg-base, #080a12); color: var(--text-primary, #f1f5f9);
-      border: 1px solid var(--border-color, rgba(255,255,255,0.14));
+    .focus-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      padding-top: 0.45rem; border-top: 1px solid var(--border);
     }
-    .g-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-    .g-board-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .footer-hint { font-size: 0.79rem; font-weight: 650; color: var(--muted); }
+    .footer-hint.is-ready { color: var(--ok); }
+
+    .phase-rail {
+      position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 35;
+      padding: 20px 12px 20px 8px;
+      display: flex; align-items: center;
+    }
+    .phase-rail-dots {
+      display: flex; flex-direction: column; gap: 6px; padding: 8px 5px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      box-shadow: var(--shadow); cursor: pointer;
+    }
+    .rail-seg { width: 5px; height: 16px; border-radius: 999px; background: var(--border-strong); transition: all 0.16s ease; }
+    .rail-seg.is-done { background: var(--ok); }
+    .rail-seg.is-active { background: var(--course-accent); height: 24px; }
+    .phase-rail-panel {
+      position: absolute; left: 32px; top: 50%; transform: translateY(-50%);
+      width: 280px; max-height: 76dvh; overflow-y: auto;
+      padding: 0.8rem; border-radius: var(--r-lg);
+      border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow);
+      display: none; flex-direction: column; gap: 0.55rem;
+    }
+    .phase-rail-panel::before { content: ""; position: absolute; left: -24px; top: 0; bottom: 0; width: 24px; }
+    .phase-rail.is-open .phase-rail-panel { display: flex; }
+    .rail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+    .rail-tab-btn {
+      padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 0.75rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .rail-tab-btn.is-active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--course-accent); }
+    .rail-group { border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); overflow: hidden; }
+    .rail-group-head {
+      width: 100%; border: 0; background: transparent; padding: 0.48rem 0.65rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+      font-size: 0.78rem; font-weight: 700; text-align: left; cursor: pointer;
+    }
+    .rail-step-list { display: flex; flex-direction: column; padding: 0 0.4rem 0.45rem; gap: 0.2rem; }
+    .rail-step-btn {
+      border: 0; background: transparent; padding: 0.32rem 0.45rem; border-radius: 6px;
+      text-align: left; font-size: 0.75rem; color: var(--text-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.35rem;
+    }
+    .rail-step-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .rail-step-btn.is-current { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+    .rail-step-btn.is-done { color: var(--ok); }
+    .rail-leftover { margin: 0.25rem 0.45rem 0.45rem; padding: 0.38rem 0.5rem; border-radius: 6px; border: 1px dashed var(--border-strong); font-size: 0.72rem; color: var(--muted); }
+    @media (max-width: 960px) { .phase-rail { display: none; } }
+
+    .mat-drawer-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(4, 6, 14, 0.68);
+      backdrop-filter: blur(3px); display: flex; justify-content: flex-end;
+    }
+    .mat-drawer-backdrop.is-split { justify-content: center; padding: 12px; }
+    .mat-drawer-split-wrap { width: 100%; height: 100%; display: flex; gap: 16px; background: transparent; }
+    .mat-drawer-split-wrap.is-swapped { flex-direction: row-reverse; }
+    .mat-drawer {
+      width: min(920px, 95vw); height: 100%; background: var(--surface);
+      border-left: 1px solid var(--border); display: flex; flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0,0,0,0.48);
+    }
+    .mat-drawer-backdrop.is-split .mat-drawer {
+      flex: 1; width: auto; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+    }
+    .mat-drawer-head {
+      height: 46px; padding: 0 0.85rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-shrink: 0;
+    }
+    .mat-drawer-title { font-size: 0.83rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .mat-drawer-body { flex: 1; position: relative; background: var(--bg); }
+    .mat-drawer-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .mat-drawer-msg { padding: 2rem 1.25rem; text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70; background: rgba(4, 6, 14, 0.72);
+      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-card {
+      width: min(620px, 100%); max-height: 86dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg); padding: 1.15rem 1.25rem; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 760; }
+    .field-input {
+      width: 100%; padding: 0.48rem 0.65rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem;
+    }
+    .sched-day-card {
+      padding: 0.65rem 0.75rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .sched-day-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .sched-day-inputs { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; align-items: center; }
+
+    .break-toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 65;
+      width: min(390px, calc(100vw - 32px));
+      padding: 0.85rem 1rem; border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .break-toast-title { font-size: 0.86rem; font-weight: 760; display: flex; align-items: center; justify-content: space-between; }
+    .break-toast-sub { font-size: 0.78rem; color: var(--text-2); }
+    .break-toast-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 95;
+      padding: 0.5rem 0.95rem; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 0.82rem; font-weight: 620; box-shadow: var(--shadow);
+    }
   </style>
 </head>
 <body>
-  <header class="g-topbar">
-    <div class="g-topbar-left">
-      <a class="g-btn g-btn-sm" href="index.html">← Hub</a>
-      <h1 id="g-title" class="g-title">Ultimate Guia de Estudo</h1>
+  <header class="hub-bar">
+    <div class="hub-bar-left">
+      <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
+      <span id="ver-pill" class="hub-ver-pill">v5.2.0</span>
+      <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
-    <div class="g-actions">
-      <button id="g-btn-sched" type="button" class="g-btn g-btn-sm">Horários de Estudo</button>
-      <span id="g-sync-badge" class="g-badge">Local</span>
+    <div class="hub-bar-right">
+      <span id="sync-pill" class="sync-pill is-local">Local</span>
+      <button id="btn-theme" type="button" class="btn btn-xs" title="Alternar tema">Tema</button>
+      <button id="btn-focus-mode" type="button" class="btn btn-xs" title="Modo Foco (F)">Foco</button>
     </div>
   </header>
 
-  <main id="g-main" class="g-wrap">
-    <section class="g-card">
-      <div class="g-kpi-row">
-        <div class="g-kpi"><span class="g-kpi-label">Progresso</span><strong id="kpi-pct" class="g-kpi-val">0%</strong></div>
-        <div class="g-kpi"><span class="g-kpi-label">Restante previsto</span><strong id="kpi-rem" class="g-kpi-val">—</strong></div>
-        <div class="g-kpi"><span class="g-kpi-label">Ritmo (EWMA)</span><strong id="kpi-pace" class="g-kpi-val">1.00×</strong></div>
-        <div class="g-kpi"><span class="g-kpi-label">Fim estimado</span><strong id="kpi-end" class="g-kpi-val">—</strong></div>
+  <aside id="phase-rail" class="phase-rail" aria-label="Navegação rápida">
+    <div id="rail-dots" class="phase-rail-dots" title="Índice de Fases e Dias"></div>
+    <div id="rail-panel" class="phase-rail-panel">
+      <div class="rail-tabs">
+        <button id="rail-tab-phases" type="button" class="rail-tab-btn is-active">Fases</button>
+        <button id="rail-tab-days" type="button" class="rail-tab-btn">Dias (50/10)</button>
+      </div>
+      <div id="rail-content" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <section class="top-strip">
+      <div class="top-row">
+        <div class="step-counter">
+          <span id="step-pill" class="step-counter-pill">Passo 1 / 1</span>
+          <span id="pct-label" class="step-counter-pct">0% concluído</span>
+          <button id="pomo-mini-btn" type="button" class="pomo-mini-btn" title="Iniciar / pausar bloco Pomodoro 50 min">⏱ 50:00</button>
+        </div>
+        <div class="corner-tools">
+          <button id="btn-plan" type="button" class="btn btn-xs">Plano 50/10</button>
+          <button id="btn-ultrafocus" type="button" class="btn btn-xs hidden">Ultra Foco</button>
+          <button id="btn-notes" type="button" class="btn btn-xs hidden">Ideias <span id="notes-count" class="count-dot">0</span></button>
+          <button id="btn-errors" type="button" class="btn btn-xs">Folha de Erros <span id="errors-count" class="count-dot">0</span></button>
+          <button id="btn-ref" type="button" class="btn btn-xs">Resumo-Chave</button>
+        </div>
       </div>
 
-      <div class="g-pomo-box">
-        <div>
-          <div id="pomo-phase" class="g-pomo-phase">Bloco Pomodoro · 50 min foco</div>
-          <div id="pomo-clock" class="g-pomo-clock">50:00</div>
+      <div class="race-wrap">
+        <div class="race-track-shell">
+          <div class="race-track"><div id="race-fill" class="race-fill"></div></div>
+          <div id="race-avatars" class="race-avatars"></div>
         </div>
-        <div class="g-actions">
-          <button id="pomo-toggle" type="button" class="g-btn g-btn-primary">Iniciar bloco</button>
-          <button id="pomo-reset" type="button" class="g-btn g-btn-sm">Repor</button>
+        <div class="race-legend">
+          <span>Passo 1</span>
+          <button id="btn-open-board" type="button" class="race-summary-btn">Turma: a carregar...</button>
+          <span id="race-end-lbl">Passo 1</span>
         </div>
-      </div>
-
-      <div id="g-deficit-alert" class="g-alert hidden"></div>
-
-      <div id="g-step-card">
-        <div class="g-step-head">
-          <span id="step-phase-badge" class="g-badge">Fase 1</span>
-          <span id="step-time-badge" class="g-badge">~30 min</span>
-        </div>
-        <h2 id="step-title" style="margin:0.55rem 0 0.35rem;font-size:1.18rem;">A carregar guia...</h2>
-        <p id="step-desc" style="margin:0 0 0.75rem;color:var(--text-secondary,#cbd5e1);font-size:0.88rem;"></p>
-        <div id="step-subs" class="g-sub-list"></div>
-      </div>
-
-      <div class="g-nav-row">
-        <button id="btn-prev" type="button" class="g-btn">← Passo anterior</button>
-        <span id="step-counter" class="g-badge">Passo 1 / 1</span>
-        <button id="btn-next" type="button" class="g-btn g-btn-primary">Concluir & Avançar →</button>
       </div>
     </section>
 
-    <aside class="g-card">
-      <div class="g-step-head">
-        <h2 style="margin:0;font-size:1rem;">Plano Multi-Dia (50/10)</h2>
-        <span id="plan-blocks-count" class="g-badge">0 blocos</span>
-      </div>
-      <div id="plan-list" style="display:flex;flex-direction:column;gap:0.65rem;max-height:54dvh;overflow-y:auto;"></div>
-      <hr style="border:0;border-top:1px solid var(--border-color,rgba(255,255,255,0.08));width:100%;">
-      <div>
-        <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.45rem;">Pista da Turma</div>
-        <div id="board-list" class="g-board-list"><span class="g-badge">Sem registos ainda</span></div>
-      </div>
-    </aside>
+    <section id="today-strip" class="today-strip hidden"></section>
+
+    <article id="focus-card" class="focus-card">
+      <h1 class="focus-title">A carregar Ultimate Guia...</h1>
+    </article>
   </main>
 
-  <div id="sched-modal" class="g-modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="sched-title">
-    <div class="g-modal">
-      <div class="g-step-head">
-        <h2 id="sched-title" style="margin:0;font-size:1.05rem;">Horários de Estudo & Pomodoro</h2>
-        <button id="sched-close" type="button" class="g-btn g-btn-sm">✕</button>
+  <div id="break-toast" class="break-toast hidden" role="status" aria-live="polite">
+    <div class="break-toast-title">
+      <span id="bt-title">Bloco de 50 min concluído!</span>
+      <button id="bt-close" type="button" class="btn btn-xs btn-ghost">✕</button>
+    </div>
+    <div id="bt-sub" class="break-toast-sub">Podes fazer 10 min de descanso ou estender +5 min se estiveres a fechar o exercício.</div>
+    <div class="break-toast-actions">
+      <button id="bt-start-break" type="button" class="btn btn-xs btn-primary">Pausa 10m</button>
+      <button id="bt-plus5" type="button" class="btn btn-xs">+5 min</button>
+      <button id="bt-skip" type="button" class="btn btn-xs btn-ghost">Ignorar pausa</button>
+    </div>
+  </div>
+
+  <div id="mat-drawer-bg" class="mat-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Visualizador de Material">
+    <div id="mat-drawer-split-wrap" class="mat-drawer-split-wrap">
+      <div id="drawer-pane-a" class="mat-drawer">
+        <div class="mat-drawer-head">
+          <span id="drawer-title-a" class="mat-drawer-title">Material</span>
+          <div style="display:flex;gap:0.35rem;align-items:center;">
+            <button id="drawer-btn-pair" type="button" class="btn btn-xs hidden">◧ Lado a lado</button>
+            <button id="drawer-btn-swap" type="button" class="btn btn-xs hidden">⇄ Trocar lados</button>
+            <a id="drawer-open-a" class="btn btn-xs hidden" target="_blank" rel="noopener">Abrir aba ↗</a>
+            <button id="drawer-close" type="button" class="btn btn-xs">Fechar ✕</button>
+          </div>
+        </div>
+        <div id="drawer-body-a" class="mat-drawer-body"></div>
       </div>
-      <div class="g-sched-row">
-        <span>Foco / Pausa</span>
-        <input id="cfg-focus" type="number" min="15" max="90" class="g-input" value="50" title="Foco (min)">
-        <input id="cfg-break" type="number" min="5" max="30" class="g-input" value="10" title="Pausa curta (min)">
-      </div>
-      <div id="sched-days" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
-      <div class="g-nav-row" style="justify-content:flex-end;">
-        <button id="sched-cancel" type="button" class="g-btn g-btn-sm">Cancelar</button>
-        <button id="sched-save" type="button" class="g-btn g-btn-primary g-btn-sm">Guardar & Recalcular</button>
+      <div id="drawer-pane-b" class="mat-drawer hidden">
+        <div class="mat-drawer-head">
+          <span id="drawer-title-b" class="mat-drawer-title">Solução</span>
+          <a id="drawer-open-b" class="btn btn-xs hidden" target="_blank" rel="noopener">Abrir aba ↗</a>
+        </div>
+        <div id="drawer-body-b" class="mat-drawer-body"></div>
       </div>
     </div>
   </div>
 
+  <div id="modal-plan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="modal-card" style="width:min(680px,100%);">
+      <div class="modal-head">
+        <h2 id="plan-modal-title" class="modal-title">Plano Multi-Dia (Blocos Inteiros 50-10)</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-plan">✕</button>
+      </div>
+      <div id="plan-kpi-bar" style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-2);"></div>
+      <div class="sched-day-card">
+        <div style="font-size:0.78rem;font-weight:700;">Atalho rápido: aplicar horário a vários dias seguidos</div>
+        <div style="display:grid;grid-template-columns:70px 1fr 1fr auto;gap:0.4rem;align-items:center;">
+          <input id="bulk-days" type="number" min="1" max="14" value="3" class="field-input" title="Número de dias">
+          <input id="bulk-start" type="time" value="15:00" class="field-input">
+          <input id="bulk-end" type="time" value="18:00" class="field-input">
+          <button id="btn-bulk-apply" type="button" class="btn btn-xs btn-primary">Aplicar</button>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Distribuir blocos igualmente até à véspera</button>
+          <button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor horários padrão</button>
+        </div>
+      </div>
+      <div id="plan-days-editor" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-plan">Fechar</button>
+        <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar & Recalcular</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-errors" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="err-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="err-modal-title" class="modal-title">Folha de Erros (Revisão de Véspera)</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-errors">✕</button>
+      </div>
+      <div style="display:flex;gap:0.45rem;">
+        <input id="err-input" type="text" class="field-input" placeholder="Ex.: Esqueci-me de testar caso n=0 na recursão...">
+        <button id="btn-add-err" type="button" class="btn btn-xs btn-primary">Adicionar</button>
+      </div>
+      <div id="err-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+    </div>
+  </div>
+
+  <div id="modal-ref" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ref-modal-title" class="modal-title">Resumo-Chave</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-ref">✕</button>
+      </div>
+      <div id="ref-body" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+    </div>
+  </div>
+
+  <div id="modal-board" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="board-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="board-modal-title" class="modal-title">Progresso da Turma neste Guia</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-board">✕</button>
+      </div>
+      <div id="board-modal-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+    </div>
+  </div>
+
+  <div id="modal-notes" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="notes-modal-title" class="modal-title">Estacionamento de Ideias (Privado)</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-notes">✕</button>
+      </div>
+      <div style="display:flex;gap:0.45rem;">
+        <input id="note-input" type="text" class="field-input" placeholder="Aponta a ideia e volta logo ao foco...">
+        <button id="btn-add-note" type="button" class="btn btn-xs btn-primary">Estacionar</button>
+      </div>
+      <div id="notes-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+      <textarea id="scratchpad-input" rows="3" class="field-input" placeholder="Rascunho livre privado..."></textarea>
+    </div>
+  </div>
+
+  <div id="modal-uf" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uf-modal-title">
+    <div class="modal-card" style="width:min(460px,100%);">
+      <div class="modal-head">
+        <h2 id="uf-modal-title" class="modal-title">Ultra Foco (CachyOS Guardião)</h2>
+        <button type="button" class="btn btn-xs" data-close-modal="modal-uf">✕</button>
+      </div>
+      <div id="uf-daemon-status" style="font-size:0.8rem;color:var(--text-2);">A verificar serviço local 127.0.0.1:18423...</div>
+      <label style="font-size:0.82rem;display:flex;flex-direction:column;gap:0.35rem;">
+        <span>Passo-alvo para desbloquear pausa:</span>
+        <select id="uf-target-select" class="field-input"></select>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:0.45rem;">
+        <button id="btn-uf-stop" type="button" class="btn btn-xs btn-ghost hidden">Desligar Ultra Foco</button>
+        <button id="btn-uf-start" type="button" class="btn btn-xs btn-primary">Ativar Ultra Foco</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
-  <script src="assets/js/guide-planner.js?v=510"></script>
-  <script src="assets/js/version.js?v=510"></script>
+  <script src="assets/js/guide-planner.js?v=520"></script>
+  <script src="assets/js/version.js?v=520"></script>
   <script>
     (function () {
       'use strict';
 
-      const DAY_META = [
-        { key: 'mon', label: 'Segunda' },
-        { key: 'tue', label: 'Terça' },
-        { key: 'wed', label: 'Quarta' },
-        { key: 'thu', label: 'Quinta' },
-        { key: 'fri', label: 'Sexta' },
-        { key: 'sat', label: 'Sábado' },
-        { key: 'sun', label: 'Domingo' },
-      ];
+      const COURSE_FALLBACK_COLORS = {
+        prog: { cor: '#2563eb', corClaro: '#1d4ed8', sigla: 'PROG' },
+        fad:  { cor: '#ca92ff', corClaro: '#7c3aed', sigla: 'F.A.D' },
+        mat:  { cor: '#dc2626', corClaro: '#b91c1c', sigla: 'MAT' },
+        tot:  { cor: '#ffffff', corClaro: '#334155', sigla: 'TOT' },
+        aptt: { cor: '#87e2ea', corClaro: '#0e7490', sigla: 'APTT' },
+        aed:  { cor: '#1fa1db', corClaro: '#0369a1', sigla: 'AED' },
+        cma:  { cor: '#f97316', corClaro: '#c2410c', sigla: 'CMA' },
+        ea:   { cor: '#ec4899', corClaro: '#be185d', sigla: 'EA' },
+        ia:   { cor: '#ffffff', corClaro: '#334155', sigla: 'IA' },
+        pgp:  { cor: '#fbbf24', corClaro: '#b45309', sigla: 'PGP' },
+      };
 
+      const UF_DAEMON_URL = 'http://127.0.0.1:18423';
       let guide = null;
+      let courseMeta = null;
       let userId = null;
+      let isAdmin = false;
+      let courseMaterials = [];
+      let boardRows = [];
+      let ufToken = null;
+      let ufActiveTarget = null;
+
       let state = {
         doneSteps: {},
         doneSubs: {},
+        quizNotes: {},
+        errors: [],
+        parkingNotes: [],
+        scratchpad: '',
         stepTelemetry: {},
         scheduleConfig: null,
         updatedAt: 0,
       };
-      let currentStepIdx = 0;
-      let stepStartedAt = Date.now();
-      let pomo = { running: false, mode: 'focus', secLeft: 50 * 60, blocksDone: 0, timer: null };
+
+      let ui = {
+        viewingStep: 1,
+        videoIndex: {},
+        openEmbedId: null,
+        revealedSolStep: null,
+        railTab: 'phases',
+        railExpanded: null,
+        railPinned: false,
+        stepStartedAt: Date.now(),
+        drawerSwap: false,
+      };
+
+      let pomo = {
+        running: false,
+        mode: 'focus',
+        secLeft: 50 * 60,
+        blocksDone: 0,
+        timer: null,
+      };
+
+      let toastTimer = null;
+      let saveTimer = null;
 
       function esc(v) {
         return String(v == null ? '' : v)
@@ -248,8 +701,67 @@
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
+      function normName(s) {
+        return String(s || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/\.(?:pdf|png|jpe?g|webp|html?|pptx?|docx?)$/i, '')
+          .replace(/[^a-z0-9]+/g, ' ').trim();
+      }
+
+      function computeOnColor(hex) {
+        const clean = String(hex || '').replace('#', '').trim();
+        if (!/^[0-9a-f]{6}$/i.test(clean)) return '#ffffff';
+        const toLin = function (c) {
+          const s = parseInt(c, 16) / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        const lum = 0.2126 * toLin(clean.slice(0, 2)) + 0.7152 * toLin(clean.slice(2, 4)) + 0.0722 * toLin(clean.slice(4, 6));
+        return (1.05 / (lum + 0.05)) >= 4.5 ? '#ffffff' : '#0b0e17';
+      }
+
+      function applyCourseAccent() {
+        const isDark = document.documentElement.classList.contains('dark-mode');
+        const cid = (guide && guide.courseId) || 'prog';
+        const meta = courseMeta || COURSE_FALLBACK_COLORS[cid] || COURSE_FALLBACK_COLORS.prog;
+        const hex = isDark ? (meta.cor || '#2563eb') : (meta.corClaro || meta.cor || '#1d4ed8');
+        const onHex = computeOnColor(hex);
+        const root = document.documentElement;
+        root.style.setProperty('--course-accent', hex);
+        root.style.setProperty('--on-course-accent', onHex);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
+
+      function playGentleBell() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ac = new AC();
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(528, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 1.85);
+        } catch (e) {}
+      }
+
       function storageKey() {
-        return 'ltdia_guide_' + (guide ? guide.guideId : 'default');
+        return 'ltdia_guide_v2_' + (guide ? guide.guideId : 'default');
       }
 
       function saveLocal() {
@@ -257,10 +769,20 @@
         try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (e) {}
       }
 
-      async function saveCloud() {
+      function hasAnyProgress() {
+        return Object.keys(state.doneSteps).length > 0 || Object.keys(state.doneSubs).length > 0 || state.errors.length > 0;
+      }
+
+      function scheduleSave() {
         saveLocal();
-        const badge = document.getElementById('g-sync-badge');
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveCloud, 450);
+      }
+
+      async function saveCloud() {
+        const pill = document.getElementById('sync-pill');
         if (!userId || !window.PortalDB || !window.PortalDB.client || !guide) return;
+        if (!hasAnyProgress()) return;
         const total = guide.steps.length || 1;
         const completed = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
         const pct = Math.round((completed / total) * 100);
@@ -268,31 +790,123 @@
           await window.PortalDB.client.from('study_guide_progress').upsert({
             guide_id: guide.guideId,
             user_id: userId,
-            current_step: (guide.steps[currentStepIdx] && guide.steps[currentStepIdx].id) || 1,
+            current_step: getHighestUnlockedStep(),
             completed_steps: completed,
             total_steps: total,
             pct: pct,
             state: state,
             updated_at: new Date().toISOString(),
           }, { onConflict: 'guide_id,user_id' });
-          if (badge) badge.textContent = 'Sincronizado ✓';
+          if (pill) { pill.textContent = 'Guardado na nuvem ✓'; pill.classList.remove('is-local'); }
           loadBoard();
         } catch (e) {
-          if (badge) badge.textContent = 'Offline';
+          if (pill) { pill.textContent = 'Offline (local)'; pill.classList.add('is-local'); }
         }
       }
 
       async function loadBoard() {
         if (!window.PortalDB || !window.PortalDB.client || !guide) return;
-        const host = document.getElementById('board-list');
         try {
           const res = await window.PortalDB.client.rpc('get_study_guide_board', { p_guide_id: guide.guideId });
-          if (res && Array.isArray(res.data) && res.data.length) {
-            host.innerHTML = res.data.map(function (r) {
-              return '<span class="g-badge">' + esc(r.display_name || 'Colega') + ' · ' + (Number(r.pct) || 0) + '%</span>';
-            }).join('');
+          if (res && Array.isArray(res.data)) {
+            boardRows = res.data;
+            renderRaceTrack();
           }
         } catch (e) {}
+      }
+
+      function getStepById(id) {
+        return (guide && guide.steps || []).find(function (s) { return s.id === id; }) || null;
+      }
+
+      function isStepAllSubsDone(step) {
+        if (!step) return false;
+        const subs = Array.isArray(step.subs) ? step.subs : [];
+        if (!subs.length) return true;
+        return subs.every(function (sub) { return Boolean(state.doneSubs[String(sub.id)]); });
+      }
+
+      function getHighestUnlockedStep() {
+        if (!guide || !guide.steps.length) return 1;
+        for (let i = 0; i < guide.steps.length; i++) {
+          if (!state.doneSteps[String(guide.steps[i].id)]) return guide.steps[i].id;
+        }
+        return guide.steps[guide.steps.length - 1].id;
+      }
+
+      function findHubMaterial(fileOrLabel) {
+        if (!fileOrLabel || !courseMaterials.length) return null;
+        const target = normName(fileOrLabel);
+        if (!target) return null;
+        let match = courseMaterials.find(function (m) {
+          return normName(m.filename) === target || normName(m.titulo) === target;
+        });
+        if (!match) {
+          match = courseMaterials.find(function (m) {
+            const fn = normName(m.filename);
+            const ti = normName(m.titulo);
+            return (fn && (fn.includes(target) || target.includes(fn))) || (ti && (ti.includes(target) || target.includes(ti)));
+          });
+        }
+        return match || null;
+      }
+
+      function fillDrawerPane(bodyEl, openEl, titleEl, itemRef) {
+        titleEl.textContent = itemRef.label || itemRef.file || 'Material';
+        bodyEl.textContent = '';
+        const mat = findHubMaterial(itemRef.file || itemRef.label);
+        if (mat && mat.id) {
+          const url = 'material.html?id=' + encodeURIComponent(mat.id) + '&embed=1';
+          const iframe = document.createElement('iframe');
+          iframe.src = url;
+          iframe.title = titleEl.textContent;
+          bodyEl.appendChild(iframe);
+          openEl.href = 'material.html?id=' + encodeURIComponent(mat.id);
+          openEl.classList.remove('hidden');
+        } else {
+          openEl.classList.add('hidden');
+          const msg = document.createElement('div');
+          msg.className = 'mat-drawer-msg';
+          msg.textContent = 'Ficheiro "' + (itemRef.file || itemRef.label) + '" ainda não encontrado nos materiais desta cadeira no Hub (' + (itemRef.hint || 'faz upload na secção da cadeira') + ').';
+          bodyEl.appendChild(msg);
+        }
+      }
+
+      function openDrawer(primaryRef, pairedRef) {
+        const bg = document.getElementById('mat-drawer-bg');
+        const wrap = document.getElementById('mat-drawer-split-wrap');
+        const paneB = document.getElementById('drawer-pane-b');
+        const btnPair = document.getElementById('drawer-btn-pair');
+        const btnSwap = document.getElementById('drawer-btn-swap');
+
+        const isSplit = Boolean(pairedRef);
+        bg.classList.toggle('is-split', isSplit);
+        paneB.classList.toggle('hidden', !isSplit);
+        btnSwap.classList.toggle('hidden', !isSplit);
+        btnPair.classList.add('hidden');
+        wrap.classList.toggle('is-swapped', Boolean(ui.drawerSwap && isSplit));
+
+        fillDrawerPane(
+          document.getElementById('drawer-body-a'),
+          document.getElementById('drawer-open-a'),
+          document.getElementById('drawer-title-a'),
+          primaryRef
+        );
+        if (isSplit) {
+          fillDrawerPane(
+            document.getElementById('drawer-body-b'),
+            document.getElementById('drawer-open-b'),
+            document.getElementById('drawer-title-b'),
+            pairedRef
+          );
+        }
+        bg.classList.remove('hidden');
+      }
+
+      function closeDrawer() {
+        document.getElementById('mat-drawer-bg').classList.add('hidden');
+        document.getElementById('drawer-body-a').textContent = '';
+        document.getElementById('drawer-body-b').textContent = '';
       }
 
       function formatDurMin(mins) {
@@ -305,11 +919,12 @@
       function renderClock() {
         const mm = Math.floor(pomo.secLeft / 60);
         const ss = pomo.secLeft % 60;
-        document.getElementById('pomo-clock').textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
-        document.getElementById('pomo-phase').textContent = pomo.mode === 'focus'
-          ? ('Bloco Pomodoro · ' + (state.scheduleConfig.focusMin || 50) + ' min foco')
-          : ('Pausa · ' + (pomo.mode === 'long' ? (state.scheduleConfig.longBreakMin || 20) : (state.scheduleConfig.shortBreakMin || 10)) + ' min');
-        document.getElementById('pomo-toggle').textContent = pomo.running ? 'Pausar' : 'Iniciar bloco';
+        const btn = document.getElementById('pomo-mini-btn');
+        if (!btn) return;
+        const prefix = pomo.mode === 'focus' ? '⏱ ' : '☕ ';
+        btn.textContent = prefix + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+        btn.classList.toggle('is-running', pomo.running && pomo.mode === 'focus');
+        btn.classList.toggle('is-break', pomo.mode !== 'focus');
       }
 
       function tickPomo() {
@@ -321,191 +936,974 @@
         clearInterval(pomo.timer);
         pomo.timer = null;
         pomo.running = false;
-        const cfg = state.scheduleConfig;
+        playGentleBell();
+        const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
         if (pomo.mode === 'focus') {
           pomo.blocksDone += 1;
           const isLong = (pomo.blocksDone % (cfg.blocksBeforeLongBreak || 3)) === 0;
-          pomo.mode = isLong ? 'long' : 'short';
-          pomo.secLeft = (isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10)) * 60;
+          const brkMin = isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10);
+          document.getElementById('bt-title').textContent = 'Bloco de ' + (cfg.focusMin || 50) + ' min concluído!';
+          document.getElementById('bt-sub').textContent = isLong
+            ? 'Completaste ' + pomo.blocksDone + ' blocos seguidos — recomenda-se pausa longa de ' + brkMin + ' min.'
+            : 'Faz ' + brkMin + ' min de descanso ou adiciona +5 min se estiveres a fechar o exercício.';
+          document.getElementById('bt-start-break').textContent = 'Pausa ' + brkMin + 'm';
+          document.getElementById('bt-start-break').setAttribute('data-break-min', String(brkMin));
+          document.getElementById('bt-start-break').setAttribute('data-break-mode', isLong ? 'long' : 'short');
+          document.getElementById('break-toast').classList.remove('hidden');
         } else {
           pomo.mode = 'focus';
           pomo.secLeft = (cfg.focusMin || 50) * 60;
+          showToast('Pausa terminada — pronto para o próximo bloco de 50 min!');
         }
         renderClock();
+      }
+
+      function renderRaceTrack() {
+        if (!guide || !guide.steps.length) return;
+        const total = guide.steps.length;
+        const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const pct = Math.round((doneCount / total) * 100);
+        document.getElementById('race-fill').style.width = pct + '%';
+        document.getElementById('race-end-lbl').textContent = 'Passo ' + total;
+
+        const avHost = document.getElementById('race-avatars');
+        const summaryBtn = document.getElementById('btn-open-board');
+        if (!boardRows.length) {
+          avHost.innerHTML = '';
+          summaryBtn.textContent = 'Turma: sê o 1.º a entrar na pista';
+          return;
+        }
+
+        const clusters = new Map();
+        boardRows.forEach(function (r) {
+          const st = Math.max(1, Math.min(total, Number(r.current_step) || 1));
+          if (!clusters.has(st)) clusters.set(st, []);
+          clusters.get(st).push(r);
+        });
+
+        let html = '';
+        clusters.forEach(function (rows, stepNum) {
+          const ratio = total > 1 ? ((stepNum - 1) / (total - 1)) * 100 : 100;
+          const edgeCls = ratio < 8 ? ' is-left' : (ratio > 92 ? ' is-right' : '');
+          const hasMe = rows.some(function (r) { return r.user_id === userId; });
+          const singleCls = rows.length === 1 ? ' is-single' : '';
+          html += '<button type="button" class="race-cluster' + edgeCls + (hasMe ? ' has-me' : '') + singleCls + '" style="left:' + ratio.toFixed(1) + '%;" data-open-board="1" title="Passo ' + stepNum + '">';
+          rows.slice(0, 3).forEach(function (r) {
+            const isMe = r.user_id === userId;
+            const bg = r.avatar_bg || '#2563eb';
+            const inner = r.avatar_img
+              ? '<img src="' + esc(r.avatar_img) + '" alt="">'
+              : esc(r.avatar_emoji || (r.display_name || '?').charAt(0).toUpperCase());
+            html += '<span class="race-av' + (isMe ? ' is-me' : '') + '" style="background:' + esc(bg) + ';">' + inner + '</span>';
+          });
+          if (rows.length > 3) html += '<span style="font-size:0.7rem;font-weight:800;padding:0 4px;">+' + (rows.length - 3) + '</span>';
+          html += '</button>';
+        });
+        avHost.innerHTML = html;
+
+        const others = boardRows.filter(function (r) { return r.user_id !== userId; }).slice(0, 3);
+        summaryBtn.textContent = others.length
+          ? 'Turma: ' + others.map(function (r) { return (r.display_name || 'Colega') + ' (P' + (r.current_step || 1) + ')'; }).join(' · ')
+          : 'Turma: ' + boardRows.length + ' participante(s)';
+      }
+
+      function renderTodayStrip(plan) {
+        const el = document.getElementById('today-strip');
+        if (!el || !plan) return;
+        const todayIso = window.GuidePlanner.toISODate(new Date());
+        const todayBlocks = plan.blocks.filter(function (b) { return b.date === todayIso && b.assigned.length > 0; });
+        const todayLeftover = plan.leftovers.find(function (l) { return l.date === todayIso; });
+
+        if (plan.deficitBlocks > 0) {
+          el.className = 'today-strip is-deficit';
+          el.innerHTML =
+            '<span><strong>Défice no plano:</strong> faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') antes de ' + esc(guide.examDate) + '.</span>' +
+            '<div class="today-strip-actions">' +
+              '<button type="button" class="btn btn-xs btn-primary" data-rebalance="tomorrow">+1 bloco amanhã</button>' +
+              '<button type="button" class="btn btn-xs" data-rebalance="spread">Espalhar pelos próximos dias</button>' +
+            '</div>';
+          return;
+        }
+
+        el.className = 'today-strip';
+        const parts = [];
+        parts.push('<strong>Hoje:</strong> ' + todayBlocks.length + ' bloco(s) 50-10');
+        if (plan.estimatedFinishDate) parts.push('Fim estimado: <strong>' + esc(plan.estimatedFinishDate) + '</strong>');
+        if (plan.pace.samples > 0) parts.push('Ritmo: <strong>' + plan.pace.globalFactor.toFixed(2) + '×</strong>');
+        let extra = '';
+        if (todayLeftover) {
+          extra = '<div style="width:100%;font-size:0.76rem;color:var(--muted);">Sobra de ' + todayLeftover.minutes + 'm (' + esc(todayLeftover.startLabel + '–' + todayLeftover.endLabel) + '): <em>' + esc(todayLeftover.suggestion) + '</em></div>';
+        }
+        el.innerHTML = '<span>' + parts.join(' · ') + '</span>' +
+          '<button type="button" class="btn btn-xs btn-ghost" id="strip-edit-plan">Ajustar horários</button>' + extra;
+      }
+
+      function renderRail(plan) {
+        const dotsHost = document.getElementById('rail-dots');
+        const contentHost = document.getElementById('rail-content');
+        const step = getStepById(ui.viewingStep);
+        const curPhaseId = step ? step.phase : null;
+
+        dotsHost.innerHTML = (guide.phases || []).map(function (ph) {
+          const phSteps = guide.steps.filter(function (s) { return s.phase === ph.id; });
+          const allDone = phSteps.length > 0 && phSteps.every(function (s) { return Boolean(state.doneSteps[String(s.id)]); });
+          const isAct = ph.id === curPhaseId;
+          return '<span class="rail-seg' + (allDone ? ' is-done' : '') + (isAct ? ' is-active' : '') + '" title="Fase ' + ph.num + ': ' + esc(ph.shortTitle || ph.title) + '"></span>';
+        }).join('');
+
+        document.getElementById('rail-tab-phases').classList.toggle('is-active', ui.railTab === 'phases');
+        document.getElementById('rail-tab-days').classList.toggle('is-active', ui.railTab === 'days');
+
+        if (ui.railTab === 'phases') {
+          contentHost.innerHTML = (guide.phases || []).map(function (ph) {
+            const phSteps = guide.steps.filter(function (s) { return s.phase === ph.id; });
+            const doneCnt = phSteps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+            const expanded = (ui.railExpanded || curPhaseId) === ph.id;
+            return '<div class="rail-group">' +
+              '<button type="button" class="rail-group-head" data-rail-phase="' + esc(ph.id) + '">' +
+                '<span>F' + ph.num + ' · ' + esc(ph.shortTitle || ph.title) + '</span>' +
+                '<span style="color:var(--muted);font-size:0.72rem;">' + doneCnt + '/' + phSteps.length + '</span>' +
+              '</button>' +
+              (expanded ? ('<div class="rail-step-list">' + phSteps.map(function (s) {
+                const isDone = Boolean(state.doneSteps[String(s.id)]);
+                const isCur = s.id === ui.viewingStep;
+                return '<button type="button" class="rail-step-btn' + (isCur ? ' is-current' : '') + (isDone ? ' is-done' : '') + '" data-jump-step="' + s.id + '">' +
+                  '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (isDone ? '✓ ' : 'P' + s.id + ' · ') + esc(s.shortLabel || s.title) + '</span>' +
+                '</button>';
+              }).join('') + '</div>') : '') +
+            '</div>';
+          }).join('');
+        } else {
+          const byDate = {};
+          plan.blocks.filter(function (b) { return b.assigned.length > 0; }).forEach(function (b) {
+            if (!byDate[b.date]) byDate[b.date] = [];
+            byDate[b.date].push(b);
+          });
+          const dates = Object.keys(byDate);
+          if (!dates.length) {
+            contentHost.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:0.4rem;">Todos os passos concluídos ou sem horários definidos.</div>';
+          } else {
+            contentHost.innerHTML = dates.map(function (d) {
+              const dayLeft = plan.leftovers.find(function (l) { return l.date === d; });
+              return '<div class="rail-group">' +
+                '<div class="rail-group-head"><span>' + esc(d) + '</span><span style="color:var(--muted);font-size:0.72rem;">' + byDate[d].length + ' bloco(s)</span></div>' +
+                '<div class="rail-step-list">' +
+                byDate[d].map(function (b) {
+                  return b.assigned.map(function (a) {
+                    return '<button type="button" class="rail-step-btn' + (a.stepId === ui.viewingStep ? ' is-current' : '') + '" data-jump-step="' + a.stepId + '">' +
+                      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(b.startLabel) + ' · P' + a.stepId + ' ' + esc(a.shortLabel) + (a.partLabel ? ' (' + esc(a.partLabel) + ')' : '') + '</span>' +
+                    '</button>';
+                  }).join('');
+                }).join('') +
+                '</div>' +
+                (dayLeft ? '<div class="rail-leftover">Sobra ' + dayLeft.minutes + 'm: ' + esc(dayLeft.suggestion) + '</div>' : '') +
+              '</div>';
+            }).join('');
+          }
+        }
+      }
+
+      function renderFocusStep(plan) {
+        const card = document.getElementById('focus-card');
+        const step = getStepById(ui.viewingStep);
+        if (!step) return;
+
+        const total = guide.steps.length;
+        const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const pct = Math.round((doneCount / total) * 100);
+        const phaseObj = (guide.phases || []).find(function (p) { return p.id === step.phase; });
+        const isDone = Boolean(state.doneSteps[String(step.id)]);
+        const unlocked = getHighestUnlockedStep();
+        const isReviewingPast = ui.viewingStep !== unlocked;
+        const allSubsOk = isStepAllSubsDone(step);
+        const predMin = plan.pace.predictStepMinutes(step);
+
+        document.getElementById('step-pill').textContent = 'Passo ' + step.id + ' / ' + total;
+        document.getElementById('pct-label').textContent = pct + '% concluído';
+        document.getElementById('errors-count').textContent = String(state.errors.filter(function (e) { return !e.mastered; }).length);
+        document.getElementById('notes-count').textContent = String(state.parkingNotes.length);
+
+        const catCls = 'b-' + (step.cat || 'slides');
+        const badgeText = step.badge || (step.cat ? step.cat.toUpperCase() : 'Passo') + ' · ~' + predMin + ' min';
+
+        let bodyHtml =
+          '<div class="focus-meta">' +
+            '<span class="phase-tag">' + (phaseObj ? ('Fase ' + phaseObj.num + ' · ' + esc(phaseObj.title)) : '') + '</span>' +
+            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+              (isDone ? '<span class="badge b-done">Concluído</span>' : '') +
+              '<span class="badge ' + esc(catCls) + '">' + esc(badgeText) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<h1 class="focus-title">Passo ' + step.id + ' — ' + esc(step.title) + '</h1>' +
+          (step.desc ? '<p class="focus-desc">' + esc(step.desc) + '</p>' : '') +
+          (step.alert ? '<div class="alert-box">' + esc(step.alert) + '</div>' : '');
+
+        if (Array.isArray(step.videos) && step.videos.length) {
+          const vIdx = Math.max(0, Math.min(step.videos.length - 1, ui.videoIndex[step.id] || 0));
+          const v = step.videos[vIdx];
+          const vDone = Boolean(state.doneSubs[String(v.subId)]);
+          const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+          bodyHtml +=
+            '<div class="video-stage">' +
+              '<div class="video-stage-head">' +
+                '<span class="video-counter">VÍDEO ' + (vIdx + 1) + ' DE ' + step.videos.length + (v.dur ? ' · ' + esc(v.dur) : '') + '</span>' +
+                '<div class="video-dots">' +
+                  step.videos.map(function (vv, idx) {
+                    const d = Boolean(state.doneSubs[String(vv.subId)]);
+                    return '<button type="button" class="vdot' + (idx === vIdx ? ' is-active' : '') + (d ? ' is-done' : '') + '" data-vdot="' + idx + '">' + (d ? '✓' : (idx + 1)) + '</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div><h3 class="video-main-title">' + esc(v.title) + '</h3>' +
+              (v.channel ? '<div class="video-main-sub">' + esc(v.channel) + '</div>' : '') + '</div>' +
+              (v.note ? '<p class="video-note">' + esc(v.note) + '</p>' : '') +
+              (ui.openEmbedId === v.id ? '<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0" allowfullscreen></iframe>' : '') +
+              '<div class="video-actions">' +
+                '<div class="video-actions-left">' +
+                  '<a class="btn btn-xs btn-primary" href="' + ytUrl + '" target="_blank" rel="noopener">Abrir YouTube ↗</a>' +
+                  '<button type="button" class="btn btn-xs" data-copy-url="' + ytUrl + '">Copiar link</button>' +
+                  '<button type="button" class="btn btn-xs" data-toggle-embed="' + esc(v.id) + '">' + (ui.openEmbedId === v.id ? 'Fechar vídeo' : 'Ver aqui') + '</button>' +
+                '</div>' +
+                '<div class="video-actions-right">' +
+                  '<button type="button" class="btn btn-xs' + (vDone ? ' btn-ok' : '') + '" data-toggle-vdone="' + esc(v.subId) + '">' + (vDone ? 'Vídeo visto ✓' : 'Marcar como visto') + '</button>' +
+                  '<button type="button" class="btn btn-xs" data-vnav="-1"' + (vIdx <= 0 ? ' disabled' : '') + '>←</button>' +
+                  '<button type="button" class="btn btn-xs" data-vnav="1"' + (vIdx >= step.videos.length - 1 ? ' disabled' : '') + '>→</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (Array.isArray(step.pdfs) && step.pdfs.length) {
+          bodyHtml += '<div class="res-group"><span class="res-label">Ficheiros deste passo (abrem aqui no Hub)</span>' +
+            step.pdfs.map(function (p, idx) {
+              const extTag = /\.html?$/i.test(p.file || '') ? 'HTML' : 'PDF';
+              return '<button type="button" class="pdf-btn" data-open-pdf="' + idx + '">' +
+                '<span class="pdf-btn-left"><span class="pdf-tag">' + extTag + '</span><span class="pdf-name">' + esc(p.label || p.file) + '</span></span>' +
+                '<span class="pdf-open-lbl">Abrir no Hub</span>' +
+              '</button>';
+            }).join('') +
+          '</div>';
+        }
+
+        if (Array.isArray(step.consulta) && step.consulta.length) {
+          bodyHtml += '<details class="res-group"><summary class="btn btn-xs btn-ghost" style="width:fit-content;">▸ Material de Consulta (' + step.consulta.length + ' opcional)</summary>' +
+            '<div class="res-group" style="margin-top:0.45rem;">' +
+            step.consulta.map(function (c, idx) {
+              return '<button type="button" class="pdf-btn" data-open-consulta="' + idx + '">' +
+                '<span class="pdf-btn-left"><span class="pdf-tag">DOC</span><span class="pdf-name">' + esc(c.label || c.file) + '</span></span>' +
+                '<span class="pdf-open-lbl">Abrir no Hub</span>' +
+              '</button>';
+            }).join('') +
+            '</div></details>';
+        }
+
+        if (Array.isArray(step.solutions) && step.solutions.length) {
+          const revealed = ui.revealedSolStep === step.id;
+          const canSplit = Array.isArray(step.pdfs) && step.pdfs.length > 0;
+          bodyHtml += '<div class="sol-box">';
+          if (!revealed) {
+            bodyHtml += '<div class="sol-box-row"><span>Tenta resolver primeiro antes de abrir a solução.</span>' +
+              '<button type="button" class="btn btn-xs" id="btn-reveal-sol">Mostrar solução</button></div>';
+          } else {
+            bodyHtml += '<div class="sol-box-row"><span>Soluções reveladas</span>' +
+              (canSplit ? '<button type="button" class="btn btn-xs btn-primary" data-open-split="0">◫ Lado a lado (50/50)</button>' : '') +
+              '</div>' +
+              step.solutions.map(function (s, idx) {
+                return '<button type="button" class="pdf-btn" data-open-sol="' + idx + '">' +
+                  '<span class="pdf-btn-left"><span class="pdf-tag is-sol">SOL</span><span class="pdf-name">' + esc(s.label || s.file) + '</span></span>' +
+                  '<span class="pdf-open-lbl">Abrir no Hub</span>' +
+                '</button>';
+              }).join('');
+          }
+          bodyHtml += '</div>';
+        }
+
+        if ((Array.isArray(step.links) && step.links.length) || step.simId) {
+          bodyHtml += '<div class="res-group"><span class="res-label">Portal / Simulador</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;">';
+          if (step.simId) {
+            bodyHtml += '<a class="btn btn-primary" href="simulador.html?id=' + encodeURIComponent(step.simId) + '" target="_blank" rel="noopener">Abrir Simulador no Hub ↗</a>';
+          }
+          (step.links || []).forEach(function (lk) {
+            bodyHtml += '<a class="btn btn-primary" href="' + esc(lk.url) + '" target="_blank" rel="noopener">' + esc(lk.label) + ' ↗</a>' +
+              '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(lk.url) + '">Copiar link</button>';
+          });
+          bodyHtml += '</div></div>';
+        }
+
+        if (step.showQuizSummary) {
+          const keys = Object.keys(state.quizNotes).filter(function (k) { return state.quizNotes[k]; });
+          if (keys.length) {
+            bodyHtml += '<div class="res-group"><span class="res-label">Notas dos teus quizzes anteriores</span>' +
+              keys.map(function (k) {
+                return '<div class="video-note"><strong>' + esc(k) + ':</strong> ' + esc(state.quizNotes[k]) + '</div>';
+              }).join('') +
+            '</div>';
+          }
+        }
+
+        if (Array.isArray(step.subs) && step.subs.length && !(step.cat === 'video' && step.videos && step.videos.length)) {
+          bodyHtml += '<div class="check-box"><span class="res-label">Checklist obrigatória deste passo</span>' +
+            step.subs.map(function (sub) {
+              const ck = Boolean(state.doneSubs[String(sub.id)]);
+              return '<label class="sub-row' + (ck ? ' is-done' : '') + '">' +
+                '<input type="checkbox" data-sub-id="' + esc(sub.id) + '"' + (ck ? ' checked' : '') + '>' +
+                '<span>' + esc(sub.text) + '</span>' +
+              '</label>';
+            }).join('') +
+          '</div>';
+        }
+
+        if (step.quizKey) {
+          bodyHtml += '<label class="res-group"><span class="res-label">Nota opcional (pontuação ou pontos fracos para rever na véspera)</span>' +
+            '<input type="text" class="quiz-note-input" data-quiz-key="' + esc(step.quizKey) + '" value="' + esc(state.quizNotes[step.quizKey] || '') + '" placeholder="' + esc(step.quizPlaceholder || 'Ex.: 8/10 — rever tema X') + '">' +
+          '</label>';
+        }
+
+        const missingSubs = (step.subs || []).filter(function (s) { return !state.doneSubs[String(s.id)]; }).length;
+        const nextLabel = step.id >= total ? 'Concluir Ultimate Guia ✓' : ('Avançar para Passo ' + (step.id + 1) + ' →');
+        bodyHtml +=
+          '<div class="focus-footer">' +
+            '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-ghost" id="btn-prev-step"' + (step.id <= 1 ? ' disabled' : '') + '>← Passo anterior</button>' +
+              (isReviewingPast ? '<button type="button" class="btn btn-ghost btn-xs" id="btn-jump-current">Ir para Passo atual (' + unlocked + ')</button>' : '') +
+            '</div>' +
+            '<span class="footer-hint' + (allSubsOk ? ' is-ready' : '') + '">' + (allSubsOk ? 'Passo pronto ✓' : ('Falta concluir ' + missingSubs + ' item(ns)')) + '</span>' +
+            '<button type="button" class="btn btn-primary" id="btn-next-step"' + (allSubsOk ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
+          '</div>';
+
+        card.innerHTML = bodyHtml;
       }
 
       function renderAll() {
         if (!guide || !guide.steps.length) return;
         const plan = window.GuidePlanner.buildStudyPlan(guide, state, new Date());
-        const total = guide.steps.length;
-        const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
-        const pct = Math.round((doneCount / total) * 100);
-
-        document.getElementById('kpi-pct').textContent = pct + '% (' + doneCount + '/' + total + ')';
-        document.getElementById('kpi-rem').textContent = formatDurMin(plan.totalRemainingMin);
-        document.getElementById('kpi-pace').textContent = plan.pace.globalFactor.toFixed(2) + '×';
-        document.getElementById('kpi-end').textContent = plan.estimatedFinishDate || 'Concluído';
-
-        const alertEl = document.getElementById('g-deficit-alert');
-        if (plan.deficitMin > 0) {
-          alertEl.textContent = 'Atenção: faltam cerca de ' + formatDurMin(plan.deficitMin) + ' nos teus horários antes do exame (' + guide.examDate + '). Ajusta "Horários de Estudo" para caber tudo.';
-          alertEl.classList.remove('hidden');
-        } else {
-          alertEl.classList.add('hidden');
-        }
-
-        const step = guide.steps[currentStepIdx];
-        const phaseObj = (guide.phases || []).find(function (p) { return p.id === step.phase; });
-        document.getElementById('step-phase-badge').textContent = phaseObj ? ('Fase ' + phaseObj.num + ' · ' + (phaseObj.shortTitle || phaseObj.title)) : 'Passo';
-        document.getElementById('step-time-badge').textContent = '~' + plan.pace.predictStepMinutes(step) + ' min';
-        document.getElementById('step-title').textContent = 'Passo ' + step.id + ' — ' + step.title;
-        document.getElementById('step-desc').textContent = step.desc || '';
-        document.getElementById('step-counter').textContent = 'Passo ' + (currentStepIdx + 1) + ' / ' + total;
-        document.getElementById('btn-prev').disabled = currentStepIdx <= 0;
-
-        const subsHost = document.getElementById('step-subs');
-        const subs = Array.isArray(step.subs) ? step.subs : [];
-        subsHost.innerHTML = subs.map(function (sub) {
-          const checked = Boolean(state.doneSubs[String(sub.id)]);
-          return '<label class="g-sub-item' + (checked ? ' is-done' : '') + '">' +
-            '<input type="checkbox" data-sub-id="' + esc(sub.id) + '"' + (checked ? ' checked' : '') + '>' +
-            '<span>' + esc(sub.text) + '</span>' +
-          '</label>';
-        }).join('');
-
-        const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; });
-        document.getElementById('plan-blocks-count').textContent = usedBlocks.length + ' blocos';
-        const byDate = {};
-        usedBlocks.forEach(function (b) {
-          if (!byDate[b.date]) byDate[b.date] = [];
-          byDate[b.date].push(b);
-        });
-        const planHost = document.getElementById('plan-list');
-        const dates = Object.keys(byDate);
-        if (!dates.length) {
-          planHost.innerHTML = '<div class="g-badge">Sem blocos agendados (tudo concluído ou sem horários livres).</div>';
-        } else {
-          planHost.innerHTML = dates.map(function (d) {
-            return '<div class="g-day-group"><div class="g-day-title">' + esc(d) + '</div>' +
-              byDate[d].map(function (b) {
-                return '<div class="g-block"><div class="g-block-head"><span>' + esc(b.startLabel + '–' + b.endLabel) + '</span><span>' + (b.isVespera ? 'Véspera' : 'Foco 50m') + '</span></div>' +
-                  b.assigned.map(function (a) {
-                    return '<div class="g-block-step" data-jump-step="' + esc(a.stepId) + '"><span>P' + esc(a.stepId) + ': ' + esc(a.title) + (a.partLabel ? ' (' + esc(a.partLabel) + ')' : '') + '</span><span>' + a.allocatedMin + 'm</span></div>';
-                  }).join('') +
-                '</div>';
-              }).join('') +
-            '</div>';
-          }).join('');
-        }
+        window.__lastGuidePlan = plan;
+        renderRaceTrack();
+        renderTodayStrip(plan);
+        renderRail(plan);
+        renderFocusStep(plan);
         renderClock();
       }
 
-      function openScheduleModal() {
+      function openPlanModal() {
+        const plan = window.__lastGuidePlan || window.GuidePlanner.buildStudyPlan(guide, state, new Date());
+        const kpiEl = document.getElementById('plan-kpi-bar');
+        const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; }).length;
+        kpiEl.innerHTML =
+          '<span class="badge b-slides">Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>' +
+          '<span class="badge b-quiz">Blocos agendados: ' + usedBlocks + '</span>' +
+          '<span class="badge b-ficha">Ritmo EWMA: ' + plan.pace.globalFactor.toFixed(2) + '×</span>' +
+          '<span class="badge b-exame">Exame: ' + esc(guide.examDate) + '</span>';
+
         const cfg = state.scheduleConfig;
-        document.getElementById('cfg-focus').value = cfg.focusMin || 50;
-        document.getElementById('cfg-break').value = cfg.shortBreakMin || 10;
-        const host = document.getElementById('sched-days');
-        host.innerHTML = DAY_META.map(function (d) {
-          const slot = (cfg.weeklySlots[d.key] && cfg.weeklySlots[d.key][0]) || { start: '', end: '' };
-          return '<div class="g-sched-row"><span>' + d.label + '</span>' +
-            '<input type="time" class="g-input" data-day-start="' + d.key + '" value="' + esc(slot.start) + '">' +
-            '<input type="time" class="g-input" data-day-end="' + d.key + '" value="' + esc(slot.end) + '">' +
+        const editor = document.getElementById('plan-days-editor');
+        editor.innerHTML = plan.days.map(function (d) {
+          const ov = cfg.dateOverrides && cfg.dateOverrides[d.iso];
+          const isCount = Boolean(ov && !Array.isArray(ov) && ov.mode === 'count');
+          const dayBlocks = plan.blocks.filter(function (b) { return b.date === d.iso; });
+          const assignedCount = dayBlocks.filter(function (b) { return b.assigned.length > 0; }).length;
+          const firstWin = Array.isArray(ov) ? ov[0] : (ov && Array.isArray(ov.windows) ? ov.windows[0] : (cfg.weeklySlots[d.dayKey] && cfg.weeklySlots[d.dayKey][0]));
+          const stVal = firstWin ? firstWin.start : '';
+          const enVal = firstWin ? firstWin.end : '';
+          const cntVal = isCount ? (Number(ov.blocks) || 0) : dayBlocks.length;
+          const dayLeft = plan.leftovers.find(function (l) { return l.date === d.iso; });
+
+          return '<div class="sched-day-card" data-plan-iso="' + esc(d.iso) + '">' +
+            '<div class="sched-day-top">' +
+              '<strong>' + esc(d.iso) + (d.isVespera ? ' · Véspera' : '') + '</strong>' +
+              '<span style="font-size:0.74rem;color:var(--muted);">' + assignedCount + ' bloco(s) usados / ' + dayBlocks.length + ' disponíveis</span>' +
+            '</div>' +
+            '<div class="sched-day-inputs">' +
+              '<select class="field-input" data-day-mode="' + esc(d.iso) + '">' +
+                '<option value="windows"' + (!isCount ? ' selected' : '') + '>Horário (início–fim)</option>' +
+                '<option value="count"' + (isCount ? ' selected' : '') + '>N.º de blocos (50m)</option>' +
+              '</select>' +
+              '<div class="win-inputs' + (isCount ? ' hidden' : '') + '" style="display:flex;gap:0.35rem;">' +
+                '<input type="time" class="field-input" data-day-start="' + esc(d.iso) + '" value="' + esc(stVal) + '">' +
+                '<input type="time" class="field-input" data-day-end="' + esc(d.iso) + '" value="' + esc(enVal) + '">' +
+              '</div>' +
+              '<div class="cnt-inputs' + (!isCount ? ' hidden' : '') + '">' +
+                '<input type="number" min="0" max="8" class="field-input" data-day-count="' + esc(d.iso) + '" value="' + cntVal + '" title="Blocos de 50 min">' +
+              '</div>' +
+            '</div>' +
+            (dayLeft ? '<div style="font-size:0.74rem;color:var(--muted);">Sobra ' + dayLeft.minutes + 'm (' + esc(dayLeft.startLabel + '–' + dayLeft.endLabel) + '): ' + esc(dayLeft.suggestion) + '</div>' : '') +
           '</div>';
         }).join('');
-        document.getElementById('sched-modal').classList.remove('hidden');
+
+        document.getElementById('modal-plan').classList.remove('hidden');
       }
 
-      function bindUI() {
-        document.getElementById('step-subs').addEventListener('change', function (e) {
-          const cb = e.target.closest('input[data-sub-id]');
-          if (!cb) return;
-          const sid = cb.getAttribute('data-sub-id');
-          if (cb.checked) state.doneSubs[sid] = true;
-          else delete state.doneSubs[sid];
-          saveCloud();
-          renderAll();
+      function renderErrorsModal() {
+        const host = document.getElementById('err-list');
+        if (!state.errors.length) {
+          host.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:0.8rem;text-align:center;border:1px dashed var(--border);border-radius:var(--r-sm);">Sem erros registados ainda.</div>';
+          return;
+        }
+        host.innerHTML = state.errors.map(function (er, idx) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.55rem 0.7rem;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);">' +
+            '<label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;flex:1;font-size:0.84rem;">' +
+              '<input type="checkbox" data-err-toggle="' + idx + '"' + (er.mastered ? ' checked' : '') + '>' +
+              '<span style="' + (er.mastered ? 'text-decoration:line-through;opacity:0.6;' : '') + '">' + esc(er.text) + '</span>' +
+            '</label>' +
+            '<button type="button" class="btn btn-xs btn-ghost" data-err-del="' + idx + '">✕</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderRefModal() {
+        document.getElementById('ref-modal-title').textContent = guide.referenceSheetTitle || 'Resumo-Chave';
+        const host = document.getElementById('ref-body');
+        const sections = Array.isArray(guide.referenceSheet) ? guide.referenceSheet : [];
+        if (!sections.length) {
+          host.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Este guia ainda não tem blocos em "referenceSheet".</div>';
+          return;
+        }
+        host.innerHTML = sections.map(function (sec) {
+          return '<div class="sched-day-card"><strong>' + esc(sec.title) + '</strong>' +
+            '<ul style="margin:0.2rem 0 0;padding-left:1.1rem;font-size:0.84rem;color:var(--text-2);">' +
+              (sec.items || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') +
+            '</ul></div>';
+        }).join('');
+      }
+
+      function renderBoardModal() {
+        const host = document.getElementById('board-modal-list');
+        if (!boardRows.length) {
+          host.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Ainda ninguém registou progresso neste guia.</div>';
+          return;
+        }
+        host.innerHTML = boardRows.map(function (r, idx) {
+          const isMe = r.user_id === userId;
+          const canRemove = isAdmin || isMe;
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);">' +
+            '<span><strong>#' + (idx + 1) + ' ' + esc(r.display_name || 'Colega') + (isMe ? ' (Tu)' : '') + '</strong> · Passo ' + (r.current_step || 1) + ' (' + (r.pct || 0) + '%)</span>' +
+            (canRemove ? '<button type="button" class="btn btn-xs btn-ghost" data-remove-board-uid="' + esc(r.user_id) + '">' + (isMe ? 'Sair' : 'Remover') + '</button>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderNotesModal() {
+        const host = document.getElementById('notes-list');
+        document.getElementById('scratchpad-input').value = state.scratchpad || '';
+        if (!state.parkingNotes.length) {
+          host.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Sem ideias estacionadas.</div>';
+          return;
+        }
+        host.innerHTML = state.parkingNotes.map(function (n, idx) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.48rem 0.68rem;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);font-size:0.84rem;">' +
+            '<span>' + esc(n.text || n) + '</span>' +
+            '<button type="button" class="btn btn-xs btn-ghost" data-note-del="' + idx + '">✕</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      async function checkUfDaemon() {
+        const el = document.getElementById('uf-daemon-status');
+        try {
+          const res = await fetch(UF_DAEMON_URL + '/status');
+          const data = await res.json();
+          ufToken = data && data.token ? data.token : null;
+          el.textContent = data && data.locked
+            ? 'Daemon CachyOS ativo (bloqueado até Passo ' + (data.targetStep || '?') + ').'
+            : 'Daemon CachyOS ligado e pronto (127.0.0.1:18423).';
+          document.getElementById('btn-uf-stop').classList.toggle('hidden', !(data && data.locked));
+        } catch (e) {
+          el.textContent = 'Daemon local offline — o Ultra Foco vai usar apenas modo ecrã inteiro no browser.';
+          document.getElementById('btn-uf-stop').classList.toggle('hidden', !ufActiveTarget);
+        }
+      }
+
+      async function postUfDaemon(path, payload) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (ufToken) headers['X-UF-Token'] = ufToken;
+          await fetch(UF_DAEMON_URL + path, { method: 'POST', headers: headers, body: JSON.stringify(payload || {}) });
+        } catch (e) {}
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-theme').addEventListener('click', function () {
+          const root = document.documentElement;
+          const nextDark = !root.classList.contains('dark-mode');
+          root.classList.toggle('dark-mode', nextDark);
+          root.setAttribute('data-theme', nextDark ? 'dark' : 'light');
+          applyCourseAccent();
+        });
+        document.getElementById('btn-focus-mode').addEventListener('click', function () {
+          document.body.classList.toggle('is-focus-mode');
+        });
+        document.addEventListener('keydown', function (e) {
+          const tag = (e.target && e.target.tagName || '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.key === 'f' || e.key === 'F') document.body.classList.toggle('is-focus-mode');
+          else if (e.key === 'Escape') {
+            if (document.body.classList.contains('is-focus-mode')) document.body.classList.remove('is-focus-mode');
+            closeDrawer();
+            document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.add('hidden'); });
+          } else if ((e.key === 'n' || e.key === 'N') && isAdmin) {
+            renderNotesModal();
+            document.getElementById('modal-notes').classList.remove('hidden');
+          }
         });
 
-        document.getElementById('btn-prev').addEventListener('click', function () {
-          if (currentStepIdx > 0) { currentStepIdx -= 1; stepStartedAt = Date.now(); renderAll(); }
+        const rail = document.getElementById('phase-rail');
+        let railTimer = null;
+        rail.addEventListener('mouseenter', function () {
+          if (railTimer) clearTimeout(railTimer);
+          rail.classList.add('is-open');
+        });
+        rail.addEventListener('mouseleave', function () {
+          if (ui.railPinned) return;
+          railTimer = setTimeout(function () { rail.classList.remove('is-open'); }, 340);
+        });
+        document.getElementById('rail-dots').addEventListener('click', function () {
+          ui.railPinned = !ui.railPinned;
+          rail.classList.toggle('is-open', ui.railPinned);
+        });
+        document.getElementById('rail-tab-phases').addEventListener('click', function () {
+          ui.railTab = 'phases'; renderRail(window.__lastGuidePlan);
+        });
+        document.getElementById('rail-tab-days').addEventListener('click', function () {
+          ui.railTab = 'days'; renderRail(window.__lastGuidePlan);
+        });
+        document.getElementById('rail-content').addEventListener('click', function (e) {
+          const phBtn = e.target.closest('[data-rail-phase]');
+          if (phBtn) {
+            ui.railExpanded = phBtn.getAttribute('data-rail-phase');
+            renderRail(window.__lastGuidePlan);
+            return;
+          }
+          const stBtn = e.target.closest('[data-jump-step]');
+          if (stBtn) {
+            ui.viewingStep = Number(stBtn.getAttribute('data-jump-step')) || 1;
+            ui.revealedSolStep = null;
+            ui.openEmbedId = null;
+            ui.stepStartedAt = Date.now();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         });
 
-        document.getElementById('btn-next').addEventListener('click', function () {
-          const step = guide.steps[currentStepIdx];
-          if (!step) return;
-          const elapsedSec = Math.max(120, Math.round((Date.now() - stepStartedAt) / 1000));
-          state.doneSteps[String(step.id)] = true;
-          state.stepTelemetry[String(step.id)] = {
-            estMin: Number(step.estMinutes) || 25,
-            actualSec: elapsedSec,
-            cat: step.cat || 'geral',
-            completedAt: Date.now(),
-          };
-          if (currentStepIdx < guide.steps.length - 1) currentStepIdx += 1;
-          stepStartedAt = Date.now();
-          saveCloud();
-          renderAll();
-        });
-
-        document.getElementById('plan-list').addEventListener('click', function (e) {
-          const row = e.target.closest('[data-jump-step]');
-          if (!row) return;
-          const targetId = row.getAttribute('data-jump-step');
-          const idx = guide.steps.findIndex(function (s) { return String(s.id) === String(targetId); });
-          if (idx >= 0) { currentStepIdx = idx; stepStartedAt = Date.now(); renderAll(); }
-        });
-
-        document.getElementById('pomo-toggle').addEventListener('click', function () {
+        document.getElementById('pomo-mini-btn').addEventListener('click', function () {
           if (pomo.running) {
             clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
+            showToast('Pomodoro em pausa.');
           } else {
             pomo.running = true;
             pomo.timer = setInterval(tickPomo, 1000);
           }
           renderClock();
         });
-
-        document.getElementById('pomo-reset').addEventListener('click', function () {
-          clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
-          pomo.mode = 'focus';
-          pomo.secLeft = (state.scheduleConfig.focusMin || 50) * 60;
+        document.getElementById('bt-close').addEventListener('click', function () {
+          document.getElementById('break-toast').classList.add('hidden');
+        });
+        document.getElementById('bt-start-break').addEventListener('click', function (e) {
+          const mins = Number(e.currentTarget.getAttribute('data-break-min')) || 10;
+          pomo.mode = e.currentTarget.getAttribute('data-break-mode') || 'short';
+          pomo.secLeft = mins * 60;
+          pomo.running = true;
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = setInterval(tickPomo, 1000);
+          document.getElementById('break-toast').classList.add('hidden');
           renderClock();
         });
-
-        document.getElementById('g-btn-sched').addEventListener('click', openScheduleModal);
-        document.getElementById('sched-close').addEventListener('click', function () { document.getElementById('sched-modal').classList.add('hidden'); });
-        document.getElementById('sched-cancel').addEventListener('click', function () { document.getElementById('sched-modal').classList.add('hidden'); });
-        document.getElementById('sched-save').addEventListener('click', function () {
+        document.getElementById('bt-plus5').addEventListener('click', function () {
+          pomo.mode = 'focus';
+          pomo.secLeft = 5 * 60;
+          pomo.running = true;
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = setInterval(tickPomo, 1000);
+          document.getElementById('break-toast').classList.add('hidden');
+          renderClock();
+          showToast('+5 min adicionados para fechar este passo.');
+        });
+        document.getElementById('bt-skip').addEventListener('click', function () {
           const cfg = state.scheduleConfig;
-          cfg.focusMin = Math.max(15, Number(document.getElementById('cfg-focus').value) || 50);
-          cfg.shortBreakMin = Math.max(5, Number(document.getElementById('cfg-break').value) || 10);
-          DAY_META.forEach(function (d) {
-            const st = document.querySelector('[data-day-start="' + d.key + '"]').value;
-            const en = document.querySelector('[data-day-end="' + d.key + '"]').value;
-            cfg.weeklySlots[d.key] = (st && en && en > st) ? [{ start: st, end: en }] : [];
+          pomo.mode = 'focus';
+          pomo.secLeft = ((cfg && cfg.focusMin) || 50) * 60;
+          pomo.running = true;
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = setInterval(tickPomo, 1000);
+          document.getElementById('break-toast').classList.add('hidden');
+          renderClock();
+          showToast('Pausa ignorada — próximo bloco de 50 min iniciado.');
+        });
+
+        document.getElementById('today-strip').addEventListener('click', function (e) {
+          if (e.target.closest('#strip-edit-plan')) { openPlanModal(); return; }
+          const reb = e.target.closest('[data-rebalance]');
+          if (!reb) return;
+          const mode = reb.getAttribute('data-rebalance');
+          const plan = window.__lastGuidePlan;
+          if (!plan) return;
+          const todayIso = window.GuidePlanner.toISODate(new Date());
+          const byDate = {};
+          plan.blocks.forEach(function (b) { byDate[b.date] = (byDate[b.date] || 0) + 1; });
+          if (mode === 'tomorrow') {
+            const nextDay = plan.days.find(function (d) { return d.iso > todayIso; });
+            if (nextDay) {
+              window.GuidePlanner.addExtraBlocksToDate(state.scheduleConfig, nextDay.iso, 1, byDate[nextDay.iso] || 0);
+              scheduleSave();
+              renderAll();
+              showToast('+1 bloco de 50 min adicionado a ' + nextDay.iso + '.');
+            }
+          } else if (mode === 'spread') {
+            window.GuidePlanner.spreadExtraBlocksAcrossDays(state.scheduleConfig, plan.days, byDate, plan.deficitBlocks, todayIso);
+            scheduleSave();
+            renderAll();
+            showToast('Blocos em falta distribuídos pelos próximos dias.');
+          }
+        });
+
+        document.getElementById('focus-card').addEventListener('click', function (e) {
+          const step = getStepById(ui.viewingStep);
+          if (!step) return;
+
+          const vdot = e.target.closest('[data-vdot]');
+          if (vdot) { ui.videoIndex[step.id] = Number(vdot.getAttribute('data-vdot')) || 0; ui.openEmbedId = null; renderFocusStep(window.__lastGuidePlan); return; }
+
+          const vnav = e.target.closest('[data-vnav]');
+          if (vnav) {
+            const cur = ui.videoIndex[step.id] || 0;
+            ui.videoIndex[step.id] = Math.max(0, Math.min(step.videos.length - 1, cur + Number(vnav.getAttribute('data-vnav'))));
+            ui.openEmbedId = null;
+            renderFocusStep(window.__lastGuidePlan);
+            return;
+          }
+
+          const emb = e.target.closest('[data-toggle-embed]');
+          if (emb) {
+            const vid = emb.getAttribute('data-toggle-embed');
+            ui.openEmbedId = ui.openEmbedId === vid ? null : vid;
+            renderFocusStep(window.__lastGuidePlan);
+            return;
+          }
+
+          const cp = e.target.closest('[data-copy-url]');
+          if (cp) {
+            navigator.clipboard && navigator.clipboard.writeText(cp.getAttribute('data-copy-url')).catch(function () {});
+            showToast('Link copiado.');
+            return;
+          }
+
+          const vdone = e.target.closest('[data-toggle-vdone]');
+          if (vdone) {
+            const sid = vdone.getAttribute('data-toggle-vdone');
+            if (state.doneSubs[sid]) delete state.doneSubs[sid];
+            else state.doneSubs[sid] = true;
+            scheduleSave();
+            renderAll();
+            return;
+          }
+
+          const pdfBtn = e.target.closest('[data-open-pdf]');
+          if (pdfBtn) { openDrawer(step.pdfs[Number(pdfBtn.getAttribute('data-open-pdf'))], null); return; }
+
+          const consBtn = e.target.closest('[data-open-consulta]');
+          if (consBtn) { openDrawer(step.consulta[Number(consBtn.getAttribute('data-open-consulta'))], null); return; }
+
+          if (e.target.closest('#btn-reveal-sol')) { ui.revealedSolStep = step.id; renderFocusStep(window.__lastGuidePlan); return; }
+
+          const solBtn = e.target.closest('[data-open-sol]');
+          if (solBtn) { openDrawer(step.solutions[Number(solBtn.getAttribute('data-open-sol'))], null); return; }
+
+          const splitBtn = e.target.closest('[data-open-split]');
+          if (splitBtn) {
+            openDrawer(step.solutions[0], step.pdfs[0]);
+            return;
+          }
+
+          if (e.target.closest('#btn-prev-step') && ui.viewingStep > 1) {
+            ui.viewingStep -= 1;
+            const prev = getStepById(ui.viewingStep);
+            if (prev) ui.railExpanded = prev.phase;
+            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          if (e.target.closest('#btn-jump-current')) {
+            ui.viewingStep = getHighestUnlockedStep();
+            const cur = getStepById(ui.viewingStep);
+            if (cur) ui.railExpanded = cur.phase;
+            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          if (e.target.closest('#btn-next-step')) {
+            if (!isStepAllSubsDone(step)) return;
+            const elapsedSec = Math.max(120, Math.round((Date.now() - ui.stepStartedAt) / 1000));
+            state.doneSteps[String(step.id)] = true;
+            state.stepTelemetry[String(step.id)] = {
+              estMin: Number(step.estMinutes) || 35,
+              actualSec: elapsedSec,
+              cat: step.cat || 'geral',
+              completedAt: Date.now(),
+            };
+            if (ufActiveTarget && step.id >= ufActiveTarget) {
+              ufActiveTarget = null;
+              postUfDaemon('/unlock', {});
+              if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+              showToast('Objetivo Ultra Foco atingido! Pausa desbloqueada ✓');
+            }
+            if (ui.viewingStep < guide.steps.length) {
+              ui.viewingStep += 1;
+              const nxt = getStepById(ui.viewingStep);
+              if (nxt) ui.railExpanded = nxt.phase;
+            } else {
+              showToast('Parabéns! Concluíste todos os passos do Ultimate Guia ✓');
+            }
+            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
+            scheduleSave();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        document.getElementById('focus-card').addEventListener('change', function (e) {
+          const cb = e.target.closest('input[data-sub-id]');
+          if (cb) {
+            const sid = cb.getAttribute('data-sub-id');
+            if (cb.checked) state.doneSubs[sid] = true;
+            else delete state.doneSubs[sid];
+            scheduleSave();
+            renderAll();
+          }
+        });
+
+        document.getElementById('focus-card').addEventListener('input', function (e) {
+          const qi = e.target.closest('input[data-quiz-key]');
+          if (qi) {
+            state.quizNotes[qi.getAttribute('data-quiz-key')] = qi.value;
+            scheduleSave();
+          }
+        });
+
+        document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+        document.getElementById('mat-drawer-bg').addEventListener('click', function (e) {
+          if (e.target.id === 'mat-drawer-bg') closeDrawer();
+        });
+        document.getElementById('drawer-btn-swap').addEventListener('click', function () {
+          ui.drawerSwap = !ui.drawerSwap;
+          document.getElementById('mat-drawer-split-wrap').classList.toggle('is-swapped', ui.drawerSwap);
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
           });
-          if (!pomo.running && pomo.mode === 'focus') pomo.secLeft = cfg.focusMin * 60;
-          document.getElementById('sched-modal').classList.add('hidden');
-          saveCloud();
+        });
+        document.getElementById('btn-plan').addEventListener('click', openPlanModal);
+        document.getElementById('btn-errors').addEventListener('click', function () {
+          renderErrorsModal(); document.getElementById('modal-errors').classList.remove('hidden');
+        });
+        document.getElementById('btn-ref').addEventListener('click', function () {
+          renderRefModal(); document.getElementById('modal-ref').classList.remove('hidden');
+        });
+        document.getElementById('btn-open-board').addEventListener('click', function () {
+          renderBoardModal(); document.getElementById('modal-board').classList.remove('hidden');
+        });
+        document.getElementById('race-avatars').addEventListener('click', function (e) {
+          if (e.target.closest('[data-open-board]')) {
+            renderBoardModal(); document.getElementById('modal-board').classList.remove('hidden');
+          }
+        });
+        document.getElementById('btn-notes').addEventListener('click', function () {
+          renderNotesModal(); document.getElementById('modal-notes').classList.remove('hidden');
+        });
+        document.getElementById('btn-ultrafocus').addEventListener('click', function () {
+          const sel = document.getElementById('uf-target-select');
+          const cur = getHighestUnlockedStep();
+          sel.innerHTML = guide.steps.filter(function (s) { return s.id >= cur; }).map(function (s) {
+            return '<option value="' + s.id + '">Passo ' + s.id + ' — ' + esc(s.shortLabel || s.title) + '</option>';
+          }).join('');
+          checkUfDaemon();
+          document.getElementById('modal-uf').classList.remove('hidden');
+        });
+
+        document.getElementById('plan-days-editor').addEventListener('change', function (e) {
+          const sel = e.target.closest('[data-day-mode]');
+          if (!sel) return;
+          const card = sel.closest('.sched-day-card');
+          const isCount = sel.value === 'count';
+          card.querySelector('.win-inputs').classList.toggle('hidden', isCount);
+          card.querySelector('.cnt-inputs').classList.toggle('hidden', !isCount);
+        });
+        document.getElementById('btn-bulk-apply').addEventListener('click', function () {
+          const n = Math.max(1, Number(document.getElementById('bulk-days').value) || 3);
+          const st = document.getElementById('bulk-start').value;
+          const en = document.getElementById('bulk-end').value;
+          if (!st || !en || en <= st) { showToast('Define um horário de fim posterior ao início.'); return; }
+          const cards = Array.from(document.querySelectorAll('#plan-days-editor .sched-day-card')).slice(0, n);
+          cards.forEach(function (card) {
+            card.querySelector('[data-day-mode]').value = 'windows';
+            card.querySelector('.win-inputs').classList.remove('hidden');
+            card.querySelector('.cnt-inputs').classList.add('hidden');
+            card.querySelector('[data-day-start]').value = st;
+            card.querySelector('[data-day-end]').value = en;
+          });
+          showToast('Horário aplicado aos próximos ' + cards.length + ' dia(s). Clica em Guardar.');
+        });
+        document.getElementById('btn-auto-distribute').addEventListener('click', function () {
+          const plan = window.__lastGuidePlan;
+          if (!plan) return;
+          const focusMin = (state.scheduleConfig && state.scheduleConfig.focusMin) || 50;
+          const totalBlocksNeeded = Math.max(1, Math.ceil(plan.totalRemainingMin / focusMin));
+          const cards = Array.from(document.querySelectorAll('#plan-days-editor .sched-day-card'));
+          if (!cards.length) return;
+          const perDay = Math.max(1, Math.ceil(totalBlocksNeeded / cards.length));
+          cards.forEach(function (card) {
+            card.querySelector('[data-day-mode]').value = 'count';
+            card.querySelector('.win-inputs').classList.add('hidden');
+            card.querySelector('.cnt-inputs').classList.remove('hidden');
+            card.querySelector('[data-day-count]').value = String(perDay);
+          });
+          showToast('Distribuídos ' + perDay + ' bloco(s)/dia. Clica em Guardar.');
+        });
+        document.getElementById('btn-reset-sched').addEventListener('click', function () {
+          state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+          scheduleSave();
           renderAll();
+          openPlanModal();
+        });
+        document.getElementById('btn-save-plan').addEventListener('click', function () {
+          const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+          cfg.dateOverrides = {};
+          document.querySelectorAll('#plan-days-editor .sched-day-card').forEach(function (card) {
+            const iso = card.getAttribute('data-plan-iso');
+            const mode = card.querySelector('[data-day-mode]').value;
+            if (mode === 'count') {
+              cfg.dateOverrides[iso] = { mode: 'count', blocks: Math.max(0, Math.min(8, Number(card.querySelector('[data-day-count]').value) || 0)) };
+            } else {
+              const st = card.querySelector('[data-day-start]').value;
+              const en = card.querySelector('[data-day-end]').value;
+              cfg.dateOverrides[iso] = { mode: 'windows', windows: (st && en && en > st) ? [{ start: st, end: en }] : [] };
+            }
+          });
+          state.scheduleConfig = cfg;
+          document.getElementById('modal-plan').classList.add('hidden');
+          scheduleSave();
+          renderAll();
+          showToast('Plano 50-10 recalculado ✓');
+        });
+
+        document.getElementById('btn-add-err').addEventListener('click', function () {
+          const inp = document.getElementById('err-input');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          state.errors.unshift({ text: txt, mastered: false, createdAt: Date.now() });
+          inp.value = '';
+          scheduleSave();
+          renderErrorsModal();
+          renderFocusStep(window.__lastGuidePlan);
+        });
+        document.getElementById('err-list').addEventListener('click', function (e) {
+          const del = e.target.closest('[data-err-del]');
+          if (del) {
+            state.errors.splice(Number(del.getAttribute('data-err-del')), 1);
+            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan);
+          }
+        });
+        document.getElementById('err-list').addEventListener('change', function (e) {
+          const cb = e.target.closest('[data-err-toggle]');
+          if (cb) {
+            const idx = Number(cb.getAttribute('data-err-toggle'));
+            if (state.errors[idx]) state.errors[idx].mastered = cb.checked;
+            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan);
+          }
+        });
+
+        document.getElementById('btn-add-note').addEventListener('click', function () {
+          const inp = document.getElementById('note-input');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          state.parkingNotes.unshift({ text: txt, createdAt: Date.now() });
+          inp.value = '';
+          scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan);
+        });
+        document.getElementById('notes-list').addEventListener('click', function (e) {
+          const del = e.target.closest('[data-note-del]');
+          if (del) {
+            state.parkingNotes.splice(Number(del.getAttribute('data-note-del')), 1);
+            scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan);
+          }
+        });
+        document.getElementById('scratchpad-input').addEventListener('input', function (e) {
+          state.scratchpad = e.target.value;
+          scheduleSave();
+        });
+
+        document.getElementById('board-modal-list').addEventListener('click', async function (e) {
+          const btn = e.target.closest('[data-remove-board-uid]');
+          if (!btn || !window.PortalDB || !window.PortalDB.client) return;
+          const uid = btn.getAttribute('data-remove-board-uid');
+          try {
+            await window.PortalDB.client.from('study_guide_progress').delete().eq('guide_id', guide.guideId).eq('user_id', uid);
+            await loadBoard();
+            renderBoardModal();
+            showToast('Participante removido da pista.');
+          } catch (err) {
+            showToast('Não foi possível remover.');
+          }
+        });
+
+        document.getElementById('btn-uf-start').addEventListener('click', async function () {
+          const target = Number(document.getElementById('uf-target-select').value) || getHighestUnlockedStep();
+          ufActiveTarget = target;
+          document.getElementById('modal-uf').classList.add('hidden');
+          try { await document.documentElement.requestFullscreen(); } catch (e) {}
+          await postUfDaemon('/lock', { targetStep: target, guideId: guide.guideId });
+          showToast('Ultra Foco ativo até ao Passo ' + target + '!');
+        });
+        document.getElementById('btn-uf-stop').addEventListener('click', async function () {
+          ufActiveTarget = null;
+          document.getElementById('modal-uf').classList.add('hidden');
+          await postUfDaemon('/unlock', {});
+          if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+          showToast('Ultra Foco desligado.');
         });
       }
 
       async function boot() {
+        const verEl = document.getElementById('ver-pill');
+        if (verEl && window.PORTAL_VERSION) verEl.textContent = 'v' + window.PORTAL_VERSION;
+
         const params = new URLSearchParams(window.location.search);
         const guideId = (params.get('guide') || '_template').replace(/[^a-zA-Z0-9._-]/g, '');
+
         try {
-          const res = await fetch('data/guides/' + encodeURIComponent(guideId) + '.json', { cache: 'no-cache' });
-          if (!res.ok) throw new Error('Guia "' + guideId + '" não encontrado.');
-          guide = await res.json();
+          const [gRes, cRes] = await Promise.all([
+            fetch('data/guides/' + encodeURIComponent(guideId) + '.json', { cache: 'no-cache' }),
+            fetch('data/courses.json', { cache: 'no-cache' }).catch(function () { return null; }),
+          ]);
+          if (!gRes.ok) throw new Error('Guia "' + guideId + '" não encontrado.');
+          guide = await gRes.json();
+          if (cRes && cRes.ok) {
+            const courses = await cRes.json();
+            if (Array.isArray(courses)) {
+              courseMeta = courses.find(function (c) { return c && c.id === guide.courseId; }) || null;
+            }
+          }
         } catch (err) {
-          document.getElementById('step-title').textContent = 'Erro ao carregar guia';
-          document.getElementById('step-desc').textContent = err.message;
+          document.getElementById('focus-card').innerHTML = '<h1 class="focus-title">Erro ao carregar guia</h1><p class="focus-desc">' + esc(err.message) + '</p>';
           return;
         }
 
+        applyCourseAccent();
+        const sigla = (courseMeta && courseMeta.sigla) || String(guide.courseId || '').toUpperCase();
         document.title = (guide.title || 'Ultimate Guia') + ' · LTDIA Hub';
-        document.getElementById('g-title').textContent = guide.title || 'Ultimate Guia';
+        document.getElementById('bar-title').textContent = sigla + ' · ' + (guide.title || 'Ultimate Guia');
+        document.getElementById('btn-ref').textContent = guide.referenceSheetTitle || 'Resumo-Chave';
+
+        const backLink = document.getElementById('back-link');
+        if (backLink && guide.courseId) {
+          const sec = guide.section || 'exame';
+          backLink.href = 'index.html?course=' + encodeURIComponent(guide.courseId) + '&section=' + encodeURIComponent(sec);
+          backLink.textContent = '← ' + sigla;
+        }
 
         try {
           const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
@@ -522,12 +1920,17 @@
             const auth = await window.PortalDB.client.auth.getUser();
             userId = auth && auth.data && auth.data.user ? auth.data.user.id : null;
             if (userId) {
-              const rowRes = await window.PortalDB.client
-                .from('study_guide_progress')
-                .select('state, updated_at')
-                .eq('guide_id', guide.guideId)
-                .eq('user_id', userId)
-                .maybeSingle();
+              const [profRes, rowRes, matsRes] = await Promise.all([
+                window.PortalDB.client.from('profiles').select('role').eq('id', userId).maybeSingle(),
+                window.PortalDB.client.from('study_guide_progress').select('state').eq('guide_id', guide.guideId).eq('user_id', userId).maybeSingle(),
+                window.PortalDB.client.from('materials').select('id, titulo, filename, section, file_ext').eq('course_id', guide.courseId),
+              ]);
+              isAdmin = Boolean(profRes && profRes.data && profRes.data.role === 'admin');
+              if (isAdmin) {
+                document.getElementById('btn-ultrafocus').classList.remove('hidden');
+                document.getElementById('btn-notes').classList.remove('hidden');
+              }
+              if (matsRes && Array.isArray(matsRes.data)) courseMaterials = matsRes.data;
               if (rowRes && rowRes.data && rowRes.data.state) {
                 const cloudTs = Number(rowRes.data.state.updatedAt || 0);
                 if (cloudTs > (Number(state.updatedAt) || 0)) {
@@ -535,15 +1938,17 @@
                   if (!state.scheduleConfig) state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
                 }
               }
-              document.getElementById('g-sync-badge').textContent = 'Sincronizado ✓';
+              const pill = document.getElementById('sync-pill');
+              if (pill) { pill.textContent = 'Guardado na nuvem ✓'; pill.classList.remove('is-local'); }
               loadBoard();
             }
           }
         } catch (e) {}
 
-        const firstPending = guide.steps.findIndex(function (s) { return !state.doneSteps[String(s.id)]; });
-        currentStepIdx = firstPending >= 0 ? firstPending : 0;
-        bindUI();
+        ui.viewingStep = getHighestUnlockedStep();
+        const curStepObj = getStepById(ui.viewingStep);
+        ui.railExpanded = curStepObj ? curStepObj.phase : null;
+        bindEvents();
         renderAll();
       }
 

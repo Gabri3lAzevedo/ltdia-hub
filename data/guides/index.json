@@ -1,0 +1,22 @@
+[
+  {
+    "guideId": "_template",
+    "courseId": "aed",
+    "section": "testes",
+    "title": "Modelo — Ultimate Guia v2 (AED · Demo 7 Passos)",
+    "examDate": "2027-04-12",
+    "url": "guia.html?guide=_template",
+    "isTemplate": true,
+    "status": "modelo"
+  },
+  {
+    "guideId": "mat_teste3_ultimate_v1",
+    "courseId": "mat",
+    "section": "exame",
+    "title": "Ultimate Guia — Teste 3 de MAT (Histórico v1 · 23 Passos)",
+    "examDate": "2026-12-19",
+    "url": "simulador.html?id=mat-exame-mat-teste3-ultimate-exame",
+    "isLegacy": true,
+    "status": "historico"
+  }
+]

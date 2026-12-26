@@ -1,9 +1,15 @@
-// assets/js/guide-planner.js — Motor puro de Pomodoro Multi-Dia + Autoprevisão EWMA (v5.1.0)
-// Zero dependências externas. Incorpora todos os fixes A1 (DST, splits reais, slots futuros, fallback véspera).
+// assets/js/guide-planner.js — Motor Ultimate Guia v2 (Blocos inteiros 50-10 + Sobras + EWMA)
+// Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
 
   const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const DEFAULT_QUICK_REVIEWS = [
+    'Reler o resumo completo da fase atual em modo claro',
+    'Rever os itens pendentes na Folha de Erros',
+    'Reler o Resumo-Chave / Fórmulas-Chave de memória',
+    'Refazer 5–10 perguntas rápidas dos quizzes onde erraste mais',
+  ];
 
   const DEFAULT_SCHEDULE_CONFIG = {
     focusMin: 50,
@@ -11,13 +17,13 @@
     longBreakMin: 20,
     blocksBeforeLongBreak: 3,
     weeklySlots: {
-      mon: [{ start: '19:00', end: '21:30' }],
-      tue: [{ start: '19:00', end: '21:30' }],
-      wed: [{ start: '19:00', end: '21:30' }],
-      thu: [{ start: '19:00', end: '21:30' }],
-      fri: [{ start: '19:00', end: '21:30' }],
+      mon: [{ start: '19:00', end: '21:00' }],
+      tue: [{ start: '19:00', end: '21:00' }],
+      wed: [{ start: '19:00', end: '21:00' }],
+      thu: [{ start: '19:00', end: '21:00' }],
+      fri: [{ start: '19:00', end: '21:00' }],
       sat: [{ start: '10:00', end: '13:00' }, { start: '15:00', end: '18:00' }],
-      sun: [{ start: '10:00', end: '13:00' }, { start: '15:00', end: '17:30' }],
+      sun: [{ start: '10:00', end: '13:00' }, { start: '15:00', end: '17:00' }],
     },
     dateOverrides: {},
   };
@@ -58,7 +64,46 @@
     };
   }
 
-  // 1. AUTOPREVISÃO ADAPTATIVA (EWMA alpha=0.45 + Damping Bayesiano priorWeight=2.0 por categoria)
+  function listStudyDates(startDate, examDateStr) {
+    const cleanExam = String(examDateStr || '').split('T')[0];
+    const parts = cleanExam.split('-').map(Number);
+    const ey = parts[0], em = parts[1], ed = parts[2];
+    if (!ey || !em || !ed) return [];
+
+    const start = startDate instanceof Date ? startDate : new Date();
+    const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    const lastStudyDay = new Date(ey, em - 1, ed - 1);
+    const lastIso = toISODate(lastStudyDay);
+    const out = [];
+
+    if (cur > lastStudyDay) {
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        out.push({
+          iso: toISODate(d),
+          dayKey: DAY_KEYS[d.getDay()],
+          dateObj: d,
+          isVespera: i === 4,
+          isSyntheticHorizon: true,
+        });
+      }
+      return out;
+    }
+
+    while (cur <= lastStudyDay) {
+      const iso = toISODate(cur);
+      out.push({
+        iso: iso,
+        dayKey: DAY_KEYS[cur.getDay()],
+        dateObj: new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()),
+        isVespera: iso === lastIso,
+        isSyntheticHorizon: false,
+      });
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
   function computePaceModel(steps, telemetry) {
     const byCat = {};
     const allRatios = [];
@@ -73,7 +118,7 @@
 
     completedEntries.forEach(function (t) {
       const rawRatio = (Number(t.actualSec) / 60) / Number(t.estMin);
-      const ratio = Math.max(0.45, Math.min(2.4, rawRatio));
+      const ratio = Math.max(0.5, Math.min(2.2, rawRatio));
       allRatios.push(ratio);
       const cat = t.cat || 'geral';
       if (!byCat[cat]) byCat[cat] = [];
@@ -101,7 +146,7 @@
       globalFactor: Number(globalFactor.toFixed(2)),
       catFactors: catFactors,
       predictStepMinutes: function (step) {
-        const base = Number(step && step.estMinutes) || 25;
+        const base = Number(step && step.estMinutes) || 35;
         const cat = (step && step.cat) || 'geral';
         const factor = catFactors[cat] || globalFactor;
         return Math.max(10, Math.round(base * factor));
@@ -109,84 +154,121 @@
     };
   }
 
-  // 2. EXPANSÃO DE BLOCOS POMODORO (imune a DST, ignora horas passadas hoje)
-  function expandDailyBlocks(scheduleConfig, startDate, examDateStr, pomodoroDefaults) {
+  function expandDailySchedule(scheduleConfig, startDate, examDateStr, pomodoroDefaults, quickReviews) {
     const baseCfg = cloneDefaultSchedule(pomodoroDefaults);
     const cfg = Object.assign({}, baseCfg, scheduleConfig || {});
-    if (!cfg.weeklySlots || typeof cfg.weeklySlots !== 'object') {
-      cfg.weeklySlots = baseCfg.weeklySlots;
-    }
-    if (!cfg.dateOverrides || typeof cfg.dateOverrides !== 'object') {
-      cfg.dateOverrides = {};
-    }
+    if (!cfg.weeklySlots || typeof cfg.weeklySlots !== 'object') cfg.weeklySlots = baseCfg.weeklySlots;
+    if (!cfg.dateOverrides || typeof cfg.dateOverrides !== 'object') cfg.dateOverrides = {};
 
-    const focusMin = Math.max(15, Number(cfg.focusMin) || 50);
+    const focusMin = Math.max(20, Number(cfg.focusMin) || 50);
     const shortBreak = Math.max(0, Number(cfg.shortBreakMin ?? cfg.breakMin) || 10);
     const longBreak = Math.max(shortBreak, Number(cfg.longBreakMin) || 20);
     const everyLong = Math.max(1, Number(cfg.blocksBeforeLongBreak) || 3);
 
-    const cleanExam = String(examDateStr || '').split('T')[0];
-    const parts = cleanExam.split('-').map(Number);
-    const ey = parts[0], em = parts[1], ed = parts[2];
-    if (!ey || !em || !ed) return [];
-
     const start = startDate instanceof Date ? startDate : new Date();
-    const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    // Imune a DST: aritmética de calendário local (nunca - 86400000)
-    const lastStudyDay = new Date(ey, em - 1, ed - 1);
-    const lastStudyIso = toISODate(lastStudyDay);
     const todayIso = toISODate(start);
     const nowMin = start.getHours() * 60 + start.getMinutes();
 
+    const suggestions = Array.isArray(quickReviews) && quickReviews.length ? quickReviews : DEFAULT_QUICK_REVIEWS;
+    let suggestionCursor = 0;
+
+    const days = listStudyDates(start, examDateStr);
     const blocks = [];
-    while (cur <= lastStudyDay) {
-      const iso = toISODate(cur);
-      const isVespera = iso === lastStudyIso;
-      const dayKey = DAY_KEYS[cur.getDay()];
-      const windows = Array.isArray(cfg.dateOverrides[iso])
-        ? cfg.dateOverrides[iso]
-        : (Array.isArray(cfg.weeklySlots[dayKey]) ? cfg.weeklySlots[dayKey] : []);
+    const leftovers = [];
+
+    days.forEach(function (dayInfo) {
+      const iso = dayInfo.iso;
+      const ov = cfg.dateOverrides[iso];
+
+      if (ov && !Array.isArray(ov) && ov.mode === 'count') {
+        const count = Math.max(0, Math.min(10, Math.round(Number(ov.blocks) || 0)));
+        for (let b = 1; b <= count; b++) {
+          blocks.push({
+            id: iso + '_c' + b,
+            date: iso,
+            isVespera: dayInfo.isVespera,
+            isFlexible: true,
+            startMin: null,
+            endMin: null,
+            startLabel: 'Bloco ' + b,
+            endLabel: focusMin + 'm + ' + (b % everyLong === 0 ? longBreak : shortBreak) + 'm',
+            capacityMin: focusMin,
+            remainingMin: focusMin,
+            assigned: [],
+          });
+        }
+        return;
+      }
+
+      const windows = Array.isArray(ov)
+        ? ov
+        : (ov && Array.isArray(ov.windows) ? ov.windows : (Array.isArray(cfg.weeklySlots[dayInfo.dayKey]) ? cfg.weeklySlots[dayInfo.dayKey] : []));
 
       let dayBlockIdx = 0;
       windows.forEach(function (win) {
         if (!win || !win.start || !win.end) return;
         let t = parseHHMM(win.start);
         const end = parseHHMM(win.end);
+        if (end <= t) return;
+
+        let createdInWindow = 0;
+        let lastBlockEndWithBreak = t;
+
         while (t + focusMin <= end) {
           if (iso === todayIso && t < nowMin) {
             dayBlockIdx += 1;
-            const skippedBrk = (dayBlockIdx % everyLong === 0) ? longBreak : shortBreak;
-            t += focusMin + skippedBrk;
+            const skipBrk = (dayBlockIdx % everyLong === 0) ? longBreak : shortBreak;
+            t += focusMin + skipBrk;
             continue;
           }
           dayBlockIdx += 1;
+          createdInWindow += 1;
+          const brk = (dayBlockIdx % everyLong === 0) ? longBreak : shortBreak;
           blocks.push({
             id: iso + '_b' + dayBlockIdx,
             date: iso,
-            isVespera: isVespera || win.mode === 'review_only',
+            isVespera: dayInfo.isVespera || win.mode === 'review_only',
+            isFlexible: false,
             startMin: t,
             endMin: t + focusMin,
             startLabel: formatHHMM(t),
             endLabel: formatHHMM(t + focusMin),
+            breakMin: brk,
             capacityMin: focusMin,
             remainingMin: focusMin,
             assigned: [],
           });
-          const brk = (dayBlockIdx % everyLong === 0) ? longBreak : shortBreak;
+          lastBlockEndWithBreak = Math.min(end, t + focusMin + brk);
           t += focusMin + brk;
         }
+
+        const leftoverStart = createdInWindow > 0 ? lastBlockEndWithBreak : (iso === todayIso ? Math.max(t, nowMin) : t);
+        const residualMin = end - leftoverStart;
+        if (residualMin >= 15 && residualMin < focusMin) {
+          leftovers.push({
+            date: iso,
+            startLabel: formatHHMM(leftoverStart),
+            endLabel: formatHHMM(end),
+            minutes: residualMin,
+            suggestion: suggestions[suggestionCursor % suggestions.length],
+          });
+          suggestionCursor += 1;
+        }
       });
-      cur.setDate(cur.getDate() + 1);
-    }
-    return blocks;
+    });
+
+    return { days: days, blocks: blocks, leftovers: leftovers };
   }
 
-  // 3. EMPACOTAMENTO PEDAGÓGICO (1–3 passos/bloco, respeita splittable:false, Parte X/Y real em pós-passagem)
+  function expandDailyBlocks(scheduleConfig, startDate, examDateStr, pomodoroDefaults) {
+    return expandDailySchedule(scheduleConfig, startDate, examDateStr, pomodoroDefaults, null).blocks;
+  }
+
   function buildStudyPlan(guide, state, nowDate) {
     const now = nowDate instanceof Date ? nowDate : new Date();
     const st = state || {};
     const pDefaults = (guide && guide.pomodoroDefaults) || {};
-    const maxStepsPerBlock = Math.max(1, Number(pDefaults.maxStepsPerBlock) || 3);
+    const maxStepsPerBlock = Math.max(1, Number(pDefaults.maxStepsPerBlock) || 2);
     const steps = Array.isArray(guide && guide.steps) ? guide.steps : [];
 
     const pace = computePaceModel(steps, st.stepTelemetry);
@@ -198,7 +280,14 @@
     const mainSteps = pendingSteps.filter(function (s) { return !s.isVespera; });
     const vesperaSteps = pendingSteps.filter(function (s) { return Boolean(s.isVespera); });
 
-    const allBlocks = expandDailyBlocks(st.scheduleConfig, now, guide && guide.examDate, pDefaults);
+    const expanded = expandDailySchedule(
+      st.scheduleConfig,
+      now,
+      guide && guide.examDate,
+      pDefaults,
+      guide && guide.quickReviews
+    );
+    const allBlocks = expanded.blocks;
     const mainBlocks = allBlocks.filter(function (b) { return !b.isVespera; });
     const vesperaBlocks = allBlocks.filter(function (b) { return b.isVespera; });
 
@@ -231,12 +320,13 @@
             phase: step.phase,
             cat: step.cat,
             title: step.title,
+            shortLabel: step.shortLabel || step.title,
             allocatedMin: alloc,
             partLabel: null,
           });
           blk.remainingMin -= alloc;
           minsLeft -= alloc;
-          if (blk.remainingMin < 10 || blk.assigned.length >= maxStepsPerBlock) {
+          if (blk.remainingMin < 15 || blk.assigned.length >= maxStepsPerBlock) {
             bIdx += 1;
           }
         }
@@ -271,27 +361,70 @@
     const totalAvailableMin = allBlocks.reduce(function (acc, b) {
       return acc + b.capacityMin;
     }, 0);
+    const focusMin = Math.max(20, Number((st.scheduleConfig && st.scheduleConfig.focusMin) || pDefaults.focusMin) || 50);
+    const deficitMin = unscheduled.reduce(function (acc, u) { return acc + u.missingMin; }, 0);
+    const deficitBlocks = deficitMin > 0 ? Math.ceil(deficitMin / focusMin) : 0;
     const lastUsedBlock = allBlocks.slice().reverse().find(function (b) {
       return b.assigned.length > 0;
     });
 
     return {
       pace: pace,
+      days: expanded.days,
+      blocks: allBlocks,
+      leftovers: expanded.leftovers,
+      unscheduled: unscheduled,
       totalRemainingMin: totalRemainingMin,
       totalAvailableMin: totalAvailableMin,
-      deficitMin: Math.max(0, totalRemainingMin - totalAvailableMin),
+      deficitMin: deficitMin,
+      deficitBlocks: deficitBlocks,
       estimatedFinishDate: lastUsedBlock ? lastUsedBlock.date : null,
-      blocks: allBlocks,
-      unscheduled: unscheduled,
     };
+  }
+
+  function addExtraBlocksToDate(scheduleConfig, isoDate, deltaBlocks, currentDayBlocks) {
+    const cfg = scheduleConfig || cloneDefaultSchedule();
+    if (!cfg.dateOverrides) cfg.dateOverrides = {};
+    const targetCount = Math.max(1, (Number(currentDayBlocks) || 0) + Math.max(1, Number(deltaBlocks) || 1));
+    cfg.dateOverrides[isoDate] = { mode: 'count', blocks: Math.min(8, targetCount) };
+    return cfg;
+  }
+
+  function spreadExtraBlocksAcrossDays(scheduleConfig, daysList, blocksByDate, neededBlocks, excludeIso) {
+    const cfg = scheduleConfig || cloneDefaultSchedule();
+    if (!cfg.dateOverrides) cfg.dateOverrides = {};
+    const eligible = (daysList || []).filter(function (d) {
+      return d && d.iso !== excludeIso && !d.isVespera;
+    });
+    const targets = eligible.length ? eligible : (daysList || []).filter(function (d) { return d && d.iso !== excludeIso; });
+    if (!targets.length || neededBlocks <= 0) return cfg;
+
+    const counts = {};
+    targets.forEach(function (d) {
+      counts[d.iso] = Number(blocksByDate[d.iso] || 0);
+    });
+    for (let i = 0; i < neededBlocks; i++) {
+      targets.sort(function (a, b) {
+        return (counts[a.iso] - counts[b.iso]) || a.iso.localeCompare(b.iso);
+      });
+      const pick = targets[0].iso;
+      counts[pick] += 1;
+      cfg.dateOverrides[pick] = { mode: 'count', blocks: Math.min(8, counts[pick]) };
+    }
+    return cfg;
   }
 
   window.GuidePlanner = {
     DEFAULT_SCHEDULE_CONFIG: DEFAULT_SCHEDULE_CONFIG,
+    DEFAULT_QUICK_REVIEWS: DEFAULT_QUICK_REVIEWS,
     cloneDefaultSchedule: cloneDefaultSchedule,
+    listStudyDates: listStudyDates,
     computePaceModel: computePaceModel,
+    expandDailySchedule: expandDailySchedule,
     expandDailyBlocks: expandDailyBlocks,
     buildStudyPlan: buildStudyPlan,
+    addExtraBlocksToDate: addExtraBlocksToDate,
+    spreadExtraBlocksAcrossDays: spreadExtraBlocksAcrossDays,
     formatHHMM: formatHHMM,
     toISODate: toISODate,
   };

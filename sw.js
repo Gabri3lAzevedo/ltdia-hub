@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v5.1.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v5.2.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.1.0';
+const CACHE_NAME = 'ltdia-hub-v5.2.0';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -21,15 +21,16 @@ const CORE_SHELL = [
   './assets/js/materials.js?v=4161',
   './assets/js/podium.js',
   './assets/js/community.js?v=4163',
-  './assets/js/app.js?v=500',
-  './assets/js/guide-planner.js?v=510',
-  './assets/js/version.js?v=510',
+  './assets/js/app.js?v=520',
+  './assets/js/guide-planner.js?v=520',
+  './assets/js/version.js?v=520',
   './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
   './assets/img/apple-touch-icon.png',
   './data/courses.json',
   './data/timeline.json',
+  './data/guides/index.json',
 ];
 
 self.addEventListener('install', function (event) {
