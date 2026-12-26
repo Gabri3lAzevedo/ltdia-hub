@@ -14,6 +14,16 @@
   const SESSION_ADMIN_RETURN_KEY = 'portal_session_admin_return';
   const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'publish']);
 
+  const SEM2_DEFAULT_START_ISO = '2027-01-12T00:00:00';
+  const UPCOMING_EXAM_HORIZON_DAYS = 7;
+
+  function getDefaultHubSemester(nowDate) {
+    const nowMs = (nowDate instanceof Date ? nowDate : new Date()).getTime();
+    const switchMs = new Date(SEM2_DEFAULT_START_ISO).getTime();
+    if (!Number.isNaN(switchMs) && nowMs >= switchMs) return 2;
+    return 1;
+  }
+
   function getCourseSemesterNum(course) {
     const raw = String((course && course.semestre) || '').trim();
     if (/^2\b|2\.º|segundo/i.test(raw)) return 2;
@@ -53,7 +63,7 @@
     matFavorites: new Set(),
     matSeen: new Set(),
     featureIdeas: [],
-    hubSemester: 1,
+    hubSemester: getDefaultHubSemester(),
     hubSelectedCourseId: null,
     onlineUsers: [],
     activeCourseId: null,
@@ -1308,7 +1318,7 @@
     state.user = null;
     state.profile = null;
     state.activeCourseId = null;
-    state.hubSemester = 1;
+    state.hubSemester = getDefaultHubSemester();
     state.hubSelectedCourseId = null;
     state.onlineUsers = [];
     state.favorites = new Set();
@@ -1508,6 +1518,11 @@
     if (els.hubTimeline && !els.hubTimeline.classList.contains('hidden')) {
       triggerOnceAnim(els.hubTimeline, 'is-stagger-in', 540);
     }
+    setTimeout(function () {
+      if (state.screen === 'hub' && !state.hubSelectedCourseId) {
+        maybeShowGuidePromoPopup();
+      }
+    }, 420);
   }
 
   function readCachedCourseNotices() {
@@ -1993,9 +2008,303 @@
     els.hubTimeline.classList.remove('hidden');
   }
 
+  /* ==================== AUTO-ABERTURA EXAME & POPUP ULTIMATE GUIA ==================== */
+
+  let activeGuidePromoTarget = null;
+  let guidePromoBound = false;
+
+  function parseTimelineDateLocal(rawVal) {
+    const rawDate = String(rawVal || '').trim();
+    if (!rawDate) return null;
+    const d = new Date(rawDate.indexOf('T') >= 0 ? rawDate : (rawDate + 'T00:00:00'));
+    if (Number.isNaN(d.getTime())) return null;
+    return d;
+  }
+
+  function getUpcomingCourseAssessment(courseId, horizonDays) {
+    const maxDays = Number.isFinite(horizonDays) ? horizonDays : UPCOMING_EXAM_HORIZON_DAYS;
+    const now = new Date();
+    const nowMs = now.getTime();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const list = (Array.isArray(state.timeline) ? state.timeline : [])
+      .filter(function (ev) {
+        if (!ev || !ev.date) return false;
+        if (courseId && ev.courseId !== courseId) return false;
+        return true;
+      })
+      .map(function (ev) {
+        const d = parseTimelineDateLocal(ev.date);
+        if (!d) return null;
+        if ((d.getTime() + 3 * 60 * 60 * 1000) < nowMs) return null;
+        const evDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((evDayStart - todayStart) / dayMs);
+        return Object.assign({}, ev, { diffDays: diffDays, _dt: d });
+      })
+      .filter(function (ev) {
+        return ev && ev.diffDays >= 0 && ev.diffDays <= maxDays;
+      })
+      .sort(function (a, b) {
+        return a._dt.getTime() - b._dt.getTime();
+      });
+
+    return list[0] || null;
+  }
+
+  function resolveGuideTargetFromEvent(ev) {
+    if (!ev) return null;
+    let guideId = typeof ev.guideId === 'string' && ev.guideId.trim() ? ev.guideId.trim() : '';
+    let matchedSim = null;
+
+    if (guideId) {
+      matchedSim = (state.simulators || []).find(function (s) {
+        return s && (s.id === guideId || s.storageKey === guideId || s.guideId === guideId);
+      }) || null;
+    } else {
+      matchedSim = (state.simulators || []).find(function (s) {
+        return s && s.timelineEventId && String(s.timelineEventId) === String(ev.id);
+      }) || null;
+      if (matchedSim) {
+        guideId = matchedSim.guideId || matchedSim.storageKey || matchedSim.id;
+      }
+    }
+
+    if (!guideId) return null;
+
+    let href = '';
+    if (typeof ev.guideUrl === 'string' && ev.guideUrl.trim()) {
+      href = ev.guideUrl.trim();
+    } else if (matchedSim && matchedSim.id) {
+      href = `simulador.html?id=${encodeURIComponent(matchedSim.id)}`;
+    } else {
+      href = `guia.html?guide=${encodeURIComponent(guideId)}`;
+    }
+
+    const course = (state.courses || []).find(function (c) { return c.id === ev.courseId; }) || null;
+    return {
+      guideId: guideId,
+      href: href,
+      event: ev,
+      course: course,
+      courseId: ev.courseId,
+      courseSigla: (course && course.sigla) || String(ev.courseId || '').toUpperCase(),
+      diffDays: ev.diffDays,
+      title: ev.guideTitle || (matchedSim && matchedSim.titulo) || `Ultimate Guia — ${((course && course.sigla) || String(ev.courseId || '').toUpperCase())} ${ev.titulo || ''}`.trim(),
+    };
+  }
+
+  function findUpcomingGuideTarget(courseId, horizonDays) {
+    const maxDays = Number.isFinite(horizonDays) ? horizonDays : UPCOMING_EXAM_HORIZON_DAYS;
+    const now = new Date();
+    const nowMs = now.getTime();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const candidates = (Array.isArray(state.timeline) ? state.timeline : [])
+      .filter(function (ev) {
+        if (!ev || !ev.date) return false;
+        if (courseId && ev.courseId !== courseId) return false;
+        return true;
+      })
+      .map(function (ev) {
+        const d = parseTimelineDateLocal(ev.date);
+        if (!d) return null;
+        if ((d.getTime() + 3 * 60 * 60 * 1000) < nowMs) return null;
+        const evDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((evDayStart - todayStart) / dayMs);
+        return Object.assign({}, ev, { diffDays: diffDays, _dt: d });
+      })
+      .filter(function (ev) {
+        return ev && ev.diffDays >= 0 && ev.diffDays <= maxDays;
+      })
+      .sort(function (a, b) {
+        return a._dt.getTime() - b._dt.getTime();
+      });
+
+    for (let i = 0; i < candidates.length; i++) {
+      const target = resolveGuideTargetFromEvent(candidates[i]);
+      if (target) return target;
+    }
+    return null;
+  }
+
+  function persistGuidePromptState(guideId, patch) {
+    if (!guideId || !window.PortalPrefs || typeof window.PortalPrefs.updatePrefs !== 'function') return;
+    const current = getPrefs();
+    const map = Object.assign({}, (current && current.guidePrompts) || {});
+    map[guideId] = Object.assign({}, map[guideId] || {}, patch || {});
+    const updated = window.PortalPrefs.updatePrefs({ guidePrompts: map });
+    if (window.PortalSync && state.user && typeof window.PortalSync.syncUserStateToCloud === 'function') {
+      window.PortalSync.syncUserStateToCloud(state.user.id, { prefs: updated });
+    }
+  }
+
+  function closeGuidePromoModal() {
+    const modal = document.getElementById('guide-promo-modal');
+    if (modal) modal.classList.add('hidden');
+    activeGuidePromoTarget = null;
+  }
+
+  function bindGuidePromoModalEvents() {
+    if (guidePromoBound) return;
+    const modal = document.getElementById('guide-promo-modal');
+    if (!modal) return;
+    guidePromoBound = true;
+
+    const closeBtn = document.getElementById('gpm-close');
+    const snoozeBtn = document.getElementById('gpm-snooze');
+    const dismissBtn = document.getElementById('gpm-dismiss');
+    const ctaEl = document.getElementById('gpm-cta');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeGuidePromoModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeGuidePromoModal();
+    });
+    if (snoozeBtn) {
+      snoozeBtn.addEventListener('click', function () {
+        if (activeGuidePromoTarget) {
+          persistGuidePromptState(activeGuidePromoTarget.guideId, {
+            snoozeUntil: Date.now() + 24 * 60 * 60 * 1000,
+            dismissed: false,
+          });
+        }
+        closeGuidePromoModal();
+        showToast('Lembrete adiado por 24 horas.');
+      });
+    }
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', function () {
+        if (activeGuidePromoTarget) {
+          persistGuidePromptState(activeGuidePromoTarget.guideId, { dismissed: true });
+        }
+        closeGuidePromoModal();
+      });
+    }
+    if (ctaEl) {
+      ctaEl.addEventListener('click', function () {
+        closeGuidePromoModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeGuidePromoModal();
+      }
+    });
+  }
+
+  function renderAndOpenGuidePromoModal(target, myRow, peersCount) {
+    const modal = document.getElementById('guide-promo-modal');
+    if (!modal || !target) return;
+    bindGuidePromoModalEvents();
+    activeGuidePromoTarget = target;
+
+    const badgeEl = document.getElementById('gpm-badge');
+    const titleEl = document.getElementById('gpm-title');
+    const descEl = document.getElementById('gpm-desc');
+    const metaEl = document.getElementById('gpm-meta');
+    const progWrap = document.getElementById('gpm-progress-wrap');
+    const progFill = document.getElementById('gpm-progress-fill');
+    const progLabel = document.getElementById('gpm-progress-label');
+    const ctaEl = document.getElementById('gpm-cta');
+
+    const diffLabel = target.diffDays <= 0
+      ? 'É hoje!'
+      : target.diffDays === 1
+        ? 'Falta 1 dia'
+        : `Faltam ${target.diffDays} dias`;
+    if (badgeEl) badgeEl.textContent = `${target.courseSigla} · ${diffLabel}`;
+    if (titleEl) titleEl.textContent = target.title;
+
+    const evName = target.event && target.event.titulo ? target.event.titulo : 'avaliação';
+    if (descEl) {
+      descEl.textContent = myRow && Number(myRow.pct) > 0
+        ? `Tens progresso guardado para ${evName}. Retoma o teu plano de blocos Pomodoro onde ficaste.`
+        : `Prepara ${evName} passo a passo em blocos Pomodoro de 50 min com previsão automática do teu ritmo.`;
+    }
+
+    if (metaEl) {
+      const chips = [];
+      chips.push(`<span class="gpm-meta-chip">${escapeHtml(target.courseSigla)} · ${escapeHtml(evName)}</span>`);
+      if (peersCount > 0) {
+        chips.push(`<span class="gpm-meta-chip">${peersCount} ${peersCount === 1 ? 'colega na pista' : 'colegas na pista'}</span>`);
+      }
+      metaEl.innerHTML = chips.join('');
+    }
+
+    const pct = myRow ? Math.max(0, Math.min(100, Number(myRow.pct) || 0)) : 0;
+    if (progWrap && progFill && progLabel) {
+      if (myRow && pct > 0) {
+        progWrap.classList.remove('hidden');
+        progFill.style.width = `${pct}%`;
+        const curStep = Number(myRow.current_step) || 1;
+        const totSteps = Number(myRow.total_steps) || 0;
+        progLabel.textContent = totSteps > 0
+          ? `${pct}% concluído · Passo ${curStep}/${totSteps}`
+          : `${pct}% concluído`;
+      } else {
+        progWrap.classList.add('hidden');
+      }
+    }
+
+    if (ctaEl) {
+      ctaEl.href = target.href;
+      ctaEl.target = getPrefs().openSimNewTab ? '_blank' : '_self';
+      if (myRow && pct > 0) {
+        const curStep = Number(myRow.current_step) || 1;
+        const totSteps = Number(myRow.total_steps) || 0;
+        ctaEl.textContent = totSteps > 0
+          ? `Continuar Ultimate Guia · Passo ${curStep}/${totSteps} →`
+          : `Continuar Ultimate Guia (${pct}%) →`;
+      } else {
+        ctaEl.textContent = 'Começar Ultimate Guia →';
+      }
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  async function maybeShowGuidePromoPopup(opts) {
+    const o = opts || {};
+    if (!state.user || document.querySelector('.modal-backdrop:not(.hidden)')) return;
+    const horizon = Number.isFinite(o.horizonDays) ? o.horizonDays : UPCOMING_EXAM_HORIZON_DAYS;
+    const target = findUpcomingGuideTarget(o.courseId || null, horizon);
+    if (!target) return;
+
+    const sessionKey = `ltdia_guide_popup_shown_${target.guideId}`;
+    try {
+      if (!o.force && sessionStorage.getItem(sessionKey) === '1') return;
+    } catch (e) {}
+
+    const prefs = getPrefs();
+    const promptState = (prefs && prefs.guidePrompts && prefs.guidePrompts[target.guideId]) || {};
+    if (!o.force && promptState.dismissed) return;
+    if (!o.force && promptState.snoozeUntil && Date.now() < Number(promptState.snoozeUntil)) return;
+
+    let myRow = null;
+    let peersCount = 0;
+    try {
+      if (window.PortalDB && window.PortalDB.client && navigator.onLine !== false) {
+        const { data: board } = await window.PortalDB.client.rpc('get_study_guide_board', {
+          p_guide_id: target.guideId,
+        });
+        if (Array.isArray(board)) {
+          peersCount = board.length;
+          myRow = board.find(function (r) { return r && r.user_id === state.user.id; }) || null;
+        }
+      }
+    } catch (e) {}
+
+    if (myRow && Number(myRow.pct) >= 100) return;
+    if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+
+    try { sessionStorage.setItem(sessionKey, '1'); } catch (e) {}
+    renderAndOpenGuidePromoModal(target, myRow, peersCount);
+  }
+
   /* ==================== ECRÃ 3 · PÁGINA DA CADEIRA ==================== */
 
-  function openCourse(courseId, preferredSection) {
+  function openCourse(courseId, preferredSection, opts) {
     const course = state.courses.find(function (c) { return c.id === courseId; });
     if (!course) {
       openHub();
@@ -2012,12 +2321,16 @@
     state.continueDismissed = false;
     resetFiltersState();
 
-    // Regra configurável ou inteligente: Testes -> Exame -> PowerPoint -> Resumos
+    // Regra configurável ou inteligente: Prova próxima (<=7d) -> Testes -> Exame -> PowerPoint -> Resumos
     const prefDefaultSec = getPrefs().defaultSection;
+    const autoExamEnabled = getPrefs().autoOpenUpcomingExam !== false;
+    const upcomingExam = autoExamEnabled ? getUpcomingCourseAssessment(courseId, UPCOMING_EXAM_HORIZON_DAYS) : null;
     if (preferredSection && SECTION_LABELS[preferredSection]) {
       state.activeSection = preferredSection;
     } else if (prefDefaultSec && prefDefaultSec !== 'auto' && SECTION_LABELS[prefDefaultSec]) {
       state.activeSection = prefDefaultSec;
+    } else if (upcomingExam && SECTION_LABELS[upcomingExam.section || 'exame']) {
+      state.activeSection = upcomingExam.section || 'exame';
     } else {
       const hasTestes = courseSims.some(function (s) { return !isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'testes'; });
       const hasExame = courseSims.some(function (s) { return isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'exame'; });
@@ -2042,6 +2355,9 @@
     }
     setScreen('course');
     renderCourseView();
+    if ((opts && opts.triggerGuidePopup) || (upcomingExam && (state.activeSection === 'exame' || state.activeSection === 'testes'))) {
+      maybeShowGuidePromoPopup({ courseId: courseId });
+    }
   }
 
   function setCourseSection(section) {
@@ -4558,7 +4874,15 @@
     els.coursesGrid.addEventListener('click', function (e) {
       const tile = e.target.closest('.course-tile[data-course-id]');
       if (!tile || tile.disabled) return;
-      openHubCoursePicker(tile.getAttribute('data-course-id'));
+      const cid = tile.getAttribute('data-course-id');
+      const upcoming = getPrefs().autoOpenUpcomingExam !== false
+        ? getUpcomingCourseAssessment(cid, UPCOMING_EXAM_HORIZON_DAYS)
+        : null;
+      if (upcoming && (upcoming.section === 'exame' || upcoming.section === 'testes')) {
+        openCourse(cid, upcoming.section, { triggerGuidePopup: true });
+        return;
+      }
+      openHubCoursePicker(cid);
     });
 
     if (els.hubSectionPicker) {
@@ -4581,7 +4905,12 @@
         const item = e.target.closest('.htl-item[data-tl-course]');
         if (!item) return;
         const cid = item.getAttribute('data-tl-course');
-        openHubCoursePicker(cid);
+        const sec = item.getAttribute('data-tl-section');
+        if (sec && SECTION_LABELS[sec]) {
+          openCourse(cid, sec, { triggerGuidePopup: true });
+        } else {
+          openHubCoursePicker(cid);
+        }
       });
     }
 

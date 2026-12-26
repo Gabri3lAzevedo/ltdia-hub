@@ -57,7 +57,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
-  <link rel="stylesheet" href="assets/css/style.css?v=55">
+  <link rel="stylesheet" href="assets/css/style.css?v=56">
 </head>
 <body>
   <!-- Ícones SVG reutilizáveis -->
@@ -815,19 +815,43 @@
     </div>
   </div>
 
+  <!-- ============ MODAL · POPUP ULTIMATE GUIA DE ESTUDO ============ -->
+  <div id="guide-promo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gpm-title">
+    <div class="modal-card guide-promo-card">
+      <div class="gpm-head">
+        <span id="gpm-badge" class="badge badge-tipo-exame">Prova próxima</span>
+        <button id="gpm-close" type="button" class="icon-btn icon-btn-subtle" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <h2 id="gpm-title" class="modal-title">Ultimate Guia de Estudo disponível</h2>
+      <p id="gpm-desc" class="modal-sub">Organiza o estudo até à avaliação em blocos Pomodoro de 50 min com previsão automática de ritmo.</p>
+      <div id="gpm-meta" class="gpm-meta-row"></div>
+      <div id="gpm-progress-wrap" class="gpm-progress hidden">
+        <div class="progress-track"><span id="gpm-progress-fill" class="progress-fill perf-neutral" style="width:0%"></span></div>
+        <span id="gpm-progress-label" class="field-hint"></span>
+      </div>
+      <div class="gpm-actions">
+        <a id="gpm-cta" class="btn btn-primary btn-full" href="#">Abrir Ultimate Guia →</a>
+        <div class="gpm-secondary-row">
+          <button id="gpm-snooze" type="button" class="btn btn-ghost btn-sm">Lembrar amanhã</button>
+          <button id="gpm-dismiss" type="button" class="btn btn-outline btn-sm">Não mostrar neste teste</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/pwa.js"></script>
   <script src="assets/js/utils.js"></script>
-  <script src="assets/js/prefs.js?v=4163"></script>
+  <script src="assets/js/prefs.js?v=500"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/sync.js"></script>
   <script src="assets/js/publisher.js?v=4170"></script>
   <script src="assets/js/materials.js?v=4161"></script>
   <script src="assets/js/podium.js"></script>
   <script src="assets/js/community.js?v=4163"></script>
-  <script src="assets/js/app.js?v=4170"></script>
-  <script src="assets/js/version.js?v=4170"></script>
+  <script src="assets/js/app.js?v=500"></script>
+  <script src="assets/js/version.js?v=500"></script>
 </body>
 </html>

@@ -93,6 +93,7 @@
     startViewerFocusMode: false,
     audioDefaultRate: '1',       // '0.75' | '1' | '1.25' | '1.5' | '1.75' | '2'
     enableSingleKeyShortcuts: true,
+    autoOpenUpcomingExam: true,
   };
 
   let activeTab = 'themes'; // 'themes' | 'layout' | 'features' | 'study' | 'shortcuts' | 'system'
@@ -472,6 +473,7 @@
             ${buildToggleRow('openMatSameTab', 'Abrir materiais na mesma aba', 'Abre PowerPoints, PDFs, Resumos e Áudios na aba atual em vez de criar novas abas.', Boolean(prefs.openMatSameTab))}
             ${buildToggleRow('openSimNewTab', 'Abrir simuladores num novo separador', 'Mantém o LTDIA Hub aberto enquanto fazes o simulador ou guia noutra aba.', Boolean(prefs.openSimNewTab))}
             ${buildToggleRow('startViewerFocusMode', 'Iniciar visualizadores em Modo Foco', 'Oculta logo a barra superior ao abrir PDFs, Resumos ou Simuladores (sai com F ou Esc).', Boolean(prefs.startViewerFocusMode))}
+            ${buildToggleRow('autoOpenUpcomingExam', 'Abrir logo em Exame/Testes com prova a 7 dias', 'Ao clicar numa cadeira com avaliação nos próximos 7 dias, salta diretamente para a secção da prova.', prefs.autoOpenUpcomingExam !== false)}
           </div>
         </div>
       `;

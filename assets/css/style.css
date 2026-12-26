@@ -8255,3 +8255,57 @@ html[data-hide-presence="true"] #course-presence-pill {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==================== v5.0.0 · POPUP ULTIMATE GUIA ==================== */
+.guide-promo-card {
+  max-width: 440px;
+  gap: 0.9rem;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border-color));
+}
+
+.gpm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gpm-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.gpm-meta-chip {
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+}
+
+.gpm-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gpm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.gpm-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .gpm-secondary-row {
+    grid-template-columns: 1fr;
+  }
+}
