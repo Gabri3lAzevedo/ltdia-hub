@@ -368,3 +368,12 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Overlay Full Dopamine com confetti canvas 60fps, fanfarra Web Audio, lista de recompensas ganhas, guia de onde equipar e botão `⚡ Equipar Agora`.
   - Modal reorganizado em 5 abas (`Progresso`, `Temas`, `Perfil & Estilo`, `Sons`, `Estúdio Custom v2` em modo rascunho com mini-preview ao vivo), 8 temas exclusivos, 10 molduras animadas, 4 efeitos de nome e novos sons Pomodoro (`Comboio da CP`, `Lareira`, `Acorde Piano`, `Campainha Clássica`).
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.4.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.0` e `?v=540`.
+
+### v5.4.1
+- **Polish Visual & UX do Sistema de Recompensas (`assets/css/rewards.css`, `assets/js/rewards.js`):**
+  - Corrigido o scroll horizontal e desformatações nos cartões/botões, ampliado o modal (`1340px` shell) e adicionado índice lateral flutuante fora do cartão (`.rw-side-index`) com scroll-spy.
+  - Pré-visualização de perfil fixa (`position: sticky`) durante o scroll em `Perfil & Estilo` + scrollbars modernos finos globais sem setas.
+  - Cartões dos 7 marcos redesenhados com chips de loot coloridos e clicáveis por categoria + mini-banners visuais nos cartões de tema.
+  - Adicionados 4 novos efeitos de nome (`Código Matrix`, `Glitch Cyber`, `Gelo Ártico`, `Prisma Lendário`) e 5 temas criativos Assinatura (`Synthwave 84`, `Sakura Midnight`, `Blueprint Arquiteto`, `Ouro Real · VIP`, `Prisma Holográfico`).
+  - Títulos de medalha do Pódio (`🥉 Pódio · Achar ≠ Certeza` e `🥈 Vice-Líder · Duplamente Aprendido`) restringidos ao lugar exato (`exact_rank_3` / `exact_rank_2`).
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.4.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.1` e `?v=541`.

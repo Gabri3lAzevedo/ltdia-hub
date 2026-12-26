@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.4.0 · Recompensas Públicas, 7 Marcos (10..100), 11 Secretos, Full Dopamine & Estúdio Custom v2
+// assets/js/rewards.js — LTDIA Hub v5.4.1 · 13 Temas Criativos, 8 Efeitos de Nome, Sticky Preview, Índice Externo, Milestones Dopamina & Pódio Exato
 (function () {
   'use strict';
 
@@ -7,71 +7,256 @@
   const CELEBRATED_KEY = 'ltdia_rewards_celebrated_v1';
   const STATS_KEY = 'ltdia_rewards_secret_stats_v1';
 
-  /* ==================== 1. CATÁLOGO OFICIAL v5.4.0 ==================== */
+  /* ==================== 1. CATÁLOGO OFICIAL v5.4.1 ==================== */
 
   const MILESTONES = [
     {
       pts: 10, label: 'Caloiro em Sintra', icon: '🌱',
-      loot: ['Moldura Anel Esmeralda (animada)', 'Sino Tibetano FM', 'Chuva em Sintra', 'Títulos "Carbonara com Cebola" e "Já Consegui Ver..."'],
+      loot: [
+        'Moldura Anel Esmeralda (animada)',
+        'Sino Tibetano FM',
+        'Chuva em Sintra',
+        'Títulos "Carbonara com Cebola" e "Já Consegui Ver..."',
+      ],
+      lootItems: [
+        { lt: 'frame', ic: '🖼️', label: 'Anel Esmeralda', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'audio', ic: '🔔', label: 'Sino Tibetano FM', tab: 'audio', sec: 'rw-sec-bells' },
+        { lt: 'audio', ic: '🌧️', label: 'Chuva em Sintra', tab: 'audio', sec: 'rw-sec-amb' },
+        { lt: 'title', ic: '🏷️', label: 'Carbonara com Cebola', tab: 'profile', sec: 'rw-sec-titles-ms' },
+        { lt: 'title', ic: '🏷️', label: 'Já Consegui Ver...', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
       howto: 'Abre ★ Recompensas → "Perfil & Estilo" para equipar a moldura/título ou "Sons" para testar os novos sons.',
       defaultTab: 'profile',
       quickEquip: { avatarFrame: 'emerald', userTitle: 'carbonara' },
     },
     {
       pts: 20, label: 'Pioneiro LTDIA', icon: '🚆',
-      loot: ['Tema Catppuccin Mocha', 'Som "Comboio da CP (Lo-Fi)"', 'Sino Acorde Piano', 'Título "Baziado · Quadro de Ninais"'],
-      howto: 'Abre ★ Recompensas → "Temas" para aplicar Mocha, "Perfil & Estilo" para o título, ou "Sons" para o Comboio da CP.',
-      defaultTab: 'themes',
-      quickEquip: { userTitle: 'baziado' },
+      loot: [
+        'Tema Catppuccin Mocha',
+        'Efeito de Nome "Código Matrix"',
+        'Som "Comboio da CP (Lo-Fi)" + Sino Acorde Piano',
+        'Título "Baziado · Quadro de Ninais"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '🎨', label: 'Catppuccin Mocha', tab: 'themes', sec: 'rw-sec-themes-classic' },
+        { lt: 'effect', ic: '✨', label: 'Nome: Código Matrix', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'audio', ic: '🚆', label: 'Comboio da CP', tab: 'audio', sec: 'rw-sec-amb' },
+        { lt: 'audio', ic: '🎹', label: 'Acorde Piano', tab: 'audio', sec: 'rw-sec-bells' },
+        { lt: 'title', ic: '🏷️', label: 'Baziado · Quadro de Ninais', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'Abre ★ Recompensas → "Temas" para Mocha, "Perfil & Estilo" para o efeito Código Matrix e título, ou "Sons" para o Comboio da CP.',
+      defaultTab: 'profile',
+      quickEquip: { nameEffect: 'matrix', userTitle: 'baziado' },
     },
     {
       pts: 35, label: 'Veterano do Hub', icon: '⚡',
-      loot: ['Tema Tokyo Night', 'Moldura Circuito PCB', 'Efeito de Nome "Brilho Neon"', 'Café Ambiente + Binaural 14 Hz', 'Título "A Certa é a Mais Comprida"'],
-      howto: 'Vai a ★ Recompensas → "Perfil & Estilo" para ligar o Brilho Neon no teu nome e a moldura PCB (toda a turma vê!).',
-      defaultTab: 'profile',
+      loot: [
+        'Tema Assinatura "Synthwave 84" + Tokyo Night',
+        'Moldura Circuito PCB',
+        'Efeito de Nome "Brilho Neon"',
+        'Café Ambiente + Binaural 14 Hz',
+        'Título "A Certa é a Mais Comprida"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '🌆', label: 'Synthwave 84 ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'theme', ic: '🎨', label: 'Tokyo Night', tab: 'themes', sec: 'rw-sec-themes-classic' },
+        { lt: 'frame', ic: '🖼️', label: 'Circuito PCB', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'effect', ic: '✨', label: 'Nome: Brilho Neon', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'audio', ic: '☕', label: 'Café + Binaural 14 Hz', tab: 'audio', sec: 'rw-sec-amb' },
+        { lt: 'title', ic: '🏷️', label: 'A Certa é a Mais Comprida', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'Vai a ★ Recompensas → "Temas" para o tema criativo Synthwave 84 ou "Perfil & Estilo" para o Brilho Neon e PCB.',
+      defaultTab: 'themes',
       quickEquip: { avatarFrame: 'pcb', nameEffect: 'neon', userTitle: 'comprida' },
     },
     {
       pts: 50, label: 'Especialista', icon: '🔥',
-      loot: ['Temas Rosé Pine & Papel Sebenta', 'Moldura Aura Cósmica (animada)', 'Som Lareira + Sino Acorde Zen', 'Títulos "Acordei Cedo p/ Atrasar c/ Calma - Stefano" e "No Terminal Dá Erro"'],
-      howto: 'Vai a ★ Recompensas → "Temas" ou "Perfil & Estilo" para equipar a Aura Cósmica visível no Pódio e no Chat.',
+      loot: [
+        'Tema Assinatura "Sakura Midnight" + Rosé Pine & Sebenta',
+        'Moldura Aura Cósmica (animada)',
+        'Efeito de Nome "Glitch Cyber"',
+        'Som Lareira + Sino Acorde Zen',
+        'Títulos "Acordei Cedo p/ Atrasar c/ Calma - Stefano" e "No Terminal Dá Erro"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '🌸', label: 'Sakura Midnight ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'theme', ic: '🎨', label: 'Rosé Pine & Sebenta', tab: 'themes', sec: 'rw-sec-themes-classic' },
+        { lt: 'frame', ic: '🖼️', label: 'Aura Cósmica', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'effect', ic: '⚡', label: 'Nome: Glitch Cyber', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'audio', ic: '🔥', label: 'Lareira + Acorde Zen', tab: 'audio', sec: 'rw-sec-amb' },
+        { lt: 'title', ic: '🏷️', label: 'Acordei Cedo... - Stefano', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'Vai a ★ Recompensas → "Temas" para Sakura Midnight ou "Perfil & Estilo" para Glitch Cyber e Aura Cósmica!',
       defaultTab: 'profile',
-      quickEquip: { avatarFrame: 'cosmic', userTitle: 'acordeicedo' },
+      quickEquip: { avatarFrame: 'cosmic', nameEffect: 'glitch', userTitle: 'acordeicedo' },
     },
     {
       pts: 67, label: 'Aura do Stor 67', icon: '✨', aura67: true,
-      loot: ['Tema Exclusivo "Aura 67" (AMOLED Ouro/Ciano)', 'Moldura Aura 67 (animada)', 'Efeito de Nome "Aura Infinita"', 'Binaural 40 Hz (Gamma)', 'Títulos "Farmador de Aura" e "Ir p/ Lisboa Sem o Stor 67"'],
-      howto: 'ÉPICO! Vai a ★ Recompensas → "Temas" para o tema Aura 67 e "Perfil & Estilo" para o efeito Aura Infinita no teu nome!',
+      loot: [
+        'Temas Assinatura "Aura 67" & "Blueprint Arquiteto"',
+        'Moldura Aura 67 (animada)',
+        'Efeito de Nome "Aura Infinita"',
+        'Binaural 40 Hz (Gamma)',
+        'Títulos "Farmador de Aura" e "Ir p/ Lisboa Sem o Stor 67"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '✨', label: 'Aura 67 AMOLED ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'theme', ic: '📐', label: 'Blueprint Arquiteto ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'frame', ic: '🖼️', label: 'Moldura Aura 67', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'effect', ic: '🌈', label: 'Nome: Aura Infinita', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'audio', ic: '🎧', label: 'Binaural 40 Hz', tab: 'audio', sec: 'rw-sec-amb' },
+        { lt: 'title', ic: '🏷️', label: 'Farmador de Aura', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'ÉPICO! Vai a ★ Recompensas → "Temas" para Aura 67 / Blueprint e "Perfil & Estilo" para o efeito Aura Infinita!',
       defaultTab: 'profile',
       quickEquip: { avatarFrame: 'aura67', nameEffect: 'aura67', userTitle: 'aura' },
     },
     {
       pts: 80, label: 'Mestre da Turma', icon: '🏎️',
-      loot: ['Temas Terminal Fósforo & Cyberpunk F1', 'Moldura Carbono & Neon', 'Sino Campainha Clássica', 'Título "We Are Cozidos"'],
-      howto: 'Vai a ★ Recompensas → "Temas" para experimentar Cyberpunk F1 ou Terminal Fósforo, e "Perfil & Estilo" para a moldura Carbono.',
+      loot: [
+        'Temas Assinatura "Ouro Real · VIP" & "Cyberpunk F1" + Terminal Fósforo',
+        'Moldura Carbono & Neon',
+        'Efeito de Nome "Gelo Ártico"',
+        'Sino Campainha Clássica',
+        'Título "We Are Cozidos"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '👑', label: 'Ouro Real · VIP ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'theme', ic: '🏎️', label: 'Cyberpunk F1 ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'theme', ic: '💻', label: 'Terminal Fósforo', tab: 'themes', sec: 'rw-sec-themes-classic' },
+        { lt: 'frame', ic: '🖼️', label: 'Carbono & Neon', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'effect', ic: '❄️', label: 'Nome: Gelo Ártico', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'title', ic: '🏷️', label: 'We Are Cozidos', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'Vai a ★ Recompensas → "Temas" para Ouro Real ou Cyberpunk F1 e "Perfil & Estilo" para Gelo Ártico.',
       defaultTab: 'themes',
-      quickEquip: { avatarFrame: 'carbon', userTitle: 'cozidos' },
+      quickEquip: { avatarFrame: 'carbon', nameEffect: 'arctic', userTitle: 'cozidos' },
     },
     {
       pts: 100, label: 'Lenda LTDIA', icon: '👑',
-      loot: ['Estúdio de Tema Custom v2 Completo (para sempre)', 'Tema AMOLED Sintra', 'Moldura Fogo F1 / Lenda 100+', 'Efeito de Nome "Chama Dourada"', 'Títulos "Almoço de Família VIP" e "Dono da Empresa"'],
-      howto: 'MARCO MÁXIMO! Vai a ★ Recompensas → "Estúdio Custom" para criares o teu tema único ou "Perfil & Estilo" para a Chama Dourada.',
-      defaultTab: 'studio',
-      quickEquip: { avatarFrame: 'f1legend', nameEffect: 'goldfire', userTitle: 'almocovip' },
+      loot: [
+        'Tema Assinatura "Prisma Holográfico" + AMOLED Sintra',
+        'Estúdio de Tema Custom v2 Completo (permanente)',
+        'Moldura Fogo F1 · Lenda 100+',
+        'Efeitos de Nome "Chama Dourada" & "Prisma Lendário"',
+        'Títulos "Almoço de Família VIP" e "Dono da Empresa"',
+      ],
+      lootItems: [
+        { lt: 'theme', ic: '💎', label: 'Prisma Holográfico ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
+        { lt: 'studio', ic: '🛠️', label: 'Estúdio Custom v2', tab: 'studio', sec: 'rw-sec-studio-prev' },
+        { lt: 'frame', ic: '🔥', label: 'Fogo F1 · Lenda', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'effect', ic: '🌈', label: 'Chama + Prisma Lendário', tab: 'profile', sec: 'rw-sec-effects' },
+        { lt: 'title', ic: '🏷️', label: 'Almoço de Família VIP', tab: 'profile', sec: 'rw-sec-titles-ms' },
+        { lt: 'title', ic: '🏷️', label: 'Dono da Empresa', tab: 'profile', sec: 'rw-sec-titles-ms' },
+      ],
+      howto: 'MARCO MÁXIMO! Vai a ★ Recompensas → "Temas" para o Prisma Holográfico ou "Estúdio Custom" para criares o teu tema único!',
+      defaultTab: 'themes',
+      quickEquip: { avatarFrame: 'f1legend', nameEffect: 'prism', userTitle: 'almocovip' },
     },
   ];
 
   const REWARD_THEMES = [
-    { id: 'none', label: 'Tema Padrão do Hub', desc: 'Respeita o tema e a cor escolhidos nas Definições', isDark: null, swatches: ['#080a12', '#141826', '#2563eb'], unlock: 'free' },
-    { id: 'mocha', label: 'Catppuccin Mocha', desc: 'Pastéis suaves em fundo noite', isDark: true, swatches: ['#1e1e2e', '#252538', '#cba6f7'], unlock: 'm20_or_top3' },
-    { id: 'tokyo', label: 'Tokyo Night', desc: 'Azul néon equilibrado para estudo', isDark: true, swatches: ['#1a1b26', '#212333', '#7aa2f7'], unlock: 'm35_or_top3' },
-    { id: 'rosepine', label: 'Rosé Pine', desc: 'Escuro elegante com tons quentes', isDark: true, swatches: ['#191724', '#26233a', '#ebbcba'], unlock: 'm50_or_top2' },
-    { id: 'sebenta', label: 'Papel Sebenta', desc: 'Claro quente estilo caderno', isDark: false, swatches: ['#f2eadc', '#fbf7ef', '#9a3412'], unlock: 'm50_or_top2' },
-    { id: 'aura67', label: 'Aura 67 (AMOLED)', desc: 'Preto puro com dourado e ciano do Stor 67', isDark: true, swatches: ['#000000', '#0b0d14', '#f59e0b'], unlock: 'm67_or_top1' },
-    { id: 'phosphor', label: 'Terminal Fósforo', desc: 'Preto CRT com verde técnico', isDark: true, swatches: ['#040906', '#0a140d', '#22c55e'], unlock: 'm80_or_top2' },
-    { id: 'cyberf1', label: 'Cyberpunk F1', desc: 'Carbono escuro com vermelho e dourado racing', isDark: true, swatches: ['#09090d', '#1b1b26', '#ef4444'], unlock: 'm80_or_top2' },
-    { id: 'amoledsintra', label: 'AMOLED Sintra', desc: 'Preto OLED puro com acento ciano/índigo', isDark: true, swatches: ['#000000', '#0a0c12', '#38bdf8'], unlock: 'm100_or_top1' },
-    { id: 'custom', label: 'Tema Customizável', desc: 'Paleta criada no Estúdio Custom v2', isDark: null, swatches: ['#000000', '#111827', '#22d3ee'], unlock: 'm100_or_top2' },
+    // --- TEMAS ASSINATURA · CRIATIVOS & EXCLUSIVOS ---
+    {
+      id: 'synthwave', group: 'signature', tag: 'Retro Neon',
+      label: 'Synthwave 84', desc: 'Violeta noite com grelha retro néon magenta e ciano elétrico',
+      isDark: true, swatches: ['#0d081d', '#ff2a85', '#00f0ff'], unlock: 'm35_or_top3',
+      bannerBg: 'linear-gradient(135deg, #0d081d 0%, #241142 58%, #3c1046 100%)',
+      bannerCard: '#160e2e', bannerAccent: '#ff2a85', bannerAccent2: '#00f0ff',
+    },
+    {
+      id: 'sakura', group: 'signature', tag: 'Japonês',
+      label: 'Sakura Midnight', desc: 'Tinta escura quente com aura rosa cerejeira e detalhes ouro suave',
+      isDark: true, swatches: ['#140d16', '#ff8fab', '#ffd166'], unlock: 'm50_or_top2',
+      bannerBg: 'linear-gradient(135deg, #140d16 0%, #2b152a 60%, #3a1f28 100%)',
+      bannerCard: '#1d1421', bannerAccent: '#ff8fab', bannerAccent2: '#ffd166',
+    },
+    {
+      id: 'blueprint', group: 'signature', tag: 'Grelha CAD',
+      label: 'Blueprint Arquiteto', desc: 'Azul técnico de engenharia com planta milimétrica subtil no fundo',
+      isDark: true, swatches: ['#06152b', '#0b203f', '#38bdf8'], unlock: 'm67_or_top2',
+      bannerBg: 'repeating-linear-gradient(0deg, rgba(125,211,252,0.16) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, rgba(125,211,252,0.16) 0 1px, transparent 1px 12px), #06152b',
+      bannerCard: '#0b203f', bannerAccent: '#38bdf8', bannerAccent2: '#7dd3fc',
+    },
+    {
+      id: 'aura67', group: 'signature', tag: 'Stor 67',
+      label: 'Aura 67 (AMOLED)', desc: 'Preto puro com aura dourada e ciano exclusiva do marco 67 pts',
+      isDark: true, swatches: ['#000000', '#f59e0b', '#38bdf8'], unlock: 'm67_or_top1',
+      bannerBg: 'radial-gradient(circle at 20% 20%, rgba(245,158,11,0.38), transparent 55%), radial-gradient(circle at 85% 85%, rgba(56,189,248,0.34), transparent 55%), #000000',
+      bannerCard: '#0b0d14', bannerAccent: '#f59e0b', bannerAccent2: '#38bdf8',
+    },
+    {
+      id: 'cyberf1', group: 'signature', tag: 'Carbono F1',
+      label: 'Cyberpunk F1', desc: 'Textura fibra de carbono diagonal com vermelho racing e ouro pódio',
+      isDark: true, swatches: ['#09090d', '#ef4444', '#fbbf24'], unlock: 'm80_or_top2',
+      bannerBg: 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 7px), linear-gradient(135deg, #09090d, #260d14)',
+      bannerCard: '#151520', bannerAccent: '#ef4444', bannerAccent2: '#fbbf24',
+    },
+    {
+      id: 'obsidian_gold', group: 'signature', tag: 'Luxo VIP',
+      label: 'Ouro Real · VIP', desc: 'Obsidiana profunda com reflexo metálico champanhe e contornos dourados',
+      isDark: true, swatches: ['#050507', '#f59e0b', '#fde68a'], unlock: 'm80_or_top1',
+      bannerBg: 'linear-gradient(135deg, #050507 0%, #1d1609 55%, #30220b 100%)',
+      bannerCard: '#0e0d11', bannerAccent: '#f59e0b', bannerAccent2: '#fde68a',
+    },
+    {
+      id: 'holo_prism', group: 'signature', tag: 'Lenda 100',
+      label: 'Prisma Holográfico', desc: 'AMOLED profundo com aurora iridescente ciano, violeta e magenta',
+      isDark: true, swatches: ['#03040a', '#a855f7', '#38bdf8'], unlock: 'm100_or_top1',
+      bannerBg: 'linear-gradient(120deg, rgba(56,189,248,0.36), rgba(168,85,247,0.38), rgba(236,72,153,0.34)), #03040a',
+      bannerCard: '#0b0d19', bannerAccent: '#a855f7', bannerAccent2: '#38bdf8',
+    },
+
+    // --- TEMAS CLÁSSICOS & CURADOS ---
+    {
+      id: 'none', group: 'classic', tag: 'Padrão',
+      label: 'Tema Padrão do Hub', desc: 'Respeita o tema e a cor personalizados nas Definições',
+      isDark: null, swatches: ['#080a12', '#141826', '#2563eb'], unlock: 'free',
+      bannerBg: 'linear-gradient(135deg, #080a12, #141826)', bannerCard: '#161c2e', bannerAccent: '#2563eb', bannerAccent2: '#60a5fa',
+    },
+    {
+      id: 'mocha', group: 'classic', tag: 'Pastel',
+      label: 'Catppuccin Mocha', desc: 'Pastéis suaves em fundo noite relaxante',
+      isDark: true, swatches: ['#1e1e2e', '#252538', '#cba6f7'], unlock: 'm20_or_top3',
+      bannerBg: 'linear-gradient(135deg, #1e1e2e, #2b2742)', bannerCard: '#252538', bannerAccent: '#cba6f7', bannerAccent2: '#f5c2e7',
+    },
+    {
+      id: 'tokyo', group: 'classic', tag: 'Estudo',
+      label: 'Tokyo Night', desc: 'Azul néon equilibrado para longas sessões de código',
+      isDark: true, swatches: ['#1a1b26', '#212333', '#7aa2f7'], unlock: 'm35_or_top3',
+      bannerBg: 'linear-gradient(135deg, #1a1b26, #24283b)', bannerCard: '#212333', bannerAccent: '#7aa2f7', bannerAccent2: '#9ece6a',
+    },
+    {
+      id: 'rosepine', group: 'classic', tag: 'Quente',
+      label: 'Rosé Pine', desc: 'Escuro elegante com tons quentes e suaves',
+      isDark: true, swatches: ['#191724', '#26233a', '#ebbcba'], unlock: 'm50_or_top2',
+      bannerBg: 'linear-gradient(135deg, #191724, #2b2640)', bannerCard: '#1f1d2e', bannerAccent: '#ebbcba', bannerAccent2: '#f6c177',
+    },
+    {
+      id: 'sebenta', group: 'classic', tag: 'Claro',
+      label: 'Papel Sebenta', desc: 'Tema claro quente estilo caderno de apontamentos',
+      isDark: false, swatches: ['#f2eadc', '#fbf7ef', '#9a3412'], unlock: 'm50_or_top2',
+      bannerBg: 'linear-gradient(135deg, #efe5d3, #fbf7ef)', bannerCard: '#ffffff', bannerAccent: '#9a3412', bannerAccent2: '#b45309',
+    },
+    {
+      id: 'phosphor', group: 'classic', tag: 'CRT',
+      label: 'Terminal Fósforo', desc: 'Preto CRT com scanlines subtis e verde técnico',
+      isDark: true, swatches: ['#040906', '#0a140d', '#22c55e'], unlock: 'm80_or_top2',
+      bannerBg: 'repeating-linear-gradient(0deg, rgba(34,197,94,0.12) 0 1px, transparent 1px 4px), #040906',
+      bannerCard: '#0a140d', bannerAccent: '#22c55e', bannerAccent2: '#4ade80',
+    },
+    {
+      id: 'amoledsintra', group: 'classic', tag: 'AMOLED',
+      label: 'AMOLED Sintra', desc: 'Preto OLED puro com acento ciano e índigo limpo',
+      isDark: true, swatches: ['#000000', '#0a0c12', '#38bdf8'], unlock: 'm100_or_top1',
+      bannerBg: 'linear-gradient(135deg, #000000, #0b1526)', bannerCard: '#0a0c12', bannerAccent: '#38bdf8', bannerAccent2: '#818cf8',
+    },
+    {
+      id: 'custom', group: 'classic', tag: 'Teu Tema',
+      label: 'Tema Customizável', desc: 'Paleta pessoal criada no Estúdio Custom v2',
+      isDark: null, swatches: ['#000000', '#111827', '#22d3ee'], unlock: 'm100_or_top2',
+      bannerBg: 'linear-gradient(135deg, #000000, #111827, #0e3a52)', bannerCard: '#0e1420', bannerAccent: '#22d3ee', bannerAccent2: '#a855f7',
+    },
   ];
 
   const AVATAR_FRAMES = [
@@ -89,9 +274,13 @@
 
   const NAME_EFFECTS = [
     { id: 'none', label: 'Padrão', cls: '', desc: 'Sem efeito especial no nome', unlock: 'free' },
-    { id: 'neon', label: 'Brilho Neon', cls: 'rw-name-neon', desc: 'Acento luminoso no teu nome', unlock: 'm35_or_top3' },
+    { id: 'matrix', label: 'Código Matrix', cls: 'rw-name-matrix', desc: 'Verde fósforo terminal animado (20 pts)', unlock: 'm20_or_top3' },
+    { id: 'neon', label: 'Brilho Neon', cls: 'rw-name-neon', desc: 'Acento luminoso no teu nome (35 pts)', unlock: 'm35_or_top3' },
+    { id: 'glitch', label: 'Glitch Cyber', cls: 'rw-name-glitch', desc: 'Pulso cromático ciano & magenta (50 pts)', unlock: 'm50_or_top2' },
     { id: 'aura67', label: 'Aura Infinita', cls: 'rw-name-aura67', desc: 'Gradiente dourado/ciano animado (67 pts)', unlock: 'm67_or_top1' },
+    { id: 'arctic', label: 'Gelo Ártico', cls: 'rw-name-arctic', desc: 'Brilho glacial prateado & índigo (80 pts)', unlock: 'm80_or_top2' },
     { id: 'goldfire', label: 'Chama Dourada', cls: 'rw-name-goldfire', desc: 'Gradiente chama ouro/rubi animado', unlock: 'm100_or_top1' },
+    { id: 'prism', label: 'Prisma Lendário', cls: 'rw-name-prism', desc: 'Holográfico multicolorido fluido (Lenda)', unlock: 'm100_or_top1' },
   ];
 
   const TITLES = [
@@ -111,11 +300,11 @@
     { id: 'almocovip', label: 'Almoço de Família VIP', cat: 'milestone', unlock: 'm100_only' },
     { id: 'donoempresa', label: 'Dono da Empresa', cat: 'milestone', unlock: 'm100_only' },
 
-    // Títulos dinâmicos do Pódio (Top 3 / Top 2 / Top 1)
-    { id: 'top3', label: '🥉 Pódio · Achar ≠ Certeza', cat: 'podium', unlock: 'top3_only' },
+    // Títulos dinâmicos do Pódio (lugares exatos p/ medalhas + perks de tier)
+    { id: 'top3', label: '🥉 Pódio · Achar ≠ Certeza', cat: 'podium', unlock: 'exact_rank_3' },
     { id: 'quartas', label: 'Faltas às Quartas', cat: 'podium', unlock: 'top3_only' },
     { id: 'grupotda', label: 'Grupo Errado (TDA)', cat: 'podium', unlock: 'top3_only' },
-    { id: 'top2', label: '🥈 Vice-Líder · Duplamente Aprendido', cat: 'podium', unlock: 'top2_only' },
+    { id: 'top2', label: '🥈 Vice-Líder · Duplamente Aprendido', cat: 'podium', unlock: 'exact_rank_2' },
     { id: 'testeparado', label: 'O Teste Estava Parado', cat: 'podium', unlock: 'top2_only' },
     { id: 'carapapel', label: 'Tenho Cara de Quem Tem Papel?', cat: 'podium', unlock: 'top2_only' },
     { id: 'top1', label: '🥇 N.º 1 · O Chefe é Que Sabe', cat: 'podium', unlock: 'top1_only' },
@@ -277,6 +466,8 @@
       case 'm80_or_top1': return pts >= 80 || rank === 1;
       case 'm100_or_top2': return pts >= 100 || (rank >= 1 && rank <= 2);
       case 'm100_or_top1': return pts >= 100 || rank === 1;
+      case 'exact_rank_3': return rank === 3;
+      case 'exact_rank_2': return rank === 2;
       case 'top3_only': return rank >= 1 && rank <= 3;
       case 'top2_only': return rank >= 1 && rank <= 2;
       case 'top1_only': return rank === 1;
@@ -299,10 +490,12 @@
       case 'm80_or_top1': return '80 pts ou 1.º Lugar';
       case 'm100_or_top2': return '100 pts ou Top 2';
       case 'm100_or_top1': return '100 pts ou 1.º Lugar';
+      case 'exact_rank_3': return 'Exclusivo 3.º Lugar';
+      case 'exact_rank_2': return 'Exclusivo 2.º Lugar';
       case 'top3_only': return 'Ativo no Top 3';
       case 'top2_only': return 'Ativo no Top 2';
       case 'top1_only': return 'Exclusivo 1.º Lugar';
-      case 'm100_only': return 'Marco 100 pts (permanente)';
+      case 'm100_only': return '100 pts (permanente)';
       default: return 'Bloqueado';
     }
   }
@@ -431,13 +624,8 @@
     };
   }
 
-  function getFrameClassFor(person) {
-    return getCosmeticsFor(person).frameCls;
-  }
-
-  function getNameEffectClassFor(person) {
-    return getCosmeticsFor(person).effectCls;
-  }
+  function getFrameClassFor(person) { return getCosmeticsFor(person).frameCls; }
+  function getNameEffectClassFor(person) { return getCosmeticsFor(person).effectCls; }
 
   function getTitleBadgeHtml(person, opts) {
     const c = getCosmeticsFor(person);
@@ -481,10 +669,7 @@
       if (eqBtn) {
         const patchStr = eqBtn.getAttribute('data-patch');
         if (patchStr) {
-          try {
-            const patch = JSON.parse(patchStr);
-            writePrefsPatch(patch);
-          } catch (err) {}
+          try { writePrefsPatch(JSON.parse(patchStr)); } catch (err) {}
         }
         const openTab = eqBtn.getAttribute('data-tab') || 'profile';
         dismissCelebration();
@@ -523,8 +708,7 @@
     };
     const colors = palettes[kind] || palettes.milestone;
     const parts = [];
-    const total = 110;
-    for (let i = 0; i < total; i++) {
+    for (let i = 0; i < 110; i++) {
       const fromLeft = i % 2 === 0;
       const angle = fromLeft ? (-Math.PI / 3 + Math.random() * 0.9) : (-Math.PI * 2 / 3 - Math.random() * 0.9);
       const speed = 7 + Math.random() * 11;
@@ -572,12 +756,8 @@
           ctx2d.restore();
         }
       }
-      if (alive && elapsed < 3600) {
-        confettiRaf = requestAnimationFrame(frame);
-      } else {
-        ctx2d.clearRect(0, 0, w, h);
-        confettiRaf = null;
-      }
+      if (alive && elapsed < 3600) confettiRaf = requestAnimationFrame(frame);
+      else { ctx2d.clearRect(0, 0, w, h); confettiRaf = null; }
     }
     confettiRaf = requestAnimationFrame(frame);
   }
@@ -628,9 +808,7 @@
     if (wrap) wrap.classList.add('hidden');
     if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
     celebrationActive = false;
-    if (celebrationQueue.length > 0) {
-      setTimeout(showNextCelebration, 260);
-    }
+    if (celebrationQueue.length > 0) setTimeout(showNextCelebration, 260);
   }
 
   function enqueueCelebration(ev) {
@@ -653,7 +831,6 @@
     if (!Array.isArray(cel.secrets)) cel.secrets = [];
     if (!cel.secrets.includes(secretId)) cel.secrets.push(secretId);
     saveCelebratedState(cel);
-
     saveMyCosmeticsToCloud(readPrefs());
 
     const is67 = secretId === 'sec_stor67';
@@ -682,17 +859,13 @@
 
   function checkNightOwlSecret() {
     const h = new Date().getHours();
-    if (h >= 1 && h < 5) {
-      unlockSecret('sec_noturno', 'Estudaste de madrugada entre as 01:00 e as 05:00!');
-    }
+    if (h >= 1 && h < 5) unlockSecret('sec_noturno', 'Estudaste de madrugada entre as 01:00 e as 05:00!');
   }
 
   function trackCourseVisit(courseId) {
     if (!courseId) return;
-    const cid = String(courseId).toLowerCase();
-    sessionCoursesVisited.add(cid);
-    const core = ['mat', 'prog', 'fad', 'tot', 'aptt'];
-    if (core.every(function (c) { return sessionCoursesVisited.has(c); })) {
+    sessionCoursesVisited.add(String(courseId).toLowerCase());
+    if (['mat', 'prog', 'fad', 'tot', 'aptt'].every(function (c) { return sessionCoursesVisited.has(c); })) {
       unlockSecret('sec_dora', 'Visitaste todas as 5 cadeiras do 1.º semestre na mesma sessão!');
     }
   }
@@ -726,21 +899,11 @@
     if (course === 'prog' && totalQ > 0) stats.progQs = (Number(stats.progQs) || 0) + totalQ;
     writeJsonLS(STATS_KEY, stats);
 
-    if (Number.isFinite(pct) && pct >= 100 && totalQ >= 15) {
-      unlockSecret('sec_teve20', 'Tiraste 100% (20/20) num simulador com ' + totalQ + ' perguntas!');
-    }
-    if (Number.isFinite(pct) && pct >= 90 && durationSec > 0 && durationSec <= 180) {
-      unlockSecret('sec_ic19', 'Fechaste um simulador com ' + Math.round(pct) + '% em menos de 3 minutos!');
-    }
-    if (stats.simCounts[sid] >= 4) {
-      unlockSecret('sec_confirmei4', 'Concluíste o mesmo simulador 4 vezes — confirmado e reconfirmado!');
-    }
-    if (stats.fadSims.length >= 3) {
-      unlockSecret('sec_anomalias', 'Concluíste ' + stats.fadSims.length + ' simuladores diferentes de F.A.D!');
-    }
-    if (stats.progQs >= 100) {
-      unlockSecret('sec_range1000', 'Acumulaste ' + stats.progQs + ' perguntas respondidas em simuladores de PROG!');
-    }
+    if (Number.isFinite(pct) && pct >= 100 && totalQ >= 15) unlockSecret('sec_teve20', 'Tiraste 100% (20/20) num simulador com ' + totalQ + ' perguntas!');
+    if (Number.isFinite(pct) && pct >= 90 && durationSec > 0 && durationSec <= 180) unlockSecret('sec_ic19', 'Fechaste um simulador com ' + Math.round(pct) + '% em menos de 3 minutos!');
+    if (stats.simCounts[sid] >= 4) unlockSecret('sec_confirmei4', 'Concluíste o mesmo simulador 4 vezes — confirmado e reconfirmado!');
+    if (stats.fadSims.length >= 3) unlockSecret('sec_anomalias', 'Concluíste ' + stats.fadSims.length + ' simuladores diferentes de F.A.D!');
+    if (stats.progQs >= 100) unlockSecret('sec_range1000', 'Acumulaste ' + stats.progQs + ' perguntas respondidas em simuladores de PROG!');
   }
 
   /* ==================== 7. MOTOR DE CORES & TEMAS (PRESERVA DEFINIÇÕES!) ==================== */
@@ -946,9 +1109,7 @@
       }
     } else {
       root.removeAttribute('data-reward-theme');
-      if (wasCustom || prefs.accent === 'custom') {
-        restorePrefsAccentIfNeeded(root, prefs);
-      }
+      if (wasCustom || prefs.accent === 'custom') restorePrefsAccentIfNeeded(root, prefs);
     }
 
     applyIdentityCosmetics(prefs);
@@ -960,24 +1121,16 @@
     let changed = false;
 
     const rt = REWARD_THEMES.find(function (t) { return t.id === (prefs.rewardTheme || 'none'); });
-    if (rt && rt.id !== 'none' && !isRuleUnlocked(rt.unlock, rt.id)) {
-      patch.rewardTheme = 'none'; changed = true;
-    }
+    if (rt && rt.id !== 'none' && !isRuleUnlocked(rt.unlock, rt.id)) { patch.rewardTheme = 'none'; changed = true; }
 
     const fr = AVATAR_FRAMES.find(function (f) { return f.id === (prefs.avatarFrame || 'none'); });
-    if (fr && fr.id !== 'none' && !isRuleUnlocked(fr.unlock, fr.id)) {
-      patch.avatarFrame = 'none'; changed = true;
-    }
+    if (fr && fr.id !== 'none' && !isRuleUnlocked(fr.unlock, fr.id)) { patch.avatarFrame = 'none'; changed = true; }
 
     const ne = NAME_EFFECTS.find(function (e) { return e.id === (prefs.nameEffect || 'none'); });
-    if (ne && ne.id !== 'none' && !isRuleUnlocked(ne.unlock, ne.id)) {
-      patch.nameEffect = 'none'; changed = true;
-    }
+    if (ne && ne.id !== 'none' && !isRuleUnlocked(ne.unlock, ne.id)) { patch.nameEffect = 'none'; changed = true; }
 
     const ti = TITLES.find(function (t) { return t.id === (prefs.userTitle || 'none'); });
-    if (ti && ti.id !== 'none' && !isRuleUnlocked(ti.unlock, ti.id)) {
-      patch.userTitle = 'none'; changed = true;
-    }
+    if (ti && ti.id !== 'none' && !isRuleUnlocked(ti.unlock, ti.id)) { patch.userTitle = 'none'; changed = true; }
 
     if (window.PortalFocusAudio) {
       const bell = window.PortalFocusAudio.BELLS.find(function (b) { return b.id === (prefs.pomoSound || 'soft'); });
@@ -1032,10 +1185,10 @@
       cel.bestRank = newRank;
       saveCelebratedState(cel);
       const rInfo = newRank === 1
-        ? { ic: '🥇', t: '1.º Lugar no Pódio!', loot: ['Moldura Ouro Campeão (animada)', 'Acesso Total a Temas, Sons e Estúdio Custom v2', 'Títulos exclusivos do 1.º Lugar'], eq: { avatarFrame: 'gold', userTitle: 'top1' } }
+        ? { ic: '🥇', t: '1.º Lugar no Pódio!', loot: ['Moldura Ouro Campeão (animada)', 'Acesso Total a Temas Assinatura, Sons e Estúdio Custom v2', 'Títulos exclusivos do 1.º Lugar'], eq: { avatarFrame: 'gold', userTitle: 'top1' } }
         : (newRank === 2
-          ? { ic: '🥈', t: 'Subiste ao 2.º Lugar!', loot: ['Moldura Prata Pódio', 'Estúdio Custom Base + Temas até 80 pts', 'Títulos exclusivos do 2.º Lugar'], eq: { avatarFrame: 'silver', userTitle: 'top2' } }
-          : { ic: '🥉', t: 'Entraste no Top 3 do Pódio!', loot: ['Moldura Bronze Pódio', 'Acesso antecipado a Temas e Sons até 35 pts', 'Títulos exclusivos do Top 3'], eq: { avatarFrame: 'bronze', userTitle: 'top3' } });
+          ? { ic: '🥈', t: 'Subiste ao 2.º Lugar!', loot: ['Moldura Prata Pódio', 'Estúdio Custom Base + Temas até 80 pts', 'Título exclusivo Vice-Líder'], eq: { avatarFrame: 'silver', userTitle: 'top2' } }
+          : { ic: '🥉', t: 'Entraste no Top 3 do Pódio!', loot: ['Moldura Bronze Pódio', 'Acesso antecipado a Temas e Sons até 35 pts', 'Título exclusivo 3.º Lugar'], eq: { avatarFrame: 'bronze', userTitle: 'top3' } });
       enqueueCelebration({
         kind: 'podium',
         kicker: '🏆 SUBISTE NO PÓDIO DA TURMA!',
@@ -1120,7 +1273,7 @@
     };
   }
 
-  /* ==================== 10. MODAL DE RECOMPENSAS v5.4.0 (5 ABAS) ==================== */
+  /* ==================== 10. MODAL DE RECOMPENSAS v5.4.1 (ÍNDICE EXTERNO + STICKY PREVIEW) ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -1130,6 +1283,55 @@
     const nameEl = document.querySelector('#sidebar-user-name, #hub-user-name');
     const nameTxt = (currentProfileObj && currentProfileObj.display_name) || (nameEl && nameEl.textContent) || 'Estudante';
     return { bgCss: bgCss, inner: inner, nameTxt: nameTxt };
+  }
+
+  function renderSideIndex(items) {
+    const nav = document.getElementById('rw-side-index');
+    if (!nav) return;
+    if (!items || !items.length) {
+      nav.classList.add('is-empty');
+      nav.innerHTML = '';
+      return;
+    }
+    nav.classList.remove('is-empty');
+    nav.innerHTML =
+      '<div class="rw-side-title">Índice</div>' +
+      items.map(function (it, idx) {
+        return '<button type="button" class="rw-idx-btn' + (idx === 0 ? ' is-active' : '') + '" data-rw-jump="' + esc(it.id) + '">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.label) + '</span>' +
+          (it.count != null ? ('<span class="rw-idx-count">' + esc(it.count) + '</span>') : '') +
+        '</button>';
+      }).join('');
+  }
+
+  function updateSideIndexScrollSpy() {
+    const body = document.getElementById('rw-body');
+    const nav = document.getElementById('rw-side-index');
+    if (!body || !nav || nav.classList.contains('is-empty')) return;
+    const btns = Array.from(nav.querySelectorAll('[data-rw-jump]'));
+    if (!btns.length) return;
+    const bodyRect = body.getBoundingClientRect();
+    let activeId = btns[0].getAttribute('data-rw-jump');
+    for (let i = 0; i < btns.length; i++) {
+      const id = btns[i].getAttribute('data-rw-jump');
+      const sec = document.getElementById(id);
+      if (!sec) continue;
+      const topRel = sec.getBoundingClientRect().top - bodyRect.top;
+      if (topRel <= 125) activeId = id;
+    }
+    btns.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-rw-jump') === activeId);
+    });
+  }
+
+  function jumpToSectionInModal(secId) {
+    const body = document.getElementById('rw-body');
+    const sec = document.getElementById(secId);
+    if (!body || !sec) return;
+    const sticky = body.querySelector('.rw-live-card-preview');
+    const offset = sticky ? (sticky.offsetHeight + 14) : 8;
+    const targetTop = Math.max(0, sec.offsetTop - offset);
+    body.scrollTo({ top: targetTop, behavior: 'smooth' });
   }
 
   function ensureModalDom() {
@@ -1142,29 +1344,56 @@
     div.setAttribute('aria-modal', 'true');
     div.setAttribute('aria-labelledby', 'rw-modal-title');
     div.innerHTML =
-      '<div class="rw-modal-card">' +
-        '<div class="rw-head">' +
-          '<div>' +
-            '<h2 id="rw-modal-title" style="margin:0;font-size:1.1rem;font-weight:780;">Recompensas da Turma & Estúdio de Tema</h2>' +
-            '<div style="font-size:0.77rem;color:var(--text-muted,#8f98b8);">Molduras, títulos e efeitos públicos no Pódio, Chat e Pista · Marcos 10 / 20 / 35 / 50 / 67 / 80 / 100 pts.</div>' +
+      '<div class="rw-modal-shell">' +
+        '<nav id="rw-side-index" class="rw-side-index" aria-label="Índice de secções"></nav>' +
+        '<div class="rw-modal-card">' +
+          '<div class="rw-head">' +
+            '<div>' +
+              '<h2 id="rw-modal-title" style="margin:0;font-size:1.18rem;font-weight:800;">Recompensas da Turma & Estúdio de Tema</h2>' +
+              '<div style="font-size:0.8rem;color:var(--text-muted,#8f98b8);margin-top:0.15rem;">Molduras, títulos e efeitos públicos no Pódio, Chat e Pista · Marcos 10 / 20 / 35 / 50 / 67 / 80 / 100 pts.</div>' +
+            '</div>' +
+            '<button id="rw-close" type="button" class="btn btn-outline btn-sm">Fechar ✕</button>' +
           '</div>' +
-          '<button id="rw-close" type="button" class="btn btn-outline btn-sm">Fechar ✕</button>' +
+          '<div id="rw-tabs" class="rw-tabs">' +
+            '<button type="button" class="rw-tab is-active" data-rw-tab="progress">Progresso</button>' +
+            '<button type="button" class="rw-tab" data-rw-tab="themes">Temas</button>' +
+            '<button type="button" class="rw-tab" data-rw-tab="profile">Perfil & Estilo</button>' +
+            '<button type="button" class="rw-tab" data-rw-tab="audio">Sons</button>' +
+            '<button type="button" class="rw-tab" data-rw-tab="studio">Estúdio Custom</button>' +
+          '</div>' +
+          '<div id="rw-body" class="rw-body"></div>' +
         '</div>' +
-        '<div id="rw-tabs" class="rw-tabs">' +
-          '<button type="button" class="rw-tab is-active" data-rw-tab="progress">Progresso</button>' +
-          '<button type="button" class="rw-tab" data-rw-tab="themes">Temas</button>' +
-          '<button type="button" class="rw-tab" data-rw-tab="profile">Perfil & Estilo</button>' +
-          '<button type="button" class="rw-tab" data-rw-tab="audio">Sons</button>' +
-          '<button type="button" class="rw-tab" data-rw-tab="studio">Estúdio Custom</button>' +
-        '</div>' +
-        '<div id="rw-body" class="rw-body"></div>' +
       '</div>';
     document.body.appendChild(div);
 
+    const bodyEl = div.querySelector('#rw-body');
+    if (bodyEl) {
+      bodyEl.addEventListener('scroll', updateSideIndexScrollSpy, { passive: true });
+    }
+
     div.addEventListener('click', function (e) {
-      if (e.target === div || e.target.closest('#rw-close')) {
+      if (e.target === div || e.target.classList.contains('rw-modal-shell') || e.target.closest('#rw-close')) {
         div.classList.add('hidden');
         if (window.PortalFocusAudio) window.PortalFocusAudio.stopAmbient();
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-rw-jump]');
+      if (jumpBtn) {
+        jumpToSectionInModal(jumpBtn.getAttribute('data-rw-jump'));
+        return;
+      }
+      const lootJump = e.target.closest('[data-loot-tab]');
+      if (lootJump && !lootJump.disabled) {
+        const tgtTab = lootJump.getAttribute('data-loot-tab');
+        const tgtSec = lootJump.getAttribute('data-loot-sec');
+        if (tgtTab) {
+          activeModalTab = tgtTab;
+          if (activeModalTab === 'studio') {
+            draftCustomTheme = Object.assign({}, DEFAULT_CUSTOM_THEME, readPrefs().customTheme || {});
+          }
+          renderRewardsModal();
+          if (tgtSec) setTimeout(function () { jumpToSectionInModal(tgtSec); }, 40);
+        }
         return;
       }
       const tabBtn = e.target.closest('[data-rw-tab]');
@@ -1178,31 +1407,41 @@
           draftCustomTheme = Object.assign({}, DEFAULT_CUSTOM_THEME, readPrefs().customTheme || {});
         }
         renderRewardsModal();
+        const b = document.getElementById('rw-body');
+        if (b) b.scrollTop = 0;
         return;
       }
+
+      // Preservar posição do scroll em Perfil & Estilo / Temas / Sons ao equipar!
+      const bScroll = document.getElementById('rw-body');
+      const prevTop = bScroll ? bScroll.scrollTop : 0;
+
       const eqTheme = e.target.closest('[data-equip-theme]');
       if (eqTheme && !eqTheme.disabled) {
-        const id = eqTheme.getAttribute('data-equip-theme');
-        writePrefsPatch({ rewardTheme: id });
+        writePrefsPatch({ rewardTheme: eqTheme.getAttribute('data-equip-theme') });
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqFrame = e.target.closest('[data-equip-frame]');
       if (eqFrame && !eqFrame.disabled) {
         writePrefsPatch({ avatarFrame: eqFrame.getAttribute('data-equip-frame') });
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqEffect = e.target.closest('[data-equip-effect]');
       if (eqEffect && !eqEffect.disabled) {
         writePrefsPatch({ nameEffect: eqEffect.getAttribute('data-equip-effect') });
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqTitle = e.target.closest('[data-equip-title]');
       if (eqTitle && !eqTitle.disabled) {
         writePrefsPatch({ userTitle: eqTitle.getAttribute('data-equip-title') });
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqBell = e.target.closest('[data-equip-bell]');
@@ -1211,6 +1450,7 @@
         writePrefsPatch({ pomoSound: bid });
         if (window.PortalFocusAudio) window.PortalFocusAudio.playBell(bid, 0.5);
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const testBell = e.target.closest('[data-test-bell]');
@@ -1227,6 +1467,7 @@
           else window.PortalFocusAudio.startAmbient(aid, Number(readPrefs().pomoVolume) || 0.35);
         }
         renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       if (e.target.closest('#rw-stop-preview') && window.PortalFocusAudio) {
@@ -1278,10 +1519,7 @@
           paper: { bgBase: '#f4efe6', surfaceStep: 10, accent: '#b45309', surfaceStyle: 'flat', ambientGlow: 0, radius: 'normal' },
         };
         const chosen = map[quickPreset.getAttribute('data-ct-preset')];
-        if (chosen) {
-          draftCustomTheme = Object.assign({}, draftCustomTheme, chosen);
-          renderRewardsModal();
-        }
+        if (chosen) { draftCustomTheme = Object.assign({}, draftCustomTheme, chosen); renderRewardsModal(); }
         return;
       }
       const styleBtn = e.target.closest('[data-ct-style]');
@@ -1422,6 +1660,26 @@
     }
   }
 
+  function renderThemeCardHtml(t, curTheme) {
+    const unlocked = isRuleUnlocked(t.unlock, t.id);
+    const eq = curTheme === t.id;
+    return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+      '<div class="rw-theme-banner" style="background:' + t.bannerBg + ';">' +
+        '<div class="rw-theme-mini-card" style="background:' + t.bannerCard + ';">' +
+          '<span class="rw-theme-mini-dot" style="background:' + t.bannerAccent + ';"></span>' +
+          '<span class="rw-theme-mini-bar" style="background:' + t.bannerAccent2 + ';"></span>' +
+        '</div>' +
+        '<span class="rw-theme-sig-pill">' + esc(t.tag || 'Tema') + '</span>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.45rem;">' +
+        '<strong style="font-size:0.88rem;line-height:1.25;">' + esc(t.label) + '</strong>' +
+        '<span class="rw-swatches">' + t.swatches.map(function (s) { return '<span class="rw-swatch" style="background:' + s + '"></span>'; }).join('') + '</span>' +
+      '</div>' +
+      '<div style="font-size:0.75rem;color:var(--text-muted);line-height:1.38;">' + esc(t.desc) + '</div>' +
+      '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-theme="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Aplicar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
+    '</div>';
+  }
+
   function renderRewardsModal() {
     ensureModalDom();
     const prefs = readPrefs();
@@ -1435,76 +1693,141 @@
 
     const body = document.getElementById('rw-body');
 
+    /* ==================== ABA 1: PROGRESSO (HIGH DOPAMINE) ==================== */
     if (activeModalTab === 'progress') {
       const nextMs = MILESTONES.find(function (m) { return pts < m.pts; });
       const pctBar = Math.min(100, Math.round((pts / 100) * 100));
       const secCount = getSecretUnlocks().length;
       const totalSec = TITLES.filter(function (t) { return t.cat === 'secret'; }).length;
 
+      renderSideIndex([
+        { id: 'rw-sec-status', label: 'Estado Atual', count: pts + ' pts' },
+        { id: 'rw-sec-track', label: 'Barra 0 → 100', count: pctBar + '%' },
+        { id: 'rw-sec-milestones', label: '7 Marcos', count: MILESTONES.filter(function (m) { return pts >= m.pts; }).length + '/7' },
+        { id: 'rw-sec-top3', label: 'Perks Top 3', count: '3' },
+      ]);
+
       body.innerHTML =
-        '<div class="rw-status-banner">' +
-          '<div>' +
-            '<strong style="font-size:1rem;">' + esc(rankTxt) + '</strong>' +
-            '<div style="font-size:0.8rem;color:var(--text-secondary,#c9d0e4);">Tens <strong>' + pts + ' pontos</strong> lifetime no Pódio · ' + secCount + '/' + totalSec + ' títulos secretos' + (nextMs ? (' · faltam <strong>' + (nextMs.pts - pts) + ' pts</strong> para "' + esc(nextMs.label) + '" (' + nextMs.pts + ' pts)') : ' · todos os 7 marcos permanentes desbloqueados!') + '</div>' +
+        '<section id="rw-sec-status" class="rw-sec-block">' +
+          '<div class="rw-status-banner">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<strong style="font-size:1.05rem;">' + esc(rankTxt) + '</strong>' +
+              '<div style="font-size:0.82rem;color:var(--text-secondary,#c9d0e4);margin-top:0.18rem;">Tens <strong>' + pts + ' pontos</strong> lifetime no Pódio · <strong>' + secCount + '/' + totalSec + '</strong> títulos secretos' + (nextMs ? (' · faltam <strong>' + (nextMs.pts - pts) + ' pts</strong> para "' + esc(nextMs.label) + '" (' + nextMs.pts + ' pts)') : ' · todos os 7 marcos permanentes desbloqueados!') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;flex-shrink:0;">' +
+              '<button id="rw-test-cel-ms" type="button" class="btn btn-outline btn-sm">🎉 Testar Marco</button>' +
+              '<button id="rw-test-cel-sec" type="button" class="btn btn-outline btn-sm">🔮 Testar Secreto</button>' +
+            '</div>' +
           '</div>' +
-          '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">' +
-            '<button id="rw-test-cel-ms" type="button" class="btn btn-outline btn-sm" title="Ver animação de desbloqueio de Marco">🎉 Testar Marco</button>' +
-            '<button id="rw-test-cel-sec" type="button" class="btn btn-outline btn-sm" title="Ver animação de Título Secreto">🔮 Testar Secreto</button>' +
-          '</div>' +
-        '</div>' +
+        '</section>' +
 
-        '<div class="rw-track-bar-wrap">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">' +
-            '<strong>Caminho dos 7 Marcos Permanentes (0 → 100 pts)</strong>' +
-            '<span><strong>' + pts + ' / 100 pts</strong> (' + pctBar + '%)</span>' +
+        '<section id="rw-sec-track" class="rw-sec-block">' +
+          '<div class="rw-track-bar-wrap">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;">' +
+              '<strong>Caminho dos 7 Marcos Permanentes (0 → 100 pts)</strong>' +
+              '<span><strong>' + pts + ' / 100 pts</strong> (' + pctBar + '%)</span>' +
+            '</div>' +
+            '<div class="rw-progress-rail"><div class="rw-progress-fill" style="width:' + pctBar + '%;"></div></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums;">' +
+              '<span>0</span><span>10 🌱</span><span>20 🚆</span><span>35 ⚡</span><span>50 🔥</span><span style="color:#fbbf24;font-weight:800;">67 ✨</span><span>80 🏎️</span><span>100 👑</span>' +
+            '</div>' +
           '</div>' +
-          '<div class="rw-progress-rail"><div class="rw-progress-fill" style="width:' + pctBar + '%;"></div></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);font-variant-numeric:tabular-nums;">' +
-            '<span>0</span><span>10</span><span>20</span><span>35</span><span>50</span><span style="color:#fbbf24;font-weight:800;">67 ✨</span><span>80</span><span>100 👑</span>' +
+        '</section>' +
+
+        '<section id="rw-sec-milestones" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Marcos Permanentes (nunca se perdem · clica num prémio ativo para equipar)</strong><span class="rw-sec-sub">🎨 Tema · 🖼️ Moldura · ✨ Efeito · 🏷️ Título · 🔊 Som</span></div>' +
+          '<div class="rw-milestone-grid">' +
+            MILESTONES.map(function (m) {
+              const ok = pts >= m.pts;
+              const isNext = nextMs && nextMs.pts === m.pts;
+              const diff = Math.max(0, m.pts - pts);
+              const localPct = Math.min(100, Math.round((pts / m.pts) * 100));
+              const chipsHtml = (m.lootItems || []).map(function (li) {
+                return '<button type="button" class="rw-loot-chip" data-lt="' + li.lt + '" ' + (ok ? ('data-loot-tab="' + li.tab + '" data-loot-sec="' + li.sec + '" title="Ir equipar ' + esc(li.label) + '"') : 'disabled') + '>' +
+                  '<span>' + li.ic + '</span><span>' + esc(li.label) + '</span>' +
+                '</button>';
+              }).join('');
+              return '<div class="rw-ms-card' + (ok ? ' is-unlocked' : '') + (isNext ? ' is-next' : '') + (m.aura67 ? ' is-aura67' : '') + '">' +
+                '<div class="rw-ms-head">' +
+                  '<div class="rw-ms-id">' +
+                    '<span class="rw-ms-icon">' + m.icon + '</span>' +
+                    '<div style="min-width:0;">' +
+                      '<div style="font-size:0.94rem;font-weight:820;line-height:1.15;">' + m.pts + ' pts</div>' +
+                      '<div style="font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.label) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<span class="rw-ms-status ' + (ok ? 'is-ok' : (isNext ? 'is-next' : '')) + '">' + (ok ? '✓ Ativo' : (isNext ? ('Faltam ' + diff + ' pts') : ('🔒 ' + m.pts + ' pts'))) + '</span>' +
+                '</div>' +
+                (!ok ? ('<div class="rw-progress-rail" style="height:5px;"><div class="rw-progress-fill" style="width:' + localPct + '%;"></div></div>') : '') +
+                '<div class="rw-loot-chips">' + chipsHtml + '</div>' +
+              '</div>';
+            }).join('') +
           '</div>' +
-        '</div>' +
+        '</section>' +
 
-        '<div class="rw-milestone-grid">' +
-          MILESTONES.map(function (m) {
-            const ok = pts >= m.pts;
-            return '<div class="rw-ms-card' + (ok ? ' is-unlocked' : '') + (m.aura67 ? ' is-aura67' : '') + '">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>' + m.icon + ' ' + m.pts + ' pts</strong><span style="font-size:0.71rem;font-weight:750;">' + (ok ? '✓ Ativo' : 'Bloqueado') + '</span></div>' +
-              '<div style="font-size:0.82rem;font-weight:750;">' + esc(m.label) + '</div>' +
-              '<div style="font-size:0.72rem;color:var(--text-muted,#8f98b8);line-height:1.35;">' + esc(m.loot.join(' · ')) + '</div>' +
-            '</div>';
-          }).join('') +
-        '</div>' +
-
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Perks Dinâmicos do Top 3 (enquanto mantiveres o lugar)</strong>' +
-        '<div class="rw-item-grid">' +
-          '<div class="rw-item-card' + (rank === 1 ? ' is-equipped' : '') + '"><strong>🥇 1.º Lugar · Campeão</strong><span style="font-size:0.75rem;color:var(--text-secondary);">Acesso total a todos os temas (incl. Aura 67 & AMOLED Sintra), sons, Estúdio Custom v2 Completo, Moldura Ouro e títulos exclusivos N.º 1.</span></div>' +
-          '<div class="rw-item-card' + (rank === 2 ? ' is-equipped' : '') + '"><strong>🥈 2.º Lugar · Vice-Líder</strong><span style="font-size:0.75rem;color:var(--text-secondary);">Temas até 80 pts (incl. Cyberpunk F1 & Terminal Fósforo), Estúdio Custom Base, Moldura Prata e títulos exclusivos do 2.º Lugar.</span></div>' +
-          '<div class="rw-item-card' + (rank === 3 ? ' is-equipped' : '') + '"><strong>🥉 3.º Lugar · Pódio</strong><span style="font-size:0.75rem;color:var(--text-secondary);">Acesso antecipado até 35 pts (Mocha, Tokyo Night, Comboio da CP, Brilho Neon), Moldura Bronze e títulos do Top 3.</span></div>' +
-        '</div></div>';
+        '<section id="rw-sec-top3" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Perks Dinâmicos do Top 3</strong><span class="rw-sec-sub">Ativos enquanto mantiveres o teu lugar no Pódio</span></div>' +
+          '<div class="rw-item-grid is-podium-grid">' +
+            '<div class="rw-item-card' + (rank === 1 ? ' is-equipped' : '') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥇 1.º Lugar · Campeão</strong>' + (rank === 1 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+              '<div class="rw-loot-chips">' +
+                '<span class="rw-loot-chip" data-lt="theme">💎 Todos os 13 Temas</span>' +
+                '<span class="rw-loot-chip" data-lt="studio">🛠️ Estúdio Custom v2</span>' +
+                '<span class="rw-loot-chip" data-lt="frame">🥇 Moldura Ouro</span>' +
+                '<span class="rw-loot-chip" data-lt="title">🏷️ Exclusivos 1.º Lugar</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rw-item-card' + (rank === 2 ? ' is-equipped' : '') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥈 2.º Lugar · Vice-Líder</strong>' + (rank === 2 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+              '<div class="rw-loot-chips">' +
+                '<span class="rw-loot-chip" data-lt="theme">🎨 Temas até 80 pts</span>' +
+                '<span class="rw-loot-chip" data-lt="studio">🛠️ Estúdio Base</span>' +
+                '<span class="rw-loot-chip" data-lt="frame">🥈 Moldura Prata</span>' +
+                '<span class="rw-loot-chip" data-lt="title">🏷️ Exclusivo Vice-Líder</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rw-item-card' + (rank === 3 ? ' is-equipped' : '') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥉 3.º Lugar · Pódio</strong>' + (rank === 3 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+              '<div class="rw-loot-chips">' +
+                '<span class="rw-loot-chip" data-lt="theme">🌆 Synthwave & Mocha</span>' +
+                '<span class="rw-loot-chip" data-lt="audio">🚆 Comboio da CP</span>' +
+                '<span class="rw-loot-chip" data-lt="frame">🥉 Moldura Bronze</span>' +
+                '<span class="rw-loot-chip" data-lt="title">🏷️ Exclusivo 3.º Lugar</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
       return;
     }
 
+    /* ==================== ABA 2: TEMAS (CRIATIVOS ASSINATURA + CLÁSSICOS) ==================== */
     if (activeModalTab === 'themes') {
       const curTheme = prefs.rewardTheme || 'none';
+      const sigThemes = REWARD_THEMES.filter(function (t) { return t.group === 'signature'; });
+      const clsThemes = REWARD_THEMES.filter(function (t) { return t.group !== 'signature'; });
+
+      renderSideIndex([
+        { id: 'rw-sec-themes-sig', label: 'Assinatura ★', count: sigThemes.length },
+        { id: 'rw-sec-themes-classic', label: 'Clássicos & Curados', count: clsThemes.length },
+      ]);
+
       body.innerHTML =
         '<div class="rw-status-banner">' +
-          '<div><strong>Temas Exclusivos (Hub + Ultimate Guia)</strong><div style="font-size:0.78rem;color:var(--text-secondary);">Escolhe um tema curado ou volta ao "Tema Padrão do Hub" para usar as tuas cores das Definições.</div></div>' +
+          '<div><strong>Temas Exclusivos (Hub + Ultimate Guia)</strong><div style="font-size:0.79rem;color:var(--text-secondary);">Temas Assinatura trazem grelhas CAD, textura carbono, néon retro, reflexos ouro e aurora prismática.</div></div>' +
           '<button type="button" class="btn btn-primary btn-sm" data-rw-tab="studio">Abrir Estúdio Custom →</button>' +
         '</div>' +
-        '<div class="rw-item-grid">' +
-          REWARD_THEMES.map(function (t) {
-            const unlocked = isRuleUnlocked(t.unlock, t.id);
-            const eq = curTheme === t.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;"><strong>' + esc(t.label) + '</strong><span class="rw-swatches">' + t.swatches.map(function (s) { return '<span class="rw-swatch" style="background:' + s + '"></span>'; }).join('') + '</span></div>' +
-              '<div style="font-size:0.75rem;color:var(--text-muted);">' + esc(t.desc) + '</div>' +
-              '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-theme="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Aplicar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
-            '</div>';
-          }).join('') +
-        '</div>';
+        '<section id="rw-sec-themes-sig" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>✨ Temas Assinatura · Criativos & Especiais</strong><span class="rw-sec-sub">Visuais únicos que se destacam de qualquer tema normal</span></div>' +
+          '<div class="rw-item-grid">' + sigThemes.map(function (t) { return renderThemeCardHtml(t, curTheme); }).join('') + '</div>' +
+        '</section>' +
+        '<section id="rw-sec-themes-classic" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>🎨 Temas Clássicos & Curados</strong><span class="rw-sec-sub">Paletas limpas para estudo diário</span></div>' +
+          '<div class="rw-item-grid">' + clsThemes.map(function (t) { return renderThemeCardHtml(t, curTheme); }).join('') + '</div>' +
+        '</section>';
       return;
     }
 
+    /* ==================== ABA 3: PERFIL & ESTILO (STICKY PREVIEW + 8 EFEITOS + PÓDIO EXATO) ==================== */
     if (activeModalTab === 'profile') {
       const curFrame = prefs.avatarFrame || 'none';
       const curEffect = prefs.nameEffect || 'none';
@@ -1515,6 +1838,19 @@
       const tiObj = TITLES.find(function (t) { return t.id === curTitle; }) || TITLES[0];
       const tiCatCls = tiObj.cat === 'secret' ? ' is-secret' : (tiObj.cat === 'podium' ? ' is-podium' : '');
 
+      const msTitles = TITLES.filter(function (t) { return t.cat === 'milestone'; });
+      const podTitles = TITLES.filter(function (t) { return t.cat === 'podium'; });
+      const secTitles = TITLES.filter(function (t) { return t.cat === 'secret'; });
+      const secUnlockedCount = getSecretUnlocks().length;
+
+      renderSideIndex([
+        { id: 'rw-sec-frames', label: 'Molduras', count: AVATAR_FRAMES.length },
+        { id: 'rw-sec-effects', label: 'Efeitos de Nome', count: NAME_EFFECTS.length },
+        { id: 'rw-sec-titles-ms', label: 'Títulos Marcos', count: msTitles.length },
+        { id: 'rw-sec-titles-pod', label: 'Títulos Pódio', count: podTitles.length },
+        { id: 'rw-sec-titles-sec', label: 'Títulos Secretos', count: secUnlockedCount + '/' + secTitles.length },
+      ]);
+
       const renderTitleCards = function (list) {
         return list.map(function (t) {
           const isSec = t.cat === 'secret';
@@ -1523,9 +1859,9 @@
           const catCls = isSec ? ' is-secret' : (t.cat === 'podium' ? ' is-podium' : '');
           const labelTxt = isSec && !unlocked ? '🔒 Título Secreto (???)' : ((isSec ? '✦ ' : '') + t.label);
           return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (isSec && unlocked ? ' is-secret-unlocked' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-            '<div>' +
-              '<span class="rw-title-badge' + catCls + '">' + esc(labelTxt) + '</span>' +
-              (isSec ? ('<div style="font-size:0.71rem;color:var(--text-muted);margin-top:0.35rem;">' + esc(unlocked ? ('✓ ' + (t.hint || 'Desbloqueado!')) : ('Pista: ' + (t.hint || 'Descobre jogando no Hub.'))) + '</div>') : '') +
+            '<div style="min-width:0;">' +
+              '<span class="rw-title-badge' + catCls + '" title="' + esc(labelTxt) + '">' + esc(labelTxt) + '</span>' +
+              (isSec ? ('<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.38rem;line-height:1.35;">' + esc(unlocked ? ('✓ ' + (t.hint || 'Desbloqueado!')) : ('Pista: ' + (t.hint || 'Descobre jogando no Hub.'))) + '</div>') : '') +
             '</div>' +
             '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-title="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
           '</div>';
@@ -1534,98 +1870,135 @@
 
       body.innerHTML =
         '<div class="rw-live-card-preview">' +
-          '<div style="display:flex;align-items:center;gap:0.75rem;">' +
-            '<span class="rw-preview-avatar ' + frObj.cls + '" style="width:44px;height:44px;background:' + esc(av.bgCss) + ';">' + av.inner + '</span>' +
-            '<div style="display:flex;flex-direction:column;gap:0.2rem;">' +
-              '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
-                '<strong class="' + efObj.cls + '" style="font-size:0.98rem;">' + esc(av.nameTxt) + '</strong>' +
+          '<div style="display:flex;align-items:center;gap:0.8rem;min-width:0;flex:1;">' +
+            '<span class="rw-preview-avatar ' + frObj.cls + '" style="width:46px;height:46px;background:' + esc(av.bgCss) + ';">' + av.inner + '</span>' +
+            '<div style="display:flex;flex-direction:column;gap:0.2rem;min-width:0;">' +
+              '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' +
+                '<strong class="' + efObj.cls + '" style="font-size:1.02rem;">' + esc(av.nameTxt) + '</strong>' +
                 (tiObj.id !== 'none' ? ('<span class="rw-title-badge' + tiCatCls + '">' + (tiObj.cat === 'secret' ? '✦ ' : '') + esc(tiObj.label) + '</span>') : '') +
               '</div>' +
-              '<span style="font-size:0.73rem;color:var(--text-muted);">Pré-visualização pública · toda a turma vê isto no Pódio, Chat e Pista do Guia!</span>' +
+              '<span style="font-size:0.73rem;color:var(--text-muted);">Pré-visualização pública fixa · toda a turma vê isto no Pódio, Chat e Pista</span>' +
             '</div>' +
+          '</div>' +
+          '<div class="rw-live-meta-pills">' +
+            '<span class="rw-mini-tag">🖼️ ' + esc(frObj.label) + '</span>' +
+            '<span class="rw-mini-tag">✨ ' + esc(efObj.label) + '</span>' +
           '</div>' +
         '</div>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Molduras de Avatar (60fps)</strong>' +
-        '<div class="rw-item-grid">' +
-          AVATAR_FRAMES.map(function (f) {
-            const unlocked = isRuleUnlocked(f.unlock, f.id);
-            const eq = curFrame === f.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div style="display:flex;align-items:center;gap:0.65rem;"><span class="rw-preview-avatar ' + f.cls + '" style="background:' + esc(av.bgCss) + ';">' + av.inner + '</span><strong>' + esc(f.label) + '</strong></div>' +
-              '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipada ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
-            '</div>';
-          }).join('') +
-        '</div></div>' +
+        '<section id="rw-sec-frames" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Molduras de Avatar (60fps)</strong><span class="rw-sec-sub">Pré-visualização com o teu avatar real</span></div>' +
+          '<div class="rw-item-grid">' +
+            AVATAR_FRAMES.map(function (f) {
+              const unlocked = isRuleUnlocked(f.unlock, f.id);
+              const eq = curFrame === f.id;
+              return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+                '<div style="display:flex;align-items:center;gap:0.7rem;min-width:0;">' +
+                  '<span class="rw-preview-avatar ' + f.cls + '" style="background:' + esc(av.bgCss) + ';">' + av.inner + '</span>' +
+                  '<strong style="font-size:0.86rem;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(f.label) + '</strong>' +
+                '</div>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipada ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Efeitos de Nome (Pódio, Chat & Sidebar)</strong>' +
-        '<div class="rw-item-grid">' +
-          NAME_EFFECTS.map(function (ef) {
-            const unlocked = isRuleUnlocked(ef.unlock, ef.id);
-            const eq = curEffect === ef.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div><strong class="' + ef.cls + '" style="font-size:0.92rem;">' + esc(av.nameTxt) + '</strong><div style="font-size:0.73rem;color:var(--text-muted);">' + esc(ef.label + ' — ' + ef.desc) + '</div></div>' +
-              '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-effect="' + ef.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(ef.unlock)))) + '</button>' +
-            '</div>';
-          }).join('') +
-        '</div></div>' +
+        '<section id="rw-sec-effects" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Efeitos de Nome (8 estilos · Pódio, Chat & Sidebar)</strong><span class="rw-sec-sub">Animações GPU 60fps visíveis para toda a turma</span></div>' +
+          '<div class="rw-item-grid">' +
+            NAME_EFFECTS.map(function (ef) {
+              const unlocked = isRuleUnlocked(ef.unlock, ef.id);
+              const eq = curEffect === ef.id;
+              return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+                '<div style="min-width:0;">' +
+                  '<strong class="' + ef.cls + '" style="font-size:0.98rem;display:inline-block;">' + esc(av.nameTxt) + '</strong>' +
+                  '<div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.2rem;line-height:1.35;"><strong>' + esc(ef.label) + '</strong> — ' + esc(ef.desc) + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-effect="' + ef.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(ef.unlock)))) + '</button>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Títulos de Marcos Permanentes (0 → 100 pts)</strong>' +
-        '<div class="rw-item-grid">' + renderTitleCards(TITLES.filter(function (t) { return t.cat === 'milestone'; })) + '</div></div>' +
+        '<section id="rw-sec-titles-ms" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Títulos de Marcos Permanentes (0 → 100 pts)</strong><span class="rw-sec-sub">Desbloqueados para sempre</span></div>' +
+          '<div class="rw-item-grid">' + renderTitleCards(msTitles) + '</div>' +
+        '</section>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Títulos Dinâmicos do Pódio (Top 3 / Top 2 / Top 1)</strong>' +
-        '<div class="rw-item-grid">' + renderTitleCards(TITLES.filter(function (t) { return t.cat === 'podium'; })) + '</div></div>' +
+        '<section id="rw-sec-titles-pod" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Títulos Dinâmicos do Pódio (Top 3 / Top 2 / Top 1)</strong><span class="rw-sec-sub">Medalhas exclusivas do teu lugar exato</span></div>' +
+          '<div class="rw-item-grid">' + renderTitleCards(podTitles) + '</div>' +
+        '</section>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Títulos Secretos (' + getSecretUnlocks().length + '/' + TITLES.filter(function (t) { return t.cat === 'secret'; }).length + ' descobertos)</strong>' +
-        '<div class="rw-item-grid">' + renderTitleCards(TITLES.filter(function (t) { return t.cat === 'secret'; })) + '</div></div>';
+        '<section id="rw-sec-titles-sec" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">Conquistas ocultas automáticas</span></div>' +
+          '<div class="rw-item-grid">' + renderTitleCards(secTitles) + '</div>' +
+        '</section>';
       return;
     }
 
+    /* ==================== ABA 4: SONS ==================== */
     if (activeModalTab === 'audio') {
       const fa = window.PortalFocusAudio;
       const curBell = prefs.pomoSound || 'soft';
       const curAmb = prefs.pomoAmbient || 'off';
       const curVol = Math.round((Number(prefs.pomoVolume) || 0.35) * 100);
+      const bells = fa ? fa.BELLS : [];
+      const ambs = fa ? fa.AMBIENTS : [];
+
+      renderSideIndex([
+        { id: 'rw-sec-vol', label: 'Volume', count: curVol + '%' },
+        { id: 'rw-sec-bells', label: 'Sinos Fim de Bloco', count: bells.length },
+        { id: 'rw-sec-amb', label: 'Sons Ambiente', count: ambs.length },
+      ]);
 
       body.innerHTML =
-        '<div class="rw-control-box">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
-            '<strong>Volume dos sons Pomodoro (<span id="rw-vol-val">' + curVol + '%</span>)</strong>' +
-            '<button id="rw-stop-preview" type="button" class="btn btn-outline btn-sm">Parar prévia</button>' +
+        '<section id="rw-sec-vol" class="rw-sec-block">' +
+          '<div class="rw-control-box">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+              '<strong>Volume dos sons Pomodoro (<span id="rw-vol-val">' + curVol + '%</span>)</strong>' +
+              '<button id="rw-stop-preview" type="button" class="btn btn-outline btn-sm">Parar prévia</button>' +
+            '</div>' +
+            '<input id="rw-vol-range" type="range" min="5" max="100" value="' + curVol + '">' +
           '</div>' +
-          '<input id="rw-vol-range" type="range" min="5" max="100" value="' + curVol + '">' +
-        '</div>' +
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Sino de Fim de Bloco (Web Audio · 0 KB)</strong>' +
-        '<div class="rw-item-grid">' +
-          (fa ? fa.BELLS : []).map(function (b) {
-            const unlocked = isRuleUnlocked(b.unlock, b.id);
-            const eq = curBell === b.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div><strong>' + esc(b.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);">' + esc(b.desc) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;">' +
-                '<button type="button" class="btn btn-sm btn-outline" data-test-bell="' + b.id + '">Ouvir</button>' +
-                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" style="flex:1;" data-equip-bell="' + b.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Ativo ✓' : (unlocked ? 'Escolher' : ('🔒 ' + getRuleLabel(b.unlock)))) + '</button>' +
-              '</div>' +
-            '</div>';
-          }).join('') +
-        '</div></div>' +
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Som Ambiente Durante Foco (50 min)</strong>' +
-        '<div class="rw-item-grid">' +
-          (fa ? fa.AMBIENTS : []).map(function (a) {
-            const unlocked = isRuleUnlocked(a.unlock, a.id);
-            const eq = curAmb === a.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div><strong>' + esc(a.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);">' + esc(a.desc) + '</div></div>' +
-              '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-amb="' + a.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Selecionado ✓' : (unlocked ? 'Usar & Ouvir' : ('🔒 ' + getRuleLabel(a.unlock)))) + '</button>' +
-            '</div>';
-          }).join('') +
-        '</div></div>';
+        '</section>' +
+        '<section id="rw-sec-bells" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Sino de Fim de Bloco (Web Audio · 0 KB)</strong></div>' +
+          '<div class="rw-item-grid">' +
+            bells.map(function (b) {
+              const unlocked = isRuleUnlocked(b.unlock, b.id);
+              const eq = curBell === b.id;
+              return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+                '<div><strong>' + esc(b.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(b.desc) + '</div></div>' +
+                '<div class="rw-btn-row">' +
+                  '<button type="button" class="btn btn-sm btn-outline" data-test-bell="' + b.id + '">Ouvir</button>' +
+                  '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" style="flex:1;" data-equip-bell="' + b.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Ativo ✓' : (unlocked ? 'Escolher' : ('🔒 ' + getRuleLabel(b.unlock)))) + '</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
+        '<section id="rw-sec-amb" class="rw-sec-block">' +
+          '<div class="rw-sec-heading"><strong>Som Ambiente Durante Foco (50 min)</strong></div>' +
+          '<div class="rw-item-grid">' +
+            ambs.map(function (a) {
+              const unlocked = isRuleUnlocked(a.unlock, a.id);
+              const eq = curAmb === a.id;
+              return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+                '<div><strong>' + esc(a.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(a.desc) + '</div></div>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-amb="' + a.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Selecionado ✓' : (unlocked ? 'Usar & Ouvir' : ('🔒 ' + getRuleLabel(a.unlock)))) + '</button>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>';
       return;
     }
 
+    /* ==================== ABA 5: ESTÚDIO CUSTOM v2 ==================== */
     const canBase = isRuleUnlocked('m100_or_top2');
     const canFull = hasFullCustomStudio();
     if (!canBase) {
+      renderSideIndex([]);
       body.innerHTML =
         '<div class="rw-status-banner">' +
           '<div><strong>🔒 Estúdio de Tema Custom v2 bloqueado</strong>' +
@@ -1639,78 +2012,90 @@
     }
     const ct = draftCustomTheme;
 
+    renderSideIndex([
+      { id: 'rw-sec-studio-prev', label: 'Pré-visualização' },
+      { id: 'rw-sec-studio-presets', label: 'Presets Rápidos', count: '4' },
+      { id: 'rw-sec-studio-controls', label: 'Cores & Estilo', count: '4' },
+    ]);
+
     body.innerHTML =
-      '<div id="rw-studio-preview" class="rw-mini-preview">' +
-        '<div data-prev-card style="padding:0.55rem 0.85rem;border:1px solid;flex:1;min-width:210px;">' +
-          '<strong style="font-size:0.88rem;display:block;">Pré-visualização ao vivo do teu Tema Custom</strong>' +
-          '<span style="font-size:0.74rem;opacity:0.78;">Experimenta à vontade: o teu tema atual só muda quando clicares em "Aplicar Tema Custom".</span>' +
+      '<section id="rw-sec-studio-prev" class="rw-sec-block">' +
+        '<div id="rw-studio-preview" class="rw-mini-preview">' +
+          '<div data-prev-card style="padding:0.65rem 0.9rem;border:1px solid;flex:1;min-width:220px;">' +
+            '<strong style="font-size:0.9rem;display:block;">Pré-visualização ao vivo do teu Tema Custom</strong>' +
+            '<span style="font-size:0.75rem;opacity:0.78;">Experimenta à vontade: o teu tema atual só muda quando clicares em "Aplicar Tema Custom".</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">' +
+            '<span data-prev-btn style="padding:0.34rem 0.78rem;font-size:0.76rem;font-weight:750;">Botão Exemplo</span>' +
+            '<button id="rw-ct-apply" type="button" class="btn btn-primary btn-sm">✓ Aplicar Tema Custom</button>' +
+          '</div>' +
         '</div>' +
-        '<div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">' +
-          '<span data-prev-btn style="padding:0.32rem 0.72rem;font-size:0.75rem;font-weight:750;">Botão Exemplo</span>' +
-          '<button id="rw-ct-apply" type="button" class="btn btn-primary btn-sm">✓ Aplicar Tema Custom</button>' +
-        '</div>' +
-      '</div>' +
+      '</section>' +
 
-      '<div class="rw-control-box">' +
-        '<strong>Presets rápidos de arranque</strong>' +
-        '<div class="rw-preset-row">' +
-          '<button type="button" class="rw-chip-btn" data-ct-preset="oled">AMOLED Ciano Neon</button>' +
-          '<button type="button" class="rw-chip-btn" data-ct-preset="purple">Vidro Roxo</button>' +
-          '<button type="button" class="rw-chip-btn" data-ct-preset="matrix">Matrix Contraste</button>' +
-          '<button type="button" class="rw-chip-btn" data-ct-preset="paper">Clássico Papel</button>' +
+      '<section id="rw-sec-studio-presets" class="rw-sec-block">' +
+        '<div class="rw-control-box">' +
+          '<strong>Presets rápidos de arranque</strong>' +
+          '<div class="rw-preset-row">' +
+            '<button type="button" class="rw-chip-btn" data-ct-preset="oled">AMOLED Ciano Neon</button>' +
+            '<button type="button" class="rw-chip-btn" data-ct-preset="purple">Vidro Roxo</button>' +
+            '<button type="button" class="rw-chip-btn" data-ct-preset="matrix">Matrix Contraste</button>' +
+            '<button type="button" class="rw-chip-btn" data-ct-preset="paper">Clássico Papel</button>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
+      '</section>' +
 
-      '<div class="rw-studio-grid">' +
-        '<div class="rw-control-box">' +
-          '<strong>1. Base & Fundo (contraste WCAG automático)</strong>' +
-          '<div style="display:flex;align-items:center;gap:0.6rem;">' +
-            '<input id="rw-ct-bg-picker" type="color" value="' + esc(ct.bgBase) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
-            '<code id="rw-ct-bg-hex" style="font-size:0.82rem;">' + esc(ct.bgBase.toUpperCase()) + '</code>' +
+      '<section id="rw-sec-studio-controls" class="rw-sec-block">' +
+        '<div class="rw-studio-grid">' +
+          '<div class="rw-control-box">' +
+            '<strong>1. Base & Fundo (contraste WCAG automático)</strong>' +
+            '<div style="display:flex;align-items:center;gap:0.6rem;">' +
+              '<input id="rw-ct-bg-picker" type="color" value="' + esc(ct.bgBase) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
+              '<code id="rw-ct-bg-hex" style="font-size:0.84rem;">' + esc(ct.bgBase.toUpperCase()) + '</code>' +
+            '</div>' +
+            '<div class="rw-preset-row">' +
+              '<button type="button" class="rw-chip-btn" data-ct-bg="#000000">AMOLED #000</button>' +
+              '<button type="button" class="rw-chip-btn" data-ct-bg="#0b0e17">Obsidian</button>' +
+              '<button type="button" class="rw-chip-btn" data-ct-bg="#111827">Slate</button>' +
+              '<button type="button" class="rw-chip-btn" data-ct-bg="#f4efe6">Papel</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="rw-preset-row">' +
-            '<button type="button" class="rw-chip-btn" data-ct-bg="#000000">AMOLED #000</button>' +
-            '<button type="button" class="rw-chip-btn" data-ct-bg="#0b0e17">Obsidian</button>' +
-            '<button type="button" class="rw-chip-btn" data-ct-bg="#111827">Slate</button>' +
-            '<button type="button" class="rw-chip-btn" data-ct-bg="#f4efe6">Papel</button>' +
+          '<div class="rw-control-box">' +
+            '<strong>2. Elevação, Acento & Cantos</strong>' +
+            '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Contraste das superfícies (<span id="rw-ct-step-val">' + ct.surfaceStep + '%</span>)</span>' +
+              '<input id="rw-ct-surface-step" type="range" min="4" max="24" value="' + ct.surfaceStep + '">' +
+            '</label>' +
+            '<div style="display:flex;align-items:center;gap:0.6rem;">' +
+              '<input id="rw-ct-accent-picker" type="color" value="' + esc(ct.accent) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
+              '<span style="font-size:0.82rem;">Acento: <code id="rw-ct-accent-hex">' + esc(ct.accent.toUpperCase()) + '</code></span>' +
+            '</div>' +
+            '<div class="rw-preset-row">' +
+              [{ id: 'sharp', l: 'Reto' }, { id: 'normal', l: 'Médio' }, { id: 'round', l: 'Redondo' }].map(function (r) {
+                return '<button type="button" class="rw-chip-btn' + ((ct.radius || 'normal') === r.id ? ' is-active' : '') + '" data-ct-radius="' + r.id + '">' + r.l + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="rw-control-box">' +
+            '<strong>3. Estilo Visual & Brilho ' + (canFull ? '' : '(Exclusivo 1.º Lugar / 100 pts)') + '</strong>' +
+            '<div class="rw-preset-row">' +
+              [{ id: 'flat', l: 'Plano' }, { id: 'neon', l: 'Bordas Neon' }, { id: 'glass', l: 'Vidro / Blur' }, { id: 'contrast', l: 'Alto Contraste' }].map(function (st) {
+                return '<button type="button" class="rw-chip-btn' + (ct.surfaceStyle === st.id ? ' is-active' : '') + '" data-ct-style="' + st.id + '"' + (!canFull && st.id !== 'flat' ? ' disabled' : '') + '>' + st.l + '</button>';
+              }).join('') +
+            '</div>' +
+            '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Brilho Ambiente (<span id="rw-ct-glow-val">' + (canFull ? ct.ambientGlow : 0) + '%</span>)</span>' +
+              '<input id="rw-ct-glow" type="range" min="0" max="40" value="' + (canFull ? ct.ambientGlow : 0) + '"' + (!canFull ? ' disabled' : '') + '>' +
+            '</label>' +
+          '</div>' +
+          '<div class="rw-control-box">' +
+            '<strong>4. Partilhar, Importar ou Repor</strong>' +
+            '<input id="rw-code-input" type="text" class="control-input" placeholder="Cola aqui um código LTDIA-T1-...">' +
+            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+              '<button id="rw-export-code" type="button" class="btn btn-outline btn-sm">Copiar código</button>' +
+              '<button id="rw-import-code" type="button" class="btn btn-primary btn-sm">Importar</button>' +
+              '<button id="rw-ct-reset" type="button" class="btn btn-outline btn-sm">Repor rascunho</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="rw-control-box">' +
-          '<strong>2. Elevação, Acento & Cantos</strong>' +
-          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Contraste das superfícies (<span id="rw-ct-step-val">' + ct.surfaceStep + '%</span>)</span>' +
-            '<input id="rw-ct-surface-step" type="range" min="4" max="24" value="' + ct.surfaceStep + '">' +
-          '</label>' +
-          '<div style="display:flex;align-items:center;gap:0.6rem;">' +
-            '<input id="rw-ct-accent-picker" type="color" value="' + esc(ct.accent) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
-            '<span style="font-size:0.8rem;">Acento: <code id="rw-ct-accent-hex">' + esc(ct.accent.toUpperCase()) + '</code></span>' +
-          '</div>' +
-          '<div class="rw-preset-row">' +
-            [{ id: 'sharp', l: 'Reto' }, { id: 'normal', l: 'Médio' }, { id: 'round', l: 'Redondo' }].map(function (r) {
-              return '<button type="button" class="rw-chip-btn' + ((ct.radius || 'normal') === r.id ? ' is-active' : '') + '" data-ct-radius="' + r.id + '">' + r.l + '</button>';
-            }).join('') +
-          '</div>' +
-        '</div>' +
-        '<div class="rw-control-box">' +
-          '<strong>3. Estilo Visual & Brilho ' + (canFull ? '' : '(Exclusivo 1.º Lugar / 100 pts)') + '</strong>' +
-          '<div class="rw-preset-row">' +
-            [{ id: 'flat', l: 'Plano' }, { id: 'neon', l: 'Bordas Neon' }, { id: 'glass', l: 'Vidro / Blur' }, { id: 'contrast', l: 'Alto Contraste' }].map(function (st) {
-              return '<button type="button" class="rw-chip-btn' + (ct.surfaceStyle === st.id ? ' is-active' : '') + '" data-ct-style="' + st.id + '"' + (!canFull && st.id !== 'flat' ? ' disabled' : '') + '>' + st.l + '</button>';
-            }).join('') +
-          '</div>' +
-          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Brilho Ambiente (<span id="rw-ct-glow-val">' + (canFull ? ct.ambientGlow : 0) + '%</span>)</span>' +
-            '<input id="rw-ct-glow" type="range" min="0" max="40" value="' + (canFull ? ct.ambientGlow : 0) + '"' + (!canFull ? ' disabled' : '') + '>' +
-          '</label>' +
-        '</div>' +
-        '<div class="rw-control-box">' +
-          '<strong>4. Partilhar, Importar ou Repor</strong>' +
-          '<input id="rw-code-input" type="text" class="control-input" placeholder="Cola aqui um código LTDIA-T1-...">' +
-          '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
-            '<button id="rw-export-code" type="button" class="btn btn-outline btn-sm">Copiar código</button>' +
-            '<button id="rw-import-code" type="button" class="btn btn-primary btn-sm">Importar</button>' +
-            '<button id="rw-ct-reset" type="button" class="btn btn-outline btn-sm">Repor rascunho</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+      '</section>';
 
     updateStudioMiniPreview();
   }
