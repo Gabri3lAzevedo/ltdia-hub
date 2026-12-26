@@ -327,13 +327,15 @@
 
     container.innerHTML = `
       <div class="podium-stack">
+        <div class="podium-top-bar">
         <div class="podium-rules-bar">
           <span class="podium-rule-chip">PPT: <strong>1 pt</strong></span>
           <span class="podium-rule-chip">Resumo: <strong>1 pt</strong></span>
           <span class="podium-rule-chip">Testes + Exames: <strong>1 pt</strong></span>
           <span class="podium-rule-chip is-highlight podium-tip-trigger" tabindex="0" aria-describedby="podium-idea-tip">Ideia aprovada: <strong>3 pts</strong><span class="podium-tip-icon" aria-hidden="true">ⓘ</span><span id="podium-idea-tip" class="podium-tooltip" role="tooltip">Tens uma ideia de funcionalidade ou melhoria para o site? Diz ao Gabriel — se ele gostar e adicionar ao LTDIA Hub, ganhas <strong>+3 pontos extra</strong> no Pódio!</span></span>
           <span class="podium-rule-chip is-highlight">Ultimate Guia 100%: <strong>5 pts</strong></span>
-          <button type="button" id="podium-open-rewards-btn" class="btn btn-primary btn-sm" style="margin-left:auto;">★ Recompensas & Tema →</button>
+        </div>
+        <button type="button" id="podium-open-rewards-btn" class="btn btn-primary btn-sm">★ Recompensas & Tema →</button>
         </div>
 
         <section class="podium-stage" aria-label="Top 3 Contribuidores">

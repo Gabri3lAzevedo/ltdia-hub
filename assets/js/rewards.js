@@ -1,4 +1,4 @@
-// assets/js/rewards.js — Sistema de Recompensas (Top 3 Pódio + Milestones 25/50/75/100) + Estúdio de Tema (v5.3.0)
+// assets/js/rewards.js — Sistema de Recompensas (Top 3 Pódio + Milestones 25/50/75/100) + Estúdio de Tema (v5.3.6)
 (function () {
   'use strict';
 
@@ -177,16 +177,20 @@
     return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
   }
 
-  function clearCustomThemeVars(root) {
+  function clearCustomThemeVars(root, clearAccent) {
     const vars = [
       '--bg-base', '--bg-surface', '--bg-surface-alt', '--bg-hover', '--sidebar-base',
       '--text-primary', '--text-secondary', '--text-muted', '--border-color', '--border-strong',
-      '--accent', '--on-accent', '--accent-text', '--accent-soft', '--custom-glow-pct',
+      '--custom-glow-pct',
       '--bg', '--surface', '--surface-alt', '--hover', '--text', '--text-2', '--muted', '--border',
     ];
+    if (clearAccent) {
+      vars.push('--accent', '--on-accent', '--accent-text', '--accent-soft');
+    }
     vars.forEach(function (v) { root.style.removeProperty(v); });
     root.removeAttribute('data-custom-style');
     root.removeAttribute('data-custom-glow');
+    root.removeAttribute('data-rewards-custom-active');
   }
 
   function applyCustomTheme(root, ctRaw) {
@@ -263,17 +267,43 @@
       if (frameObj.cls) el.classList.add(frameObj.cls);
     });
 
-    // Aplicar título discreto junto ao nome na sidebar e hub (se existir)
+    // Aplicar título discreto em linha limpa por baixo do nome/handle na sidebar e hub
     document.querySelectorAll('.rw-live-title-slot').forEach(function (n) { n.remove(); });
     if (titleObj.id !== 'none') {
-      const targets = document.querySelectorAll('#sidebar-user-name, #hub-user-name');
-      targets.forEach(function (nameEl) {
-        const badge = document.createElement('span');
-        badge.className = 'rw-title-badge rw-live-title-slot';
-        badge.textContent = titleObj.label;
-        badge.style.marginLeft = '0.35rem';
-        nameEl.insertAdjacentElement('afterend', badge);
-      });
+      const sidebarMeta = document.querySelector('#sidebar-user-handle') || document.querySelector('#sidebar-user-name');
+      if (sidebarMeta && sidebarMeta.parentElement) {
+        const sbBadge = document.createElement('span');
+        sbBadge.className = 'rw-title-badge rw-live-title-slot';
+        sbBadge.textContent = titleObj.label;
+        sidebarMeta.parentElement.appendChild(sbBadge);
+      }
+      const hubName = document.querySelector('#hub-user-name');
+      if (hubName) {
+        const hubBadge = document.createElement('span');
+        hubBadge.className = 'rw-title-badge rw-live-title-slot';
+        hubBadge.textContent = titleObj.label;
+        hubBadge.style.marginLeft = '0.35rem';
+        hubBadge.style.marginTop = '0';
+        hubName.insertAdjacentElement('afterend', hubBadge);
+      }
+    }
+  }
+
+  function restorePrefsAccentIfNeeded(root, prefs) {
+    if (!prefs) return;
+    if (prefs.accent === 'custom' && /^#[0-9a-f]{6}$/i.test(prefs.customAccent || '')) {
+      const hex = prefs.customAccent;
+      const onAcc = (1.05 / (relativeLuminance(hex) + 0.05)) >= 4.5 ? '#ffffff' : '#0b0e17';
+      root.setAttribute('data-accent', 'custom');
+      root.style.setProperty('--accent', hex);
+      root.style.setProperty('--on-accent', onAcc);
+      root.style.removeProperty('--accent-text');
+      root.style.removeProperty('--accent-soft');
+    } else {
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--on-accent');
+      root.style.removeProperty('--accent-text');
+      root.style.removeProperty('--accent-soft');
     }
   }
 
@@ -281,21 +311,32 @@
     const prefs = prefsInput || readPrefs();
     const root = document.documentElement;
     const rt = prefs.rewardTheme || 'none';
+    const wasCustom = root.getAttribute('data-rewards-custom-active') === '1';
 
-    clearCustomThemeVars(root);
+    clearCustomThemeVars(root, wasCustom);
     if (rt && rt !== 'none') {
       const meta = REWARD_THEMES.find(function (t) { return t.id === rt; });
       if (meta && rt === 'custom') {
         root.setAttribute('data-reward-theme', 'custom');
+        root.setAttribute('data-rewards-custom-active', '1');
         applyCustomTheme(root, prefs.customTheme);
       } else if (meta) {
         root.setAttribute('data-reward-theme', rt);
+        // Presets de recompensa têm a sua própria paleta; limpar inline accent apenas enquanto o preset está ativo
+        root.style.removeProperty('--accent');
+        root.style.removeProperty('--on-accent');
+        root.style.removeProperty('--accent-text');
+        root.style.removeProperty('--accent-soft');
         if (typeof meta.isDark === 'boolean') root.classList.toggle('dark-mode', meta.isDark);
       } else {
         root.removeAttribute('data-reward-theme');
+        restorePrefsAccentIfNeeded(root, prefs);
       }
     } else {
       root.removeAttribute('data-reward-theme');
+      if (wasCustom || prefs.accent === 'custom') {
+        restorePrefsAccentIfNeeded(root, prefs);
+      }
     }
 
     applyIdentityCosmetics(prefs);
@@ -424,7 +465,16 @@
       }
       const tabBtn = e.target.closest('[data-rw-tab]');
       if (tabBtn) {
-        activeModalTab = tabBtn.getAttribute('data-rw-tab');
+        const nextTab = tabBtn.getAttribute('data-rw-tab');
+        if (activeModalTab === 'audio' && nextTab !== 'audio' && window.PortalFocusAudio) {
+          window.PortalFocusAudio.stopAmbient();
+        }
+        activeModalTab = nextTab;
+        renderRewardsModal();
+        return;
+      }
+      if (e.target.closest('#rw-ct-reset')) {
+        writePrefsPatch({ rewardTheme: 'custom', customTheme: Object.assign({}, DEFAULT_CUSTOM_THEME) });
         renderRewardsModal();
         return;
       }
@@ -509,13 +559,27 @@
     });
 
     div.addEventListener('input', function (e) {
-      if (e.target.id === 'rw-ct-bg-picker') updateCustomThemeField('bgBase', e.target.value, true);
-      else if (e.target.id === 'rw-ct-accent-picker') updateCustomThemeField('accent', e.target.value, true);
-      else if (e.target.id === 'rw-ct-surface-step') updateCustomThemeField('surfaceStep', Number(e.target.value), true);
-      else if (e.target.id === 'rw-ct-glow') updateCustomThemeField('ambientGlow', Number(e.target.value), true);
-      else if (e.target.id === 'rw-vol-range') {
+      if (e.target.id === 'rw-ct-bg-picker') {
+        updateCustomThemeField('bgBase', e.target.value, true);
+        const lbl = document.getElementById('rw-ct-bg-hex');
+        if (lbl) lbl.textContent = String(e.target.value || '').toUpperCase();
+      } else if (e.target.id === 'rw-ct-accent-picker') {
+        updateCustomThemeField('accent', e.target.value, true);
+        const lbl = document.getElementById('rw-ct-accent-hex');
+        if (lbl) lbl.textContent = String(e.target.value || '').toUpperCase();
+      } else if (e.target.id === 'rw-ct-surface-step') {
+        updateCustomThemeField('surfaceStep', Number(e.target.value), true);
+        const lbl = document.getElementById('rw-ct-step-val');
+        if (lbl) lbl.textContent = e.target.value + '%';
+      } else if (e.target.id === 'rw-ct-glow') {
+        updateCustomThemeField('ambientGlow', Number(e.target.value), true);
+        const lbl = document.getElementById('rw-ct-glow-val');
+        if (lbl) lbl.textContent = e.target.value + '%';
+      } else if (e.target.id === 'rw-vol-range') {
         const v = Number(e.target.value) / 100;
         writePrefsPatch({ pomoVolume: v });
+        const lbl = document.getElementById('rw-vol-val');
+        if (lbl) lbl.textContent = e.target.value + '%';
         if (window.PortalFocusAudio) window.PortalFocusAudio.setVolume(v);
       }
     });
@@ -597,16 +661,22 @@
           }).join('') +
         '</div></div>' +
 
-        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Molduras de Avatar</strong>' +
+        '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Molduras de Avatar (pré-visualização com o teu avatar)</strong>' +
         '<div class="rw-item-grid">' +
-          AVATAR_FRAMES.map(function (f) {
-            const unlocked = isRuleUnlocked(f.unlock);
-            const eq = curFrame === f.id;
-            return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-              '<div style="display:flex;align-items:center;gap:0.65rem;"><span class="' + f.cls + '" style="width:28px;height:28px;border-radius:8px;background:var(--accent,#2563eb);display:grid;place-items:center;font-size:0.82rem;flex-shrink:0;">🎓</span><strong>' + esc(f.label) + '</strong></div>' +
-              '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipada ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
-            '</div>';
-          }).join('') +
+          (function () {
+            const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
+            const imgEl = srcAv ? srcAv.querySelector('img') : null;
+            const bgCss = srcAv && srcAv.style && srcAv.style.background ? srcAv.style.background : 'var(--accent,#2563eb)';
+            const avInner = imgEl && imgEl.src ? ('<img src="' + esc(imgEl.src) + '" alt="">') : esc((srcAv && srcAv.textContent && srcAv.textContent.trim()) || '🎓');
+            return AVATAR_FRAMES.map(function (f) {
+              const unlocked = isRuleUnlocked(f.unlock);
+              const eq = curFrame === f.id;
+              return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+                '<div style="display:flex;align-items:center;gap:0.65rem;"><span class="rw-preview-avatar ' + f.cls + '" style="background:' + esc(bgCss) + ';">' + avInner + '</span><strong>' + esc(f.label) + '</strong></div>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipada ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
+              '</div>';
+            }).join('');
+          })() +
         '</div></div>' +
 
         '<div><strong style="font-size:0.84rem;display:block;margin-bottom:0.45rem;">Títulos LTDIA</strong>' +
@@ -632,7 +702,7 @@
       body.innerHTML =
         '<div class="rw-control-box">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
-            '<strong>Volume dos sons Pomodoro (' + curVol + '%)</strong>' +
+            '<strong>Volume dos sons Pomodoro (<span id="rw-vol-val">' + curVol + '%</span>)</strong>' +
             '<button id="rw-stop-preview" type="button" class="btn btn-outline btn-sm">Parar prévia</button>' +
           '</div>' +
           '<input id="rw-vol-range" type="range" min="5" max="100" value="' + curVol + '">' +
@@ -685,7 +755,7 @@
           '<strong>1. Base & Fundo (contraste WCAG automático)</strong>' +
           '<div style="display:flex;align-items:center;gap:0.6rem;">' +
             '<input id="rw-ct-bg-picker" type="color" value="' + esc(ct.bgBase) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
-            '<code style="font-size:0.82rem;">' + esc(ct.bgBase.toUpperCase()) + '</code>' +
+            '<code id="rw-ct-bg-hex" style="font-size:0.82rem;">' + esc(ct.bgBase.toUpperCase()) + '</code>' +
           '</div>' +
           '<div class="rw-preset-row">' +
             '<button type="button" class="rw-chip-btn" data-ct-bg="#000000">AMOLED #000</button>' +
@@ -696,16 +766,16 @@
         '</div>' +
         '<div class="rw-control-box">' +
           '<strong>2. Elevação dos Cartões & Cor de Acento</strong>' +
-          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Contraste das superfícies (' + ct.surfaceStep + '%)</span>' +
+          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Contraste das superfícies (<span id="rw-ct-step-val">' + ct.surfaceStep + '%</span>)</span>' +
             '<input id="rw-ct-surface-step" type="range" min="4" max="24" value="' + ct.surfaceStep + '">' +
           '</label>' +
           '<div style="display:flex;align-items:center;gap:0.6rem;">' +
             '<input id="rw-ct-accent-picker" type="color" value="' + esc(ct.accent) + '" style="width:44px;height:34px;border:0;background:transparent;cursor:pointer;">' +
-            '<span style="font-size:0.8rem;">Cor de Acento: <code>' + esc(ct.accent.toUpperCase()) + '</code></span>' +
+            '<span style="font-size:0.8rem;">Cor de Acento: <code id="rw-ct-accent-hex">' + esc(ct.accent.toUpperCase()) + '</code></span>' +
           '</div>' +
         '</div>' +
         '<div class="rw-control-box">' +
-          '<strong>3. Estilo Visual ' + (canFull ? '' : '(Exclusivo 1.º Lugar / 100 pts)') + '</strong>' +
+          '<strong>3. Estilo Visual & Brilho ' + (canFull ? '' : '(Exclusivo 1.º Lugar / 100 pts)') + '</strong>' +
           '<div class="rw-preset-row">' +
             [
               { id: 'flat', l: 'Plano' },
@@ -716,16 +786,17 @@
               return '<button type="button" class="rw-chip-btn' + (ct.surfaceStyle === st.id ? ' is-active' : '') + '" data-ct-style="' + st.id + '"' + (!canFull && st.id !== 'flat' ? ' disabled' : '') + '>' + st.l + '</button>';
             }).join('') +
           '</div>' +
-          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>4. Brilho Ambiente (' + (canFull ? ct.ambientGlow : 0) + '%)</span>' +
+          '<label style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.25rem;"><span>Brilho Ambiente (<span id="rw-ct-glow-val">' + (canFull ? ct.ambientGlow : 0) + '%</span>)</span>' +
             '<input id="rw-ct-glow" type="range" min="0" max="40" value="' + (canFull ? ct.ambientGlow : 0) + '"' + (!canFull ? ' disabled' : '') + '>' +
           '</label>' +
         '</div>' +
         '<div class="rw-control-box">' +
-          '<strong>5. Partilhar / Importar Código de Tema</strong>' +
+          '<strong>4. Partilhar, Importar ou Repor</strong>' +
           '<input id="rw-code-input" type="text" class="control-input" placeholder="Cola aqui um código LTDIA-T1-...">' +
           '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
-            '<button id="rw-export-code" type="button" class="btn btn-outline btn-sm">Copiar o meu código</button>' +
-            '<button id="rw-import-code" type="button" class="btn btn-primary btn-sm">Importar & Aplicar</button>' +
+            '<button id="rw-export-code" type="button" class="btn btn-outline btn-sm">Copiar código</button>' +
+            '<button id="rw-import-code" type="button" class="btn btn-primary btn-sm">Importar</button>' +
+            '<button id="rw-ct-reset" type="button" class="btn btn-outline btn-sm">Repor padrão</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -752,8 +823,8 @@
     const origUpdate = window.PortalPrefs.updatePrefs;
     window.PortalPrefs.updatePrefs = function (patch, onApplied) {
       const nextPatch = Object.assign({}, patch || {});
-      // Se o utilizador escolheu manualmente um tema padrão nas Definições, desativa o rewardTheme para não conflituar
-      if (!_internalPrefsApply && Object.prototype.hasOwnProperty.call(nextPatch, 'theme') && !Object.prototype.hasOwnProperty.call(nextPatch, 'rewardTheme')) {
+      // Se o utilizador alterou tema ou cor nas Definições, desativa o rewardTheme para respeitar a escolha
+      if (!_internalPrefsApply && (Object.prototype.hasOwnProperty.call(nextPatch, 'theme') || Object.prototype.hasOwnProperty.call(nextPatch, 'accent') || Object.prototype.hasOwnProperty.call(nextPatch, 'customAccent')) && !Object.prototype.hasOwnProperty.call(nextPatch, 'rewardTheme')) {
         nextPatch.rewardTheme = 'none';
       }
       return origUpdate(nextPatch, onApplied);

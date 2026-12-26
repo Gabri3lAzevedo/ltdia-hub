@@ -356,3 +356,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.5
 - **Fixes Popup do Ultimate Guia no Hub (`index.html`, `assets/css/style.css`, `assets/js/app.js`):** bloqueado o fecho acidental ao clicar fora do cartão (backdrop), removida a opção `Não voltar a perguntar neste exame` (ignorando estados `dismissed` antigos) e limitada a exibição a 1× por entrada no Hub (`guidePromoHandledThisLoad`), deixando de reaparecer ao trocar de cadeira ou voltar ao Hub durante a mesma navegação.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.5`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.5` e `?v=535`.
+
+### v5.3.6
+- **Hotfix Recompensas & Cor de Acento (`assets/js/rewards.js`, `assets/css/rewards.css`, `assets/js/podium.js`):** corrigido o overwrite da cor personalizada das Definições (`--accent`/`--on-accent`) quando `rewardTheme === 'none'`, adicionada atualização ao vivo dos rótulos/hex no Estúdio Custom e volume Pomodoro, botão `Repor padrão`, pré-visualização das molduras com o avatar real do utilizador, suporte completo dos 4 temas preset em `guia.html` e alinhamento do botão `★ Recompensas & Tema →` em `.podium-top-bar`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.6`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.6` e `?v=536`.
