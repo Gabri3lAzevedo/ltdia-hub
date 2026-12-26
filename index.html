@@ -57,7 +57,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
-  <link rel="stylesheet" href="assets/css/style.css?v=56">
+  <link rel="stylesheet" href="assets/css/style.css?v=534">
   <link rel="stylesheet" href="assets/css/rewards.css?v=530">
 </head>
 <body>
@@ -824,19 +824,20 @@
         <span id="gpm-badge" class="badge badge-tipo-exame">Prova próxima</span>
         <button id="gpm-close" type="button" class="icon-btn icon-btn-subtle" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
       </div>
-      <h2 id="gpm-title" class="modal-title">Ultimate Guia de Estudo disponível</h2>
-      <p id="gpm-desc" class="modal-sub">Organiza o estudo até à avaliação em blocos Pomodoro de 50 min com previsão automática de ritmo.</p>
-      <div id="gpm-meta" class="gpm-meta-row"></div>
+      <div class="gpm-body">
+        <h2 id="gpm-title" class="modal-title gpm-title">Vieste estudar TOT?</h2>
+        <p id="gpm-desc" class="modal-sub gpm-desc">Ultimate Guia de Estudo — TOT (24 Blocos)</p>
+      </div>
       <div id="gpm-progress-wrap" class="gpm-progress hidden">
         <div class="progress-track"><span id="gpm-progress-fill" class="progress-fill perf-neutral" style="width:0%"></span></div>
         <span id="gpm-progress-label" class="field-hint"></span>
       </div>
       <div class="gpm-actions">
-        <a id="gpm-cta" class="btn btn-primary btn-full" href="#">Abrir Ultimate Guia →</a>
-        <div class="gpm-secondary-row">
-          <button id="gpm-snooze" type="button" class="btn btn-ghost btn-sm">Lembrar amanhã</button>
-          <button id="gpm-dismiss" type="button" class="btn btn-outline btn-sm">Não mostrar neste teste</button>
+        <div class="gpm-choice-row">
+          <button id="gpm-no" type="button" class="btn btn-outline">Não</button>
+          <a id="gpm-cta" class="btn btn-primary" href="#">Sim, abrir Guia →</a>
         </div>
+        <button id="gpm-dismiss" type="button" class="gpm-dismiss-link">Não voltar a perguntar neste exame</button>
       </div>
     </div>
   </div>
@@ -846,7 +847,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/pwa.js"></script>
   <script src="assets/js/utils.js"></script>
-  <script src="assets/js/prefs.js?v=500"></script>
+  <script src="assets/js/prefs.js?v=534"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/sync.js"></script>
   <script src="assets/js/publisher.js?v=4170"></script>
@@ -855,7 +856,7 @@
   <script src="assets/js/focus-audio.js?v=530"></script>
   <script src="assets/js/rewards.js?v=530"></script>
   <script src="assets/js/community.js?v=4163"></script>
-  <script src="assets/js/app.js?v=532"></script>
-  <script src="assets/js/version.js?v=533"></script>
+  <script src="assets/js/app.js?v=534"></script>
+  <script src="assets/js/version.js?v=534"></script>
 </body>
 </html>

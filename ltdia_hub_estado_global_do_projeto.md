@@ -348,3 +348,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.3
 - **Wizard do Plano 50-10 (`guia.html`):** removido o limite `.slice(0, 4)` nos cartões de cada dia para exibir todos os blocos agendados (ex.: 5–6+ blocos por dia), adicionados atalhos rápidos até `6× 50m`, fixado (sticky) o cabeçalho da lista de blocos do dia e ajustada a altura do modal (`740px / 92dvh`) para o Passo 3 não cortar o cartão do Exame.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.3` e `?v=533`.
+
+### v5.3.4
+- **Popup simples no Hub + Auto-abertura em Exame para guias ativos (`index.html`, `assets/css/style.css`, `assets/js/app.js`, `assets/js/prefs.js`):** redesenhado `#guide-promo-modal` para uma pergunta direta centrada (`Vieste estudar <UC>?` com `Não` / `Sim, abrir Guia →`), ativado em todas as entradas no Hub (sem bloqueio por `sessionStorage`) e alargado o horizonte de deteção para `21` dias em provas com Ultimate Guia v2 ativo (permitindo que clicar em TOT abra diretamente `Exame Final de Treino` já hoje).
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.4`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.4` e `?v=534`.

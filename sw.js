@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v5.3.3 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v5.3.4 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.3.3';
+const CACHE_NAME = 'ltdia-hub-v5.3.4';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -11,11 +11,11 @@ const CORE_SHELL = [
   './manifest.webmanifest',
   './assets/fonts/inter-var.woff2',
   './assets/css/tokens.css?v=4',
-  './assets/css/style.css?v=56',
+  './assets/css/style.css?v=534',
   './assets/css/rewards.css?v=530',
   './assets/js/pwa.js',
   './assets/js/utils.js',
-  './assets/js/prefs.js?v=500',
+  './assets/js/prefs.js?v=534',
   './assets/js/supabase-client.js?v=4163',
   './assets/js/sync.js',
   './assets/js/publisher.js?v=4170',
@@ -24,9 +24,9 @@ const CORE_SHELL = [
   './assets/js/focus-audio.js?v=530',
   './assets/js/rewards.js?v=530',
   './assets/js/community.js?v=4163',
-  './assets/js/app.js?v=532',
+  './assets/js/app.js?v=534',
   './assets/js/guide-planner.js?v=531',
-  './assets/js/version.js?v=533',
+  './assets/js/version.js?v=534',
   './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
