@@ -1,11 +1,11 @@
-// assets/js/guide-planner.js — Motor Ultimate Guia v2.5 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
+// assets/js/guide-planner.js — Motor Ultimate Guia v2.6 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
 // Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
 
   const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const DEFAULT_QUICK_REVIEWS = [
-    'Reler o resumo completo da fase atual em modo claro',
+    'Reler o resumo completo da fase atual (revisão leve)',
     'Rever os itens pendentes na Folha de Erros',
     'Reler o Resumo-Chave / Fórmulas-Chave de memória',
     'Refazer 5–10 perguntas rápidas dos quizzes onde erraste mais',
@@ -120,6 +120,7 @@
       endDay: endDay,
       lastIso: toISODate(vespera),
       windowEndIso: toISODate(endDay),
+      isTruncated: toISODate(endDay) < toISODate(vespera),
       isSynthetic: false,
     };
   }
@@ -137,6 +138,7 @@
         dateObj: new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()),
         isVespera: iso === win.lastIso,
         isSyntheticHorizon: win.isSynthetic,
+        isWindowTruncated: Boolean(win.isTruncated),
       });
       cur.setDate(cur.getDate() + 1);
       guard += 1;

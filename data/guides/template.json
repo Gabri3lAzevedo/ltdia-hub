@@ -15,7 +15,7 @@
     "maxStepsPerBlock": 2
   },
   "quickReviews": [
-    "Reler o resumo completo da fase atual em modo claro",
+    "Reler o resumo completo da fase atual (revisão leve)",
     "Rever os itens pendentes na Folha de Erros",
     "Refazer 10 perguntas rápidas de Big-O no simulador",
     "Escrever de memória as complexidades de Array vs. Lista Ligada"
@@ -235,7 +235,7 @@
       "badge": "Exame · 50 min",
       "shortLabel": "Teste 2025/26 (Resolver)",
       "title": "Resolver Teste 1 de 2025/26 sem consulta",
-      "desc": "Cronometrar 50 minutos sem abrir apontamentos. No passo seguinte fazes a correção.",
+      "desc": "Cronometrar 50 minutos sem abrir apontamentos. No bloco seguinte fazes a correção.",
       "estMinutes": 50,
       "splittable": false,
       "isExam": true,

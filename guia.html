@@ -93,6 +93,7 @@
       font-family: var(--font);
       font-size: 15px;
       line-height: 1.5;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
     body::before {
@@ -152,8 +153,16 @@
       border-bottom: 1px solid var(--border);
     }
     body.is-focus-mode .hub-bar { display: none; }
-    .hub-bar-left, .hub-bar-right { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
-    .hub-bar-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-bar-left { display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1; }
+    .hub-bar-right { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+    .hub-bar-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    @media (max-width: 640px) {
+      .hub-bar { padding: 0 0.65rem; gap: 0.4rem; }
+      .hub-bar-left { gap: 0.38rem; }
+      .hub-bar-right { gap: 0.32rem; }
+      .hub-ver-pill, .sync-pill { display: none; }
+      .hub-bar .btn-xs { padding: 0.2rem 0.5rem; font-size: 0.72rem; }
+    }
     .hub-ver-pill {
       padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
       background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted);
@@ -220,8 +229,9 @@
     }
     .race-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .race-av.is-me { width: 30px; height: 30px; border: 2px solid var(--course-accent); }
-    .race-legend { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .race-summary-btn { border: 0; background: transparent; color: var(--text-2); font-size: 0.74rem; font-weight: 600; cursor: pointer; padding: 0.12rem 0.45rem; border-radius: 6px; }
+    .race-legend { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .race-legend > span { white-space: nowrap; flex-shrink: 0; }
+    .race-summary-btn { border: 0; background: transparent; color: var(--text-2); font-size: 0.74rem; font-weight: 600; cursor: pointer; padding: 0.12rem 0.45rem; border-radius: 6px; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .race-summary-btn:hover { background: var(--surface-alt); color: var(--text); }
 
     .today-strip {
@@ -325,16 +335,19 @@
     }
     .pomo-gate-toggle input { accent-color: var(--course-accent); margin: 0; }
     @media (max-width: 1120px) {
+      .page { padding-bottom: 6.5rem; }
       .pomo-dock {
-        top: auto; bottom: 14px; right: 14px; transform: none !important;
-        width: auto; flex-direction: row; padding: 0.45rem 0.7rem; gap: 0.55rem;
+        top: auto; bottom: 12px; right: 12px; transform: none !important;
+        width: auto; flex-direction: row; padding: 0.34rem 0.6rem; gap: 0.5rem;
+        border-radius: 999px;
       }
-      .pomo-dock.is-focused-idle { opacity: 0.45; }
-      .pomo-ring-wrap { width: 42px; height: 42px; }
-      .pomo-ring-svg { width: 42px; height: 42px; }
-      .pomo-dock-time { font-size: 0.72rem; }
+      .pomo-dock.is-focused-idle { opacity: 0.42; }
+      .pomo-ring-wrap { width: auto; height: auto; display: flex; align-items: center; gap: 0.4rem; }
+      .pomo-ring-svg { width: 28px; height: 28px; flex-shrink: 0; }
+      .pomo-dock-time { position: static; font-size: 0.84rem; }
       .pomo-dock-label, .pomo-gate-toggle { display: none; }
-      .pomo-dock-btns { width: auto; }
+      .pomo-dock-btns { width: auto; gap: 0.25rem; }
+      .pomo-dock-btns .btn { min-height: 28px; padding: 0.16rem 0.48rem; }
     }
 
     /* ==================== CARTÃO DO BLOCO + PORTA "COMEÇAR BLOCO" ==================== */
@@ -464,8 +477,8 @@
 
     .phase-rail-panel {
       position: absolute; left: calc(100% - 4px); top: 50%; width: 294px;
-      max-height: min(78vh, 580px); overflow-y: auto; scrollbar-width: thin;
-      padding: 0.65rem; border-radius: var(--r-md);
+      max-height: min(80vh, 600px); overflow-y: auto; scrollbar-width: thin;
+      padding: 0.65rem 0.65rem 0.95rem; border-radius: var(--r-md);
       border: 1px solid var(--border-strong);
       background: color-mix(in srgb, var(--surface) 96%, transparent);
       backdrop-filter: blur(14px); box-shadow: var(--shadow);
@@ -813,7 +826,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.2.5</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.2.6</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -1058,8 +1071,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
-  <script src="assets/js/guide-planner.js?v=525"></script>
-  <script src="assets/js/version.js?v=525"></script>
+  <script src="assets/js/guide-planner.js?v=526"></script>
+  <script src="assets/js/version.js?v=526"></script>
   <script>
     (function () {
       'use strict';
@@ -1101,6 +1114,7 @@
           studyDates: [],
           todayDate: null,
           todayBlockIds: [],
+          breakLog: {},
           breaksTaken: 0,
           breaksSkipped: 0,
           totalFocusSec: 0,
@@ -1143,7 +1157,8 @@
         mode: 'focus',
         totalSec: 50 * 60,
         secLeft: 50 * 60,
-        breakCounted: false,
+        breakBlockId: null,
+        breakStartedAt: 0,
         timer: null,
         idleTimer: null,
         dockHovered: false,
@@ -1308,15 +1323,28 @@
         const ss = state.sessionStats;
         if (!Array.isArray(ss.studyDates)) ss.studyDates = [];
         if (!Array.isArray(ss.todayBlockIds)) ss.todayBlockIds = [];
-        if (!Number.isFinite(ss.breaksTaken)) ss.breaksTaken = 0;
-        if (!Number.isFinite(ss.breaksSkipped)) ss.breaksSkipped = 0;
+        if (!ss.breakLog || typeof ss.breakLog !== 'object' || Array.isArray(ss.breakLog)) ss.breakLog = {};
         if (!Number.isFinite(ss.totalFocusSec)) ss.totalFocusSec = 0;
         const todayIso = window.GuidePlanner.toISODate(new Date());
         if (ss.todayDate !== todayIso) {
           ss.todayDate = todayIso;
           ss.todayBlockIds = [];
         }
+        syncBreakCountsFromLog(ss);
         return ss;
+      }
+
+      function syncBreakCountsFromLog(ss) {
+        const vals = Object.values(ss.breakLog || {});
+        ss.breaksTaken = vals.filter(function (v) { return v === 'taken'; }).length;
+        ss.breaksSkipped = vals.filter(function (v) { return v === 'skipped'; }).length;
+      }
+
+      function setBreakOutcome(blockId, outcome) {
+        if (!blockId) return;
+        const ss = ensureSessionStats();
+        ss.breakLog[String(blockId)] = outcome;
+        syncBreakCountsFromLog(ss);
       }
 
       function recordBlockCompletedToday(stepId) {
@@ -1332,6 +1360,8 @@
         const ss = ensureSessionStats();
         const sid = String(stepId);
         ss.todayBlockIds = ss.todayBlockIds.filter(function (id) { return id !== sid; });
+        delete ss.breakLog[sid];
+        syncBreakCountsFromLog(ss);
         ss.completedAt = null;
       }
 
@@ -1485,8 +1515,8 @@
           lblEl.textContent = pomo.mode === 'focus'
             ? (pomo.running ? 'Em foco' : ('Foco · ' + fMin + 'm'))
             : (pomo.mode === 'long'
-                ? (pomo.running ? 'Em pausa longa' : 'Pausa longa')
-                : (pomo.running ? 'Em pausa' : ('Pausa · ' + sMin + 'm')));
+                ? (pomo.running ? 'Em descanso' : 'Descanso 20m')
+                : (pomo.running ? 'Em descanso' : ('Descanso ' + sMin + 'm')));
         }
         if (toggleBtn) toggleBtn.textContent = pomo.running ? '⏸' : '▶';
         if (dock) {
@@ -1510,14 +1540,19 @@
       function startPomodoroFocus() {
         const ss = ensureSessionStats();
         if (!ss.firstStartedAt) ss.firstStartedAt = Date.now();
-        // Se estava em pausa e saltou para foco, contabilizar pausa ignorada caso não tenha sido concluída
+        // Se estava em descanso e saltou antes de descansar >= 30s, regista como pausa ignorada (sem dupla contagem!)
         if (pomo.mode !== 'focus' && pomo.secLeft > 0) {
-          if (!pomo.breakCounted) ss.breaksSkipped += 1;
+          if (pomo.breakBlockId) {
+            const elapsedBreakSec = pomo.totalSec - pomo.secLeft;
+            setBreakOutcome(pomo.breakBlockId, elapsedBreakSec >= 30 ? 'taken' : 'skipped');
+            scheduleSave();
+          }
           const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
           pomo.mode = 'focus';
           pomo.totalSec = (cfg.focusMin || 50) * 60;
           pomo.secLeft = pomo.totalSec;
-          pomo.breakCounted = false;
+          pomo.breakBlockId = null;
+          pomo.breakStartedAt = 0;
         }
         ui.peekStepId = null;
         document.getElementById('break-toast').classList.add('hidden');
@@ -1533,22 +1568,19 @@
       }
 
       function startOrResumeBreak(explicitMin, explicitMode) {
-        const ss = ensureSessionStats();
         const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
         if (explicitMin && explicitMode) {
           pomo.mode = explicitMode;
           pomo.totalSec = explicitMin * 60;
           pomo.secLeft = pomo.totalSec;
-          pomo.breakCounted = false;
         } else if (pomo.mode === 'focus') {
           pomo.mode = 'short';
           pomo.totalSec = (cfg.shortBreakMin || 10) * 60;
           pomo.secLeft = pomo.totalSec;
-          pomo.breakCounted = false;
         }
-        if (!pomo.breakCounted) {
-          ss.breaksTaken += 1;
-          pomo.breakCounted = true;
+        if (!pomo.breakStartedAt) pomo.breakStartedAt = Date.now();
+        if (pomo.breakBlockId) {
+          setBreakOutcome(pomo.breakBlockId, 'taken');
           scheduleSave();
         }
         ui.peekStepId = null;
@@ -1572,7 +1604,8 @@
         renderFocusStep(window.__lastGuidePlan, 0);
       }
 
-      function toggleCurrentPomodoro() {
+      function toggleCurrentPomodoro(e) {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
         if (pomo.running) {
           pausePomodoro();
           showToast(pomo.mode === 'focus' ? 'Pomodoro em pausa.' : 'Descanso em pausa.');
@@ -1583,7 +1616,7 @@
         }
       }
 
-      function triggerBreakPrompt(reasonTitle, reasonSub, allowPlus5) {
+      function triggerBreakPrompt(reasonTitle, reasonSub, allowPlus5, completedBlockId) {
         const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
         const ss = ensureSessionStats();
         const todayDone = ss.todayBlockIds.length;
@@ -1595,7 +1628,7 @@
         const totalTodayBlocks = todayDone + todayRemainingAssigned;
         const everyLong = cfg.blocksBeforeLongBreak || 3;
 
-        // Pausa longa (20m) SÓ após >= 3 blocos distintos reais hoje E se hoje tiver >= 4 blocos previstos
+        // Pausa longa (20m) só após >= 3 blocos distintos reais hoje E se hoje tiver >= 4 blocos previstos
         const isLong = todayDone >= everyLong && (todayDone % everyLong === 0) && totalTodayBlocks >= (everyLong + 1);
         const brkMin = isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10);
 
@@ -1605,13 +1638,14 @@
         pomo.mode = isLong ? 'long' : 'short';
         pomo.totalSec = brkMin * 60;
         pomo.secLeft = pomo.totalSec;
-        pomo.breakCounted = false;
+        pomo.breakBlockId = completedBlockId != null ? String(completedBlockId) : null;
+        pomo.breakStartedAt = 0;
 
         playGentleBell();
         let subText = reasonSub;
         if (!subText) {
           if (isLong) {
-            subText = 'Fizeste ' + todayDone + ' blocos hoje e ainda tens mais blocos previstos — pausa longa de ' + brkMin + ' min recomendada.';
+            subText = 'Fizeste ' + todayDone + ' blocos hoje e ainda tens mais blocos previstos — descanso longo de ' + brkMin + ' min recomendado.';
           } else if (todayRemainingAssigned === 0 && todayDone > 0) {
             subText = 'Meta de hoje concluída (' + todayDone + ' bloco' + (todayDone === 1 ? '' : 's') + ')! Podes descansar ou continuar após ' + brkMin + ' min.';
           } else {
@@ -1621,7 +1655,7 @@
         document.getElementById('bt-title').textContent = reasonTitle;
         document.getElementById('bt-sub').textContent = subText;
         const startBrk = document.getElementById('bt-start-break');
-        startBrk.textContent = 'Iniciar pausa (' + brkMin + 'm)';
+        startBrk.textContent = 'Iniciar descanso (' + brkMin + 'm)';
         startBrk.setAttribute('data-break-min', String(brkMin));
         startBrk.setAttribute('data-break-mode', isLong ? 'long' : 'short');
         document.getElementById('bt-plus5').classList.toggle('hidden', !allowPlus5);
@@ -1644,18 +1678,24 @@
           triggerBreakPrompt(
             'Tempo do bloco (' + (cfg.focusMin || 50) + 'm) concluído!',
             null,
-            true
+            true,
+            ui.viewingStep
           );
         } else {
+          if (pomo.breakBlockId) {
+            setBreakOutcome(pomo.breakBlockId, 'taken');
+            scheduleSave();
+          }
           if (pomo.timer) clearInterval(pomo.timer);
           pomo.timer = null;
           pomo.running = false;
           pomo.mode = 'focus';
           pomo.totalSec = (cfg.focusMin || 50) * 60;
           pomo.secLeft = pomo.totalSec;
-          pomo.breakCounted = false;
+          pomo.breakBlockId = null;
+          pomo.breakStartedAt = 0;
           playGentleBell();
-          showToast('Pausa terminada — pronto para o próximo bloco de ' + (cfg.focusMin || 50) + ' min!');
+          showToast('Descanso terminado — pronto para o próximo bloco de ' + (cfg.focusMin || 50) + ' min!');
           renderClock();
           renderFocusStep(window.__lastGuidePlan, 0);
         }
@@ -1690,7 +1730,7 @@
 
         if (!displayRows.length) {
           avHost.innerHTML = '';
-          summaryBtn.textContent = 'Turma: sê o 1.º na pista · Convidar colegas';
+          summaryBtn.textContent = 'Turma: 1.º na pista · Convidar';
           return;
         }
 
@@ -1954,10 +1994,10 @@
             '<button type="button" class="btn btn-xs btn-ghost" id="btn-peek-step">Ver sem cronómetro</button>';
 
           if (isBreakRunning) {
-            gateTitle = (pomo.mode === 'long' ? 'Em pausa longa · ' : 'Em pausa · ') + clkSpan + ' restantes';
+            gateTitle = (pomo.mode === 'long' ? 'Em descanso longo · ' : 'Em descanso · ') + clkSpan + ' restantes';
             gateSub = 'Aproveita o descanso para recarregar. Quando estiveres pronto, podes saltar já para o Bloco ' + step.id + '.';
             actionsHtml =
-              '<button type="button" class="btn btn-primary" id="btn-start-step">▶ Saltar pausa e começar Bloco ' + step.id + '</button>' +
+              '<button type="button" class="btn btn-primary" id="btn-start-step">▶ Saltar descanso e começar Bloco ' + step.id + '</button>' +
               '<button type="button" class="btn btn-xs" id="btn-pause-break-gate">⏸ Pausar descanso</button>' +
               '<button type="button" class="btn btn-xs btn-ghost" id="btn-peek-step">Ver sem cronómetro</button>';
           } else if (isBreakPausedMid) {
@@ -2210,7 +2250,11 @@
 
             '<div class="wiz-horizon-box">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">' +
-                '<div><strong>Quando queres começar a estudar?</strong><div style="font-size:0.78rem;color:var(--muted);">Escolhe a tua janela até à véspera (' + plan.days.length + ' dias · média ~' + avgPerDay + ' bloco(s)/dia).</div></div>' +
+                '<div><strong>Quando queres começar a estudar?</strong><div style="font-size:0.78rem;color:var(--muted);">' +
+                  (plan.days.length && plan.days[0].isWindowTruncated
+                    ? ('A planear os próximos ' + plan.days.length + ' dias a partir de ' + formatShortDay(plan.days[0].iso) + ' (exame a ' + formatShortDay(guide.examDate) + ' — podes começar já a adiantar matéria).')
+                    : ('Escolhe a tua janela até à véspera (' + plan.days.length + ' dias · média ~' + avgPerDay + ' bloco(s)/dia).')) +
+                '</div></div>' +
                 '<input id="plan-custom-start" type="date" class="field-input" style="width:auto;" value="' + esc(cfg.planStartDate || (plan.days[0] ? plan.days[0].iso : '')) + '" title="Escolher dia de início">' +
               '</div>' +
               '<div id="plan-horizon-pills" class="plan-pills">' +
@@ -2239,7 +2283,9 @@
                 '<button id="btn-smart-auto" type="button" class="btn btn-xs btn-primary">Auto-distribuir (respeita as tuas escolhas)</button>' +
                 '<button id="btn-equal-auto" type="button" class="btn btn-xs btn-ghost">Igualar todos os dias</button>' +
               '</div>'
-            : '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Terminas a ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
+            : '<span>' + (neededBlocks === 0
+                ? 'Guia 100% concluído ✓ (todos os blocos terminados)'
+                : ('Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Terminas a ' + formatShortDay(plan.estimatedFinishDate))) + '</span>' +
               '<div class="plan-pills">' +
                 '<button id="btn-smart-auto" type="button" class="btn btn-xs btn-ghost">Auto-distribuir</button>' +
                 '<button id="btn-equal-auto" type="button" class="btn btn-xs btn-ghost">Igualar dias</button>' +
@@ -2783,13 +2829,9 @@
           showToast('+5 min adicionados para fechar este bloco.');
         });
         document.getElementById('bt-skip').addEventListener('click', function () {
-          const cfg = state.scheduleConfig;
-          pomo.mode = 'focus';
-          pomo.totalSec = ((cfg && cfg.focusMin) || 50) * 60;
-          pomo.secLeft = pomo.totalSec;
           document.getElementById('break-toast').classList.add('hidden');
           startPomodoroFocus();
-          showToast('Pausa ignorada — próximo bloco de 50 min iniciado.');
+          showToast('Descanso ignorado — próximo bloco de 50 min iniciado.');
         });
 
         // Today strip
@@ -2921,11 +2963,19 @@
           const preset = e.target.closest('[data-preset-win]');
           if (preset) {
             const p = preset.getAttribute('data-preset-win').split('-');
-            const wins = dc.windows.filter(function (w) { return w.start && w.end; });
-            if (!wins.some(function (w) { return w.start === p[0] && w.end === p[1]; })) {
-              wins.push({ start: p[0], end: p[1] });
+            const hasManual = Object.prototype.hasOwnProperty.call(ui.draftConfig.dateOverrides || {}, selDay.iso);
+            const curWins = dc.windows.filter(function (w) { return w.start && w.end; });
+            let nextWins;
+            // Se ainda era o horário padrão herdado ou só tinha 1 janela, substitui diretamente (usa "+ Janela" para adicionar uma 2.ª)
+            if (!hasManual || curWins.length <= 1) {
+              nextWins = [{ start: p[0], end: p[1] }];
+            } else {
+              nextWins = curWins.slice();
+              if (!nextWins.some(function (w) { return w.start === p[0] && w.end === p[1]; })) {
+                nextWins.push({ start: p[0], end: p[1] });
+              }
             }
-            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: nextWins };
             renderPlanWizard(false);
             return;
           }
@@ -3113,8 +3163,9 @@
             if (!wasAlreadyDone && !isLast) {
               triggerBreakPrompt(
                 'Bloco ' + finishedId + ' concluído! ✓',
-                'Excelente ritmo! Faz uma pausa curta antes de arrancares o Bloco ' + ui.viewingStep + '.',
-                false
+                'Excelente ritmo! Faz um descanso curto antes de arrancares o Bloco ' + ui.viewingStep + '.',
+                false,
+                finishedId
               );
             } else if (isLast) {
               const ss = ensureSessionStats();
@@ -3234,7 +3285,13 @@
           if (cb) {
             const idx = Number(cb.getAttribute('data-err-toggle'));
             if (state.errors[idx]) state.errors[idx].mastered = cb.checked;
-            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan, 0);
+            const span = cb.nextElementSibling;
+            if (span) {
+              span.style.textDecoration = cb.checked ? 'line-through' : '';
+              span.style.opacity = cb.checked ? '0.6' : '';
+            }
+            document.getElementById('errors-count').textContent = String(state.errors.filter(function (er) { return !er.mastered; }).length);
+            scheduleSave();
           }
         });
 
@@ -3384,12 +3441,8 @@
         bindEvents();
         renderAll(0);
 
-        if (!state.planConfigured) {
-          setTimeout(function () {
-            if (!document.querySelector('.modal-backdrop:not(.hidden)')) {
-              openPlanModal(1);
-            }
-          }, 220);
+        if (!state.planConfigured && !document.querySelector('.modal-backdrop:not(.hidden)')) {
+          openPlanModal(1);
         }
       }
 
