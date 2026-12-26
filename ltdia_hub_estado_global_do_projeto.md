@@ -283,3 +283,8 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **Presença Online (`supabase/sql/fase24_presenca_fix.sql`, `assets/js/supabase-client.js`, `assets/js/community.js`, `material.html`, `simulador.html`):** `DROP FUNCTION` de `leave_presence()` + recriação com `p_preserve_last_seen boolean default true` (anti-`PGRST203`), coordenação multi-aba síncrona em `localStorage`, `beforeunload` em `community.js` e `activityBridge` (throttle 30s) dentro dos iframes ligado a `markMatActivity()`/`markSimActivity()`.
 - **Fixes menores:** sincronizado `ui.railExpandedPhase` em `#btn-prev-step` e `#btn-jump-current` no guia de MAT, filtrados áudios anexados (`linked_material_id IS NULL`) em `Ant./Próx.` e removidos os 2 índices redundantes em `public.material_votes`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `4.16.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v4.16.3` e cache-bust `?v=4163`.
+
+### v4.17.0
+- **Desbloqueio do 2.º Semestre (`data/courses.json`, `data/{aed,cma,ea,ia,pgp}.json`, `assets/js/app.js`, `index.html`):** migradas `AED` (`#1fa1db`/`#0369a1`), `CMA` (`#f97316`/`#c2410c`), `EA` (`#ec4899`/`#be185d`), `IA` (`#ffffff`/`#334155`, padrão TOT) e `PGP` (`#fbbf24`/`#b45309`) para `data/courses.json` como cadeiras ativas e clicáveis, removendo `SEM2_PREVIEW_COURSES` e o estado `Em breve`, mantendo o 1.º semestre como vista inicial por defeito.
+- **Sincronização de presets e catalogação (`assets/js/publisher.js`, `scripts/scan_simulators.py`):** alinhadas as 10 UCs (1.º e 2.º semestre) em `COURSE_PRESETS` (corrigindo cores divergentes de `F.A.D`, `MAT`, `TOT` e `APTT`) e em `KNOWN_COURSES`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `4.17.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v4.17.0` e cache-bust `?v=4170`.

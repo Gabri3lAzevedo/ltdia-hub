@@ -2,11 +2,18 @@
   'use strict';
 
   const COURSE_PRESETS = {
-    prog: { sigla: 'PROG', nome: 'Fundamentos de Programação', semestre: '1.º Semestre', cor: '#2563eb' },
-    fad: { sigla: 'F.A.D', nome: 'Fundamentos de Análise de Dados', semestre: '1.º Semestre', cor: '#16a34a' },
-    mat: { sigla: 'MAT', nome: 'Matemática Aplicada', semestre: '1.º Semestre', cor: '#7c3aed' },
-    tot: { sigla: 'TOT', nome: 'Trabalho, Organizações e Tecnologia', semestre: '1.º Semestre', cor: '#d97706' },
-    aptt: { sigla: 'APTT', nome: 'Apresentações em Público com Técnicas Teatrais', semestre: '1.º Semestre', cor: '#db2777' },
+    // 1.º Semestre
+    prog: { sigla: 'PROG', nome: 'Fundamentos de Programação', semestre: '1.º Semestre', cor: '#2563eb', corClaro: '#1d4ed8', icone: 'code' },
+    fad: { sigla: 'F.A.D', nome: 'Fundamentos de Análise de Dados', semestre: '1.º Semestre', cor: '#ca92ff', corClaro: '#7c3aed', icone: 'chart' },
+    mat: { sigla: 'MAT', nome: 'Matemática Aplicada', semestre: '1.º Semestre', cor: '#dc2626', corClaro: '#b91c1c', icone: 'sigma' },
+    tot: { sigla: 'TOT', nome: 'Trabalho, Organizações e Tecnologia', semestre: '1.º Semestre', cor: '#ffffff', corClaro: '#334155', icone: 'org' },
+    aptt: { sigla: 'APTT', nome: 'Apresentações em Público com Técnicas Teatrais', semestre: '1.º Semestre', cor: '#87e2ea', corClaro: '#0e7490', icone: 'stage' },
+    // 2.º Semestre
+    aed: { sigla: 'AED', nome: 'Algoritmia e Estrutura de Dados', semestre: '2.º Semestre', cor: '#1fa1db', corClaro: '#0369a1', icone: 'tree' },
+    cma: { sigla: 'CMA', nome: 'Complementos de Matemática Aplicada', semestre: '2.º Semestre', cor: '#f97316', corClaro: '#c2410c', icone: 'integral' },
+    ea: { sigla: 'EA', nome: 'Estatística Aplicada', semestre: '2.º Semestre', cor: '#ec4899', corClaro: '#be185d', icone: 'bellcurve' },
+    ia: { sigla: 'IA', nome: 'Inteligência Artificial', semestre: '2.º Semestre', cor: '#ffffff', corClaro: '#334155', icone: 'neural' },
+    pgp: { sigla: 'PGP', nome: 'Planeamento e Gestão de Projetos', semestre: '2.º Semestre', cor: '#fbbf24', corClaro: '#b45309', icone: 'gantt' },
   };
 
   function makeSlug(text) {

@@ -48,5 +48,55 @@
     "corClaro": "#0e7490",
     "icone": "stage",
     "ficheiro": "data/aptt.json"
+  },
+  {
+    "id": "aed",
+    "sigla": "AED",
+    "nome": "Algoritmia e Estrutura de Dados",
+    "semestre": "2.º Semestre",
+    "cor": "#1fa1db",
+    "corClaro": "#0369a1",
+    "icone": "tree",
+    "ficheiro": "data/aed.json"
+  },
+  {
+    "id": "cma",
+    "sigla": "CMA",
+    "nome": "Complementos de Matemática Aplicada",
+    "semestre": "2.º Semestre",
+    "cor": "#f97316",
+    "corClaro": "#c2410c",
+    "icone": "integral",
+    "ficheiro": "data/cma.json"
+  },
+  {
+    "id": "ea",
+    "sigla": "EA",
+    "nome": "Estatística Aplicada",
+    "semestre": "2.º Semestre",
+    "cor": "#ec4899",
+    "corClaro": "#be185d",
+    "icone": "bellcurve",
+    "ficheiro": "data/ea.json"
+  },
+  {
+    "id": "ia",
+    "sigla": "IA",
+    "nome": "Inteligência Artificial",
+    "semestre": "2.º Semestre",
+    "cor": "#ffffff",
+    "corClaro": "#334155",
+    "icone": "neural",
+    "ficheiro": "data/ia.json"
+  },
+  {
+    "id": "pgp",
+    "sigla": "PGP",
+    "nome": "Planeamento e Gestão de Projetos",
+    "semestre": "2.º Semestre",
+    "cor": "#fbbf24",
+    "corClaro": "#b45309",
+    "icone": "gantt",
+    "ficheiro": "data/pgp.json"
   }
 ]

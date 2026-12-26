@@ -14,13 +14,11 @@
   const SESSION_ADMIN_RETURN_KEY = 'portal_session_admin_return';
   const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'publish']);
 
-  const SEM2_PREVIEW_COURSES = [
-    { id: 'aed', sigla: 'AED', nome: 'Algoritmia e Estrutura de Dados', icone: 'tree' },
-    { id: 'cma', sigla: 'CMA', nome: 'Complementos de Matemática Aplicada', icone: 'integral' },
-    { id: 'ea', sigla: 'EA', nome: 'Estatística Aplicada', icone: 'bellcurve' },
-    { id: 'ia', sigla: 'IA', nome: 'Inteligência Artificial', icone: 'neural' },
-    { id: 'pgp', sigla: 'PGP', nome: 'Planeamento e Gestão de Projetos', icone: 'gantt' },
-  ];
+  function getCourseSemesterNum(course) {
+    const raw = String((course && course.semestre) || '').trim();
+    if (/^2\b|2\.º|segundo/i.test(raw)) return 2;
+    return 1;
+  }
 
   const AVATAR_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#16a34a', '#0891b2', '#475569'];
   const AVATAR_EMOJIS = ['🎓', '💻', '🚀', '🧠', '⚡', '🦊', '🐼', '👾', '🎯', '🔥', '📚', '🦉'];
@@ -1791,33 +1789,14 @@
     if (els.hubSemPrev) els.hubSemPrev.classList.toggle('hidden', !isSem2);
     if (els.hubSemNext) els.hubSemNext.classList.toggle('hidden', isSem2);
 
-    if (isSem2) {
-      const allowedSem2Wm = {
-        code: 'wm-code', chart: 'wm-chart', sigma: 'wm-sigma', org: 'wm-org', stage: 'wm-stage',
-        tree: 'wm-tree', integral: 'wm-integral', bellcurve: 'wm-bellcurve', neural: 'wm-neural', gantt: 'wm-gantt',
-      };
-      els.coursesGrid.innerHTML = SEM2_PREVIEW_COURSES.map(function (c) {
-        const wmSym = c.icone && allowedSem2Wm[c.icone] ? allowedSem2Wm[c.icone] : null;
-        const wmHtml = wmSym
-          ? `<span class="course-tile-wm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${wmSym}"></use></svg></span>`
-          : '';
-        return `
-          <div class="course-tile is-empty is-sem2-locked" role="group" aria-disabled="true" title="${escapeHtml(c.nome)} · 2.º Semestre (em breve)">
-            <span class="course-tile-box">
-              ${wmHtml}
-              <span class="course-tile-sigla">${escapeHtml(c.sigla)}</span>
-              <span class="course-tile-tag">2.º Sem.</span>
-            </span>
-            <span class="course-tile-name">${escapeHtml(c.nome)}</span>
-          </div>
-        `;
-      }).join('');
-      if (els.hubTimeline) els.hubTimeline.classList.add('hidden');
-      return;
-    }
+    const targetSem = isSem2 ? 2 : 1;
+    const visibleCourses = state.courses.filter(function (c) {
+      return getCourseSemesterNum(c) === targetSem;
+    });
 
-    if (state.courses.length === 0) {
-      els.coursesGrid.innerHTML = '<div class="empty-state"><p>Nenhuma cadeira configurada em data/courses.json.</p></div>';
+    if (visibleCourses.length === 0) {
+      els.coursesGrid.innerHTML = `<div class="empty-state"><p>Nenhuma cadeira configurada para o ${targetSem}.º Semestre em data/courses.json.</p></div>`;
+      if (els.hubTimeline) els.hubTimeline.classList.add('hidden');
       return;
     }
 
@@ -1833,8 +1812,8 @@
     }
 
     let html = '';
-    for (let i = 0; i < state.courses.length; i++) {
-      const c = state.courses[i];
+    for (let i = 0; i < visibleCourses.length; i++) {
+      const c = visibleCourses[i];
       const total = simCountByCourse.get(c.id) || 0;
       const matTotal = matCountByCourse.get(c.id) || 0;
       const courseStyle = buildCourseColorStyle(c, 'course');
@@ -1901,7 +1880,16 @@
 
     els.coursesGrid.innerHTML = html;
     renderHubPresencePill();
-    renderHubTimeline();
+    if (isSem2) {
+      const sem2Ids = new Set(visibleCourses.map(function (c) { return c.id; }));
+      const hasSem2Timeline = Array.isArray(state.timeline) && state.timeline.some(function (ev) {
+        return ev && sem2Ids.has(ev.courseId);
+      });
+      if (hasSem2Timeline) renderHubTimeline();
+      else if (els.hubTimeline) els.hubTimeline.classList.add('hidden');
+    } else {
+      renderHubTimeline();
+    }
   }
 
   function renderHubTimeline() {

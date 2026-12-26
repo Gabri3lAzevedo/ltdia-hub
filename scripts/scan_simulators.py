@@ -55,6 +55,46 @@ KNOWN_COURSES = {
         "corClaro": "#0e7490",
         "icone": "stage",
     },
+    "aed": {
+        "sigla": "AED",
+        "nome": "Algoritmia e Estrutura de Dados",
+        "semestre": "2.º Semestre",
+        "cor": "#1fa1db",
+        "corClaro": "#0369a1",
+        "icone": "tree",
+    },
+    "cma": {
+        "sigla": "CMA",
+        "nome": "Complementos de Matemática Aplicada",
+        "semestre": "2.º Semestre",
+        "cor": "#f97316",
+        "corClaro": "#c2410c",
+        "icone": "integral",
+    },
+    "ea": {
+        "sigla": "EA",
+        "nome": "Estatística Aplicada",
+        "semestre": "2.º Semestre",
+        "cor": "#ec4899",
+        "corClaro": "#be185d",
+        "icone": "bellcurve",
+    },
+    "ia": {
+        "sigla": "IA",
+        "nome": "Inteligência Artificial",
+        "semestre": "2.º Semestre",
+        "cor": "#ffffff",
+        "corClaro": "#334155",
+        "icone": "neural",
+    },
+    "pgp": {
+        "sigla": "PGP",
+        "nome": "Planeamento e Gestão de Projetos",
+        "semestre": "2.º Semestre",
+        "cor": "#fbbf24",
+        "corClaro": "#b45309",
+        "icone": "gantt",
+    },
 }
 
 FALLBACK_COLORS = ["#0891b2", "#2563eb", "#7c3aed", "#16a34a", "#d97706", "#db2777", "#dc2626"]
