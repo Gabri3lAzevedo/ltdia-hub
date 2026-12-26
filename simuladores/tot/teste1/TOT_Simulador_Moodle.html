@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Moodle — TOT (M1–M10) · Iscte-Sintra</title>
+<script>
+  (function() {
+    try {
+      if (localStorage.getItem("tot_quiz_dark_mode") === "true") {
+        document.documentElement.classList.add("dark-mode");
+      }
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    --moodle-blue: #002bb8;
+    --moodle-blue-hover: #002082;
+    --moodle-link: #0f6cbf;
+    --page-bg: #f2f3f5;
+    --header-bg: #ffffff;
+    --card-bg: #ffffff;
+    --border-color: #dee2e6;
+    --text-color: #1d2125;
+    --text-muted: #5c636a;
+    --qinfo-bg: #f8f9fa;
+    --qinfo-border: #d8dee4;
+    --qbox-bg: #e7f3f5;
+    --qbox-border: #c3dfe4;
+    --option-hover: rgba(15, 108, 191, 0.08);
+    --btn-sec-bg: #e2e6ea;
+    --btn-sec-hover: #d3d9df;
+    --btn-sec-border: #ced4da;
+    --btn-sec-text: #212529;
+    --nav-item-bg: #ffffff;
+    --nav-item-border: #495057;
+    --nav-current-outline: #000000;
+    --nav-answered-fill: #6c757d;
+    --code-bg: #1e1e1e;
+    --code-text: #d4d4d4;
+    --code-border: #333333;
+    --table-head-bg: #f8f9fa;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  html.dark-mode {
+    --moodle-blue: #2563eb;
+    --moodle-blue-hover: #1d4ed8;
+    --moodle-link: #60a5fa;
+    --page-bg: #0f1218;
+    --header-bg: #161b24;
+    --card-bg: #181e29;
+    --border-color: #2a3342;
+    --text-color: #e2e8f0;
+    --text-muted: #94a3b8;
+    --qinfo-bg: #1f2735;
+    --qinfo-border: #313d50;
+    --qbox-bg: #192633;
+    --qbox-border: #2b4156;
+    --option-hover: rgba(96, 165, 250, 0.12);
+    --btn-sec-bg: #252e3d;
+    --btn-sec-hover: #303b4e;
+    --btn-sec-border: #374357;
+    --btn-sec-text: #e2e8f0;
+    --nav-item-bg: #1f2735;
+    --nav-item-border: #64748b;
+    --nav-current-outline: #f8fafc;
+    --nav-answered-fill: #475569;
+    --code-bg: #0d1117;
+    --code-text: #e6edf3;
+    --code-border: #30363d;
+    --table-head-bg: #1f2735;
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    font-size: 11pt;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Barra Superior */
+  .moodle-header {
+    background-color: var(--header-bg);
+    padding: 18px 48px 14px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .header-left { flex: 1; min-width: 0; }
+
+  .breadcrumb {
+    font-size: 9.5pt;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .breadcrumb a { color: var(--moodle-link); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .page-title { display: flex; align-items: center; gap: 12px; }
+
+  .icon-quiz {
+    background: #e83e8c;
+    color: #ffffff;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .page-title h1 {
+    font-size: 17pt;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-color);
+  }
+
+  .btn-dark-toggle {
+    background-color: var(--btn-sec-bg);
+    border: 1px solid var(--btn-sec-border);
+    color: var(--btn-sec-text);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-dark-toggle:hover { background-color: var(--btn-sec-hover); }
+  .btn-dark-toggle:active { transform: scale(0.97); }
+
+  /* Layout Principal */
+  .main-layout {
+    display: flex;
+    max-width: 1560px;
+    margin: 26px auto;
+    padding: 0 40px;
+    gap: 32px;
+    align-items: flex-start;
+  }
+
+  .content-area { flex: 1; min-width: 0; }
+
+  .sidebar-area {
+    width: 350px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 20px;
+  }
+
+  .btn-voltar {
+    background-color: var(--btn-sec-bg);
+    border: 1px solid var(--btn-sec-border);
+    color: var(--btn-sec-text);
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-size: 9.5pt;
+    cursor: pointer;
+    margin-bottom: 18px;
+    display: inline-block;
+  }
+
+  .btn-voltar:hover { background-color: var(--btn-sec-hover); }
+
+  /* Menu Inicial */
+  .card-intro {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 30px 32px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-intro h2 {
+    color: var(--moodle-blue);
+    margin-top: 0;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+  }
+
+  html.dark-mode .card-intro h2 { color: #60a5fa; }
+
+  .mode-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0 22px;
+    align-items: stretch;
+  }
+
+  .btn-iniciar {
+    background-color: var(--moodle-blue);
+    color: #ffffff;
+    border: none;
+    padding: 13px 26px;
+    font-size: 10.8pt;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .btn-iniciar:hover { background-color: var(--moodle-blue-hover); }
+  .btn-iniciar small { font-weight: 400; font-size: 8.6pt; opacity: 0.92; }
+
+  .btn-erros {
+    background-color: #b45309;
+    color: #ffffff;
+    border: none;
+    padding: 13px 22px;
+    font-size: 10.2pt;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    transition: background 0.2s;
+  }
+
+  .btn-erros:hover:not(:disabled) { background-color: #92400e; }
+  .btn-erros:disabled { opacity: 0.45; cursor: not-allowed; background-color: #6c757d; }
+  .btn-erros small { font-weight: 400; font-size: 8.4pt; opacity: 0.92; }
+
+  .preselect-banner {
+    display: none;
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--moodle-link);
+    background: var(--qbox-bg);
+    font-size: 9.6pt;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .section-label {
+    font-size: 10pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin: 18px 0 10px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mode-card {
+    background: var(--qinfo-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 5px;
+    padding: 13px 15px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-color);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+  }
+
+  .mode-card:hover {
+    border-color: var(--moodle-link);
+    background: var(--qbox-bg);
+  }
+
+  .mode-card.selected {
+    border-color: var(--moodle-blue);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    background: var(--qbox-bg);
+  }
+
+  .mode-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    background: var(--moodle-blue);
+    color: #ffffff;
+    font-size: 8.2pt;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .mode-badge-global { background: #0f766e; }
+  .mode-badge-erros { background: #b45309; }
+
+  .mode-best {
+    font-size: 8.1pt;
+    font-weight: 700;
+    color: #198754;
+  }
+
+  html.dark-mode .mode-best { color: #4ade80; }
+
+  .mode-title { font-size: 9.4pt; font-weight: 700; line-height: 1.3; }
+  .mode-meta { font-size: 8pt; color: var(--text-muted); }
+
+  .attempts-section {
+    margin-top: 24px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+  }
+
+  .attempts-title {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 14px;
+  }
+
+  .attempts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .attempt-card {
+    background: var(--qinfo-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 15px 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .attempt-card h3 {
+    font-size: 10.6pt;
+    margin: 0 0 10px 0;
+    color: var(--text-color);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .attempt-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.9pt;
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+
+  .attempt-row span.label { font-weight: 600; color: var(--text-muted); width: 88px; flex-shrink: 0; }
+  .attempt-row span.val { color: var(--text-color); flex: 1; text-align: right; }
+
+  .attempt-btn-clear {
+    background-color: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 8.5pt;
+    cursor: pointer;
+  }
+
+  .attempt-btn-clear:hover { background-color: #dc3545; color: #ffffff; }
+
+  /* Folha Branca do Questionário (estilo visual Moodle) */
+  .quiz-sheet {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 24px 28px 28px 28px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .question-container {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 22px;
+    align-items: flex-start;
+  }
+
+  .q-info {
+    width: 148px;
+    flex-shrink: 0;
+    background-color: var(--qinfo-bg);
+    border: 1px solid var(--qinfo-border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-size: 9pt;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .q-info .q-num { font-size: 9.5pt; color: var(--text-color); margin-bottom: 6px; }
+  .q-info .q-num b { font-size: 11.5pt; font-weight: 700; }
+  .q-info .q-status { color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+  .q-info .q-grade { color: var(--text-muted); margin-bottom: 10px; }
+
+  .q-flag {
+    color: var(--moodle-link);
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+
+  .q-flag:hover { text-decoration: underline; }
+
+  .q-main {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--qbox-bg);
+    border: 1px solid var(--qbox-border);
+    border-radius: 3px;
+    padding: 22px 26px;
+  }
+
+  .q-unit-banner {
+    display: inline-block;
+    background: var(--moodle-blue);
+    color: #fff;
+    font-size: 8.4pt;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+
+  .q-type-pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 7.8pt;
+    font-weight: 600;
+    background: #d1e7ea;
+    color: #0f3d4c;
+  }
+
+  .q-category-tag {
+    font-size: 8.1pt;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .q-text {
+    font-size: 11.8pt;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+
+  pre.code-block {
+    background-color: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--code-border);
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10.2pt;
+    line-height: 1.4;
+    margin: 12px 0 14px 0;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .q-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .q-answers label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 10.2pt;
+    font-weight: 400;
+    color: var(--text-color);
+    cursor: pointer;
+    padding: 9px 12px;
+    border-radius: 4px;
+    transition: background 0.12s;
+  }
+
+  .q-answers label:hover { background-color: var(--option-hover); }
+
+  .q-answers input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    margin: 3px 0 0 0;
+    cursor: pointer;
+    accent-color: var(--moodle-blue);
+    flex-shrink: 0;
+  }
+
+  .opt-letter { min-width: 18px; display: inline-block; font-weight: 600; flex-shrink: 0; }
+
+  /* Tabela de Correspondência (Moodle Matching) */
+  .match-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    background: #ffffff;
+    border: 1px solid #c3dfe4;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .match-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #d8e7ea;
+    vertical-align: middle;
+    font-size: 9.8pt;
+    color: #1d2125;
+  }
+
+  .match-table tr:last-child td { border-bottom: none; }
+  .match-table td.match-left { width: 46%; font-weight: 600; }
+  .match-table td.match-right { width: 54%; }
+
+  .match-select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #8f959e;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #1d2125;
+    font-family: inherit;
+    font-size: 9.4pt;
+    cursor: pointer;
+  }
+
+  .match-select:focus {
+    outline: none;
+    border-color: #002bb8;
+    box-shadow: 0 0 0 2px rgba(0, 43, 184, 0.18);
+  }
+
+  .match-table tr.match-ok td { background-color: #d4edda; color: #155724; }
+  .match-table tr.match-no td { background-color: #f8d7da; color: #721c24; }
+  .match-mark { font-weight: 700; margin-left: 6px; font-size: 9.5pt; }
+
+  .page-nav-btns {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    gap: 10px;
+  }
+
+  .btn-page {
+    background-color: var(--moodle-blue);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 9.8pt;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-page:hover { background-color: var(--moodle-blue-hover); }
+
+  .btn-page-secondary {
+    background-color: var(--btn-sec-bg);
+    border: 1px solid var(--btn-sec-border);
+    color: var(--btn-sec-text);
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 9.8pt;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-page-secondary:hover { background-color: var(--btn-sec-hover); }
+
+  .btn-copy-guia {
+    background-color: #0f766e;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 9.4pt;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    margin-right: 8px;
+  }
+
+  .btn-copy-guia:hover { background-color: #0d5e57; }
+
+  .copy-preview {
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #ffffff;
+    border: 1px dashed #6c757d;
+    border-radius: 4px;
+    color: #1d2125;
+    word-break: break-word;
+  }
+
+  /* Painel Direito */
+  .sidebar-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 16px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    box-shadow: var(--shadow-card);
+  }
+
+  .sidebar-title { font-size: 11.2pt; font-weight: 600; color: var(--text-color); margin-bottom: 6px; }
+  .sidebar-mode-tag { font-size: 8.5pt; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+
+  .timer-display {
+    font-family: Consolas, monospace;
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--text-color);
+    background-color: var(--qinfo-bg);
+    border: 1px solid var(--border-color);
+    padding: 6px 10px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 28px);
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .nav-item {
+    position: relative;
+    width: 28px;
+    height: 38px;
+    border: 1px solid var(--nav-item-border);
+    border-radius: 3px;
+    background-color: var(--nav-item-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    font-size: 8.3pt;
+    font-weight: 600;
+    color: var(--text-color);
+    cursor: pointer;
+    text-decoration: none;
+    padding-top: 2px;
+  }
+
+  .nav-item.current { border: 2px solid var(--nav-current-outline); }
+
+  .nav-item.answered::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 15px;
+    background-color: var(--nav-answered-fill);
+    border-bottom-left-radius: 1px;
+    border-bottom-right-radius: 1px;
+  }
+
+  .nav-item.flagged::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 8px 8px 0;
+    border-color: transparent #dc3545 transparent transparent;
+  }
+
+  .nav-item.correct-rev { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
+  .nav-item.partial-rev { background-color: #fff3cd !important; border-color: #e0a800 !important; color: #856404 !important; }
+  .nav-item.wrong-rev { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
+  .nav-item.correct-rev::after, .nav-item.partial-rev::after, .nav-item.wrong-rev::after { display: none; }
+
+  .link-finish {
+    display: block;
+    font-size: 9.5pt;
+    color: var(--moodle-link);
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .link-finish:hover { text-decoration: underline; }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+    font-size: 9.3pt;
+  }
+
+  .summary-table th, .summary-table td {
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    text-align: left;
+  }
+
+  .summary-table th { background-color: var(--table-head-bg); }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 9.3pt;
+    display: none;
+    line-height: 1.48;
+  }
+
+  .fb-ok { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+  .fb-part { background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; }
+  .fb-no { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+
+  /* Manter as 2 caixas principais do teste com as cores oficiais claras do Moodle mesmo em modo escuro */
+  html.dark-mode .quiz-sheet,
+  html.dark-mode .sidebar-card {
+    --moodle-blue: #002bb8;
+    --moodle-blue-hover: #002082;
+    --moodle-link: #0f6cbf;
+    --card-bg: #ffffff;
+    --border-color: #dee2e6;
+    --text-color: #1d2125;
+    --text-muted: #5c636a;
+    --qinfo-bg: #f8f9fa;
+    --qinfo-border: #d8dee4;
+    --qbox-bg: #e7f3f5;
+    --qbox-border: #c3dfe4;
+    --option-hover: rgba(15, 108, 191, 0.08);
+    --btn-sec-bg: #e2e6ea;
+    --btn-sec-hover: #d3d9df;
+    --btn-sec-border: #ced4da;
+    --btn-sec-text: #212529;
+    --nav-item-bg: #ffffff;
+    --nav-item-border: #495057;
+    --nav-current-outline: #000000;
+    --nav-answered-fill: #6c757d;
+    --table-head-bg: #f8f9fa;
+    background-color: #ffffff;
+    color: #1d2125;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .bar { height: 9px; background: var(--border-color); border-radius: 5px; overflow: hidden; }
+  .bar span { display: block; height: 100%; }
+  .tema-row { margin-bottom: 9px; font-size: 9.2pt; }
+  .tema-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+  .rev-sec { margin-top: 16px; }
+  .rev-sec h3 { font-size: 11pt; margin: 0 0 8px; }
+  .rev-sec ul { padding-left: 18px; margin: 0; }
+  .rev-sec li { margin-bottom: 7px; font-size: 9.2pt; }
+  .link-q { color: var(--moodle-link); cursor: pointer; text-decoration: underline; margin-right: 8px; }
+
+  .kbd-hint { font-size: 8.6pt; color: var(--text-muted); margin-top: 12px; line-height: 1.7; }
+  .kbd-hint kbd { border: 1px solid var(--border-color); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; font-size: 8.2pt; background: var(--qinfo-bg); }
+
+  @media (max-width: 1050px) {
+    .moodle-header { padding: 14px 20px; }
+    .main-layout { flex-direction: column; padding: 0 18px; gap: 20px; }
+    .sidebar-area { width: 100%; position: static; }
+    .nav-grid { grid-template-columns: repeat(auto-fill, minmax(28px, 32px)); }
+    .question-container { flex-direction: column; gap: 10px; }
+    .q-info { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="moodle-header">
+  <div class="header-left">
+    <div class="breadcrumb">
+      <a href="#">TOT_2026_27</a> /
+      <a href="#">Prova Escrita Individual</a> /
+      <span>Simulador Moodle (M1–M10)</span>
+    </div>
+    <div class="page-title">
+      <div class="icon-quiz">✓</div>
+      <h1>Simulador Moodle — Trabalho, Organizações e Tecnologia (M1–M10)</h1>
+    </div>
+  </div>
+  <button type="button" class="btn-dark-toggle" id="btn-dark-mode" onclick="toggleDarkMode()" title="Alternar modo escuro/claro">
+    <span id="dark-mode-icon">🌙</span>
+    <span id="dark-mode-label">Modo Escuro</span>
+  </button>
+</header>
+
+<div class="main-layout">
+  <main class="content-area">
+    <!-- Menu Inicial -->
+    <div id="intro-wrapper">
+      <div class="card-intro" id="view-intro">
+        <h2>Simulador de Prova — TOT (Módulos 1 a 10)</h2>
+        <p>Banco completo de <b>150 perguntas rigorosas, sem repetições</b> (15 por módulo: <b>8 de escolha múltipla</b>, <b>4 de verdadeiro/falso</b> e <b>3 de correspondência estilo Moodle</b>), alinhado integralmente com o resumo verificado dos slides T e TP (<code>TOT_Resumo_Completo.html</code>). Em cada tentativa a ordem das perguntas, opções e correspondências é baralhada.</p>
+        <ul>
+          <li><b>Nota:</b> escala de 0 a 20 valores (cotação parcial proporcional nas perguntas de ligar/correspondência, igual ao Moodle).</li>
+          <li><b>Simulador Global (25 perguntas):</b> 2 perguntas de cada um dos 10 módulos + 5 adicionais de módulos distintos (mínimo garantido: 4 de correspondência e 6 de V/F).</li>
+          <li><b>Histórico e Dicas:</b> estatísticas acumuladas por tema, melhor nota por módulo e linha pronta a copiar para o Ultimate Guia v2.</li>
+        </ul>
+
+        <div class="preselect-banner" id="preselect-banner">
+          <span id="preselect-text"></span>
+          <button type="button" class="btn-page" id="btn-start-preselected" onclick="iniciarModoSelecionado()">Iniciar modo selecionado</button>
+        </div>
+
+        <div class="mode-actions">
+          <button type="button" class="btn-iniciar" id="btn-global" onclick="iniciarTentativa('global')">
+            <span>Simulador Global (25 perguntas)</span>
+            <small>Estratificado pelos 10 módulos · ≥4 correspondência · ≥6 V/F</small>
+          </button>
+          <button type="button" class="btn-erros" id="btn-erros" onclick="iniciarTentativa('erros')" disabled>
+            <span>Treino de Erros (até 15 perguntas)</span>
+            <small id="btn-erros-hint">Desbloqueia quando houver temas abaixo de 75%</small>
+          </button>
+        </div>
+
+        <div class="section-label">Módulos individuais (15 perguntas cada)</div>
+        <div class="mode-grid" id="module-cards-grid"></div>
+
+        <div class="attempts-section" id="attempts-section" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+            <div class="attempts-title" style="margin: 0;">Tentativas realizadas</div>
+            <button type="button" class="attempt-btn-clear" onclick="limparHistoricoTentativas()">Limpar histórico</button>
+          </div>
+          <div class="attempts-grid" id="attempts-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Folha do Questionário (Moodle) -->
+    <div class="quiz-sheet" id="quiz-sheet" style="display: none;">
+      <button type="button" class="btn-voltar" onclick="confirmarVoltar()">Voltar ao menu</button>
+
+      <div id="view-review" style="display: none; background: var(--qinfo-bg); border: 1px solid var(--border-color); border-radius: 4px; padding: 18px 20px; margin-bottom: 20px;">
+        <h2 style="color: var(--moodle-link); margin-top: 0; font-size: 13pt;">Revisão da Avaliação</h2>
+        <p id="review-score-text" style="font-size: 12pt; font-weight: bold; margin-bottom: 4px;"></p>
+        <p id="review-time-text" style="font-size: 9.6pt; color: var(--text-muted); margin-top: 0;"></p>
+        <div>
+          <button type="button" class="btn-copy-guia" id="btn-copy-guia" onclick="copiarResumoGuia()">Copiar resumo para o Guia</button>
+          <button type="button" class="btn-page" onclick="voltarAoInicio(true)" style="margin-top: 8px;">Voltar ao início e ver histórico</button>
+        </div>
+        <div class="copy-preview" id="copy-preview" style="display: none;"></div>
+        <div id="review-extra"></div>
+      </div>
+
+      <form id="quiz-form" style="display: none;" onsubmit="return false;">
+        <div id="questions-viewport"></div>
+
+        <div class="page-nav-btns" id="page-nav-controls">
+          <button type="button" class="btn-page-secondary" id="btn-prev" onclick="mudarPagina(-1)" style="display: none;">Página anterior</button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="btn-page" id="btn-next" onclick="mudarPagina(1)">Página seguinte</button>
+        </div>
+      </form>
+
+      <div id="view-summary" style="display: none;">
+        <h2 style="font-size: 14pt; color: var(--text-color); margin-top: 0;">Resumo da tentativa</h2>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Pergunta</th>
+              <th style="width: 20%;">Tipo / Módulo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="summary-table-body"></tbody>
+        </table>
+        <div style="display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-page-secondary" onclick="voltarAoTeste()">Regressar à tentativa</button>
+          <button type="button" class="btn-page" style="background-color: #28a745;" onclick="submeterTesteDefinitivo()">Submeter tudo e terminar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar-area" id="sidebar-container" style="display: none;">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Navegação do teste</div>
+      <div class="sidebar-mode-tag" id="sidebar-mode-tag"></div>
+      <div class="timer-display" id="timer-box">
+        Tempo: <span id="timer">00:00</span>
+      </div>
+      <div class="nav-grid" id="sidebar-nav-grid"></div>
+      <a class="link-finish" id="link-finish" onclick="mostrarResumo()">Terminar tentativa...</a>
+      <div class="kbd-hint">Atalhos: <kbd>←</kbd> <kbd>→</kbd> mudar de pergunta · <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>1</kbd>–<kbd>4</kbd> responder (escolha múltipla/V/F) · <kbd>F</kbd> marcar</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const MODULOS = {
+    1: "M1 — Mudanças do Trabalho e do Emprego",
+    2: "M2 — Desafio de Estudar TOT",
+    3: "M3 — Direitos e Deveres no Trabalho",
+    4: "M4 — Teorias Sociais da Tecnologia",
+    5: "M5 — Desenvolvimento, Inovação e Desigualdades",
+    6: "M6 — O Futuro do Trabalho",
+    7: "M7 — Responsabilidade e Ética",
+    8: "M8 — Precariedade na Era Digital",
+    9: "M9 — Sindicatos, Negociação e MSE",
+    10: "M10 — Transformação Digital em Portugal"
+  };
+
+  const DICAS = {
+    "Trabalho vs. Emprego": "Fixa Giddens e a OIT (2023): todo o emprego é trabalho, mas nem todo o trabalho é emprego. Revê as 5 formas de trabalho e as exclusões (atividades que não podem ser delegadas a terceiros).",
+    "Força de Trabalho e Estatísticas": "Revê os três critérios cumulativos de desempregado (idade ativa, sem emprego, à procura e disponível) e os 6 indicadores de M1_TP.",
+    "Revolução Industrial, Taylorismo e Fordismo": "Distingue os 3 traços do industrialismo (Edgell & Granter) e separa Taylorismo (parcelização/especialização) de Fordismo (eficiência + preço baixo para consumo em massa).",
+    "Século XXI e Escolhas Tecnológicas": "Revê Acemoglu & Johnson (2023): o progresso não é automático; depende de escolhas políticas e institucionais (analogia das catedrais medievais vs. IA hoje).",
+    "Imaginação Sociológica e Finalidades de TOT": "Relembra C. Wright Mills (1959) e as \"órbitas privadas\", bem como as 4 razões para estudar TOT (conhecer, questionar mitos, antever e intervir).",
+    "Dados Empíricos e Mitos em PT": "Confirma os dados de Pordata (I&D 2025: 87 009, empresas à frente com 47 873), Eurostat (IA só numa minoria) e INE (desemprego no superior desceu de 9,0% para 4,6%).",
+    "Ciência vs. Senso Comum": "Conhecimento científico é fundamentado, sistemático e verificável — oposto a opiniões/impressões. Memoriza as 3 etapas de investigação e portais de M2_TP (RCAAP, b-on, INE, Pordata, Eurostat, DataLABOR).",
+    "Métodos Quantitativos vs. Qualitativos": "Fixa Gilbert (2001) e Bryman (2008): quantitativo = extensivo/generalização; qualitativo = intensivo/aprofundamento. Podem ser usados em conjunto.",
+    "Centralidade e Sentido do Trabalho": "Corrige a data: desde o século XVII (Cerejeira & Lopes, 2023). Distingue desutilidade clássica de job quality e da visão eudemónica de Aristóteles (vs. hedonista).",
+    "Contratos e Falso Trabalho Independente": "Contrato de trabalho = CT Lei n.º 7/2009 art. 11.º (subordinação, horas); prestação de serviços = CC DL n.º 47344/66 art. 1154.º (autonomia, resultado). Revê os 6 casos de M3_TP.",
+    "Segmentação Contratual e Salarial": "Revê Quadros de Pessoal 2024: ≤24 anos só 44% sem termo (49% a termo, 6% temp.); base/ganho no sem termo 7,94 €/9,56 € vs. temp. certo 5,07 €/5,93 €.",
+    "Direitos e Deveres do Trabalhador": "Distingue direitos (incluindo autonomia técnica e não contacto fora do horário salvo força maior) de deveres (urbanidade, probidade, zelo, lealdade, formação, SST).",
+    "Impactos, Hans Jonas e Collingridge": "Hans Jonas (1984): o maior desafio é a tecnologia que funciona bem (amianto, poluição), não só as avarias. Dilema de Collingridge: informação (cedo) vs. controlo (tarde).",
+    "Avaliação de Impacto e Contrafactual": "Revê Decker & Ladikas (científicos, interativos, comunicativos), EVALSED (2013: correlação antes/depois ≠ impacto causal) e as 5 limitações da abordagem contrafactual.",
+    "Teorias Sociais da Tecnologia": "Estuda a tabela comparativa de Boreham et al. e M4_TP: Determinismo (Veblen/Ellul/McLuhan), LPT (Braverman/deskilling), Escolha Estratégica (Child/coligação dominante) e Construtivismo (SST/SCOT/Orlikowski).",
+    "IA e Acemoglu & Restrepo": "Separa deslocação (−), produtividade (+), reintegração (+) e composição (+/−). Revê evidência divergente (Brynjolfsson et al. −13% EUA vs. Humlum & Vestergaard ~3% Dinamarca) e Crawford (2021).",
+    "Crescimento, Desenvolvimento e Sen": "Rebeca Grynspan (UNCTAD): progresso ≠ equidade. Amartya Sen (1999): desenvolvimento é expansão das liberdades e capacidades reais, não apenas PIB ou acesso físico.",
+    "Divisão Digital e 5 A's": "Fixa os 5 A's de Hernandez & Roberts (2018): Availability, Affordability, Awareness, Accessibility, Ability. Compara escalas (social, regional, global) e dados de Lapa & Vieira (2019).",
+    "Tecnologias Digitais e Poder": "Memoriza as 5 camadas de poder (dados, infraestruturas, algoritmos, plataformas, capital/conhecimento), Stanford AI Index (>90% indústria), Crawford (7 perguntas) e UNESCO (4 perguntas).",
+    "Inovação e Sistemas de Inovação": "Revê M5_TP: 100 empresas >40% da I&D mundial; 3 alavancas ONU (infraestruturas, dados, competências); O'Sullivan & Dooley (2008); produto/processo/serviços, incremental/radical/disruptiva, aberta/fechada; Vale (2009) vs. MIS.",
+    "Desafios e Desigualdades do Futuro": "Revê os 5 desafios estruturais, World Inequality Database (2024), ILO (2019) e as 4 tecnologias ilustradas (BIM, robotização/exoesqueletos, drones, impressão 3D).",
+    "Seis Dimensões do Futuro do Trabalho": "Conhece as 6 dimensões (mudanças tecnológicas, economia global, desigualdade e inclusão, sustentabilidade e ética, saúde mental/bem-estar, políticas públicas) e a diferença upskilling vs. reskilling.",
+    "Indicadores e WEF 2025": "Revê as 11 categorias de indicadores e a distinção crítica do WEF 2025: crescimento em % (IA/dados/FinTech) vs. em milhões (agricultura, entregas, construção, vendas, cuidados).",
+    "Conceitos e Ramos da Ética": "Moral = normas/valores; ética = estudo filosófico. Distingue descritiva, normativa (deontológica/Kant, consequencialista/utilitarismo, virtudes), meta-ética e ética aplicada.",
+    "Ética Digital e Algoritmos": "Revê os 5 desafios, Ética ≠ Direito, as 3 categorias da Eurofound (2022: por desenho, no uso, social) e as 6 preocupações éticas dos algoritmos (Mittelstadt et al., 2016).",
+    "EU AI Act e IA de Confiança": "Memoriza os 4 níveis de risco (inaceitável, alto, limitado, mínimo), as 8 práticas proibidas com as respetivas exceções legais e os 7 princípios da CE (2019).",
+    "Precariedade e Dados em Portugal": "Os 3 I's de Kalleberg & Vallas (2019): Incerteza, Instabilidade e Insegurança. Teresa Sá (2010): países latinos vs. contrato tradicional. Reconcilia Pordata 2025 (84,9% perm.) com M3 (Quadros 2024: 70%).",
+    "Globalização e Sociedade em Rede": "Distingue Giddens (compressão espaço-tempo; instituições incrustadas) de Castells (espaço dos fluxos) e revê a transição do capitalismo organizado para o desorganizado (exemplo do carro alemão).",
+    "Plataformas Digitais e Gestão Algorítmica": "Definição EU-OSHA (2017), online crowdwork vs. local work on demand, 5 funções patronais do algoritmo e os direitos/transparência previstos na Diretiva da UE.",
+    "Cinco Fragmentações de Heiland": "Separa rigorosamente legal, tecnológica (black boxes/desativação), espacial (isolamento), social (heterogeneidade/high turnover) e organizacional (granularisation/taylorismo).",
+    "Sindicatos e Associativismo Patronal": "Freire (2002): 6 princípios organizativos e estrutura Sindicato → Federação → União → Confederação. 4 confederações patronais (CAP, CCP, CIP, CTP) e 2 sindicais (CGTP-IN, UGT).",
+    "Diálogo, Concertação e Negociação Coletiva": "Diálogo social (guarda-chuva), concertação social (tripartida, CPCS), negociação coletiva (bipartida, processo), contratação coletiva (produto: CCT/ACT/AE) e portarias de extensão.",
+    "Futuro dos Sindicatos e Revitalização": "Revê os 4 cenários OIT/Visser (2019): marginalização, dualização, substituição e revitalização (note: grafado \"IOL\" no slide), além das estratégias de inclusão de atípicos e desafios patronais.",
+    "Modelo Social Europeu": "Articula diálogo social, negociação setorial, contraste nórdico vs. Sul (Vandaele 2019; Waddington et al. 2023), OECD (2019), Eurofound (2021/22), Rainone & Countouris (2021) e pilares UE (AI Act, Diretiva Plataformas, Década Digital).",
+    "História Digital e Preparação do País": "Marcos: ACE de Turing (1950), robôs (anos 50), PCs/telemóvel (anos 70), smartphone (anos 90). 4 condicionantes, 8 indicadores e 4 perspetivas (jurista, engenheiro, professor, sindicalista).",
+    "Digitalização em Portugal (INE/Pordata)": "Fixa a evolução do uso de Internet 16+ (19,4% → 89,5%; 16–24: 99,8% vs. 65–74: 60,7%) e presença empresarial na Internet (11,3% → 43,4%; grandes 94,7% vs. micro 30,8%).",
+    "Década Digital 2030 e DESI 2026": "4 pilares UE (competências, serviços públicos, infraestruturas, empresas). No DESI 2026 PT destaca-se em fibra/5G, serviços públicos e especialistas TIC (5,4%), falhando em PME básicas (64%) e exposição a desinformação.",
+    "Estratégia Digital Nacional e Iniciativas": "Memoriza as 5 metas EDN (básicas 59%→80%, especialistas TIC 5,4%→7%, mulheres TIC 22%→30%, PME 64%→90%, IA nas empresas 12%→75%) e a Estratégia Nacional de Cibersegurança."
+  };
+
+  const BANCO_MESTRE = [
+    // ==================== MÓDULO 1 (8 mc, 4 vf, 3 match) ====================
+    { m: 1, tema: "Trabalho vs. Emprego", type: "mc",
+      q: "De acordo com a distinção apresentada por Anthony Giddens em TOT, o que diferencia \"trabalho\" de \"emprego\"?",
+      opts: [
+        "O trabalho refere-se apenas a tarefas manuais e o emprego a tarefas intelectuais.",
+        "O emprego é trabalho realizado em troca de contrapartida económica, enquanto o trabalho abrange tarefas remuneradas ou não.",
+        "O trabalho é sempre formal e legal, ao passo que o emprego inclui apenas atividades mercantis.",
+        "Não existe diferença conceptual: ambos exigem inscrição na segurança social."
+      ], ans: 1,
+      exp: "Para Anthony Giddens, trabalho inclui qualquer esforço físico e mental para produzir bens ou serviços (remunerado ou não), enquanto emprego é o trabalho prestado em troca de contrapartida económica." },
+    { m: 1, tema: "Trabalho vs. Emprego", type: "mc",
+      q: "Segundo a resolução da OIT/ILO (2023) que atualizou a 19.ª ICLS, qual das seguintes atividades é explicitamente EXCLUÍDA do conceito estatístico de trabalho?",
+      opts: [
+        "Produção agrícola familiar exclusivamente para consumo próprio.",
+        "Estágio não remunerado para adquirir competências profissionais.",
+        "Estudar para uma prova ou dormir, por não poderem ser feitos por terceiros em nome próprio.",
+        "Trabalho voluntário regular prestado a uma instituição sem fins lucrativos."
+      ], ans: 2,
+      exp: "A OIT (2023) exclui atividades que não produzem bens/serviços (mendicidade, roubo), autocuidado e atividades não delegáveis a outra pessoa (dormir, aprender e lazer próprio)." },
+    { m: 1, tema: "Trabalho vs. Emprego", type: "mc",
+      q: "Na classificação estatística da OIT/ILO (2023), qual dos seguintes grupos corresponde às três categorias de unidades económicas reconhecidas?",
+      opts: [
+        "Unidades agrícolas, unidades industriais e unidades de serviços.",
+        "Unidades de mercado, unidades não mercantis e famílias que produzem para uso final próprio.",
+        "Empresas privadas, sindicatos e plataformas digitais.",
+        "Economia formal, economia informal e economia ilegal."
+      ], ans: 1,
+      exp: "A OIT (2023) alinha o conceito de trabalho com unidades de mercado (empresas), unidades não mercantis (Estado e instituições sem fins lucrativos) e famílias que produzem para uso final próprio." },
+    { m: 1, tema: "Força de Trabalho e Estatísticas", type: "mc",
+      q: "Um estudante a tempo inteiro que não tem emprego remunerado, não está à procura de emprego e faz voluntariado ao fim de semana é classificado estatisticamente como:",
+      opts: [
+        "Desempregado, porque não tem emprego e presta trabalho.",
+        "Empregado, porque realiza trabalho útil à comunidade.",
+        "Fora da força de trabalho (população inativa), embora realize trabalho voluntário.",
+        "Subempregado involuntário fora das unidades económicas."
+      ], ans: 2,
+      exp: "Só é desempregado quem está em idade ativa, sem emprego, à procura de emprego e disponível. Estudantes sem procura ficam fora da força de trabalho, podendo ainda assim realizar outras formas de trabalho." },
+    { m: 1, tema: "Revolução Industrial, Taylorismo e Fordismo", type: "mc",
+      q: "De acordo com os slides de M1, o que define especificamente o \"industrialismo\" na Revolução Industrial?",
+      opts: [
+        "Exclusivamente a expansão do comércio marítimo e bancário nas cidades.",
+        "O papel central da maquinaria, o uso de fontes inanimadas de energia e a organização da produção em torno da relação homem/máquina.",
+        "A substituição imediata da fábrica moderna por redes digitais globais.",
+        "A extinção do sistema de classes e da propriedade privada do capital."
+      ], ans: 1,
+      exp: "O industrialismo assenta em três traços: centralidade da maquinaria, fontes inanimadas de energia e organização produtiva em função da relação homem/máquina." },
+    { m: 1, tema: "Revolução Industrial, Taylorismo e Fordismo", type: "mc",
+      q: "Como distinguem os slides de M1 o \"Fordismo\" do \"Taylorismo\"?",
+      opts: [
+        "O Fordismo defende o regresso ao trabalho artesanal e o Taylorismo a automação total.",
+        "O Fordismo consiste em aumentar a produção pela eficiência, reduzindo o preço do produto para aumentar a venda; o Taylorismo foca a sequenciação parcelar e especialização das tarefas.",
+        "O Taylorismo aplica-se apenas ao setor terciário e o Fordismo apenas ao setor primário.",
+        "O Fordismo aboliu a estandardização de processos, enquanto o Taylorismo a manteve."
+      ], ans: 1,
+      exp: "Enquanto o Taylorismo organiza o trabalho sequenciando tarefas parcelares altamente especializadas, o Fordismo articula eficiência produtiva em série com redução do preço unitário para ampliar o consumo." },
+    { m: 1, tema: "Século XXI e Escolhas Tecnológicas", type: "mc",
+      q: "Na citação de Acemoglu e Johnson (2023) analisada em M1, que exemplo histórico ilustra que o progresso tecnológico pode não beneficiar a maioria da população?",
+      opts: [
+        "A eletrificação rural do século XX na Europa Ocidental.",
+        "A riqueza agrícola da Idade Média europeia capturada pela Igreja para construir grandes catedrais enquanto os camponeses passavam fome.",
+        "A invenção do motor a vapor como causa direta do Estado-providência.",
+        "O abandono das máquinas nas primeiras fábricas de têxteis em Inglaterra."
+      ], ans: 1,
+      exp: "Acemoglu & Johnson (2023) mostram que o progresso não é automático: tal como a riqueza agrícola medieval foi capturada pelas elites, hoje a IA pode concentrar ganhos e ampliar vigilância e desigualdade." },
+    { m: 1, tema: "Força de Trabalho e Estatísticas", type: "mc",
+      q: "Qual destes indicadores NÃO faz parte do conjunto de 6 indicadores trabalhados em Portugal no Exercício 1 de M1_TP?",
+      opts: [
+        "Produtividade aparente do trabalho.",
+        "Emprego por setor (primário, secundário, terciário).",
+        "Índice de satisfação com redes sociais em adolescentes.",
+        "Taxa de escolaridade do ensino superior da população residente com 25 a 64 anos."
+      ], ans: 2,
+      exp: "Os 6 indicadores de M1_TP são: produtividade aparente do trabalho, emprego por setor, remuneração bruta mensal real, taxa de desemprego, escolaridade superior (25–64 anos) e PIB real." },
+    { m: 1, tema: "Trabalho vs. Emprego", type: "vf",
+      q: "Na definição estatística de trabalho da OIT/ILO (2023), uma atividade só pode ser contabilizada como \"trabalho\" se for formal e legal.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. A OIT (2023) especifica expressamente que o trabalho é definido independentemente do carácter formal ou informal e da legalidade da atividade." },
+    { m: 1, tema: "Força de Trabalho e Estatísticas", type: "vf",
+      q: "Qualquer pessoa em idade ativa que não tenha emprego remunerado é considerada estatisticamente \"desempregada\".",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Para ser desempregado é preciso estar simultaneamente sem emprego, à procura de emprego e disponível para trabalhar; caso contrário integra a população fora da força de trabalho." },
+    { m: 1, tema: "Século XXI e Escolhas Tecnológicas", type: "vf",
+      q: "Para Acemoglu e Johnson (2023), o aumento da produtividade tecnológica conduz automaticamente a prosperidade generalizada para toda a sociedade.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Os autores defendem que o progresso não é automático e depende das escolhas feitas sobre a tecnologia, podendo servir elites ou gerar prosperidade alargada." },
+    { m: 1, tema: "Revolução Industrial, Taylorismo e Fordismo", type: "vf",
+      q: "O emprego é apresentado em M1 como a principal garantia de acesso a direitos sociais fundamentais, como pensão de velhice, proteção na parentalidade e subsídio de doença.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Os slides sublinham que o emprego se insere num sistema institucional e constitui a principal garantia de acesso a direitos sociais fundamentais." },
+    { m: 1, tema: "Trabalho vs. Emprego", type: "match",
+      q: "Faz corresponder cada uma das formas de trabalho da OIT/ILO (2023) à sua definição operacional:",
+      pairs: [
+        { left: "Own-use production work", right: "Produção de bens e serviços para consumo final próprio ou do agregado" },
+        { left: "Employment work", right: "Trabalho realizado para terceiros em troca de remuneração ou lucro" },
+        { left: "Unpaid trainee work", right: "Trabalho não pago para adquirir experiência ou competências laborais" },
+        { left: "Volunteer work", right: "Trabalho não obrigatório prestado a terceiros sem pagamento" }
+      ],
+      extraOpts: ["Atividade de autocuidado e descanso individual sem delegação"],
+      exp: "A OIT (2023) distingue cinco formas de trabalho: produção para uso próprio, emprego, estágio/formação não paga, voluntariado e outras atividades (como serviço comunitário não pago)." },
+    { m: 1, tema: "Revolução Industrial, Taylorismo e Fordismo", type: "match",
+      q: "Associa cada fase histórica ou modelo organizacional analisado em M1 ao seu traço característico:",
+      pairs: [
+        { left: "Capitalismo industrial", right: "Relação entre propriedade privada do capital e trabalho assalariado" },
+        { left: "Taylorismo", right: "Sequenciação parcelar da cadeia produtiva com especialização de tarefas" },
+        { left: "Estado-providência", right: "Políticas de distribuição, redistribuição e redução das horas de trabalho" },
+        { left: "Modernidade digital / Globalização", right: "Mobilidade transnacional do capital, serviços e fragilização sindical" }
+      ],
+      extraOpts: ["Exclusividade artesanal sem divisão de tarefas nem estandardização"],
+      exp: "M1 percorre a evolução da fábrica moderna e do capitalismo industrial ao Taylorismo/Fordismo, à institucionalização do Estado-providência e à posterior globalização pós-fordista." },
+    { m: 1, tema: "Força de Trabalho e Estatísticas", type: "match",
+      q: "Associa cada categoria estatística ou autor de M1 ao respetivo enunciado:",
+      pairs: [
+        { left: "Desemprego", right: "Idade ativa, sem emprego, à procura e disponível para trabalhar" },
+        { left: "Fora da força de trabalho", right: "Reformados, estudantes ou domésticos sem procura ativa/disponibilidade" },
+        { left: "Edgell & Granter (2016/2020)", right: "Análise da transformação histórica do trabalho desde a Revolução Industrial" },
+        { left: "Acemoglu & Johnson (2023)", right: "Crítica à inevitabilidade do progresso tecnológico e risco de vigilância" }
+      ],
+      extraOpts: ["Definição do contrato de prestação de serviços no Código Civil"],
+      exp: "As distinções de condição perante o trabalho estruturam as estatísticas laborais, enquanto Edgell & Granter e Acemoglu & Johnson sustentam o enquadramento histórico e contemporâneo de M1." },
+
+    // ==================== MÓDULO 2 (8 mc, 4 vf, 3 match) ====================
+    { m: 2, tema: "Imaginação Sociológica e Finalidades de TOT", type: "mc",
+      q: "Na citação de C. Wright Mills (1959, \"The Sociological Imagination\") usada em M2, o que limita a perceção das pessoas sobre o mundo social?",
+      opts: [
+        "O excesso de acesso a bases de dados estatísticas internacionais.",
+        "As \"órbitas privadas\" em que vivem (emprego, família, bairro), que escondem ameaças e processos sociais mais amplos.",
+        "A utilização exclusiva de métodos quantitativos em sociologia.",
+        "A ausência de instituições educativas e sindicais nas sociedades modernas."
+      ], ans: 1,
+      exp: "Mills (1959) observa que as pessoas ficam circunscritas às cenas imediatas da vida privada, dificultando a perceção de dinâmicas estruturais que ultrapassam esses cenários." },
+    { m: 2, tema: "Dados Empíricos e Mitos em PT", type: "mc",
+      q: "Segundo os dados da Pordata (2025) apresentados em M2_T sobre os 87 009 profissionais em I&D em Portugal, qual o setor que concentra o MAIOR número de profissionais?",
+      opts: [
+        "Estado (47 873 profissionais).",
+        "Ensino Superior (47 873 profissionais).",
+        "Empresas (47 873 profissionais).",
+        "Instituições Privadas sem Fins Lucrativos (34 256 profissionais)."
+      ], ans: 2,
+      exp: "Em 2025, dos 87 009 profissionais em I&D em Portugal, 47 873 estavam nas Empresas (55,0%), 34 256 no Ensino Superior (39,4%), 2 970 no Estado e 1 910 em IPSFL." },
+    { m: 2, tema: "Dados Empíricos e Mitos em PT", type: "mc",
+      q: "Relativamente ao mito \"as pessoas com curso superior estão mais desempregadas que as outras\", o que revelam os dados do INE em M2_T para Portugal (2011 e 2025)?",
+      opts: [
+        "A taxa de desemprego do ensino superior subiu de 4,6% em 2011 para 9,0% em 2025.",
+        "O ensino superior registou a taxa mais baixa em ambos os anos: 9,0% em 2011 e 4,6% em 2025.",
+        "O ensino superior e o ensino secundário apresentaram exatamente a mesma taxa (6,9%) em 2025.",
+        "O nível \"Nenhum\" registou menor desemprego do que o ensino superior em 2025."
+      ], ans: 1,
+      exp: "Os dados do INE (M2_T p. 14) desmentem o mito: o ensino superior baixou de 9,0% (2011) para 4,6% (2025), enquanto o nível \"Nenhum\" foi 20,0% (2011) e 12,1% (2025) e o secundário 6,9% em 2025." },
+    { m: 2, tema: "Dados Empíricos e Mitos em PT", type: "mc",
+      q: "Que afirmação sobre o uso de inteligência artificial nas empresas (Eurostat, 2021–2025) é validada nos slides de M2?",
+      opts: [
+        "Atualmente, todas as empresas europeias utilizam IA nos processos principais.",
+        "Atualmente, a maioria das empresas em Portugal já utiliza IA.",
+        "Atualmente, só uma minoria das empresas utiliza inteligência artificial.",
+        "Portugal lidera a UE com mais de 75% das empresas a usar IA."
+      ], ans: 2,
+      exp: "M2_T assinala como correta a afirmação de que apenas uma minoria das empresas usa IA (o resumo e M10_T referem 12% em Portugal face à meta de 75% para 2030)." },
+    { m: 2, tema: "Ciência vs. Senso Comum", type: "mc",
+      q: "Qual das opções resume corretamente os três atributos do conhecimento científico contrastados com o senso comum em M2_T?",
+      opts: [
+        "Opinião, experiência e intuição coletiva.",
+        "Fundamentado, sistemático e verificável.",
+        "Rápido, persuasivo e consensual.",
+        "Subjetivo, narrativo e definitivo."
+      ], ans: 1,
+      exp: "O conhecimento científico em TOT é fundamentado, sistemático e verificável, diferenciando-se de opiniões, experiências pessoais ou impressões (individuais ou coletivas)." },
+    { m: 2, tema: "Métodos Quantitativos vs. Qualitativos", type: "mc",
+      q: "De acordo com o quadro adaptado de Gilbert (2001) e Bryman (2008), qual é o tipo de conhecimento produzido pelos métodos quantitativos e pelos métodos qualitativos, respetivamente?",
+      opts: [
+        "Intensivo (generalização) e extensivo (aprofundamento).",
+        "Extensivo (generalização) e intensivo (aprofundamento).",
+        "Interpretativo e estatístico, ambos sem possibilidade de combinação.",
+        "Empírico puro e exclusivamente teórico."
+      ], ans: 1,
+      exp: "Os métodos quantitativos produzem conhecimento extensivo (generalização a grandes grupos), enquanto os qualitativos produzem conhecimento intensivo (aprofundamento de significados e causas)." },
+    { m: 2, tema: "Ciência vs. Senso Comum", type: "mc",
+      q: "Em M2_TP, quais portais são indicados para a Atividade 1 (pesquisa de publicações científicas)?",
+      opts: [
+        "INE e DataLABOR.",
+        "Pordata e Eurostat.",
+        "RCAAP e b-on.",
+        "LinkedIn e Coursera."
+      ], ans: 2,
+      exp: "Em M2_TP, RCAAP (Repositórios Científicos de Acesso Aberto de Portugal) e b-on (Biblioteca do Conhecimento Online) servem para consultar publicações científicas; INE, Eurostat, DataLABOR e Pordata fornecem indicadores estatísticos." },
+    { m: 2, tema: "Dados Empíricos e Mitos em PT", type: "mc",
+      q: "Que estudo citado em M2_T analisa a disrupção tecnológica e a evolução da estrutura ocupacional nos EUA entre 1880 e 2024?",
+      opts: [
+        "Cerejeira & Lopes (2023).",
+        "Deming, Lawrence & Summers (2025, NBER Working Paper 33323).",
+        "Mittelstadt et al. (2016).",
+        "Lapa & Vieira (2019)."
+      ], ans: 1,
+      exp: "Deming, Lawrence & Summers (2025) analisam mudanças na estrutura ocupacional dos EUA (1880–2024) e crescimento do emprego por qualificação (2000–2022)." },
+    { m: 2, tema: "Métodos Quantitativos vs. Qualitativos", type: "vf",
+      q: "Num mesmo estudo científico sobre trabalho e tecnologia, não é possível combinar métodos quantitativos e métodos qualitativos.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. As conclusões de M2_TP afirmam explicitamente que métodos quantitativos e qualitativos podem ser utilizados em conjunto no mesmo trabalho." },
+    { m: 2, tema: "Métodos Quantitativos vs. Qualitativos", type: "vf",
+      q: "Perguntas do tipo \"Como? Porquê? O que significa?\" enquadram-se tipicamente em abordagens qualitativas.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Segundo Gilbert (2001) e Bryman (2008), questões sobre significados, processos e motivos pertencem aos métodos qualitativos (vs. \"Quantos? Com que frequência?\" nos quantitativos)." },
+    { m: 2, tema: "Ciência vs. Senso Comum", type: "vf",
+      q: "A experiência pessoal acumulada e as impressões coletivas partilhadas no quotidiano constituem, por si só, conhecimento científico válido.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M2_T distingue claramente ciência de senso comum: opiniões, experiências e impressões não são conhecimento científico." },
+    { m: 2, tema: "Dados Empíricos e Mitos em PT", type: "vf",
+      q: "Em Portugal (INE, 2025), a taxa de desemprego de quem tem o 3.º ciclo do ensino básico (6,9%) foi igual à de quem tem o ensino secundário e pós-secundário (6,9%).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. No gráfico do INE (M2_T p. 14), ambos os níveis registaram 6,9% em 2025, acima do ensino superior (4,6%) e do 2.º ciclo (5,9%)." },
+    { m: 2, tema: "Imaginação Sociológica e Finalidades de TOT", type: "match",
+      q: "Associa cada uma das 4 razões para estudar TOT (M2_T) ao exemplo correspondente dos slides:",
+      pairs: [
+        { left: "Conhecer a realidade do mundo", right: "Analisar profissionais em I&D em Portugal (87 009 em 2025)" },
+        { left: "Questionar mitos", right: "Testar se a maioria das empresas usa IA ou se licenciados têm mais desemprego" },
+        { left: "Antever desenvolvimentos futuros", right: "Examinar projeções WEF 2025–2030 e séries de Deming et al. (2025)" },
+        { left: "Intervir sobre a realidade", right: "Informar políticas públicas, escolhas organizacionais e mobilização cívica" }
+      ],
+      extraOpts: ["Substituir indicadores estatísticos por opiniões individuais"],
+      exp: "M2_T estrutura a relevância científica de TOT nestes quatro objetivos articulados." },
+    { m: 2, tema: "Métodos Quantitativos vs. Qualitativos", type: "match",
+      q: "Liga cada dimensão metodológica ao método correspondente (Gilbert, 2001; Bryman, 2008):",
+      pairs: [
+        { left: "Análise estatística (médias, correlações)", right: "Métodos quantitativos" },
+        { left: "Grupos focais e entrevistas semiestruturadas", right: "Recolha qualitativa de dados" },
+        { left: "Conhecimento extensivo", right: "Objetivo de generalização a grandes grupos" },
+        { left: "Análise temática e narrativa", right: "Interpretação qualitativa de palavras, imagens e documentos" }
+      ],
+      extraOpts: ["Classificação estatística exclusiva de unidades mercantis"],
+      exp: "O quadro de Gilbert (2001) e Bryman (2008) contrasta perguntas, tipo de conhecimento, dados, recolha e análise entre as duas tradições." },
+    { m: 2, tema: "Ciência vs. Senso Comum", type: "match",
+      q: "Associa cada recurso ou etapa de investigação de M2_TP à sua função correta:",
+      pairs: [
+        { left: "RCAAP e b-on", right: "Averiguar estudos científicos já publicados" },
+        { left: "INE, Pordata, Eurostat e DataLABOR", right: "Recolher indicadores estatísticos oficiais e comparativos" },
+        { left: "Entrevista a pares (M2_TP)", right: "Recolher perspetivas sobre esperanças, receios e prioridades" },
+        { left: "Discussão de resultados", right: "Interpretar conclusões com atitude crítica perante os dados" }
+      ],
+      extraOpts: ["Avaliação biométrica de emoções no local de trabalho"],
+      exp: "As três etapas de M2 (revisão de literatura, recolha empírica quantitativa/qualitativa e discussão) integram diretamente o trabalho de grupo da UC." },
+
+    // ==================== MÓDULO 3 (8 mc, 4 vf, 3 match) ====================
+    { m: 3, tema: "Centralidade e Sentido do Trabalho", type: "mc",
+      q: "Segundo os slides de M3_T (baseados em Cerejeira & Lopes, 2023), desde que século o trabalho assalariado se tornou a atividade que ocupa a maior parte do tempo e energia das pessoas?",
+      opts: [
+        "Desde o século XV.",
+        "Desde o século XVII.",
+        "Desde o século XIX.",
+        "Desde meados do século XX."
+      ], ans: 1,
+      exp: "M3_T (p. 8) afirma explicitamente que o trabalho assalariado ocupa a maior parte do tempo e energia das pessoas desde o século XVII (corrigindo a referência incorreta ao séc. XVIII do resumo antigo)." },
+    { m: 3, tema: "Centralidade e Sentido do Trabalho", type: "mc",
+      q: "Na crítica aristotélica à noção económica de utilidade apresentada em M3_T, o que distingue a visão \"eudemónica\" da visão \"hedonista\"?",
+      opts: [
+        "A visão eudemónica foca o salário monetário e a hedonista a duração das férias.",
+        "A visão hedonista centra-se em estados psicológicos/fisiológicos de prazer; a eudemónica no processo ativo de procura de realização pessoal.",
+        "A visão eudemónica reduz o trabalho a pura desutilidade e sacrifício.",
+        "Ambas consideram que o trabalho apenas produz insatisfação intrínseca."
+      ], ans: 1,
+      exp: "Aristóteles ultrapassa o prazer imediato (hedonismo) propondo a eudemonia: realização pessoal ativa e utilidade social através da atividade humana." },
+    { m: 3, tema: "Contratos e Falso Trabalho Independente", type: "mc",
+      q: "Qual diploma legal e artigo definem o \"contrato de trabalho\" em Portugal segundo M3_T?",
+      opts: [
+        "Código Civil (Decreto-Lei n.º 47344/66), artigo 1154.º.",
+        "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro), artigo 11.º.",
+        "Lei n.º 83/2021, artigo 199.º-A.",
+        "Regulamento Europeu de IA (EU AI Act), artigo 5.º."
+      ], ans: 1,
+      exp: "O contrato de trabalho está definido no art. 11.º do Código do Trabalho (Lei n.º 7/2009): atividade prestada mediante retribuição, no âmbito de organização e sob autoridade de outrem." },
+    { m: 3, tema: "Contratos e Falso Trabalho Independente", type: "mc",
+      q: "Nos casos práticos de M3_TP, qual trabalhador ilustra claramente um caso de \"falso trabalho independente\"?",
+      opts: [
+        "Beatriz, programadora com vários clientes nacionais/estrangeiros, equipamento próprio e preço acordado por projeto.",
+        "André, a recibos verdes numa empresa de marketing, com computador fornecido pela empresa, disponibilidade 9h–18h e reuniões com o diretor.",
+        "Marta, funcionária de loja de roupa com contrato típico e supervisora direta.",
+        "Um reformado que faz voluntariado num banco alimentar."
+      ], ans: 1,
+      exp: "André formalmente está a recibos verdes, mas tem equipamento fornecido, horário fixo (9h–18h) e subordinação às ordens do diretor — traços efetivos de contrato de trabalho." },
+    { m: 3, tema: "Segmentação Contratual e Salarial", type: "mc",
+      q: "Segundo os Quadros de Pessoal (GEP/MTSSS, Portugal, 2024) em M3_T, qual a percentagem de trabalhadores por conta de outrem com até 24 anos (≤24) que detêm contrato SEM TERMO?",
+      opts: ["70%", "60%", "44%", "27%"], ans: 2,
+      exp: "Nos ≤24 anos, apenas 44% têm contrato sem termo, enquanto 49% têm contrato com termo, 6% trabalho temporário e 1% outros (no total nacional são 70% sem termo)." },
+    { m: 3, tema: "Segmentação Contratual e Salarial", type: "mc",
+      q: "Nos Quadros de Pessoal (2024), qual é a remuneração base horária média e o ganho horário médio dos trabalhadores com contrato SEM TERMO?",
+      opts: [
+        "5,93 € (base) e 6,97 € (ganho).",
+        "7,94 € (base) e 9,56 € (ganho).",
+        "5,07 € (base) e 5,93 € (ganho).",
+        "5,91 € (base) e 7,01 € (ganho)."
+      ], ans: 1,
+      exp: "No contrato sem termo a remuneração base horária média é 7,94 € e o ganho horário médio é 9,56 €, bem acima dos contratos a termo certo (5,93 € / 6,97 €) e temporário a termo certo (5,07 € / 5,93 €)." },
+    { m: 3, tema: "Direitos e Deveres do Trabalhador", type: "mc",
+      q: "De acordo com a lista de deveres do trabalhador em M3_T, qual das afirmações corresponde a um DEVER legal (e não a um direito)?",
+      opts: [
+        "Gozar autonomia técnica em profissões regulamentadas.",
+        "Não ser contactado no período de descanso, salvo força maior.",
+        "Guardar lealdade ao empregador, não negociando em concorrência nem divulgando segredos de organização ou negócios.",
+        "Receber indemnização por prejuízos resultantes de acidentes de trabalho."
+      ], ans: 2,
+      exp: "Guardar lealdade, não concorrer e preservar a confidencialidade são deveres do trabalhador; autonomia técnica, não contacto no descanso e indemnização por acidente são direitos." },
+    { m: 3, tema: "Contratos e Falso Trabalho Independente", type: "mc",
+      q: "O que distingue o \"objeto do contrato\" no contrato de trabalho face ao contrato de prestação de serviços?",
+      opts: [
+        "No contrato de trabalho o objeto é o serviço/resultado; na prestação de serviços é o número de horas.",
+        "No contrato de trabalho o objeto é o número de horas/atividade; na prestação de serviços é o serviço prestado (resultado).",
+        "Em ambos o objeto é exclusivamente a disponibilidade presencial entre as 9h e as 18h.",
+        "Em ambos o trabalhador é obrigado a usar equipamento próprio."
+      ], ans: 1,
+      exp: "Segundo o quadro adaptado de Cerejeira & Lopes (2023), no contrato de trabalho troca-se tempo/atividade sob subordinação; na prestação de serviços contrata-se um resultado com autonomia." },
+    { m: 3, tema: "Contratos e Falso Trabalho Independente", type: "vf",
+      q: "No contrato de prestação de serviços (Código Civil, art. 1154.º), existe uma relação de autoridade e subordinação jurídica equivalente à do contrato de trabalho.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. A prestação de serviços estabelece uma transação económica entre partes em relação de igualdade e autonomia, sem autoridade ou subordinação jurídica." },
+    { m: 3, tema: "Centralidade e Sentido do Trabalho", type: "vf",
+      q: "De acordo com os estudos referidos em M3_T, um período de desemprego reduz a felicidade apenas na exata proporção da perda financeira.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Os estudos sobre job quality e bem-estar mostram que o desemprego (e o esforço excessivo) diminuem a felicidade em proporção muito superior à da simples perda de rendimento." },
+    { m: 3, tema: "Segmentação Contratual e Salarial", type: "vf",
+      q: "Nos dados dos Quadros de Pessoal (2024) apresentados em M3_T, as mulheres apresentam uma proporção ligeiramente maior de contratos sem termo (72%) do que os homens (68%).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Em M3_T p. 18, as mulheres registam 72% sem termo (25% termo, 2% temp.) face a 68% nos homens (29% termo, 3% temp.)." },
+    { m: 3, tema: "Direitos e Deveres do Trabalhador", type: "vf",
+      q: "O trabalhador tem o dever de cumprir ordens do empregador mesmo quando estas sejam contrárias aos seus direitos ou garantias legais.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M3_T p. 23 precisa que o dever de obediência abrange apenas ordens e instruções que não sejam contrárias aos direitos ou garantias do trabalhador." },
+    { m: 3, tema: "Contratos e Falso Trabalho Independente", type: "match",
+      q: "Associa cada caso prático de M3_TP à sua qualificação analítica:",
+      pairs: [
+        { left: "Vanessa (designer gráfica)", right: "Dependência económica de 100% num único cliente, mas equipamento próprio e pode recusar projetos" },
+        { left: "Ivo (explicador 1 tarde/semana)", right: "Usa equipamentos e agenda do centro e justifica faltas (indícios de contrato de trabalho)" },
+        { left: "Beatriz (programadora)", right: "Carteira diversificada de clientes, preço/prazo por projeto (prestação genuína)" },
+        { left: "Samir (motorista de plataforma)", right: "Automóvel próprio e escolhe quando liga, mas plataforma fixa preços e regras (zona cinzenta)" }
+      ],
+      extraOpts: ["Trabalhador estatutário em unidade não mercantil do Estado"],
+      exp: "Os casos de M3_TP treinam a distinção entre subordinação jurídica, dependência económica e trabalho mediado por plataformas digitais." },
+    { m: 3, tema: "Segmentação Contratual e Salarial", type: "match",
+      q: "Faz corresponder cada tipo de vínculo (Quadros de Pessoal, PT, 2024) ao seu par exato (Remuneração base / Ganho horário médio):",
+      pairs: [
+        { left: "Contrato sem termo", right: "7,94 € / 9,56 €" },
+        { left: "Contrato com termo incerto", right: "5,91 € / 7,01 €" },
+        { left: "Contrato com termo certo", right: "5,93 € / 6,97 €" },
+        { left: "Temporário (termo certo)", right: "5,07 € / 5,93 €" }
+      ],
+      extraOpts: ["5,08 € / 6,33 € (temporário a termo incerto)"],
+      exp: "A penalização salarial agrava-se à medida que o vínculo se torna mais precário; 5,08 € / 6,33 € pertence ao trabalho temporário a termo incerto." },
+    { m: 3, tema: "Direitos e Deveres do Trabalhador", type: "match",
+      q: "Classifica cada elemento de M3_T corretamente como Direito, Dever ou Base Legal:",
+      pairs: [
+        { left: "Lei n.º 7/2009, art. 11.º", right: "Base legal do contrato de trabalho (Código do Trabalho)" },
+        { left: "DL n.º 47344/66, art. 1154.º", right: "Base legal da prestação de serviços (Código Civil)" },
+        { left: "Zelo, diligência, urbanidade e probidade", right: "Deveres legais do trabalhador" },
+        { left: "Não ser contactado no descanso (salvo força maior)", right: "Direito do trabalhador (reforçado pela Lei n.º 83/2021)" }
+      ],
+      extraOpts: ["Autoridade unilateral para fixar preços em plataformas digitais"],
+      exp: "A distinção entre os dois diplomas e entre direitos (incluindo o dever de abstenção de contacto) e deveres é matéria clássica de V/F e correspondência." },
+
+    // ==================== MÓDULO 4 (8 mc, 4 vf, 3 match) ====================
+    { m: 4, tema: "Impactos, Hans Jonas e Collingridge", type: "mc",
+      q: "Hans Jonas (1984) distingue dois tipos de efeitos não intencionais da tecnologia. Qual considera o MAIOR desafio para as sociedades modernas?",
+      opts: [
+        "Exclusivamente o abuso intencional de infraestruturas em ataques terroristas.",
+        "Os efeitos da \"malfunction of technology\", como Chernobyl ou Bhopal.",
+        "Os efeitos de tecnologias que \"funcionam bem\" (\"well-functioning technology\"), como o amianto ou a poluição automóvel.",
+        "Os erros de programação pontuais em software recreativo."
+      ], ans: 2,
+      exp: "Para Hans Jonas (1984), os maiores desafios advêm dos efeitos colaterais imprevistos de tecnologias que funcionam exatamente como esperado (ex.: amianto/asbesto, poluição motora)." },
+    { m: 4, tema: "Impactos, Hans Jonas e Collingridge", type: "mc",
+      q: "O que formula o Dilema de Collingridge analisado em M4_T?",
+      opts: [
+        "Quanto maior o investimento em I&D, menor a desigualdade salarial.",
+        "Os impactos só são conhecidos após a adoção da tecnologia, mas depois de adotada é muito mais difícil condicioná-la.",
+        "As tecnologias digitais apenas geram efeitos positivos quando reguladas antes de serem inventadas.",
+        "O princípio da precaução elimina completamente a necessidade de avaliação empírica."
+      ], ans: 1,
+      exp: "O Dilema de Collingridge opõe o problema da informação (cedo, impactos incertos) ao problema do controlo (tarde, tecnologia já enraizada e difícil de alterar)." },
+    { m: 4, tema: "Avaliação de Impacto e Contrafactual", type: "mc",
+      q: "Na tipologia de métodos de Avaliação de Tecnologias (Decker & Ladikas, 2004), qual destes conjuntos inclui APENAS métodos \"interativos\"?",
+      opts: [
+        "Método de Delphi, análise de discurso e extrapolação de tendências.",
+        "Conferências de consenso, grupos focais, júri de cidadãos e oficinas de cenários.",
+        "Artigos de opinião, newsletters, teatros de ciência e vídeos de apresentação.",
+        "Inquéritos quantitativos, bases de dados Pordata e análise de regressão."
+      ], ans: 1,
+      exp: "Decker & Ladikas (2004) separam métodos científicos (ex.: Delphi, inquéritos), interativos (ex.: conferências de consenso, júri de cidadãos, grupos focais, oficinas de cenários) e comunicativos (ex.: newsletters, teatros de ciência)." },
+    { m: 4, tema: "Avaliação de Impacto e Contrafactual", type: "mc",
+      q: "No caso prático de M4_T/M4_TP (empresa de 2 000 trabalhadores investiu 5 M€ em IA para recrutamento e após 2 anos o turnover desceu 23%), qual a conclusão metodologicamente correta segundo EVALSED (2013)?",
+      opts: [
+        "A IA causou inequivocamente a redução de 23% no turnover.",
+        "A evolução observada não corresponde necessariamente ao impacto da IA, pois pode ser mediada por fatores externos.",
+        "Basta multiplicar os 5 M€ pelas 80 horas de formação para medir o impacto líquido.",
+        "O grupo de tratamento coincide com o grupo de controlo neste desenho."
+      ], ans: 1,
+      exp: "EVALSED (2013) sublinha que variações nos indicadores após uma intervenção não provam causalidade: ciclo económico, mercado laboral ou políticas internas podem explicar parte ou toda a descida." },
+    { m: 4, tema: "Teorias Sociais da Tecnologia", type: "mc",
+      q: "Na Teoria do Processo de Trabalho (Labour Process Theory), qual dos seguintes conceitos e autores lhe estão associados segundo M4_TP?",
+      opts: [
+        "\"Coligação dominante\" e \"conjunturas críticas\" — John Child.",
+        "Deskilling, fragmentação, separação funcional e alienação — Karl Marx e Henry Braverman (1974).",
+        "Flexibilidade interpretativa e \"closure\" — Pinch & Bijker.",
+        "Determinismo \"soft\" e força causal neutra — Marshall McLuhan."
+      ], ans: 1,
+      exp: "A LPT (Marx; Braverman, 1974, \"pai\" da teoria; Burawoy, Friedman, Noble) vê a tecnologia como arena de poder capitalista usada para controlo e deskilling." },
+    { m: 4, tema: "Teorias Sociais da Tecnologia", type: "mc",
+      q: "Qual destas críticas é apontada em M4_TP ao Determinismo Tecnológico (incluindo Grint & Woolgar, 1997)?",
+      opts: [
+        "Sobrestima a resistência coletiva dos trabalhadores perante a gestão.",
+        "Confunde capacidade técnica com utilização efetiva e tende a despolitizar a mudança tecnológica.",
+        "Ignora completamente as características materiais dos artefactos.",
+        "Reduz toda a tecnologia a jogos internos da coligação dominante."
+      ], ans: 1,
+      exp: "M4_TP lista quatro críticas ao determinismo: ignora agência humana/organizacional, confunde capacidade técnica com uso efetivo, transforma tendências em inevitabilidades e despolitiza a mudança." },
+    { m: 4, tema: "IA e Acemoglu & Restrepo", type: "mc",
+      q: "No modelo de Acemoglu & Restrepo (2019), como se chama o mecanismo pelo qual a tecnologia CRIA novas tarefas nas quais o trabalho humano tem vantagem comparativa?",
+      opts: [
+        "Efeito de deslocação.",
+        "Efeito de produtividade.",
+        "Efeito de reintegração.",
+        "Efeito de composição."
+      ], ans: 2,
+      exp: "O efeito de reintegração expande o conjunto de tarefas humanas com vantagem comparativa, elevando procura e parcela do trabalho (distinto do efeito de produtividade, que atua nas tarefas não automatizadas)." },
+    { m: 4, tema: "IA e Acemoglu & Restrepo", type: "mc",
+      q: "Comparando os estudos empíricos recentes sobre IA generativa citados em M4_T (p. 28), qual contraste está correto?",
+      opts: [
+        "Ambos os estudos EUA e Dinamarca detetaram uma queda agregada de 50% no emprego total.",
+        "Brynjolfsson et al. (2025, EUA) detetaram queda de 13% no emprego de jovens (22–25 anos) mais expostos, enquanto Humlum & Vestergaard (2025, Dinamarca) não encontraram efeitos detetáveis em horas/rendimentos (apenas ~3% de poupança de tempo).",
+        "Humlum & Vestergaard (2025) provaram que a IA reduziu salários em 13% na Dinamarca.",
+        "Brynjolfsson et al. (2025) concluíram que a IA não afeta qualquer perfil júnior."
+      ], ans: 1,
+      exp: "A evidência empírica em M4_T é divergente: EUA registam queda de 13% em jovens (22–25) nas ocupações expostas (Brynjolfsson et al., 2025), mas na Dinamarca os efeitos agregados são nulos/modestos (~3% tempo poupado)." },
+    { m: 4, tema: "Avaliação de Impacto e Contrafactual", type: "vf",
+      q: "Uma limitação central da abordagem contrafactual é que os mecanismos e motivos internos da mudança permanecem ocultos (não abre a \"black box\" da intervenção).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. M4_T p. 14 aponta explicitamente essa limitação, além de casos comparáveis difíceis, dilemas éticos, contágio entre grupos e baixa validade externa." },
+    { m: 4, tema: "Teorias Sociais da Tecnologia", type: "vf",
+      q: "Tanto a Escolha Estratégica (John Child) como as abordagens construtivistas sociais são criticadas em M4_TP por menorizarem fatores sistémicos e estruturais, sendo demasiado particularistas.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Ambas privilegiam escolhas organizacionais ou atores/significados locais, recebendo essa mesma crítica em M4_TP pp. 10–11." },
+    { m: 4, tema: "IA e Acemoglu & Restrepo", type: "vf",
+      q: "No modelo de Acemoglu & Restrepo (2019), o efeito de deslocação e o efeito de produtividade atuam sempre no mesmo sentido, ambos reduzindo a procura de trabalho.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. O efeito de deslocação reduz a procura de trabalho nas tarefas automatizadas, mas o efeito de produtividade atua em sentido contrário, aumentando a procura nas tarefas não automatizadas." },
+    { m: 4, tema: "IA e Acemoglu & Restrepo", type: "vf",
+      q: "A investigação recente revista em M4_T (ETF, 2026; Nurski & Hoffmann, 2022) salienta que o impacto da IA tende a ser maior na qualidade do trabalho do que na quantidade total de empregos.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Embora os resultados sobre qualidade sejam ainda divergentes e dependentes do contexto institucional, vários estudos destacam um impacto superior na qualidade face à quantidade." },
+    { m: 4, tema: "Teorias Sociais da Tecnologia", type: "match",
+      q: "Associa cada uma das 4 Teorias Sociais da Tecnologia (Boreham et al., 2007/2008) à forma como perspetiva a tecnologia:",
+      pairs: [
+        { left: "Determinismo Tecnológico", right: "Força causal autónoma, neutra e inevitável" },
+        { left: "Escolha Estratégica / MoT", right: "Conjunto de possibilidades mediado por escolhas organizacionais" },
+        { left: "Labour Process Theory", right: "Instrumento/arena de poder e controlo num sistema capitalista" },
+        { left: "Construtivismo Social (SST/SCOT)", right: "Produto sociotécnico moldado por atores, negociação e significados" }
+      ],
+      extraOpts: ["Sistema jurídico estático independente das organizações"],
+      exp: "Esta matriz comparativa sintetiza a diferença de foco causal entre as quatro perspetivas centrais de M4." },
+    { m: 4, tema: "IA e Acemoglu & Restrepo", type: "match",
+      q: "Liga cada autor/referência de M4 ao seu contributo específico:",
+      pairs: [
+        { left: "Joseph Schumpeter (1942)", right: "Destruição criativa na estrutura económica através da inovação" },
+        { left: "Bender et al. (2021)", right: "Conceito cético de IA como \"papagaios estocásticos\"" },
+        { left: "Kate Crawford (2021)", right: "IA nem artificial nem inteligente; \"Great Houses of AI\"" },
+        { left: "Acemoglu & Restrepo (2019)", right: "Alocação de tarefas via deslocação, produtividade, reintegração e composição" }
+      ],
+      extraOpts: ["Definição dos 5 A's do acesso digital"],
+      exp: "Cada autor aporta uma lente específica para pensar conflitos de inovação e impactos laborais da IA." },
+    { m: 4, tema: "Avaliação de Impacto e Contrafactual", type: "match",
+      q: "Faz corresponder cada método de Avaliação de Tecnologias (Decker & Ladikas, 2004) ou conceito à categoria correta:",
+      pairs: [
+        { left: "Método de Delphi", right: "Método científico de previsão e análise" },
+        { left: "Júri de cidadãos", right: "Método interativo de participação e gestão de conflitos" },
+        { left: "Teatros de Ciência", right: "Método comunicativo de contacto com o público" },
+        { left: "Contágio entre tratamento e controlo", right: "Limitação da abordagem contrafactual" }
+      ],
+      extraOpts: ["Exceção legal de segurança pública do EU AI Act"],
+      exp: "Decker & Ladikas (2004) distinguem três famílias de métodos de TA, complementadas em M4 pela avaliação contrafactual." },
+
+    // ==================== MÓDULO 5 (8 mc, 4 vf, 3 match) ====================
+    { m: 5, tema: "Crescimento, Desenvolvimento e Sen", type: "mc",
+      q: "Para Amartya Sen (1999, \"Development as Freedom\"), em que consiste verdadeiramente o desenvolvimento?",
+      opts: [
+        "No aumento acelerado do PIB per capita independentemente da distribuição.",
+        "Na posse generalizada de smartphones e dispositivos de última geração.",
+        "Na expansão das liberdades reais de que as pessoas desfrutam para viver a vida que valorizam.",
+        "Na eliminação total do papel regulador do Estado na economia."
+      ], ans: 2,
+      exp: "Amartya Sen (1999) diferencia claramente crescimento económico/acesso material de desenvolvimento humano: o que importa são as capacidades e liberdades reais efetivas." },
+    { m: 5, tema: "Crescimento, Desenvolvimento e Sen", type: "mc",
+      q: "Que ideia-chave sintetiza a citação de Rebeca Grynspan (Secretária-Geral da UNCTAD) em M5_T?",
+      opts: [
+        "O progresso tecnológico conduz sempre a equidade salarial global.",
+        "O progresso tecnológico impulsiona o crescimento económico, mas por si só não assegura distribuição equitativa do rendimento nem desenvolvimento inclusivo.",
+        "A inovação digital substitui a necessidade de políticas públicas redistributivas.",
+        "A tecnologia é neutra independentemente das assimetrias entre países."
+      ], ans: 1,
+      exp: "Rebeca Grynspan lembra que o crescimento gerado pela tecnologia não se converte automaticamente em distribuição justa nem desenvolvimento inclusivo." },
+    { m: 5, tema: "Divisão Digital e 5 A's", type: "mc",
+      q: "Qual dos seguintes conjuntos corresponde exatamente aos \"5 A's\" do acesso à tecnologia (Hernandez & Roberts, 2018)?",
+      opts: [
+        "Automation, Algorithms, AI, Analytics, Accountability.",
+        "Availability, Affordability, Awareness, Accessibility, Ability.",
+        "Access, Assets, Autonomy, Association, Adaptation.",
+        "Accuracy, Agility, Adoption, Architecture, Authority."
+      ], ans: 1,
+      exp: "A divisão digital não é binária: envolve Availability (disponibilidade), Affordability (preço comportável), Awareness (utilidade percebida), Accessibility (acessibilidade prática) e Ability (competências)." },
+    { m: 5, tema: "Tecnologias Digitais e Poder", type: "mc",
+      q: "Segundo o AI Index de Stanford citado em M5_T (Maslej et al., 2025; referido no slide como AI Index 2026), qual a percentagem de modelos de IA considerados notáveis produzidos pela INDÚSTRIA em 2025?",
+      opts: ["Cerca de 25%.", "Cerca de 50%.", "Mais de 90%.", "Exatamente 100%."], ans: 2,
+      exp: "Em 2025, mais de 90% dos modelos de IA notáveis foram produzidos pela indústria privada, ilustrando elevada concentração tecnológica e financeira." },
+    { m: 5, tema: "Inovação e Sistemas de Inovação", type: "mc",
+      q: "De acordo com M5_TP (p. 6), que grau de concentração caracteriza o investimento empresarial mundial em I&D?",
+      opts: [
+        "As pequenas e médias empresas asseguram 90% da I&D global.",
+        "100 empresas representam mais de 40% do investimento empresarial mundial em I&D.",
+        "O investimento empresarial em I&D está repartido equitativamente por todos os países.",
+        "As universidades detêm mais de 80% do investimento privado em I&D."
+      ], ans: 1,
+      exp: "M5_TP destaca a fortíssima concentração corporativa: apenas 100 empresas concentram mais de 40% do investimento empresarial mundial em I&D." },
+    { m: 5, tema: "Inovação e Sistemas de Inovação", type: "mc",
+      q: "Segundo o Technology and Innovation Report 2025 da ONU (M5_TP p. 8), quais são os três pontos de alavancagem decisivos da IA para avaliar a preparação dos países?",
+      opts: [
+        "Marketing, exportações e taxas de juro.",
+        "Infraestruturas, dados e competências (infrastructure, data and skills).",
+        "Sindicatos, empresas familiares e agricultura biológica.",
+        "Computação quântica, publicidade digital e proteção aduaneira."
+      ], ans: 1,
+      exp: "O relatório da ONU identifica infraestruturas, dados e competências como os três pilares capazes de desencadear cascatas transformacionais e orientar políticas de inovação." },
+    { m: 5, tema: "Inovação e Sistemas de Inovação", type: "mc",
+      q: "O que distingue os \"Mission-Oriented Innovation Systems\" (MIS, OECD OPSI) dos Sistemas Territoriais de Inovação tradicionais (Vale, 2009) em M5_TP?",
+      opts: [
+        "Os MIS proíbem qualquer colaboração entre Estado e empresas.",
+        "Os sistemas tradicionais focam principalmente crescimento económico; os MIS focam também a resolução de desafios societais (clima, pobreza, exclusão social).",
+        "Os sistemas tradicionais ignoram o território e os MIS funcionam apenas a nível individual.",
+        "Os MIS rejeitam a inovação tecnológica e científica."
+      ], ans: 1,
+      exp: "M5_TP contrapõe sistemas territoriais centrados sobretudo no crescimento económico (Vale, 2009) aos MIS, orientados também para grandes desafios societais." },
+    { m: 5, tema: "Tecnologias Digitais e Poder", type: "mc",
+      q: "Qual destas camadas NÃO integra a lista das 5 camadas de controlo do poder tecnológico em M5_T (p. 28)?",
+      opts: [
+        "Dados (quem recolhe, possui e utiliza).",
+        "Infraestruturas (cloud, centros de dados, redes e chips).",
+        "Uniformização de contratos de trabalho sem termo em todos os continentes.",
+        "Algoritmos/modelos e plataformas de mediação."
+      ], ans: 2,
+      exp: "As 5 camadas de poder tecnológico em M5_T são: Dados, Infraestruturas, Algoritmos e modelos, Plataformas, e Capital e conhecimento." },
+    { m: 5, tema: "Crescimento, Desenvolvimento e Sen", type: "vf",
+      q: "Segundo M5_T, duas pessoas que possuam exatamente o mesmo smartphone e acesso à Internet desfrutam necessariamente das mesmas liberdades e oportunidades.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M5_T ilustra que a qualidade da ligação, literacia/competências digitais e inclusão em redes e serviços geram oportunidades e independência muito desiguais." },
+    { m: 5, tema: "Tecnologias Digitais e Poder", type: "vf",
+      q: "A conclusão de M5_T defende que a tecnologia é sempre neutra, mesmo quando inserida em relações assimétricas de poder económico e político.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. A frase-síntese de M5_T p. 39 afirma categoricamente: \"A tecnologia não é neutra quando está integrada em relações de poder.\"" },
+    { m: 5, tema: "Inovação e Sistemas de Inovação", type: "vf",
+      q: "Segundo O'Sullivan & Dooley (2008, M5_TP), a inovação abrange apenas grandes revoluções radicais e nunca pequenas melhorias incrementais.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. A definição abrange alterações \"grandes e pequenas\" em produtos, processos e serviços que introduzam novidade, valor para clientes e acervo de conhecimento." },
+    { m: 5, tema: "Divisão Digital e 5 A's", type: "vf",
+      q: "Nos dados de Lapa & Vieira (2019) referidos em M5, o fosso digital em Portugal manifestava-se quer por idade (97,8% nos 15–24 anos vs. 45,6% nos 65+), quer por escolaridade.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. O estudo de Lapa & Vieira (2019) evidencia clivagens acentuadas de utilização da Internet entre jovens/idosos e entre níveis mais altos e mais baixos de escolaridade." },
+    { m: 5, tema: "Divisão Digital e 5 A's", type: "match",
+      q: "Faz corresponder cada um de quatro dos \"5 A's\" do acesso digital ao seu significado prático:",
+      pairs: [
+        { left: "Availability", right: "Existência física de cobertura de rede, infraestruturas e dispositivos" },
+        { left: "Affordability", right: "Preço comportável de equipamentos e serviços face ao rendimento" },
+        { left: "Accessibility", right: "Conceção inclusiva sem barreiras de língua, deficiência ou usabilidade" },
+        { left: "Ability", right: "Competências e literacia reais para utilizar criticamente a tecnologia" }
+      ],
+      extraOpts: ["Substituição integral da democracia por decisão algorítmica"],
+      exp: "Os 5 A's completam-se com Awareness (consciencialização da utilidade e dos serviços disponíveis)." },
+    { m: 5, tema: "Tecnologias Digitais e Poder", type: "match",
+      q: "Associa cada referência de M5_T ao contributo principal apresentado nos slides:",
+      pairs: [
+        { left: "Amartya Sen (1999)", right: "Desenvolvimento como expansão das liberdades reais" },
+        { left: "Kate Crawford (2021)", right: "IA como infraestrutura sociotécnica (tecnologia + sociedade)" },
+        { left: "UNESCO (2021)", right: "Alertas sobre enviesamentos, discriminação, direitos humanos e contestação" },
+        { left: "UNPD (2025)", right: "Relatório de Desenvolvimento Humano e risco de nova grande divergência na era da IA" }
+      ],
+      extraOpts: ["Classificação das convenções coletivas em CCT, ACT e AE"],
+      exp: "Os quatro referenciais sustentam o eixo desenvolvimento–desigualdade–poder de M5_T." },
+    { m: 5, tema: "Inovação e Sistemas de Inovação", type: "match",
+      q: "Liga cada conceito de inovação de M5_TP à sua descrição adequada:",
+      pairs: [
+        { left: "Inovação incremental vs. disruptiva", right: "Distinção segundo o grau/impacto da mudança" },
+        { left: "Inovação aberta", right: "Colaboração com parceiros externos, universidades e clientes" },
+        { left: "Readiness Index ONU (PT)", right: "Posições 32, 35, 33, 31, 49 e 27 registadas em M5_TP" },
+        { left: "European Innovation Scoreboard", right: "Dashboard UE usado no exercício de indicadores (ex.: 1.1 Human Resources)" }
+      ],
+      extraOpts: ["Quadro legal português do contrato sem termo"],
+      exp: "M5_TP amplia M5_T trazendo inovação empresarial, sistemas territoriais/MIS e métricas comparativas europeias e globais." },
+
+    // ==================== MÓDULO 6 (8 mc, 4 vf, 3 match) ====================
+    { m: 6, tema: "Seis Dimensões do Futuro do Trabalho", type: "mc",
+      q: "Quais são as três competências mais valorizadas no futuro destacadas na dimensão \"Mudanças tecnológicas\" de M6_T?",
+      opts: [
+        "Memorização de código legado, dactilografia rápida e contabilidade de rotina.",
+        "Pensamento crítico, resolução de problemas e competências relacionais.",
+        "Obediência passiva, isolamento espacial e execução repetitiva.",
+        "Apenas engenharia quântica, finanças de alto risco e marketing viral."
+      ], ans: 1,
+      exp: "M6_T p. 9 sublinha explicitamente o pensamento crítico, a resolução de problemas e as competências relacionais, articulados com upskilling e reskilling." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "mc",
+      q: "De acordo com a distinção crítica do WEF Future of Jobs Report 2025 (M6_T pp. 24–27), quais funções lideram em crescimento PERCENTUAL mais rápido vs. maior crescimento EM MILHÕES?",
+      opts: [
+        "Agricultura e construção lideram em %; IA e Big Data lideram em milhões.",
+        "Funções tecnológicas (Big Data, FinTech, IA/ML, software) lideram em %; setores como agricultura, entregas, construção civil, vendas e saúde/cuidados lideram em milhões.",
+        "Funções administrativas e caixas de banco lideram em ambas as métricas.",
+        "O crescimento em % e em milhões coincide integralmente nas mesmas profissões."
+      ], ans: 1,
+      exp: "Esta é uma das distinções clássicas do WEF 2025: profissões digitais crescem muito depressa em % (partem de base menor), mas o maior volume absoluto de novas vagas está em setores massivos." },
+    { m: 6, tema: "Desafios e Desigualdades do Futuro", type: "mc",
+      q: "Qual conjunto reúne as 4 tecnologias ilustradas no final de M6_T (p. 29) para debater transformações concretas do trabalho?",
+      opts: [
+        "Blockchain, fax, rádio analógico e metaverso.",
+        "BIM (Building Information Modelling), Robotização (exoesqueletos), Drones e Impressão 3D.",
+        "Mainframes, máquinas de escrever, telegrafia e robôs hidráulicos dos anos 50.",
+        "Motores térmicos, telefonia fixa analógica, fita magnética e fax."
+      ], ans: 1,
+      exp: "M6_T p. 29 apresenta exatamente BIM, Robotização, Drones e Impressão 3D como casos de transformação técnica e organizacional." },
+    { m: 6, tema: "Seis Dimensões do Futuro do Trabalho", type: "mc",
+      q: "Na dimensão \"Saúde mental e bem-estar\" de M6_T (p. 10), que medidas/preocupações são destacadas?",
+      opts: [
+        "Eliminação das férias anuais para aumentar a produtividade nacional.",
+        "Equilíbrio vida pessoal/familiar/profissional, aumento das horas (incluindo fim de semana) e direito a \"desligar\" dos meios digitais.",
+        "Proibição total de indicadores sobre baixas médicas e burnout.",
+        "Substituição do sono pela monitorização biométrica."
+      ], ans: 1,
+      exp: "M6_T coloca o equilíbrio vida-trabalho, o travão à extensão de horários ao fim de semana e o direito a \"desligar\" no centro da saúde mental e bem-estar." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "mc",
+      q: "Segundo o resumo dos gráficos WEF 2025 referenciados em M6_T, qual foi o saldo global projetado de empregos entre 2025 e 2030?",
+      opts: [
+        "92 milhões criados face a 170 milhões destruídos.",
+        "170 milhões de novos empregos criados face a 92 milhões destruídos.",
+        "Estagnação absoluta: zero criações e zero destruições.",
+        "Extinção de mais de 80% de todas as profissões."
+      ], ans: 1,
+      exp: "O Future of Jobs Report 2025 projeta saldo líquido positivo com 170 milhões de empregos criados contra 92 milhões destruídos (nota: valores registados no resumo dos gráficos WEF 2025)." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "mc",
+      q: "No âmbito da transição verde analisada em M6_T (p. 21, dados LinkedIn/WEF 2025), que tendência se verifica?",
+      opts: [
+        "Profissionais com competências ecológicas têm menor taxa de contratação do que a média.",
+        "Desempenho superior na taxa de contratação de membros com competências ecológicas face ao conjunto dos membros do LinkedIn.",
+        "Queda abrupta de inscrições em formação de IA na Coursera entre 2022 e 2024.",
+        "Desaparecimento dos empregos ligados a energia e sustentabilidade."
+      ], ans: 1,
+      exp: "O gráfico do LinkedIn/WEF 2025 (2021–2024) mostra taxa de contratação superior para perfis com competências ecológicas (o resumo regista mais de 50% acima em 2024)." },
+    { m: 6, tema: "Desafios e Desigualdades do Futuro", type: "mc",
+      q: "Segundo M6_T (p. 8), porque exige o futuro do trabalho uma \"abordagem interdisciplinar\"?",
+      opts: [
+        "Porque o fenómeno é exclusivamente tecnológico e resolve-se só com engenharia.",
+        "Porque o problema é multidimensional (implica bem-estar, coesão social, desigualdades e desenvolvimento humano).",
+        "Porque não existem indicadores estatísticos para estudar o mercado laboral.",
+        "Porque as políticas públicas não têm impacto nos salários ou na qualificação."
+      ], ans: 1,
+      exp: "M6_T sublinha que a multidimensionalidade do futuro do trabalho impede leituras unidimensionais e exige colaboração interdisciplinar para soluções justas e sustentáveis." },
+    { m: 6, tema: "Seis Dimensões do Futuro do Trabalho", type: "mc",
+      q: "O que diferencia \"upskilling\" de \"reskilling\" no debate sobre mudanças tecnológicas em M6?",
+      opts: [
+        "São sinónimos absolutos sem qualquer nuance.",
+        "Upskilling atualiza/aprofunda competências na mesma área; reskilling requalifica para uma nova função ou ocupação.",
+        "Reskilling destina-se apenas a reformados e upskilling apenas a gestores.",
+        "Upskilling significa despedir trabalhadores para contratar robôs."
+      ], ans: 1,
+      exp: "Upskilling eleva competências no posto atual, enquanto reskilling prepara a transição do trabalhador para funções/setores diferentes face à automação." },
+    { m: 6, tema: "Desafios e Desigualdades do Futuro", type: "vf",
+      q: "De acordo com M6_T e a World Inequality Database (2024), o progresso tecnológico beneficia automaticamente de modo igual quem parte em vantagem e quem parte em desvantagem.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M6_T alerta que o avanço tecnológico pode beneficiar desproporcionalmente quem já está em posição de vantagem, agravando desigualdades entre e dentro dos países." },
+    { m: 6, tema: "Seis Dimensões do Futuro do Trabalho", type: "vf",
+      q: "Na dimensão \"Economia global\" de M6_T, o crescimento da gig economy e do trabalho freelance suscita preocupações quanto à segurança no emprego e à proteção social.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. A globalização e a expansão de formas flexíveis (gig economy e freelance) fragilizam a segurança laboral e o acesso à proteção social." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "vf",
+      q: "As tendências demográficas (como o envelhecimento populacional) fazem parte das categorias de indicadores recomendadas em M6_T para compreender o futuro do trabalho.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. M6_T p. 19 inclui explicitamente tendências demográficas, saúde e bem-estar (stresse, burnout, baixas médicas), políticas públicas e dados comparativos globais." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "vf",
+      q: "Os maiores decréscimos projetados pelo WEF (2025) concentram-se em profissões de pensamento crítico e cuidados de saúde.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. As maiores quedas incidem em tarefas rotineiras e administrativas (caixas, secretariado, correios, entrada de dados, contabilidade básica, controlo de stocks)." },
+    { m: 6, tema: "Seis Dimensões do Futuro do Trabalho", type: "match",
+      q: "Associa quatro das seis dimensões de análise de M6_T ao seu foco específico:",
+      pairs: [
+        { left: "Sustentabilidade e ética", right: "Abordagens sustentáveis e combate à exploração laboral em países em desenvolvimento" },
+        { left: "Desigualdade e inclusão", right: "Inclusão laboral de mulheres, migrantes e jovens afetados de modo desigual" },
+        { left: "Saúde mental e bem-estar", right: "Conciliação vida-trabalho e direito a \"desligar\" dos meios digitais" },
+        { left: "Políticas públicas", right: "Educação, formação e segurança no emprego para mitigar impactos negativos" }
+      ],
+      extraOpts: ["Eliminação de direitos sindicais em plataformas globais"],
+      exp: "As seis dimensões completam-se com Mudanças tecnológicas e Economia global." },
+    { m: 6, tema: "Indicadores e WEF 2025", type: "match",
+      q: "Liga cada categoria de indicador de M6_T (pp. 17–19) ao respetivo exemplo de medição:",
+      pairs: [
+        { left: "Saúde e bem-estar", right: "Baixas médicas, stresse laboral e burnout" },
+        { left: "Representações e atitudes", right: "Perceções sobre segurança no emprego e equilíbrio vida-trabalho" },
+        { left: "Mobilidade", right: "Frequência de mudança de carreira e migração laboral internacional" },
+        { left: "Trabalho remoto e flexível", right: "Adoção de teletrabalho e efeitos em produtividade, bem-estar e inclusão" }
+      ],
+      extraOpts: ["Taxa de inflação global de matérias-primas agrícolas"],
+      exp: "M6_T enumera 11 grupos de indicadores que articulam variáveis objetivas e subjetivas para antecipar cenários laborais." },
+    { m: 6, tema: "Desafios e Desigualdades do Futuro", type: "match",
+      q: "Faz corresponder cada fonte/tecnologia de M6_T ao seu papel no módulo:",
+      pairs: [
+        { left: "ILO (2019)", right: "Relatório \"Work for a brighter future\" (Global Commission on the Future of Work)" },
+        { left: "WEF (2025)", right: "Future of Jobs Report 2025 (Coursera, LinkedIn verde e projeções 2025–2030)" },
+        { left: "World Inequality Database (2024)", right: "Evidência histórica sobre desigualdades presentes e futuras" },
+        { left: "BIM (Building Information Modelling)", right: "Exemplo de tecnologia digital que reconfigura tarefas técnicas e de construção" }
+      ],
+      extraOpts: ["Decreto-Lei n.º 47344/66 sobre prestação de serviços"],
+      exp: "Estas três referências internacionais e os casos tecnológicos enquadram os cenários prospetivos de M6." },
+
+    // ==================== MÓDULO 7 (8 mc, 4 vf, 3 match) ====================
+    { m: 7, tema: "Conceitos e Ramos da Ética", type: "mc",
+      q: "Qual é a distinção rigorosa entre \"Moral\" e \"Ética\" apresentada em M7_T?",
+      opts: [
+        "Moral é o estudo académico; ética são os hábitos religiosos individuais.",
+        "Moral é o conjunto de regras, normas e valores que norteiam a ação humana; ética é o estudo filosófico e sistemático dessas normas.",
+        "Moral aplica-se às empresas privadas e ética exclusivamente aos tribunais.",
+        "São termos juridicamente idênticos em todos os regulamentos da UE."
+      ], ans: 1,
+      exp: "M7_T p. 5 separa os conceitos: moral designa normas/valores orientadores da ação, enquanto ética é a reflexão filosófica sistemática sobre essas normas." },
+    { m: 7, tema: "Conceitos e Ramos da Ética", type: "mc",
+      q: "Na ética normativa (\"Como devem as pessoas agir?\"), qual corrente avalia a moralidade de uma ação pelos seus RESULTADOS (como o utilitarismo)?",
+      opts: [
+        "Ética deontológica (imperativo categórico kantiano).",
+        "Ética consequencialista.",
+        "Ética das virtudes.",
+        "Meta-ética semântica."
+      ], ans: 1,
+      exp: "A ética consequencialista avalia ações pelas suas consequências (o utilitarismo maximiza o bem-estar do maior número); a deontológica foca o dever e a das virtudes foca o caráter." },
+    { m: 7, tema: "Ética Digital e Algoritmos", type: "mc",
+      q: "Qual das opções indica corretamente as 3 categorias de ética digital propostas pela Eurofound (2022, \"Ethics in the digital workplace\")?",
+      opts: [
+        "Ética privada, ética estatal e ética internacional.",
+        "Ética por desenho (conceção), ética no uso e ética social (nível macro).",
+        "Ética rápida, ética lenta e ética algorítmica.",
+        "Ética deontológica, ética jurídica e ética fiscal."
+      ], ans: 1,
+      exp: "A Eurofound (2022) analisa a ética digital em três planos: por desenho (conceção tecnológica), no uso (empregados, clientes) e social (impacto macro)." },
+    { m: 7, tema: "Ética Digital e Algoritmos", type: "mc",
+      q: "Na tipologia de seis preocupações éticas dos algoritmos (Mittelstadt et al., 2016), o problema da opacidade ou \"caixa negra\" corresponde à:",
+      opts: [
+        "Evidência inconclusiva.",
+        "Evidência inescrutável.",
+        "Rastreabilidade.",
+        "Efeitos transformativos."
+      ], ans: 1,
+      exp: "Evidência inescrutável designa a falta de transparência sobre dados e funcionamento interno do algoritmo; evidência inconclusiva refere-se a inferências estatísticas sem prova causal." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "mc",
+      q: "No EU AI Act, em que nível de risco se enquadram os chatbots e os deepfakes, e qual a obrigação principal aplicada?",
+      opts: [
+        "Risco inaceitável — proibição absoluta.",
+        "Risco alto — proibição de comercialização na UE.",
+        "Risco limitado — obrigações de transparência para informar utilizadores finais de que interagem com IA.",
+        "Risco mínimo — ausência total de qualquer requisito."
+      ], ans: 2,
+      exp: "Chatbots e deepfakes pertencem ao risco limitado (M7_T p. 23), sujeito a obrigações de transparência mais leves (vs. risco inaceitável proibido e risco alto fortemente regulado)." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "mc",
+      q: "Segundo o EU AI Act (M7_T p. 27), a utilização de sistemas de IA para inferir emoções em locais de trabalho ou instituições de ensino é:",
+      opts: [
+        "Livremente permitida se houver consentimento verbal.",
+        "Permitida apenas para recrutamento de jovens.",
+        "Proibida (risco inaceitável), exceto por motivos médicos ou de segurança.",
+        "Classificada como risco mínimo, tal como filtros de spam."
+      ], ans: 2,
+      exp: "Inferir emoções no trabalho ou em escolas integra as 8 práticas proibidas do EU AI Act, admitindo exceção estrita apenas por motivos médicos ou de segurança." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "mc",
+      q: "Qual destas situações constitui uma das 3 EXCEÇÕES em que o EU AI Act admite identificação biométrica remota (RBI) em \"tempo real\" em espaços públicos para aplicação da lei?",
+      opts: [
+        "Avaliar o desempenho emocional de trabalhadores de armazém.",
+        "Pontuar socialmente cidadãos em redes sociais para fins comerciais.",
+        "Prevenir ameaças substanciais e iminentes à vida ou um ataque terrorista previsível.",
+        "Criar bases de dados faciais a partir da recolha não direcionada de imagens da internet."
+      ], ans: 2,
+      exp: "As 3 exceções à proibição da RBI em tempo real são: (1) pessoas desaparecidas/rapto/tráfico/exploração sexual; (2) ameaça iminente à vida ou ataque terrorista previsível; (3) suspeitos de crimes graves." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "mc",
+      q: "Qual dos seguintes NÃO faz parte dos 7 princípios das Ethics Guidelines for Trustworthy AI (Comissão Europeia, 2019)?",
+      opts: [
+        "Agência e supervisão humanas (Human agency and oversight).",
+        "Robustez técnica e segurança (Technical robustness and safety).",
+        "Maximização obrigatória do lucro acionista a curto prazo.",
+        "Diversidade, não discriminação e equidade."
+      ], ans: 2,
+      exp: "Os 7 princípios da CE (2019) são: supervisão humana, robustez/segurança, privacidade/dados, transparência, diversidade/não discriminação/equidade, bem-estar social/ambiental e responsabilização." },
+    { m: 7, tema: "Ética Digital e Algoritmos", type: "vf",
+      q: "Segundo M7_T, todos os princípios éticos relevantes para o local de trabalho digital já possuem consagração jurídica plena na lei.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M7_T p. 19 afirma explicitamente que nem todos os princípios éticos têm consagração jurídica e que o ritmo tecnológico dificulta o cumprimento da própria legislação existente." },
+    { m: 7, tema: "Conceitos e Ramos da Ética", type: "vf",
+      q: "A meta-ética procura responder à pergunta \"O que é que as pessoas veem como correto?\" recorrendo a inquéritos empíricos.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Descrever empiricamente o que as pessoas veem como correto é tarefa da ética descritiva. A meta-ética pergunta \"O que significa correto?\" (ontologia, semântica e epistemologia)." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "vf",
+      q: "No EU AI Act, a avaliação do risco de um indivíduo cometer crimes baseada APENAS em perfis ou traços de personalidade é proibida, salvo quando complementa avaliações humanas baseadas em factos objetivos e verificáveis.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. M7_T p. 26 transcreve exatamente essa proibição e a exceção de complementaridade com factos objetivos diretamente ligados à atividade criminosa." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "vf",
+      q: "A recolha não direcionada de imagens faciais da internet ou de CCTV para compilar bases de dados de reconhecimento facial é classificada como risco limitado pelo EU AI Act.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Essa prática pertence ao risco inaceitável (explicitamente proibida pelo EU AI Act, M7_T p. 26)." },
+    { m: 7, tema: "Conceitos e Ramos da Ética", type: "match",
+      q: "Associa cada ramo ou corrente ética de M7_T à pergunta ou princípio central:",
+      pairs: [
+        { left: "Ética descritiva", right: "Investigação empírica sobre o que as pessoas veem como correto" },
+        { left: "Ética deontológica", right: "Dever e regras intrínsecas da ação (imperativo categórico kantiano)" },
+        { left: "Ética das virtudes", right: "Caráter moral do indivíduo (coragem, temperança, modéstia, honestidade)" },
+        { left: "Meta-ética", right: "Existência (ontologia), significado (semântica) e conhecimento (epistemologia)" }
+      ],
+      extraOpts: ["Obrigações de transparência para chatbots e deepfakes"],
+      exp: "M7_T p. 6 estrutura os quatro ramos da ética e as três correntes principais da ética normativa." },
+    { m: 7, tema: "Ética Digital e Algoritmos", type: "match",
+      q: "Liga cada preocupação ética dos algoritmos (Mittelstadt et al., 2016) ao respetivo problema:",
+      pairs: [
+        { left: "Evidência inconclusiva", right: "Inferências estatísticas/ML insuficientes para provar causalidade" },
+        { left: "Evidência enviesada", right: "Dados de treino e valores de quem desenha comprometem a neutralidade" },
+        { left: "Resultados injustos", right: "Risco de discriminação direta e indireta" },
+        { left: "Rastreabilidade", right: "Dificuldade em apurar origem do dano e atribuir responsabilidade" }
+      ],
+      extraOpts: ["Redução de custos de envio postal em empresas públicas"],
+      exp: "As seis preocupações completam-se com evidência inescrutável (\"caixa negra\") e efeitos transformativos (privacidade e autonomia)." },
+    { m: 7, tema: "EU AI Act e IA de Confiança", type: "match",
+      q: "Associa cada exemplo ao nível de risco correspondente no EU AI Act:",
+      pairs: [
+        { left: "Social scoring (pontuação social)", right: "Risco inaceitável (proibido)" },
+        { left: "Sistemas críticos (recrutamento / disp. médicos)", right: "Risco alto (regulamentado com conformidade prévia)" },
+        { left: "Chatbots e deepfakes", right: "Risco limitado (obrigações de transparência)" },
+        { left: "Videojogos com IA e filtros de spam (2021)", right: "Risco mínimo (não regulamentado)" }
+      ],
+      extraOpts: ["Risco nulo com isenção de direitos fundamentais"],
+      exp: "A arquitetura do EU AI Act gradua obrigações legais em quatro patamares proporcionais ao risco." },
+
+    // ==================== MÓDULO 8 (8 mc, 4 vf, 3 match) ====================
+    { m: 8, tema: "Precariedade e Dados em Portugal", type: "mc",
+      q: "Segundo Kalleberg & Vallas (2019), quais são os \"3 I's\" que definem o trabalho precário?",
+      opts: [
+        "Inovação, Internacionalização e Inclusão.",
+        "Incerteza, Instabilidade e Insegurança.",
+        "Independência, Informalidade e Igualdade.",
+        "Intensidade, Individualismo e Imunidade."
+      ], ans: 1,
+      exp: "Kalleberg & Vallas (2019) definem trabalho precário como incerto (uncertain), instável (unstable) e inseguro (insecure), transferindo riscos para o trabalhador com benefícios e proteções limitados." },
+    { m: 8, tema: "Precariedade e Dados em Portugal", type: "mc",
+      q: "Para Teresa Sá (2010), como se define tipicamente a precariedade nos países latinos (França, Itália, Espanha e Portugal)?",
+      opts: [
+        "Como sinónimo de qualquer trabalho realizado em escritórios modernos.",
+        "Por oposição ao contrato de trabalho tradicional (tempo inteiro, duração indeterminada e proteção social plena).",
+        "Apenas como sinónimo de trabalho voluntário em associações.",
+        "Exclusivamente como falta de acesso à Internet de banda larga."
+      ], ans: 1,
+      exp: "Teresa Sá (2010) sublinha que a precariedade varia entre países; nos países latinos define-se em contraste com o modelo tradicional (tempo inteiro, sem termo e proteção social)." },
+    { m: 8, tema: "Globalização e Sociedade em Rede", type: "mc",
+      q: "O que entende Anthony Giddens por \"instituições incrustadas\" na obra \"O Mundo na Era da Globalização\" (M8_T p. 31)?",
+      opts: [
+        "Instituições completamente extintas que já não têm qualquer nome reconhecível.",
+        "Instituições (nação, família, trabalho, tradição) que mantêm a \"carapaça exterior\" e os nomes, mas mudaram por dentro e se tornaram inadequadas às suas funções.",
+        "Empresas tecnológicas que dominam a infraestrutura de centros de dados.",
+        "Sindicatos que funcionam exclusivamente em modo presencial nas fábricas."
+      ], ans: 1,
+      exp: "Giddens descreve instituições incrustadas como aquelas cuja forma/nome exterior permanece igual, embora o seu conteúdo e funcionamento tenham mudado profundamente." },
+    { m: 8, tema: "Globalização e Sociedade em Rede", type: "mc",
+      q: "Qual par autor–conceito sobre globalização e tecnologias digitais (M8_T p. 33) está CORRETAMENTE associado?",
+      opts: [
+        "Compressão espaço-tempo — Castells (1996); Espaço dos fluxos — Giddens (1990).",
+        "Compressão espaço-tempo — Giddens (1990); Espaço dos fluxos — Castells (1996).",
+        "Capitalismo organizado — Giddens (1990); Sociedade agrária — Castells (1996).",
+        "Destruição criativa — Giddens (1990); 3 I's — Castells (1996)."
+      ], ans: 1,
+      exp: "M8_T p. 33 atribui a \"compressão espaço-tempo\" a Giddens (1990) e o \"espaço dos fluxos\" (sociedade em rede) a Castells (1996)." },
+    { m: 8, tema: "Plataformas Digitais e Gestão Algorítmica", type: "mc",
+      q: "No exemplo das plataformas digitais em M8_T (Heiland, 2020; OIT, 2021), o que distingue \"online crowdwork\" de \"local work on demand\"?",
+      opts: [
+        "Online crowdwork exige deslocação presencial; local work on demand ocorre apenas por ecrã.",
+        "Online crowdwork é mediado por ecrã (face-to-interface, ex.: Upwork, AMT) e local work on demand é trabalho presencial (face-to-face, ex.: Uber, Bolt, Glovo).",
+        "Apenas o local work on demand utiliza algoritmos para distribuir tarefas.",
+        "Online crowdwork proíbe o outsourcing internacional de tarefas."
+      ], ans: 1,
+      exp: "O crowdwork envolve tarefas online sem proximidade física (frequentemente com outsourcing para países de salários mais baixos), enquanto as plataformas de localização medeiam serviços presenciais." },
+    { m: 8, tema: "Plataformas Digitais e Gestão Algorítmica", type: "mc",
+      q: "Qual das opções resume o que a gestão algorítmica permite às plataformas digitais segundo M8_T (pp. 45–46)?",
+      opts: [
+        "Apenas arquivar faturas antigas sem interferir na organização do trabalho.",
+        "Assumir todas as funções típicas de uma entidade patronal (contacto, distribuição, remuneração, horários, preços e avaliações) através de algoritmos.",
+        "Garantir automaticamente contratos sem termo e férias pagas a todos os utilizadores.",
+        "Eliminar a recolha de dados biométricos e critérios unilaterais de avaliação."
+      ], ans: 1,
+      exp: "M8_T mostra que os algoritmos sistematizam dados (incluindo biométricos) e permitem à plataforma exercer funções típicas de empregador sem assumir o vínculo laboral clássico." },
+    { m: 8, tema: "Cinco Fragmentações de Heiland", type: "mc",
+      q: "Na tipologia de Heiland (2020), a divisão de atividades complexas em pequenas tarefas individuais (\"granularisation\" — \"regresso ao taylorismo??\") e a concorrência entre trabalhadores correspondem à fragmentação:",
+      opts: [
+        "Legal.",
+        "Tecnológica.",
+        "Espacial.",
+        "Organizacional."
+      ], ans: 3,
+      exp: "Heiland (2020) classifica a granularisation, a separação planeamento/execução e a concorrência via reputação na fragmentação organizacional." },
+    { m: 8, tema: "Precariedade e Dados em Portugal", type: "mc",
+      q: "Segundo os dados da PORDATA apresentados em M8_T (p. 21), como evoluiu a percentagem de trabalhadores por conta de outrem com contrato permanente / sem termo em Portugal entre 2012 e 2025?",
+      opts: [
+        "Desceu de 84,9% para 70,0%.",
+        "Subiu de 79,5% (2012) para 84,9% (2025), enquanto os contratos a termo desceram de 16,8% para 12,0%.",
+        "Manteve-se fixa em 57,3% em toda a década.",
+        "Subiu de 16,8% para 57,3%."
+      ], ans: 1,
+      exp: "Na série PORDATA/Inquérito ao Emprego (M8_T p. 21), os permanentes passaram de 79,5% (2012) para 84,9% (2025), e os contratos a termo recuaram de 16,8% para 12,0% (nota: fonte distinta dos Quadros de Pessoal de M3)." },
+    { m: 8, tema: "Precariedade e Dados em Portugal", type: "vf",
+      q: "Os Quadros de Pessoal (M3_T, 2024: 70% sem termo) e a série PORDATA (M8_T, 2024: 84,1% sem termo) apresentam exatamente os mesmos valores porque usam o mesmo inquérito por amostra.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Divergem porque provêm de fontes e universos metodológicos distintos (declaração administrativa Quadros de Pessoal vs. Inquérito ao Emprego/PORDATA)." },
+    { m: 8, tema: "Cinco Fragmentações de Heiland", type: "vf",
+      q: "A desativação unilateral de contas e a opacidade das \"digital black boxes\" pertencem, na tipologia de Heiland (2020), à fragmentação tecnológica.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. A fragmentação tecnológica (M8_T p. 52) abrange gestão algorítmica, opacidade (black boxes), redução da comunicação direta e risco de desativação de contas." },
+    { m: 8, tema: "Plataformas Digitais e Gestão Algorítmica", type: "vf",
+      q: "Na Diretiva da UE relativa à melhoria das condições de trabalho nas plataformas digitais (M8_T p. 47), exige-se transparência algorítmica, monitorização humana e direito a contestar decisões automatizadas.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Além da classificação laboral e direitos sociais mínimos (descanso, férias, salário mínimo, SST, proteção social), a diretiva impõe transparência, supervisão humana e contestação." },
+    { m: 8, tema: "Globalização e Sociedade em Rede", type: "vf",
+      q: "No exemplo do automóvel de marca alemã (M8_T pp. 24–25), Portugal contribui com os estofos e tecidos dos bancos, ilustrando a fragmentação global das cadeias produtivas.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. M8_T p. 25 indica explicitamente Portugal e Turquia na etapa de estofos e tecidos dos bancos de um carro montado em Wolfsburg (Alemanha)." },
+    { m: 8, tema: "Cinco Fragmentações de Heiland", type: "match",
+      q: "Associa quatro dos cinco tipos de fragmentação de Heiland (2020) ao seu principal obstáculo à ação coletiva:",
+      pairs: [
+        { left: "Fragmentação legal", right: "Classificação como self-employed e contorno de leis nacionais por dispersão internacional" },
+        { left: "Fragmentação tecnológica", right: "Digital black boxes opacas e risco de desativação unilateral de contas" },
+        { left: "Fragmentação espacial", right: "Desaparecimento de locais físicos comuns e isolamento dos trabalhadores" },
+        { left: "Fragmentação social", right: "Heterogeneidade de perfis, trabalho ocasional e elevada rotatividade (high turnover)" }
+      ],
+      extraOpts: ["Obrigatoriedade legal de sindicalização em todas as apps"],
+      exp: "O quinto tipo é a fragmentação organizacional (granularisation, separação planeamento/execução e concorrência via avaliações)." },
+    { m: 8, tema: "Precariedade e Dados em Portugal", type: "match",
+      q: "Faz corresponder cada indicador da série PORDATA (Portugal, 2025, M8_T pp. 18–20) ao seu valor exato:",
+      pairs: [
+        { left: "Taxa de emprego total (2025)", right: "57,3% (face a 47,3% em 2013)" },
+        { left: "Taxa de emprego — menos de 25 anos (2025)", right: "30,9% (face a 23,7% em 2013)" },
+        { left: "Taxa de emprego — ensino superior (2025)", right: "79,7% (face a 72,2% em 2012)" },
+        { left: "Taxa de emprego — sexo masculino vs. feminino (2025)", right: "61,3% vs. 53,7%" }
+      ],
+      extraOpts: ["99,8% (taxa de emprego abaixo dos 25 anos)"],
+      exp: "As séries Pordata em M8_T permitem acompanhar a recuperação pós-2013 e as desigualdades persistentes por idade, sexo e escolaridade." },
+    { m: 8, tema: "Globalização e Sociedade em Rede", type: "match",
+      q: "Liga cada autor/entidade de M8 ao conceito ou definição que lhe pertence:",
+      pairs: [
+        { left: "Giddens (1990: 64)", right: "Intensificação das relações sociais globais e compressão espaço-tempo" },
+        { left: "OMS", right: "Abertura de fronteiras a fluxos rápidos + mudanças institucionais que os facilitam" },
+        { left: "EU-OSHA (2017: 13)", right: "Definição ampla de trabalho mediado por plataformas (digital/manual, padrão/atípico)" },
+        { left: "Castells (1995 / 1996)", right: "Novas formas precárias (\"fim da sociedade salarial?\") e espaço dos fluxos" }
+      ],
+      extraOpts: ["Sete princípios éticos para uma IA de confiança"],
+      exp: "Estes referenciais ligam a globalização pós-fordista à ascensão das plataformas digitais e à precariedade contemporânea." },
+
+    // ==================== MÓDULO 9 (8 mc, 4 vf, 3 match) ====================
+    { m: 9, tema: "Sindicatos e Associativismo Patronal", type: "mc",
+      q: "Segundo João Freire (2002, M9_T p. 8), que características definem os sindicatos?",
+      opts: [
+        "Entidades obrigatórias criadas pelo Estado para gerir empresas públicas.",
+        "Organizações em princípio voluntárias de trabalhadores, com base profissional ou económica, para defesa de interesses morais e materiais do grupo.",
+        "Empresas comerciais com fins lucrativos focadas em acionistas.",
+        "Associações exclusivas de trabalhadores independentes de alta gestão."
+      ], ans: 1,
+      exp: "Freire (2002) identifica três traços: facto associativo (voluntário), defesa de interesses morais e materiais e ligação histórica ao trabalho dependente/assalariado." },
+    { m: 9, tema: "Sindicatos e Associativismo Patronal", type: "mc",
+      q: "Qual conjunto identifica corretamente as 4 confederações patronais e as 2 confederações sindicais que integram a CPCS em Portugal?",
+      opts: [
+        "Patronais: CGTP-IN, UGT, CIP, CAP · Sindicais: CCP, CTP.",
+        "Patronais: CAP, CCP, CIP, CTP · Sindicais: CGTP-IN e UGT.",
+        "Patronais: CAP, CIP, ACT, CCT · Sindicais: UGT e CPCS.",
+        "Patronais: INE, Pordata, DGERT, CIP · Sindicais: CGTP-IN e OIT."
+      ], ans: 1,
+      exp: "Em Portugal há 4 confederações de empregadores — CAP (Agricultores), CCP (Comércio e Serviços), CIP (Empresarial) e CTP (Turismo) — e 2 sindicais — CGTP-IN e UGT — que com o Governo formam a CPCS." },
+    { m: 9, tema: "Diálogo, Concertação e Negociação Coletiva", type: "mc",
+      q: "Qual é a diferença estrutural entre \"concertação social\" e \"negociação coletiva\" segundo o quadro de M9_T (p. 28)?",
+      opts: [
+        "Ambas são sempre bipartidas e ocorrem apenas dentro de uma única empresa.",
+        "A concertação social é tripartida (inclui o Governo, na CPCS, sobre políticas públicas); a negociação coletiva é bipartida (sindicatos e empregadores/associações patronais, sem o Governo como parte).",
+        "A negociação coletiva é tripartida e gera leis do Parlamento; a concertação é apenas setorial.",
+        "A concertação social substitui as convenções coletivas por contratos individuais."
+      ], ans: 1,
+      exp: "M9_T p. 28 distingue claramente: diálogo social (guarda-chuva), concertação social (tripartida, CPCS), negociação coletiva (bipartida, processo) e contratação coletiva (produto: CCT/ACT/AE)." },
+    { m: 9, tema: "Diálogo, Concertação e Negociação Coletiva", type: "mc",
+      q: "Porque é que, em Portugal, a taxa de cobertura efetiva das convenções coletivas é MUITO SUPERIOR à taxa de sindicalização?",
+      opts: [
+        "Porque todos os cidadãos são automaticamente obrigados a pagar quotas sindicais.",
+        "Porque o Governo pode alargar uma convenção a todos os trabalhadores do setor através de uma portaria de extensão.",
+        "Porque os AE aplicam-se automaticamente a todas as empresas da União Europeia.",
+        "Porque os sindicatos proíbem a filiação de trabalhadores com contrato sem termo."
+      ], ans: 1,
+      exp: "Por regra a convenção só abrange filiados nas partes signatárias, mas o Governo pode estendê-la a todo o setor mediante portaria de extensão (M9_T p. 26)." },
+    { m: 9, tema: "Diálogo, Concertação e Negociação Coletiva", type: "mc",
+      q: "O que distingue um CCT, um ACT e um AE pelas partes que os assinam?",
+      opts: [
+        "CCT: uma empresa · ACT: um Estado · AE: associações patronais.",
+        "CCT: sindicatos + associações patronais (setorial) · ACT: sindicatos + várias empresas · AE: sindicatos + uma só empresa.",
+        "Todos são celebrados exclusivamente entre o Governo e a UGT.",
+        "AE aplica-se apenas a trabalhadores independentes de plataformas."
+      ], ans: 1,
+      exp: "O Contrato Coletivo de Trabalho (CCT) é setorial, o Acordo Coletivo (ACT) envolve várias empresas e o Acordo de Empresa (AE) envolve apenas uma empresa." },
+    { m: 9, tema: "Futuro dos Sindicatos e Revitalização", type: "mc",
+      q: "Nos 4 cenários futuros para os sindicatos apresentados em M9_T (p. 33 — ILO/OIT; Visser, 2019), qual descreve um sindicato que se limita a defender as posições atuais dos membros mais próximos/protegidos?",
+      opts: [
+        "Marginalização.",
+        "Dualização.",
+        "Substituição.",
+        "Revitalização."
+      ], ans: 1,
+      exp: "Na dualização, o sindicato protege apenas o núcleo estável e próximo de associados, deixando de fora trabalhadores precários ou periféricos (vs. marginalização, substituição e revitalização)." },
+    { m: 9, tema: "Sindicatos e Associativismo Patronal", type: "mc",
+      q: "De acordo com Gordon & Eisenbrey (2012, EPI) citados em M9_T (p. 22), que relação se observa quando a densidade sindical é FRACA?",
+      opts: [
+        "Níveis mais baixos de desigualdade e equilíbrio total de poder económico.",
+        "Níveis mais elevados de desigualdade de rendimentos e desequilíbrio do poder económico.",
+        "Aumento automático dos salários reais em todos os setores.",
+        "Extinção das associações patronais."
+      ], ans: 1,
+      exp: "Estudos do Economic Policy Institute (Gordon & Eisenbrey, 2012; Banerjee et al., 2021) correlacionam maior densidade sindical com menor desigualdade e maior poder de diálogo social." },
+    { m: 9, tema: "Modelo Social Europeu", type: "mc",
+      q: "Qual conjunto de referências obrigatórias de M9_T (p. 38) fundamenta a análise do Modelo Social Europeu e da negociação coletiva face aos trabalhadores independentes e à digitalização?",
+      opts: [
+        "OECD (2019), Visser (2019), Waddington, Müller & Vandaele (2023), Eurofound (2021, 2022) e Rainone & Countouris (2021).",
+        "Apenas o Código Civil (DL n.º 47344/66), o Código do Trabalho (Lei n.º 7/2009) e o Dicionário Priberam.",
+        "Deming, Lawrence & Summers (2025), Acemoglu & Restrepo (2019) e Bender et al. (2021).",
+        "Decker & Ladikas (2004), Hans Jonas (1984) e O'Sullivan & Dooley (2008)."
+      ], ans: 0,
+      exp: "Apesar de M9_T não incluir slides expositivos próprios para o ponto 4, a leitura obrigatória e complementar do módulo articula exatamente esses referenciais europeus e da OCDE/ETUI/Eurofound." },
+    { m: 9, tema: "Sindicatos e Associativismo Patronal", type: "vf",
+      q: "Historicamente, o associativismo patronal estruturou-se antes do movimento operário, tendo os sindicatos surgido apenas como reação às confederações empresariais.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M9_T p. 12 explica que o associativismo patronal foi mais tardio, constituindo uma resposta ao associativismo operário (devido à concorrência entre patrões e à filosofia liberal)." },
+    { m: 9, tema: "Diálogo, Concertação e Negociação Coletiva", type: "vf",
+      q: "Em M9_T, \"contratação coletiva\" designa o produto/resultado formal da negociação coletiva (as convenções coletivas em vigor).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. A negociação coletiva é o processo bipartido; a contratação coletiva é o resultado (CCT, ACT, AE)." },
+    { m: 9, tema: "Futuro dos Sindicatos e Revitalização", type: "vf",
+      q: "No cenário de \"Substituição\" (ILO/Visser, 2019), os sindicatos renovam-se com coligações inovadoras para organizar a nova força de trabalho instável.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. Esse é o cenário de Revitalização. Na Substituição, outros atores (ONGs, movimentos sociais, Estado, empregadores ou agências intermediárias) assumem funções sindicais." },
+    { m: 9, tema: "Modelo Social Europeu", type: "vf",
+      q: "A comparação europeia citada em M9_T (Vandaele, 2019) mostra que os países nórdicos mantêm taxas de sindicalização substancialmente mais altas do que a média da UE e do que Portugal.",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Apesar da tendência geral de queda desde 2000 na Europa, os países nórdicos (ex.: Dinamarca) preservam densidade sindical e diálogo social muito acima da média europeia." },
+    { m: 9, tema: "Sindicatos e Associativismo Patronal", type: "match",
+      q: "Associa cada papel interno da empresa (M9_T p. 11) à respetiva definição:",
+      pairs: [
+        { left: "Proprietário", right: "Detém uma fração do capital e da propriedade jurídica da empresa" },
+        { left: "Investidor", right: "Busca retorno lucrativo e aceita correr risco financeiro (ex.: acionista)" },
+        { left: "Gestor", right: "Dirige a operação da empresa (típico nas PME)" },
+        { left: "Conselho de administração / direção", right: "Órgão de direção nomeado pelos acionistas" }
+      ],
+      extraOpts: ["Instituição estatal que emite portarias de extensão"],
+      exp: "M9_T p. 11 diferencia os papéis societários e de gestão antes de introduzir o associativismo patronal." },
+    { m: 9, tema: "Diálogo, Concertação e Negociação Coletiva", type: "match",
+      q: "Liga cada conceito de relações laborais de M9_T (p. 28) ao seu nível ou resultado típico:",
+      pairs: [
+        { left: "Diálogo social (OIT)", right: "Conceito guarda-chuva (bipartido ou tripartido) em todos os níveis" },
+        { left: "Concertação social", right: "Nível nacional, tripartido na CPCS (salário mínimo, leis laborais)" },
+        { left: "Negociação coletiva", right: "Processo bipartido sem o Governo para corrigir assimetria negocial" },
+        { left: "Portaria de extensão", right: "Mecanismo governamental que alarga a convenção a todo o setor" }
+      ],
+      extraOpts: ["Contrato civil de resultado sem subordinação"],
+      exp: "Distinguir estas quatro figuras elimina as rasteiras mais frequentes sobre diálogo social em TOT." },
+    { m: 9, tema: "Futuro dos Sindicatos e Revitalização", type: "match",
+      q: "Associa cada autor/conceito do futuro sindical e MSE ao seu conteúdo:",
+      pairs: [
+        { left: "Marginalização (OIT / Visser, 2019)", right: "Taxas decrescentes de sindicalização e sindicatos envelhecidos" },
+        { left: "Revitalização (OIT / Visser, 2019)", right: "Novas táticas/coligações, inclusão de atípicos e uso de tecnologia digital" },
+        { left: "Davies & Freedland (1983)", right: "Função normativa da negociação: corrigir desigualdade de poder negocial" },
+        { left: "Rainone & Countouris (2021, ETUI)", right: "Negociação coletiva e trabalhadores independentes face à concorrência na UE" }
+      ],
+      extraOpts: ["Diminuição da longevidade da IA em centros de dados"],
+      exp: "M9 articula os desafios da digitalização/atomização com estratégias de revitalização e o quadro europeu." },
+
+    // ==================== MÓDULO 10 (8 mc, 4 vf, 3 match) ====================
+    { m: 10, tema: "História Digital e Preparação do País", type: "mc",
+      q: "De acordo com a linha histórica de M10_T (pp. 6–9), quando ocorreram a primeira demonstração do ACE (Alan Turing) e a criação do smartphone, respetivamente?",
+      opts: [
+        "1970 e 2010.",
+        "Dezembro de 1950 e década de 1990.",
+        "Década de 1930 e década de 1970.",
+        "1990 e 2020."
+      ], ans: 1,
+      exp: "M10_T sublinha que o digital não é recente: ACE de Alan Turing em dez. 1950 (NPL, Reino Unido), robôs industriais nos anos 1950, PCs e telemóvel nos anos 1970 e smartphone nos anos 1990." },
+    { m: 10, tema: "História Digital e Preparação do País", type: "mc",
+      q: "Qual conjunto lista as 4 condicionantes estruturais da transição digital de um país apresentadas em M10_T (p. 14)?",
+      opts: [
+        "Clima, língua, fuso horário e turismo.",
+        "Perfil de especialização económica, posicionamento nas cadeias de valor globais, qualificações da força de trabalho e sistema de relações laborais.",
+        "Apenas o número de smartphones per capita e a velocidade 5G.",
+        "Publicidade digital, redes sociais, e-commerce e videojogos."
+      ], ans: 1,
+      exp: "A transição digital não depende só de infraestruturas: envolve especialização económica, cadeias globais de valor, qualificações e sistema de relações laborais." },
+    { m: 10, tema: "Digitalização em Portugal (INE/Pordata)", type: "mc",
+      q: "Segundo os dados INE/Pordata em M10_T (pp. 18–19), como evoluiu o uso de Internet (16+ anos) em Portugal e qual era a diferença entre 16–24 anos e 65–74 anos em 2025?",
+      opts: [
+        "Passou de 19,4% para 89,5%; em 2025 era 99,8% (16–24) vs. 60,7% (65–74).",
+        "Passou de 50,0% para 60,7%; em 2025 não havia diferença etária.",
+        "Passou de 11,3% para 43,4%; em 2025 era 94,7% (16–24) vs. 30,8% (65–74).",
+        "Passou de 19,4% para 99,8%; em 2025 os 65–74 superavam os 16–24."
+      ], ans: 0,
+      exp: "A utilização de Internet subiu de 19,4% (2002) para 89,5% (2025), mas mantém um fosso geracional de 39,1 p.p. entre 16–24 anos (99,8%) e 65–74 anos (60,7%)." },
+    { m: 10, tema: "Digitalização em Portugal (INE/Pordata)", type: "mc",
+      q: "Quanto às empresas com presença na Internet em Portugal (INE/Pordata, M10_T pp. 22–23), que disparidade por dimensão se verifica?",
+      opts: [
+        "As microempresas lideram (94,7%) e as grandes empresas têm apenas 30,8%.",
+        "O total passou de 11,3% (2003) para 43,4% (2023), com 94,7% nas grandes empresas (≥250) face a 30,8% nas microempresas (<10).",
+        "Quase 99% de todas as empresas portuguesas têm presença própria na Internet.",
+        "Apenas empresas estatais aparecem nas estatísticas de presença na Internet."
+      ], ans: 1,
+      exp: "Embora o total tenha quase quadruplicado (11,3% → 43,4%), a presença é fortemente desigual entre grandes (94,7%), médias (80,4%), pequenas (59,2%) e microempresas (30,8%)." },
+    { m: 10, tema: "Década Digital 2030 e DESI 2026", type: "mc",
+      q: "Quais são os 4 pilares do Programa Década Digital 2030 da União Europeia (acompanhado pelo DESI desde 2014)?",
+      opts: [
+        "Agricultura, pescas, energia nuclear e transporte aéreo.",
+        "Competências, Serviços Públicos, Infraestruturas e Empresas.",
+        "Privacidade, concorrência, defesa militar e fiscalidade.",
+        "Sindicatos, patronato, tribunais e municípios."
+      ], ans: 1,
+      exp: "A Bússola/Década Digital 2030 estrutura as metas europeias em quatro pilares: Competências, Serviços Públicos, Infraestruturas e Empresas." },
+    { m: 10, tema: "Década Digital 2030 e DESI 2026", type: "mc",
+      q: "No balanço de Portugal no DESI 2026 (dados Eurostat/CE 2026 em M10_T pp. 25–31 + resumo), em qual indicador Portugal FICA ABAIXO da média da UE ou apresenta alerta?",
+      opts: [
+        "Cobertura de fibra/VHCN e 5G.",
+        "Serviços públicos digitais e baixas emissões de CO₂ per capita do setor TIC.",
+        "Intensidade digital básica das PME (64%), uso semanal de Internet (16–74) e exposição a conteúdos falsos/duvidosos.",
+        "Quota de especialistas TIC (5,4%)."
+      ], ans: 2,
+      exp: "Portugal supera a média UE em conectividade (fibra/5G), serviços públicos digitais, especialistas TIC (5,4%) e uso de IA generativa, mas fica aquém nas PME digitais básicas (64%) e uso semanal, com elevada exposição a desinformação." },
+    { m: 10, tema: "Estratégia Digital Nacional e Iniciativas", type: "mc",
+      q: "Qual das metas da Estratégia Digital Nacional (M10_T p. 37) exige o MAIOR salto em pontos percentuais até 2030?",
+      opts: [
+        "Pessoas (16–74 anos) com competências digitais básicas (59% → 80%).",
+        "Proporção de especialistas TIC na população empregada (5,4% → 7%).",
+        "Proporção de mulheres entre especialistas TIC (22% → 30%).",
+        "Empresas a usar ferramentas de Inteligência Artificial (12% → 75%)."
+      ], ans: 3,
+      exp: "A adoção empresarial de IA requer um salto de +63 p.p. (12% → 75%), muito acima de PME digitais (+26 p.p.), competências básicas (+21 p.p.), mulheres TIC (+8 p.p.) e especialistas TIC (+1,6 p.p.)." },
+    { m: 10, tema: "História Digital e Preparação do País", type: "mc",
+      q: "Segundo M10_T (pp. 32–33), porque é a \"economia digital\" encarada como oportunidade estratégica para Portugal face ao seu perfil de especialização económica?",
+      opts: [
+        "Porque exige investimentos gigantescos em indústria pesada tradicional e petróleo.",
+        "Porque é relativamente parca em capital fixo, pode contornar a posição periférica e permitir um upgrade em cadeias de valor globais complexas.",
+        "Porque dispensa formação e competências técnicas da população.",
+        "Porque substitui imediatamente a necessidade de políticas públicas."
+      ], ans: 1,
+      exp: "M10_T destaca a escassez de atividades intensivas em tecnologia/conhecimento e aponta empresas TIC nacionais e centros de competências digitais estrangeiros como via de upgrade nas cadeias globais." },
+    { m: 10, tema: "História Digital e Preparação do País", type: "vf",
+      q: "Segundo M10_T (p. 13), a transformação digital depende exclusivamente das dinâmicas de mercado, não tendo o Estado papel relevante no retorno do investimento em inovação.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M10_T p. 13 sublinha que o Estado acelera e generaliza a transição investindo diretamente, apoiando infraestruturas/competências e criando quadros regulamentares favoráveis." },
+    { m: 10, tema: "Estratégia Digital Nacional e Iniciativas", type: "vf",
+      q: "Na Estratégia Digital Nacional (M10_T p. 37), a meta para 2030 de especialistas TIC na população empregada é passar de 5,4% para 7% (e de mulheres entre especialistas TIC de 22% para 30%).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. Ambos os pares exatos constam da lista de metas da Estratégia Digital Nacional em M10_T p. 37." },
+    { m: 10, tema: "Digitalização em Portugal (INE/Pordata)", type: "vf",
+      q: "Em 2025, segundo o INE/Pordata (M10_T p. 19), o grupo etário 35–44 anos (98,6%) apresentou uma taxa de utilização de Internet superior à do grupo 25–34 anos (98,3%).",
+      opts: ["Verdadeiro", "Falso"], ans: 0,
+      exp: "Verdadeiro. No gráfico de M10_T p. 19, os 35–44 anos registam 98,6% e os 25–34 anos registam 98,3%, ambos logo abaixo dos 16–24 anos (99,8%)." },
+    { m: 10, tema: "Década Digital 2030 e DESI 2026", type: "vf",
+      q: "A Comissão Europeia iniciou a monitorização do progresso digital dos Estados-Membros através do DESI apenas em 2025.",
+      opts: ["Verdadeiro", "Falso"], ans: 1,
+      exp: "Falso. M10_T p. 24 informa que a Comissão Europeia acompanha o progresso digital dos Estados-Membros desde 2014." },
+    { m: 10, tema: "História Digital e Preparação do País", type: "match",
+      q: "Associa cada perspetiva profissional sobre \"Está Portugal preparado para a transformação digital?\" (M10_T p. 16) à sua questão central:",
+      pairs: [
+        { left: "Jurista", right: "Em que medida a legislação responde aos desafios das tecnologias digitais" },
+        { left: "Engenheiro/a", right: "Em que medida a infraestrutura tecnológica nacional se adequa à transição" },
+        { left: "Professor/a", right: "Se existe oferta em quantidade e qualidade nas áreas das tecnologias digitais" },
+        { left: "Sindicalista", right: "Como a regulação e instituições do mercado de trabalho estão preparadas" }
+      ],
+      extraOpts: ["Como substituir o Índice de Gini pelo PIB nominal"],
+      exp: "M10_T p. 16 mostra que avaliar a preparação do país exige múltiplas lentes complementares." },
+    { m: 10, tema: "Estratégia Digital Nacional e Iniciativas", type: "match",
+      q: "Liga cada meta da Estratégia Digital Nacional de Portugal (M10_T p. 37) ao respetivo par (atual → meta 2030):",
+      pairs: [
+        { left: "Competências digitais básicas (16–74 anos)", right: "59% → 80%" },
+        { left: "Especialistas TIC na população empregada", right: "5,4% → 7%" },
+        { left: "Mulheres entre especialistas TIC", right: "22% → 30%" },
+        { left: "PME com nível básico de intensidade digital", right: "64% → 90%" }
+      ],
+      extraOpts: ["12% → 75% (empresas a usar ferramentas de IA)"],
+      exp: "Estas metas alinham a Estratégia Digital Nacional (Estrutura de Missão Portugal Digital) com o Programa Década Digital 2030 da UE." },
+    { m: 10, tema: "Década Digital 2030 e DESI 2026", type: "match",
+      q: "Associa cada pilar ou iniciativa de política pública de M10 à sua descrição correta:",
+      pairs: [
+        { left: "Pilar Serviços Públicos (Década Digital 2030)", right: "100% serviços essenciais online, registos médicos eletrónicos e 80% identidade digital" },
+        { left: "Pilar Infraestruturas (Década Digital 2030)", right: "Gigabit, 5G, semicondutores, 10 000 nós edge/cloud neutros e computação quântica" },
+        { left: "Estratégia Nacional de Cibersegurança", right: "Política pública nacional destacada em M10_T p. 38" },
+        { left: "Moreira & Dray (2022)", right: "Livro Verde sobre o Futuro do Trabalho 2021 (GEP/MTSSS)" }
+      ],
+      extraOpts: ["Resolução estatística da 19.ª ICLS sobre trabalho prisional"],
+      exp: "A articulação entre políticas europeias (Década Digital/DESI) e nacionais (EDN, Cibersegurança, ARTE, Cloud Soberana, PME Digital) estrutura a transição em Portugal." }
+  ];
+
+  // ==================== MOTOR DO SIMULADOR MOODLE TOT ====================
+  const NOTA_MAX = 20;
+  const STORAGE_KEY = "tot_quiz_attempts";
+  const STATS_KEY = "tot_quiz_stats";
+  const DARK_KEY = "tot_quiz_dark_mode";
+  const TYPE_LABELS = { mc: "Escolha múltipla", vf: "Verdadeiro / Falso", match: "Correspondência" };
+
+  let totalPerguntas = 0;
+  let perguntasEmJogo = [];
+  let paginaAtual = 1;
+  let tempoSegundos = 0;
+  let cronometro = null;
+  let dataInicio = null;
+  let revisao = false;
+  let flags = {};
+  let respostasUtilizador = {};
+  let modoAtual = "global";
+  let modoSelecionado = "global";
+  let ultimaLinhaGuia = "";
+
+  const fmt = n => n.toFixed(1).replace(".", ",");
+  const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+  function lerJSON(k, def) { try { return JSON.parse(localStorage.getItem(k) || "null") || def; } catch (e) { return def; } }
+
+  function atualizarBotaoDarkMode() {
+    const isDark = document.documentElement.classList.contains("dark-mode");
+    const icon = document.getElementById("dark-mode-icon");
+    const label = document.getElementById("dark-mode-label");
+    if (icon && label) {
+      icon.innerText = isDark ? "☀️" : "🌙";
+      label.innerText = isDark ? "Modo Claro" : "Modo Escuro";
+    }
+  }
+
+  function toggleDarkMode() {
+    const isDark = document.documentElement.classList.toggle("dark-mode");
+    try { localStorage.setItem(DARK_KEY, isDark ? "true" : "false"); } catch (e) {}
+    atualizarBotaoDarkMode();
+  }
+
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return "";
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function formatarDataMoodle(d) {
+    const dias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+    const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+    return `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()} às ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function formatarTempoGasto(s) {
+    if (s < 60) return `${s} segundo${s !== 1 ? "s" : ""}`;
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${m} minuto${m > 1 ? "s" : ""} ${r} segundo${r !== 1 ? "s" : ""}`;
+  }
+
+  function labelCurtoModo(modo) {
+    if (modo === "global") return "Global";
+    if (modo === "erros") return "Erros";
+    if (/^m([1-9]|10)$/.test(modo)) return modo.toUpperCase();
+    return String(modo || "Global");
+  }
+
+  function descricaoModo(modo) {
+    if (modo === "global") return "Simulador Global (25 perguntas · M1–M10)";
+    if (modo === "erros") return "Treino de Erros (temas abaixo de 75%)";
+    if (/^m([1-9]|10)$/.test(modo)) {
+      const m = Number(modo.slice(1));
+      return `${MODULOS[m]} (15 perguntas)`;
+    }
+    return "Simulador Global";
+  }
+
+  function barra(p) {
+    const cor = p >= 75 ? "#28a745" : p >= 50 ? "#e0a800" : "#dc3545";
+    return `<div class="bar"><span style="width:${p}%;background:${cor}"></span></div>`;
+  }
+
+  function linhaTema(nome, c, t) {
+    const p = Math.round((c / t) * 100);
+    return `<div class="tema-row"><div class="tema-head"><span>${escapeHtml(nome)}</span><b>${fmtPts(c)}/${t} · ${p}%</b></div>${barra(p)}</div>`;
+  }
+
+  function temasFracosGuardados() {
+    const st = lerJSON(STATS_KEY, {});
+    return Object.keys(st)
+      .map(k => ({ k, ...st[k], p: st[k].t > 0 ? st[k].c / st[k].t : 1 }))
+      .filter(x => x.t > 0 && x.p < 0.75)
+      .sort((a, b) => a.p - b.p);
+  }
+
+  function melhorNotaPorModulo() {
+    const hist = lerJSON(STORAGE_KEY, []);
+    const best = {};
+    hist.forEach(att => {
+      if (att.modo && /^m([1-9]|10)$/.test(att.modo)) {
+        if (best[att.modo] === undefined || att.nota20 > best[att.modo]) {
+          best[att.modo] = att.nota20;
+        }
+      }
+    });
+    return best;
+  }
+
+  function renderizarMenuModulos() {
+    const grid = document.getElementById("module-cards-grid");
+    grid.innerHTML = "";
+    const best = melhorNotaPorModulo();
+    for (let m = 1; m <= 10; m++) {
+      const key = "m" + m;
+      const tituloSemPrefixo = MODULOS[m].replace(/^M\d+\s*[—–-]\s*/, "");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mode-card" + (modoSelecionado === key ? " selected" : "");
+      btn.dataset.mode = key;
+      btn.onclick = () => iniciarTentativa(key);
+      const bestHtml = best[key] !== undefined ? `<span class="mode-best">Melhor: ${fmt(best[key])}/20</span>` : `<span class="mode-meta">Por fazer</span>`;
+      btn.innerHTML = `
+        <div class="mode-card-top">
+          <span class="mode-badge">M${m}</span>
+          ${bestHtml}
+        </div>
+        <div class="mode-title">${escapeHtml(tituloSemPrefixo)}</div>
+        <div class="mode-meta">15 perguntas (8 EM · 4 V/F · 3 ligar)</div>`;
+      grid.appendChild(btn);
+    }
+
+    const fracos = temasFracosGuardados();
+    const btnErros = document.getElementById("btn-erros");
+    const hint = document.getElementById("btn-erros-hint");
+    if (fracos.length > 0) {
+      btnErros.disabled = false;
+      hint.innerText = `${fracos.length} tema${fracos.length > 1 ? "s" : ""} abaixo de 75% detetado${fracos.length > 1 ? "s" : ""}`;
+    } else {
+      btnErros.disabled = true;
+      hint.innerText = "Desbloqueia quando houver temas abaixo de 75%";
+    }
+
+    const btnGlobal = document.getElementById("btn-global");
+    btnGlobal.style.outline = modoSelecionado === "global" ? "2px solid #0f766e" : "";
+    btnGlobal.style.outlineOffset = modoSelecionado === "global" ? "2px" : "";
+  }
+
+  function htmlAcumulado() {
+    const st = lerJSON(STATS_KEY, {});
+    const arr = Object.keys(st)
+      .map(k => ({ k, ...st[k] }))
+      .filter(x => x.t > 0)
+      .sort((a, b) => a.c / a.t - b.c / b.t);
+    if (!arr.length) return "";
+    return `<div id="acum-box" style="margin-bottom:18px"><div class="attempts-title">Onde mais erras (todas as tentativas)</div>` +
+      arr.map(x => linhaTema(`${x.k} (M${x.m})`, x.c, x.t)).join("") + `</div>`;
+  }
+
+  function carregarHistorico() {
+    const hist = lerJSON(STORAGE_KEY, []);
+    const c = document.getElementById("attempts-section");
+    const l = document.getElementById("attempts-list");
+    if (!hist.length) { c.style.display = "none"; return; }
+    c.style.display = "block";
+    l.innerHTML = "";
+    const old = document.getElementById("acum-box");
+    if (old) old.remove();
+    l.insertAdjacentHTML("beforebegin", htmlAcumulado());
+    hist.slice().reverse().forEach(att => {
+      const mTag = labelCurtoModo(att.modo || "global");
+      const badgeCls = mTag === "Global" ? "mode-badge mode-badge-global" : mTag === "Erros" ? "mode-badge mode-badge-erros" : "mode-badge";
+      const card = document.createElement("div");
+      card.className = "attempt-card";
+      card.innerHTML = `
+        <h3><span>Tentativa ${att.numero}</span><span class="${badgeCls}">${escapeHtml(mTag)}</span></h3>
+        <div class="attempt-row"><span class="label">Estado</span><span class="val" style="color:#28a745;font-weight:600;">Terminada</span></div>
+        <div class="attempt-row"><span class="label">Iniciada</span><span class="val">${escapeHtml(att.iniciada)}</span></div>
+        <div class="attempt-row"><span class="label">Terminada</span><span class="val">${escapeHtml(att.terminada)}</span></div>
+        <div class="attempt-row"><span class="label">Tempo gasto</span><span class="val"><b>${escapeHtml(att.tempoGasto)}</b></span></div>
+        <div class="attempt-row"><span class="label">Nota final</span><span class="val"><b>${fmt(att.nota20)} / 20 (${fmtPts(att.certas)}/${att.total})</b></span></div>`;
+      l.appendChild(card);
+    });
+  }
+
+  function limparHistoricoTentativas() {
+    if (confirm("Tens a certeza de que desejas apagar todas as tentativas e estatísticas registadas?")) {
+      try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(STATS_KEY); } catch (e) {}
+      carregarHistorico();
+      renderizarMenuModulos();
+    }
+  }
+
+  function emb(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* Seleção estratificada garantida: 2 de cada um dos 10 módulos + 5 extra de módulos distintos, >=4 match e >=6 vf */
+  function selecionarGlobal() {
+    const porMod = {};
+    for (let m = 1; m <= 10; m++) {
+      porMod[m] = {
+        mc: emb(BANCO_MESTRE.filter(q => q.m === m && q.type === "mc")),
+        vf: emb(BANCO_MESTRE.filter(q => q.m === m && q.type === "vf")),
+        match: emb(BANCO_MESTRE.filter(q => q.m === m && q.type === "match"))
+      };
+    }
+
+    const extraMods = emb([1,2,3,4,5,6,7,8,9,10]).slice(0, 5);
+    const quotas = {};
+    for (let m = 1; m <= 10; m++) quotas[m] = extraMods.includes(m) ? 3 : 2;
+
+    const matchMods = emb([1,2,3,4,5,6,7,8,9,10]).slice(0, 4);
+    const vfMods = emb([1,2,3,4,5,6,7,8,9,10]).slice(0, 6);
+
+    const escolhidas = [];
+    for (let m = 1; m <= 10; m++) {
+      const sel = [];
+      const usados = new Set();
+      if (matchMods.includes(m) && porMod[m].match.length) {
+        const q = porMod[m].match[0]; sel.push(q); usados.add(q);
+      }
+      if (vfMods.includes(m) && porMod[m].vf.length) {
+        const q = porMod[m].vf[0]; sel.push(q); usados.add(q);
+      }
+      const restante = emb([].concat(porMod[m].mc, porMod[m].vf, porMod[m].match)).filter(q => !usados.has(q));
+      while (sel.length < quotas[m] && restante.length) {
+        sel.push(restante.shift());
+      }
+      escolhidas.push(...sel);
+    }
+    return emb(escolhidas);
+  }
+
+  function selecionarErros() {
+    const fracos = temasFracosGuardados();
+    if (!fracos.length) return [];
+    const escolhidas = [];
+    const usadas = new Set();
+    for (const f of fracos) {
+      if (escolhidas.length >= 15) break;
+      const cand = emb(BANCO_MESTRE.filter(q => q.tema === f.k && !usadas.has(q)));
+      for (const q of cand) {
+        if (escolhidas.length >= 15) break;
+        escolhidas.push(q);
+        usadas.add(q);
+      }
+    }
+    return emb(escolhidas);
+  }
+
+  function selecionarPerguntasModo(modo) {
+    if (modo === "global") return selecionarGlobal();
+    if (modo === "erros") return selecionarErros();
+    if (/^m([1-9]|10)$/.test(modo)) {
+      const m = Number(modo.slice(1));
+      return emb(BANCO_MESTRE.filter(q => q.m === m));
+    }
+    return selecionarGlobal();
+  }
+
+  function prepararPerguntas(lista) {
+    return lista.map(q => {
+      if (q.type === "match") {
+        const pool = emb(q.pairs.map(p => p.right).concat(q.extraOpts || []));
+        const shuffledPairs = emb(q.pairs.map(p => ({
+          left: p.left,
+          right: p.right,
+          _ansIdx: pool.indexOf(p.right)
+        })));
+        return { ...q, _pool: pool, pairs: shuffledPairs };
+      }
+      let pares = q.opts.map((t, i) => ({ t, ok: i === q.ans }));
+      if (q.type === "mc") pares = emb(pares);
+      return { ...q, opts: pares.map(p => p.t), ans: pares.findIndex(p => p.ok) };
+    });
+  }
+
+  function limparEstadoTentativa() {
+    if (cronometro !== null) {
+      clearInterval(cronometro);
+      cronometro = null;
+    }
+    flags = {};
+    respostasUtilizador = {};
+    revisao = false;
+    tempoSegundos = 0;
+    paginaAtual = 1;
+    perguntasEmJogo = [];
+    totalPerguntas = 0;
+    dataInicio = null;
+    ultimaLinhaGuia = "";
+    document.getElementById("timer").innerText = "00:00";
+    document.getElementById("timer-box").style.display = "block";
+    document.getElementById("link-finish").style.display = "block";
+    document.getElementById("view-review").style.display = "none";
+    document.getElementById("view-summary").style.display = "none";
+    document.getElementById("quiz-form").style.display = "none";
+    document.getElementById("review-extra").innerHTML = "";
+    document.getElementById("copy-preview").style.display = "none";
+    document.getElementById("questions-viewport").innerHTML = "";
+    document.getElementById("sidebar-nav-grid").innerHTML = "";
+  }
+
+  function voltarAoInicio(skipConfirm) {
+    if (!skipConfirm && !revisao && perguntasEmJogo.length > 0) {
+      if (!confirm("Tens a certeza de que queres voltar ao menu? Todas as respostas desta tentativa serão perdidas.")) return;
+    }
+    limparEstadoTentativa();
+    document.getElementById("quiz-sheet").style.display = "none";
+    document.getElementById("sidebar-container").style.display = "none";
+    document.getElementById("intro-wrapper").style.display = "block";
+    renderizarMenuModulos();
+    carregarHistorico();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function confirmarVoltar() {
+    voltarAoInicio(false);
+  }
+
+  function iniciarModoSelecionado() {
+    iniciarTentativa(modoSelecionado);
+  }
+
+  function iniciarTentativa(modo) {
+    if (modo === "erros" && temasFracosGuardados().length === 0) {
+      alert("Ainda não tens temas abaixo de 75% nas estatísticas guardadas.");
+      return;
+    }
+    limparEstadoTentativa();
+    modoAtual = modo || "global";
+    modoSelecionado = modoAtual;
+    const brutas = selecionarPerguntasModo(modoAtual);
+    if (!brutas.length) {
+      alert("Não foi possível carregar perguntas para este modo.");
+      return;
+    }
+    perguntasEmJogo = prepararPerguntas(brutas);
+    totalPerguntas = perguntasEmJogo.length;
+    dataInicio = new Date();
+    document.getElementById("sidebar-mode-tag").innerText = `Modo: ${labelCurtoModo(modoAtual)} · ${totalPerguntas} pergunta${totalPerguntas !== 1 ? "s" : ""}`;
+    document.getElementById("intro-wrapper").style.display = "none";
+    document.getElementById("quiz-sheet").style.display = "block";
+    document.getElementById("quiz-form").style.display = "block";
+    document.getElementById("sidebar-container").style.display = "block";
+    renderizarPerguntasHTML();
+    renderizarNavegacaoLateral();
+    irParaPagina(1);
+    cronometro = setInterval(() => {
+      tempoSegundos++;
+      document.getElementById("timer").innerText = `${String(Math.floor(tempoSegundos / 60)).padStart(2, "0")}:${String(tempoSegundos % 60).padStart(2, "0")}`;
+    }, 1000);
+  }
+
+  function renderizarPerguntasHTML() {
+    const vp = document.getElementById("questions-viewport");
+    vp.innerHTML = "";
+    const valor = (NOTA_MAX / totalPerguntas).toFixed(2).replace(".", ",");
+    const letras = ["a", "b", "c", "d"];
+
+    perguntasEmJogo.forEach((q, idx) => {
+      const num = idx + 1;
+      const d = document.createElement("div");
+      d.className = "q-page";
+      d.id = "page-" + num;
+      d.style.display = num === 1 ? "block" : "none";
+
+      let bodyHtml = "";
+      if (q.type === "match") {
+        const optsHtml = `<option value="">Selecionar...</option>` +
+          q._pool.map((opt, pi) => `<option value="${pi}">${escapeHtml(opt)}</option>`).join("");
+        const rowsHtml = q.pairs.map((pair, ri) => `
+          <tr id="mrow-${num}-${ri}">
+            <td class="match-left">${escapeHtml(pair.left)}</td>
+            <td class="match-right">
+              <select class="match-select" id="msel-${num}-${ri}" aria-label="${escapeHtml(pair.left)}" onchange="registarMatch(${num}, ${ri}, this.value)">
+                ${optsHtml}
+              </select>
+              <span class="match-mark" id="mmark-${num}-${ri}"></span>
+            </td>
+          </tr>`).join("");
+        bodyHtml = `<table class="match-table"><tbody>${rowsHtml}</tbody></table>`;
+      } else {
+        const ops = q.opts.map((t, o) => `
+          <label><input type="radio" name="q_${num}" value="${o}" onchange="registarResposta(${num}, ${o})">
+            <span class="opt-letter">${q.type === "mc" ? letras[o] + "." : "•"}</span><span>${escapeHtml(t)}</span></label>`).join("");
+        bodyHtml = `<div class="q-answers">${ops}</div>`;
+      }
+
+      d.innerHTML = `
+        <div class="question-container">
+          <div class="q-info">
+            <div class="q-num">Pergunta <b>${num}</b></div>
+            <div class="q-status" id="stat-${num}">Por responder</div>
+            <div class="q-grade">Nota: ${valor}</div>
+            <a class="q-flag" onclick="toggleFlag(${num})"><span id="flag-icon-${num}">⚐</span> <span id="flag-text-${num}">Marcar pergunta</span></a>
+          </div>
+          <div class="q-main">
+            <div>
+              <span class="q-unit-banner">${escapeHtml(MODULOS[q.m])}</span>
+              <span class="q-type-pill">${TYPE_LABELS[q.type]}</span>
+            </div>
+            <div class="q-category-tag">Tema: ${escapeHtml(q.tema)}</div>
+            <div class="q-text">${escapeHtml(q.q)}</div>
+            ${bodyHtml}
+            <div class="feedback-box" id="fb-${num}"></div>
+          </div>
+        </div>`;
+      vp.appendChild(d);
+    });
+  }
+
+  function renderizarNavegacaoLateral() {
+    const g = document.getElementById("sidebar-nav-grid");
+    g.innerHTML = "";
+    for (let i = 1; i <= totalPerguntas; i++) {
+      const b = document.createElement("a");
+      b.className = "nav-item" + (i === 1 ? " current" : "");
+      b.id = "nav-" + i;
+      b.innerText = i;
+      b.onclick = () => irParaPagina(i);
+      g.appendChild(b);
+    }
+  }
+
+  function irParaPagina(n) {
+    document.getElementById("view-summary").style.display = "none";
+    document.getElementById("quiz-form").style.display = "block";
+    const pa = document.getElementById("page-" + paginaAtual);
+    if (pa) pa.style.display = "none";
+    const na = document.getElementById("nav-" + paginaAtual);
+    if (na) na.classList.remove("current");
+    paginaAtual = n;
+    const pn = document.getElementById("page-" + n);
+    if (pn) pn.style.display = "block";
+    const nn = document.getElementById("nav-" + n);
+    if (nn) nn.classList.add("current");
+    const prev = document.getElementById("btn-prev");
+    const next = document.getElementById("btn-next");
+    prev.style.display = n === 1 ? "none" : "inline-block";
+    next.style.display = (revisao && n === totalPerguntas) ? "none" : "inline-block";
+    if (n === totalPerguntas) {
+      next.innerText = "Terminar tentativa...";
+      next.onclick = mostrarResumo;
+    } else {
+      next.innerText = "Página seguinte";
+      next.onclick = () => mudarPagina(1);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function mudarPagina(d) {
+    const p = paginaAtual + d;
+    if (p >= 1 && p <= totalPerguntas) irParaPagina(p);
+  }
+
+  function registarResposta(num, o) {
+    respostasUtilizador[num] = o;
+    document.getElementById("stat-" + num).innerText = "Resposta guardada";
+    document.getElementById("nav-" + num).classList.add("answered");
+  }
+
+  function registarMatch(num, rowIdx, val) {
+    const q = perguntasEmJogo[num - 1];
+    if (!respostasUtilizador[num] || typeof respostasUtilizador[num] !== "object") {
+      respostasUtilizador[num] = {};
+    }
+    if (val === "") delete respostasUtilizador[num][rowIdx];
+    else respostasUtilizador[num][rowIdx] = Number(val);
+
+    const filled = Object.keys(respostasUtilizador[num]).length;
+    const stat = document.getElementById("stat-" + num);
+    const nav = document.getElementById("nav-" + num);
+    if (filled === q.pairs.length) {
+      stat.innerText = "Resposta guardada";
+      nav.classList.add("answered");
+    } else if (filled > 0) {
+      stat.innerText = `Incompleta (${filled}/${q.pairs.length})`;
+      nav.classList.remove("answered");
+    } else {
+      stat.innerText = "Por responder";
+      nav.classList.remove("answered");
+    }
+  }
+
+  function estadoRespostaResumo(q, num) {
+    const r = respostasUtilizador[num];
+    if (q.type === "match") {
+      const filled = r && typeof r === "object" ? Object.keys(r).length : 0;
+      if (filled === q.pairs.length) return { ok: true, txt: "Resposta guardada", color: "#28a745" };
+      if (filled > 0) return { ok: false, txt: `Resposta incompleta (${filled}/${q.pairs.length})`, color: "#b45309" };
+      return { ok: false, txt: "Ainda não respondida", color: "var(--text-muted)" };
+    }
+    if (r !== undefined) return { ok: true, txt: "Resposta guardada", color: "#28a745" };
+    return { ok: false, txt: "Ainda não respondida", color: "var(--text-muted)" };
+  }
+
+  function toggleFlag(num) {
+    flags[num] = !flags[num];
+    document.getElementById("nav-" + num).classList.toggle("flagged", flags[num]);
+    document.getElementById("flag-text-" + num).innerText = flags[num] ? "Remover marcação" : "Marcar pergunta";
+    document.getElementById("flag-icon-" + num).innerText = flags[num] ? "⚑" : "⚐";
+  }
+
+  function mostrarResumo() {
+    document.getElementById("quiz-form").style.display = "none";
+    document.getElementById("view-summary").style.display = "block";
+    const tb = document.getElementById("summary-table-body");
+    tb.innerHTML = "";
+    for (let i = 1; i <= totalPerguntas; i++) {
+      const q = perguntasEmJogo[i - 1];
+      const est = estadoRespostaResumo(q, i);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><a onclick="irParaPagina(${i})" style="color:var(--moodle-link);cursor:pointer;text-decoration:underline;">Pergunta ${i}</a></td>
+        <td>M${q.m} · ${TYPE_LABELS[q.type]}</td>
+        <td style="color:${est.color};font-weight:${est.ok ? "500" : "400"};">${est.txt}</td>`;
+      tb.appendChild(tr);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function voltarAoTeste() { irParaPagina(totalPerguntas); }
+
+  function copiarResumoGuia() {
+    if (!ultimaLinhaGuia) return;
+    const btn = document.getElementById("btn-copy-guia");
+    const preview = document.getElementById("copy-preview");
+    preview.innerText = ultimaLinhaGuia;
+    preview.style.display = "block";
+
+    function marcarCopiado() {
+      const orig = "Copiar resumo para o Guia";
+      btn.innerText = "✓ Copiado!";
+      setTimeout(() => { btn.innerText = orig; }, 2200);
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(ultimaLinhaGuia).then(marcarCopiado).catch(() => fallbackCopy(ultimaLinhaGuia, marcarCopiado));
+    } else {
+      fallbackCopy(ultimaLinhaGuia, marcarCopiado);
+    }
+  }
+
+  function fallbackCopy(texto, done) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {}
+  }
+
+  function submeterTesteDefinitivo() {
+    if (!confirm("Tens a certeza de que desejas submeter tudo e terminar?")) return;
+    clearInterval(cronometro);
+    cronometro = null;
+    const dataFim = new Date();
+    revisao = true;
+
+    document.querySelectorAll("#quiz-form input[type='radio'], #quiz-form select").forEach(el => { el.disabled = true; });
+    document.getElementById("view-summary").style.display = "none";
+    document.getElementById("view-review").style.display = "block";
+    document.getElementById("quiz-form").style.display = "block";
+    document.getElementById("timer-box").style.display = "none";
+    document.getElementById("link-finish").style.display = "none";
+
+    const valorMaxQ = NOTA_MAX / totalPerguntas;
+    const temas = {}, modStats = {}, aRever = [];
+    let pontosTotal = 0, brancos = 0;
+
+    perguntasEmJogo.forEach((q, idx) => {
+      const num = idx + 1;
+      const resp = respostasUtilizador[num];
+      const fb = document.getElementById("fb-" + num);
+      const nav = document.getElementById("nav-" + num);
+      const stat = document.getElementById("stat-" + num);
+      const t = temas[q.tema] = temas[q.tema] || { m: q.m, c: 0, t: 0 };
+      const ms = modStats[q.m] = modStats[q.m] || { c: 0, t: 0 };
+      t.t += 1;
+      ms.t += 1;
+      fb.style.display = "block";
+
+      let score = 0;
+      if (q.type === "match") {
+        const map = (resp && typeof resp === "object") ? resp : {};
+        const preenchidas = Object.keys(map).length;
+        if (preenchidas === 0) brancos++;
+        let certosPares = 0;
+        const correcoes = [];
+        q.pairs.forEach((pair, ri) => {
+          const row = document.getElementById(`mrow-${num}-${ri}`);
+          const mark = document.getElementById(`mmark-${num}-${ri}`);
+          if (map[ri] === pair._ansIdx) {
+            certosPares++;
+            if (row) row.classList.add("match-ok");
+            if (mark) mark.innerText = "✓";
+          } else {
+            if (row) row.classList.add("match-no");
+            if (mark) mark.innerText = "✗";
+          }
+          correcoes.push(`<li><b>${escapeHtml(pair.left)}</b> → ${escapeHtml(pair.right)}</li>`);
+        });
+        score = certosPares / q.pairs.length;
+        const valObtido = (score * valorMaxQ).toFixed(2).replace(".", ",");
+        if (score === 1) {
+          stat.innerText = "Correta";
+          nav.classList.add("correct-rev");
+          fb.className = "feedback-box fb-ok";
+          fb.innerHTML = `<b>Correto (+${valObtido} · ${certosPares}/${q.pairs.length} pares):</b> ${escapeHtml(q.exp)}`;
+        } else if (score > 0) {
+          aRever.push(num);
+          stat.innerText = `Parcial (${certosPares}/${q.pairs.length})`;
+          nav.classList.add("partial-rev");
+          fb.className = "feedback-box fb-part";
+          fb.innerHTML = `<b>Parcialmente correto (+${valObtido} · ${certosPares}/${q.pairs.length} pares):</b><ul style="margin:6px 0 6px 18px;padding:0;">${correcoes.join("")}</ul>${escapeHtml(q.exp)}`;
+        } else {
+          aRever.push(num);
+          stat.innerText = preenchidas === 0 ? "Sem resposta" : "Incorreta";
+          nav.classList.add("wrong-rev");
+          fb.className = "feedback-box fb-no";
+          fb.innerHTML = `<b>${preenchidas === 0 ? "Sem resposta" : "Incorreto"} (0,00 · 0/${q.pairs.length} pares):</b><ul style="margin:6px 0 6px 18px;padding:0;">${correcoes.join("")}</ul>${escapeHtml(q.exp)}`;
+        }
+      } else {
+        if (resp === undefined) brancos++;
+        const letras = ["a", "b", "c", "d"];
+        if (resp === q.ans) {
+          score = 1;
+          stat.innerText = "Correta";
+          nav.classList.add("correct-rev");
+          fb.className = "feedback-box fb-ok";
+          fb.innerHTML = `<b>Correto (+${valorMaxQ.toFixed(2).replace(".", ",")}):</b> ${escapeHtml(q.exp)}`;
+        } else {
+          aRever.push(num);
+          stat.innerText = resp === undefined ? "Sem resposta" : "Incorreta";
+          nav.classList.add("wrong-rev");
+          fb.className = "feedback-box fb-no";
+          const corrLabel = q.type === "mc" ? `${letras[q.ans]}. ${escapeHtml(q.opts[q.ans])}` : escapeHtml(q.opts[q.ans]);
+          fb.innerHTML = `<b>${resp === undefined ? "Sem resposta" : "Incorreto"} (0,00):</b> A opção correta é <b>${corrLabel}</b>.<br>${escapeHtml(q.exp)}`;
+        }
+      }
+
+      pontosTotal += score;
+      t.c += score;
+      ms.c += score;
+    });
+
+    const nota = (pontosTotal / totalPerguntas) * NOTA_MAX;
+    const nota20 = Math.round(nota * 10) / 10;
+    const pct = Math.round((pontosTotal / totalPerguntas) * 100);
+    const tempoTxt = formatarTempoGasto(tempoSegundos);
+    document.getElementById("review-score-text").innerText = `Classificação: ${fmt(nota20)} / 20 valores (${fmtPts(pontosTotal)} de ${totalPerguntas} pontos · ${pct}%)`;
+    document.getElementById("review-time-text").innerText = `Modo: ${labelCurtoModo(modoAtual)} · Tempo gasto na resolução: ${tempoTxt}`;
+
+    const veredito = nota >= 17 ? "Excelente — domínio muito sólido da matéria."
+      : nota >= 14 ? "Bom resultado — faltam apenas alguns detalhes finos."
+      : nota >= 10 ? "Resultado positivo, mas ainda há lacunas para corrigir."
+      : "Ainda não estás lá — foca-te nos temas abaixo e repete o simulador.";
+
+    const lista = Object.keys(temas)
+      .map(k => ({ k, ...temas[k], p: temas[k].c / temas[k].t }))
+      .sort((a, b) => a.p - b.p);
+    const fracos = lista.filter(x => x.p < 0.75);
+
+    const modTag = labelCurtoModo(modoAtual);
+    if (fracos.length) {
+      ultimaLinhaGuia = `${modTag}: ${fmt(nota20)}/20 (${fmtPts(pontosTotal)}/${totalPerguntas}) — rever: ${fracos.slice(0, 4).map(x => x.k).join(", ")}`;
+    } else {
+      ultimaLinhaGuia = `${modTag}: ${fmt(nota20)}/20 (${fmtPts(pontosTotal)}/${totalPerguntas}) — sem temas críticos (<75%)`;
+    }
+
+    let h = `<p style="margin:6px 0 0"><b>${veredito}</b></p>`;
+    h += `<div class="rev-sec"><h3>Resultado por módulo</h3>` +
+      Object.keys(modStats).sort((a, b) => Number(a) - Number(b))
+        .map(m => linhaTema(MODULOS[m], modStats[m].c, modStats[m].t)).join("") + `</div>`;
+    h += `<div class="rev-sec"><h3>Desempenho por tema (do mais fraco ao mais forte)</h3>` +
+      lista.map(x => linhaTema(`${x.k} (M${x.m})`, x.c, x.t)).join("") + `</div>`;
+    h += `<div class="rev-sec"><h3>Sugestões para o estudo</h3><ul>`;
+    if (fracos.length) {
+      h += fracos.slice(0, 5).map(x => `<li><b>${escapeHtml(x.k)}</b> (${Math.round(x.p * 100)}%): ${escapeHtml(DICAS[x.k] || "Revê os conceitos centrais deste tema em TOT_Resumo_Completo.html.")}</li>`).join("");
+    } else {
+      h += `<li>Não tens temas abaixo dos 75%. Mantém uma revisão regular e testa o Simulador Global para consolidar.</li>`;
+    }
+    if (brancos) {
+      h += `<li>Deixaste <b>${brancos}</b> pergunta(s) totalmente em branco. Não há penalização por errar, por isso responde sempre.</li>`;
+    }
+    h += `<li>Repete o simulador depois de rever os temas: a ordem das perguntas, das opções e das correspondências é baralhada de novo.</li></ul></div>`;
+    if (aRever.length) {
+      h += `<div class="rev-sec"><h3>Perguntas a rever</h3><div>` +
+        aRever.map(n => `<a class="link-q" onclick="irParaPagina(${n})">${n}</a>`).join("") + `</div></div>`;
+    }
+
+    try {
+      const hist = lerJSON(STORAGE_KEY, []);
+      hist.push({
+        numero: hist.length + 1,
+        modo: modoAtual,
+        iniciada: formatarDataMoodle(dataInicio),
+        terminada: formatarDataMoodle(dataFim),
+        tempoGasto: tempoTxt,
+        nota20,
+        certas: Math.round(pontosTotal * 100) / 100,
+        total: totalPerguntas
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(hist));
+
+      const st = lerJSON(STATS_KEY, {});
+      Object.keys(temas).forEach(k => {
+        const s = st[k] = st[k] || { m: temas[k].m, c: 0, t: 0 };
+        s.c = Math.round((s.c + temas[k].c) * 100) / 100;
+        s.t += temas[k].t;
+      });
+      localStorage.setItem(STATS_KEY, JSON.stringify(st));
+
+      h += htmlAcumulado().replace('id="acum-box" style="margin-bottom:18px"', 'class="rev-sec"');
+    } catch (e) {}
+
+    document.getElementById("review-extra").innerHTML = h;
+    irParaPagina(1);
+  }
+
+  /* Atalhos de teclado — desativados em campos <select>/<input> e A-D/1-4 em perguntas match */
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+    if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+    if (document.getElementById("quiz-form").style.display === "none" || !perguntasEmJogo.length) return;
+
+    const k = e.key.toLowerCase();
+    if (k === "arrowright") { mudarPagina(1); }
+    else if (k === "arrowleft") { mudarPagina(-1); }
+    else if (k === "f") { toggleFlag(paginaAtual); }
+    else if (!revisao && ["a", "b", "c", "d", "1", "2", "3", "4"].includes(k)) {
+      const qAtual = perguntasEmJogo[paginaAtual - 1];
+      if (!qAtual || qAtual.type === "match") return;
+      const o = "abcd".includes(k) ? "abcd".indexOf(k) : parseInt(k, 10) - 1;
+      const r = document.querySelector(`input[name="q_${paginaAtual}"][value="${o}"]`);
+      if (r) { r.checked = true; registarResposta(paginaAtual, o); }
+    }
+  });
+
+  function aplicarQueryStringInicial() {
+    const params = new URLSearchParams(window.location.search);
+    const qMode = (params.get("mode") || "").trim().toLowerCase();
+    if (!qMode) return;
+    const valid = qMode === "global" || qMode === "erros" || /^m([1-9]|10)$/.test(qMode);
+    if (!valid) return;
+    modoSelecionado = qMode;
+    const banner = document.getElementById("preselect-banner");
+    const txt = document.getElementById("preselect-text");
+    const startBtn = document.getElementById("btn-start-preselected");
+    if (qMode === "erros" && temasFracosGuardados().length === 0) {
+      txt.innerText = "Modo pré-selecionado: Treino de Erros (ainda bloqueado — realiza primeiro um módulo ou o Global).";
+      startBtn.disabled = true;
+    } else {
+      txt.innerText = `Modo pré-selecionado: ${descricaoModo(qMode)}`;
+      startBtn.disabled = false;
+    }
+    banner.style.display = "flex";
+  }
+
+  window.onload = function () {
+    atualizarBotaoDarkMode();
+    aplicarQueryStringInicial();
+    renderizarMenuModulos();
+    carregarHistorico();
+  };
+</script>
+</body>
+</html>
