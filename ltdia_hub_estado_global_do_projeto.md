@@ -303,3 +303,8 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **Ultimate Guia v2 (`guia.html`, `assets/js/guide-planner.js`, `data/guides/_template.json`, `docs/ULTIMATE_GUIA_SPEC.md`):** evoluído o motor genérico para replicar o ADN visual do guia de MAT com cor e mini glow radial dinâmicos da cadeira (WCAG AA), blocos inteiros `50-10` com sugestões de revisão leve (`quickReviews`) para sobras de janela, modo de planeamento por horários livres reais ou meta de blocos/dia com rebalanceamento de 1 clique, rail flutuante `Fases / Dias`, aviso discreto de pausa (`Pausa 10m` / `+5 min` / `Ignorar`), drawer interno com vista lado a lado `50/50`, Pista da Turma, Folha de Erros, Resumo-Chave, Ideias e Ultra Foco (admin).
 - **Moderação → Guias (`index.html`, `assets/js/app.js`, `data/guides/index.json`):** adicionada aba dedicada na Moderação com acesso direto a todos os guias, ao Modelo v2 e download de `docs/ULTIMATE_GUIA_SPEC.md`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.2.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.0` e `?v=520`.
+
+### v5.2.1
+- **Hotfix GitHub Pages/Jekyll (`.nojekyll`, `data/guides/template.json`, `data/guides/index.json`, `guia.html`):** criado `.nojekyll` na raiz e renomeado `_template.json` para `template.json` (com alias automático em `guia.html`), corrigindo o HTTP 404 causado pelo filtro de ficheiros com `_` do Jekyll.
+- **Moderação → Guias (`assets/js/app.js`):** aplicadas as cores reais de cada cadeira (`AED`, `MAT`, etc.) nos badges e bordas dos cartões.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.2.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.1` e `?v=521`.

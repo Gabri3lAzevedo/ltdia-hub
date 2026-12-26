@@ -632,7 +632,7 @@
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/guide-planner.js?v=520"></script>
-  <script src="assets/js/version.js?v=520"></script>
+  <script src="assets/js/version.js?v=521"></script>
   <script>
     (function () {
       'use strict';
@@ -1872,7 +1872,8 @@
         if (verEl && window.PORTAL_VERSION) verEl.textContent = 'v' + window.PORTAL_VERSION;
 
         const params = new URLSearchParams(window.location.search);
-        const guideId = (params.get('guide') || '_template').replace(/[^a-zA-Z0-9._-]/g, '');
+        const rawGid = (params.get('guide') || 'template').replace(/[^a-zA-Z0-9._-]/g, '');
+        const guideId = rawGid === '_template' ? 'template' : rawGid;
 
         try {
           const [gRes, cRes] = await Promise.all([

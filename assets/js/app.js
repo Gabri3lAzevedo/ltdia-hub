@@ -3157,14 +3157,16 @@
       ? filtered.map(function (g) {
           const course = (state.courses || []).find(function (c) { return c.id === g.courseId; });
           const sigla = (course && course.sigla) || String(g.courseId || 'UC').toUpperCase();
-          const colStyle = buildCourseColorStyle(course, 'course');
+          const cols = getCourseColors(course);
+          const isDarkNow = document.documentElement.classList.contains('dark-mode');
+          const cHex = isDarkNow ? cols.dark : (cols.light || cols.dark);
           const url = g.url || (`guia.html?guide=${encodeURIComponent(g.guideId)}`);
           const tag = g.isTemplate ? 'Modelo v2' : (g.isLegacy ? 'Histórico v1' : 'Ativo v2');
           return `
-            <article class="admin-card" style="padding:1rem;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-surface);display:flex;align-items:center;justify-content:space-between;gap:0.85rem;flex-wrap:wrap;${colStyle}">
+            <article class="admin-card" style="padding:1rem;border-radius:14px;border:1px solid color-mix(in srgb, ${escapeHtml(cHex)} 32%, var(--border-color));background:var(--bg-surface);display:flex;align-items:center;justify-content:space-between;gap:0.85rem;flex-wrap:wrap;">
               <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:220px;flex:1;">
                 <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-                  <span class="badge" style="background:color-mix(in srgb, var(--course-color, var(--accent)) 18%, transparent);color:var(--course-color, var(--accent-text));">${escapeHtml(sigla)}</span>
+                  <span class="badge" style="background:color-mix(in srgb, ${escapeHtml(cHex)} 18%, transparent);color:${escapeHtml(cHex)};border:1px solid color-mix(in srgb, ${escapeHtml(cHex)} 38%, transparent);">${escapeHtml(sigla)}</span>
                   <span class="badge">${escapeHtml(tag)}</span>
                   ${g.examDate ? `<span class="field-hint">Exame: ${escapeHtml(g.examDate)}</span>` : ''}
                 </div>
@@ -3188,7 +3190,7 @@
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
             <a class="btn btn-outline btn-sm" href="docs/ULTIMATE_GUIA_SPEC.md" download="ULTIMATE_GUIA_SPEC.md">Descarregar Spec IA (.md)</a>
-            <a class="btn btn-primary btn-sm" href="guia.html?guide=_template" target="_blank" rel="noopener">Abrir Modelo v2 →</a>
+            <a class="btn btn-primary btn-sm" href="guia.html?guide=template" target="_blank" rel="noopener">Abrir Modelo v2 →</a>
           </div>
         </div>
         ${cardsHtml}
