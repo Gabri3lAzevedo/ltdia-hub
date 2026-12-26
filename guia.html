@@ -95,7 +95,6 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    /* Glow de fundo subtil estilo Sidebar (~10% mais discreto) */
     body::before {
       content: "";
       position: fixed;
@@ -125,7 +124,7 @@
       to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes softFadeUp {
-      from { opacity: 0; transform: translate3d(0, 7px, 0); }
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
       to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes modalPopIn {
@@ -138,7 +137,7 @@
     }
     .anim-step-next { animation: stepSlideNext 0.26s var(--ease) both; }
     .anim-step-prev { animation: stepSlidePrev 0.26s var(--ease) both; }
-    .anim-fade-up   { animation: softFadeUp 0.2s var(--ease) both; }
+    .anim-fade-up   { animation: softFadeUp 0.22s var(--ease) both; }
     @media (prefers-reduced-motion: reduce) {
       .anim-step-next, .anim-step-prev, .anim-fade-up, .modal-backdrop, .modal-card { animation: none !important; transition: none !important; }
     }
@@ -262,34 +261,48 @@
       font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums;
     }
 
-    /* ==================== DOCK POMODORO À DIREITA (FORA DO CENTRO) ==================== */
+    /* ==================== DOCK POMODORO À DIREITA (MODO CONCENTRADO TRACEJADO) ==================== */
     .pomo-dock {
       position: fixed;
       right: 16px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translateY(-50%) scale(1);
       z-index: 42;
-      width: 136px;
+      width: 138px;
       padding: 0.75rem 0.7rem;
       border-radius: 16px;
-      border: 1px solid color-mix(in srgb, var(--course-accent) 26%, var(--border));
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--course-accent) 34%, var(--border));
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
       backdrop-filter: blur(12px);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 0.5rem;
-      opacity: 0.72;
-      transition: opacity 0.22s var(--ease), border-color 0.22s ease, transform 0.22s var(--ease);
+      opacity: 0.88;
+      transition: opacity 0.45s var(--ease), border-color 0.3s ease, transform 0.35s var(--ease), background-color 0.35s ease;
     }
-    .pomo-dock:hover, .pomo-dock.is-running {
-      opacity: 1;
-      border-color: color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
+    .pomo-dock:hover,
+    .pomo-dock:focus-within {
+      opacity: 1 !important;
+      border-style: solid !important;
+      border-color: color-mix(in srgb, var(--course-accent) 60%, var(--border-strong));
+      transform: translateY(-50%) scale(1) !important;
+      background: var(--surface) !important;
+    }
+    /* Quando o utilizador está concentrado (timer a correr sem interação há >3.5s) */
+    .pomo-dock.is-focused-idle {
+      border-style: dashed;
+      border-color: color-mix(in srgb, var(--course-accent) 38%, var(--border-strong));
+      background: color-mix(in srgb, var(--surface) 45%, transparent);
+      opacity: 0.34;
+      transform: translateY(-50%) scale(0.95);
+      box-shadow: none;
     }
     .pomo-dock.is-break {
       opacity: 1;
-      border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      border-style: solid;
+      border-color: color-mix(in srgb, var(--ok) 58%, var(--border));
     }
     .pomo-ring-wrap { position: relative; width: 78px; height: 78px; display: grid; place-items: center; }
     .pomo-ring-svg { width: 78px; height: 78px; transform: rotate(-90deg); }
@@ -313,9 +326,10 @@
     .pomo-gate-toggle input { accent-color: var(--course-accent); margin: 0; }
     @media (max-width: 1120px) {
       .pomo-dock {
-        top: auto; bottom: 14px; right: 14px; transform: none;
-        width: auto; flex-direction: row; padding: 0.45rem 0.7rem; gap: 0.55rem; opacity: 0.96;
+        top: auto; bottom: 14px; right: 14px; transform: none !important;
+        width: auto; flex-direction: row; padding: 0.45rem 0.7rem; gap: 0.55rem;
       }
+      .pomo-dock.is-focused-idle { opacity: 0.45; }
       .pomo-ring-wrap { width: 42px; height: 42px; }
       .pomo-ring-svg { width: 42px; height: 42px; }
       .pomo-dock-time { font-size: 0.72rem; }
@@ -323,7 +337,7 @@
       .pomo-dock-btns { width: auto; }
     }
 
-    /* ==================== CARTÃO DO PASSO + PORTA "COMEÇAR PASSO" ==================== */
+    /* ==================== CARTÃO DO BLOCO + PORTA "COMEÇAR BLOCO" ==================== */
     .focus-card {
       border-radius: var(--r-lg); border: 1px solid var(--border);
       background: var(--surface); box-shadow: var(--shadow);
@@ -348,7 +362,6 @@
       color: var(--text); font-size: 0.83rem; font-weight: 560; line-height: 1.48;
     }
 
-    /* Véu de início / pausa do passo */
     .step-gate-box {
       padding: 1.75rem 1.25rem;
       border-radius: var(--r-md);
@@ -425,7 +438,7 @@
     .footer-hint { font-size: 0.79rem; font-weight: 650; color: var(--muted); }
     .footer-hint.is-ready { color: var(--ok); }
 
-    /* ==================== MINI ÍNDICE LATERAL (COM ANIMAÇÃO DE TABS E ACORDEÃO) ==================== */
+    /* ==================== MINI ÍNDICE LATERAL (ACORDEÃO ANIMADO SEM SNAP) ==================== */
     .phase-rail {
       position: fixed; left: 0; top: 50%; transform: translateY(-50%);
       padding: 22px 14px; z-index: 45; display: flex; align-items: center; pointer-events: auto;
@@ -450,8 +463,8 @@
     .pr-dot.is-viewing { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
 
     .phase-rail-panel {
-      position: absolute; left: calc(100% - 4px); top: 50%; width: 290px;
-      max-height: min(78vh, 560px); overflow-y: auto; scrollbar-width: thin;
+      position: absolute; left: calc(100% - 4px); top: 50%; width: 294px;
+      max-height: min(78vh, 580px); overflow-y: auto; scrollbar-width: thin;
       padding: 0.65rem; border-radius: var(--r-md);
       border: 1px solid var(--border-strong);
       background: color-mix(in srgb, var(--surface) 96%, transparent);
@@ -472,7 +485,6 @@
       padding: 0.1rem 0.35rem 0.42rem; border-bottom: 1px solid var(--border);
       font-size: 0.7rem; font-weight: 760; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
     }
-    /* Segmented control com indicador deslizante */
     .rail-tabs {
       position: relative; display: grid; grid-template-columns: 1fr 1fr;
       padding: 3px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
@@ -480,11 +492,9 @@
     }
     .rail-tab-thumb {
       position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px);
-      border-radius: 6px;
-      background: var(--accent-soft);
+      border-radius: 6px; background: var(--accent-soft);
       border: 1px solid color-mix(in srgb, var(--course-accent) 45%, transparent);
-      transition: transform 0.24s var(--ease);
-      pointer-events: none;
+      transition: transform 0.24s var(--ease); pointer-events: none;
     }
     .rail-tabs.is-days .rail-tab-thumb { transform: translateX(100%); }
     .rail-tab-btn {
@@ -514,12 +524,11 @@
     .pr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pr-name { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pr-sub { font-size: 0.69rem; color: var(--muted); }
-    .pr-chev { font-size: 0.7rem; color: var(--muted); transition: transform 0.22s var(--ease); }
+    .pr-chev { font-size: 0.7rem; color: var(--muted); transition: transform 0.24s var(--ease); }
     .pr-group.is-expanded .pr-chev { transform: rotate(90deg); }
-    /* Acordeão animado com grid-template-rows */
     .pr-collapse {
       display: grid; grid-template-rows: 0fr;
-      transition: grid-template-rows 0.22s var(--ease), opacity 0.2s ease;
+      transition: grid-template-rows 0.26s var(--ease), opacity 0.22s ease;
       opacity: 0;
     }
     .pr-group.is-expanded .pr-collapse { grid-template-rows: 1fr; opacity: 1; }
@@ -544,99 +553,151 @@
     .pr-step-btn.is-current .pr-step-dot { background: var(--course-accent); color: var(--on-course-accent); }
     .pr-step-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rail-leftover { margin: 0.15rem 0.3rem 0.35rem 1.85rem; padding: 0.32rem 0.48rem; border-radius: 6px; border: 1px dashed var(--border-strong); font-size: 0.7rem; color: var(--muted); }
+    .rail-exam-card {
+      margin-top: 0.35rem; padding: 0.58rem 0.68rem; border-radius: var(--r-sm);
+      border: 1px solid color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
+      background: color-mix(in srgb, var(--accent-soft) 75%, var(--bg));
+      display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
+    }
+    .rail-exam-title { font-size: 0.76rem; font-weight: 800; color: var(--accent-text); }
+    .rail-exam-sub { font-size: 0.69rem; color: var(--text-2); }
     @media (max-width: 960px) { .phase-rail { display: none; } }
 
-    /* ==================== ESTÚDIO PLANO 50-10 (DIMENSÃO FIXA, LARGO E RESPIRADO) ==================== */
+    /* ==================== WIZARD 3 PASSOS · PLANO 50-10 (LARGO, LIMPO, SEM SCROLL SUFOCANTE) ==================== */
     .plan-modal-card {
-      width: min(920px, 95vw) !important;
-      height: min(710px, 89dvh) !important;
-      max-height: 89dvh !important;
+      width: min(980px, 95vw) !important;
+      height: min(680px, 90dvh) !important;
+      max-height: 90dvh !important;
       overflow: hidden !important;
-      padding: 1.25rem 1.4rem !important;
-      gap: 0.85rem !important;
+      padding: 1.35rem 1.55rem !important;
+      gap: 0.9rem !important;
     }
-    .plan-summary-kpis {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.55rem;
+    .wiz-steps-nav {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem;
+      padding: 4px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
       flex-shrink: 0;
     }
-    @media (max-width: 680px) { .plan-summary-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .plan-kpi-card {
-      padding: 0.58rem 0.75rem; border-radius: var(--r-md);
-      border: 1px solid var(--border); background: var(--bg);
-      display: flex; flex-direction: column; gap: 0.12rem;
+    .wiz-tab {
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.44rem 0.6rem; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s var(--ease);
     }
-    .plan-kpi-lbl { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .plan-kpi-val { font-size: 0.96rem; font-weight: 780; font-variant-numeric: tabular-nums; }
-    .plan-kpi-sub { font-size: 0.71rem; color: var(--muted); }
+    .wiz-tab:hover { color: var(--text); }
+    .wiz-tab.is-active {
+      background: var(--surface); color: var(--text);
+      border-color: color-mix(in srgb, var(--course-accent) 45%, var(--border-strong));
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .wiz-num {
+      width: 20px; height: 20px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      display: grid; place-items: center; background: var(--surface-alt); color: var(--muted);
+    }
+    .wiz-tab.is-active .wiz-num { background: var(--course-accent); color: var(--on-course-accent); }
+    .wiz-tab.is-done .wiz-num { background: var(--ok-bg); color: var(--ok); }
+
+    .wiz-body {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.9rem;
+      overflow-y: auto; padding-right: 2px;
+    }
+    .wiz-hero-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem;
+    }
+    @media (max-width: 720px) { .wiz-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .plan-kpi-card {
+      padding: 0.8rem 0.9rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 0.2rem;
+    }
+    .plan-kpi-card.is-accent {
+      border-color: color-mix(in srgb, var(--course-accent) 45%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg));
+    }
+    .plan-kpi-lbl { font-size: 0.7rem; font-weight: 740; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .plan-kpi-val { font-size: 1.18rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .plan-kpi-sub { font-size: 0.75rem; color: var(--text-2); }
+
+    .wiz-explainer {
+      padding: 0.85rem 1rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+      font-size: 0.85rem; color: var(--text-2);
+    }
+    .wiz-horizon-box {
+      padding: 0.95rem 1.05rem; border-radius: var(--r-md);
+      border: 1px solid var(--border-strong); background: var(--bg);
+      display: flex; flex-direction: column; gap: 0.7rem;
+    }
 
     .plan-health-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-      padding: 0.52rem 0.85rem; border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 650; flex-shrink: 0;
+      padding: 0.55rem 0.85rem; border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 650; flex-shrink: 0;
     }
     .plan-health-bar.is-ok { background: var(--ok-bg); color: var(--ok); }
     .plan-health-bar.is-warn { background: var(--warn-bg); color: var(--warn); }
 
-    .plan-horizon-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
-      padding: 0.65rem 0.85rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
-      flex-shrink: 0;
-    }
-    .plan-pills { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
+    .plan-pills { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
     .pill-btn {
-      padding: 0.3rem 0.68rem; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text-2); font-size: 0.76rem; font-weight: 650;
+      padding: 0.32rem 0.72rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-2); font-size: 0.77rem; font-weight: 650;
       cursor: pointer; transition: all 0.14s ease;
     }
     .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
     .pill-btn.is-active { background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent); }
 
     .plan-day-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 0.5rem;
-      max-height: 152px;
-      overflow-y: auto;
-      padding: 2px;
-      flex-shrink: 0;
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.48rem; flex-shrink: 0;
     }
     @media (max-width: 780px) { .plan-day-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } }
     .plan-day-tile {
-      display: flex; flex-direction: column; gap: 0.28rem; padding: 0.58rem 0.62rem;
+      display: flex; flex-direction: column; gap: 0.25rem; padding: 0.56rem 0.6rem;
       border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
       text-align: left; cursor: pointer; transition: all 0.16s var(--ease);
     }
     .plan-day-tile:hover { border-color: var(--border-strong); background: var(--surface-alt); }
     .plan-day-tile.is-selected {
       border-color: var(--course-accent);
-      background: color-mix(in srgb, var(--accent-soft) 78%, var(--bg));
+      background: color-mix(in srgb, var(--accent-soft) 75%, var(--bg));
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--course-accent) 45%, transparent);
     }
-    .plan-day-tile.is-off { opacity: 0.56; }
-    .pdt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.2rem; font-size: 0.74rem; font-weight: 760; }
-    .pdt-cap { font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .plan-day-tile.is-has-work { border-color: color-mix(in srgb, var(--course-accent) 40%, var(--border)); }
+    .plan-day-tile.is-spare { opacity: 0.72; }
+    .plan-day-tile.is-off { opacity: 0.48; border-style: dashed; }
+    .pdt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.2rem; font-size: 0.73rem; font-weight: 760; }
+    .pdt-cap { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.22rem; min-height: 18px; }
     .pdt-chip { padding: 0.08rem 0.36rem; border-radius: 5px; font-size: 0.66rem; font-weight: 750; background: var(--accent-soft); color: var(--accent-text); }
     .pdt-chip.is-left { background: var(--warn-bg); color: var(--warn); }
 
     .day-editor-box {
-      flex: 1; min-height: 0;
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1rem;
+      flex: 1; min-height: 210px;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.05rem;
       padding: 0.95rem 1.05rem; border-radius: var(--r-md);
       border: 1px solid var(--border-strong); background: var(--bg);
       overflow: hidden;
     }
     @media (max-width: 720px) { .day-editor-box { grid-template-columns: 1fr; overflow-y: auto; } }
-    .day-editor-col { display: flex; flex-direction: column; gap: 0.65rem; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    .day-editor-col { display: flex; flex-direction: column; gap: 0.62rem; min-height: 0; overflow-y: auto; padding-right: 4px; }
     .stepper-row { display: flex; align-items: center; gap: 0.55rem; }
     .stepper-val { min-width: 102px; text-align: center; font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .win-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; align-items: center; }
     .preview-blk {
       padding: 0.52rem 0.68rem; border-radius: var(--r-sm); border: 1px solid var(--border);
-      background: var(--surface); font-size: 0.78rem; display: flex; flex-direction: column; gap: 0.22rem;
+      background: var(--surface); font-size: 0.79rem; display: flex; flex-direction: column; gap: 0.2rem;
     }
     .preview-blk-head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Passo 3 — Lista limpa de dias agendados */
+    .review-day-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .review-day-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+      padding: 0.75rem 0.95rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
+    }
+    .review-day-row.is-exam {
+      border-color: color-mix(in srgb, var(--course-accent) 60%, var(--border-strong));
+      background: color-mix(in srgb, var(--accent-soft) 65%, var(--bg));
+    }
 
     /* ==================== DRAWER DE MATERIAIS & VISTA 50/50 ==================== */
     .mat-drawer-backdrop {
@@ -692,17 +753,17 @@
 
     .break-toast {
       position: fixed; right: 16px; bottom: 16px; z-index: 65;
-      width: min(390px, calc(100vw - 32px));
-      padding: 0.85rem 1rem; border-radius: 14px;
+      width: min(410px, calc(100vw - 32px));
+      padding: 0.9rem 1.05rem; border-radius: 14px;
       background: var(--surface);
       border: 1px solid color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
       display: flex; flex-direction: column; gap: 0.55rem;
       animation: modalPopIn 0.22s var(--ease) both;
     }
-    .break-toast-title { font-size: 0.86rem; font-weight: 760; display: flex; align-items: center; justify-content: space-between; }
-    .break-toast-sub { font-size: 0.78rem; color: var(--text-2); }
-    .break-toast-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .break-toast-title { font-size: 0.88rem; font-weight: 760; display: flex; align-items: center; justify-content: space-between; }
+    .break-toast-sub { font-size: 0.79rem; color: var(--text-2); }
+    .break-toast-actions { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
 
     .toast {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 95;
@@ -716,7 +777,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.2.3</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.2.4</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -742,7 +803,7 @@
     </div>
   </aside>
 
-  <!-- Pomodoro Dock discreto à direita (fora do centro) -->
+  <!-- Pomodoro Dock discreto à direita (fica tracejado e discreto quando concentrado) -->
   <aside id="pomo-dock" class="pomo-dock" aria-label="Temporizador Pomodoro 50-10">
     <div class="pomo-ring-wrap">
       <svg class="pomo-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
@@ -756,7 +817,7 @@
       <button id="pomo-dock-toggle" type="button" class="btn btn-primary" title="Iniciar / Pausar Pomodoro">▶</button>
       <button id="pomo-dock-reset" type="button" class="btn btn-ghost" title="Repor bloco">↺</button>
     </div>
-    <label class="pomo-gate-toggle" title="Oculta o passo quando o Pomodoro está parado">
+    <label class="pomo-gate-toggle" title="Oculta o bloco quando o Pomodoro está parado">
       <input id="pomo-gate-cb" type="checkbox" checked>
       <span>Ocultar em pausa</span>
     </label>
@@ -766,7 +827,7 @@
     <section class="top-strip">
       <div class="top-row">
         <div class="step-counter">
-          <span id="step-pill" class="step-counter-pill">Passo 1 / 1</span>
+          <span id="step-pill" class="step-counter-pill">Bloco 1 / 1</span>
           <span id="pct-label" class="step-counter-pct">0% concluído</span>
         </div>
         <div class="corner-tools">
@@ -784,9 +845,9 @@
           <div id="race-avatars" class="race-avatars"></div>
         </div>
         <div class="race-legend">
-          <span>Passo 1</span>
+          <span>Bloco 1</span>
           <button id="btn-open-board" type="button" class="race-summary-btn">Turma: a carregar...</button>
-          <span id="race-end-lbl">Passo 1</span>
+          <span id="race-end-lbl">Bloco 1</span>
         </div>
       </div>
     </section>
@@ -800,12 +861,12 @@
 
   <div id="break-toast" class="break-toast hidden" role="status" aria-live="polite">
     <div class="break-toast-title">
-      <span id="bt-title">Bloco de 50 min concluído!</span>
+      <span id="bt-title">Bloco concluído!</span>
       <button id="bt-close" type="button" class="btn btn-xs btn-ghost">✕</button>
     </div>
-    <div id="bt-sub" class="break-toast-sub">Podes fazer 10 min de descanso ou estender +5 min se estiveres a fechar o exercício.</div>
+    <div id="bt-sub" class="break-toast-sub">Faz 10 min de pausa antes de arrancares o próximo bloco.</div>
     <div class="break-toast-actions">
-      <button id="bt-start-break" type="button" class="btn btn-xs btn-primary">Pausa 10m</button>
+      <button id="bt-start-break" type="button" class="btn btn-xs btn-primary">Iniciar pausa (10m)</button>
       <button id="bt-plus5" type="button" class="btn btn-xs">+5 min</button>
       <button id="bt-skip" type="button" class="btn btn-xs btn-ghost">Ignorar pausa</button>
     </div>
@@ -835,46 +896,26 @@
     </div>
   </div>
 
-  <!-- Estúdio Interativo de Organização Prévia 50-10 (dimensão fixa e larga) -->
+  <!-- Wizard em 3 Passos · Organizar Estudo 50-10 -->
   <div id="modal-plan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
     <div class="modal-card plan-modal-card">
       <div class="modal-head">
         <div>
           <h2 id="plan-modal-title" class="modal-title">Organizar Estudo · Blocos 50-10</h2>
-          <div id="plan-modal-sub" style="font-size:0.78rem;color:var(--muted);">Escolhe os dias e horários livres antes de começares. O plano ajusta-se automaticamente se falhares algum bloco.</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Configuração rápida em 3 passos — podes ajustar em qualquer altura.</div>
         </div>
         <button type="button" class="btn btn-xs" data-close-modal="modal-plan">✕</button>
       </div>
 
-      <div id="plan-summary-kpis" class="plan-summary-kpis"></div>
-      <div id="plan-health-bar" class="plan-health-bar is-ok"></div>
-
-      <div class="plan-horizon-row">
-        <div style="display:flex;flex-direction:column;gap:0.28rem;">
-          <span style="font-size:0.72rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Horizonte de estudo</span>
-          <div id="plan-horizon-pills" class="plan-pills">
-            <button type="button" class="pill-btn" data-horizon="today">Começar hoje</button>
-            <button type="button" class="pill-btn" data-horizon="7d">7 dias antes</button>
-            <button type="button" class="pill-btn" data-horizon="10d">10 dias antes</button>
-            <button type="button" class="pill-btn" data-horizon="14d">14 dias antes</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
-          <input id="plan-custom-start" type="date" class="field-input" style="width:auto;" title="Escolher dia de início">
-          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Auto-distribuir blocos</button>
-        </div>
+      <div id="wiz-steps-nav" class="wiz-steps-nav" role="tablist">
+        <button type="button" class="wiz-tab is-active" data-wiz-go="1"><span class="wiz-num">1</span><span>Resumo & Início</span></button>
+        <button type="button" class="wiz-tab" data-wiz-go="2"><span class="wiz-num">2</span><span>Dias & Horários</span></button>
+        <button type="button" class="wiz-tab" data-wiz-go="3"><span class="wiz-num">3</span><span>Plano Final</span></button>
       </div>
 
-      <div id="plan-day-grid" class="plan-day-grid"></div>
-      <div id="plan-day-editor" class="day-editor-box"></div>
+      <div id="wiz-body" class="wiz-body"></div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;">
-        <button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor padrão</button>
-        <div style="display:flex;gap:0.45rem;">
-          <button id="btn-skip-plan" type="button" class="btn btn-xs btn-ghost">Fechar / Decidir depois</button>
-          <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar Plano & Começar ✓</button>
-        </div>
-      </div>
+      <div id="wiz-footer" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;padding-top:0.45rem;border-top:1px solid var(--border);"></div>
     </div>
   </div>
 
@@ -942,7 +983,7 @@
       </div>
       <div id="uf-daemon-status" style="font-size:0.8rem;color:var(--text-2);">A verificar serviço local 127.0.0.1:18423...</div>
       <label style="font-size:0.82rem;display:flex;flex-direction:column;gap:0.35rem;">
-        <span>Passo-alvo para desbloquear pausa:</span>
+        <span>Bloco-alvo para desbloquear pausa:</span>
         <select id="uf-target-select" class="field-input"></select>
       </label>
       <div style="display:flex;justify-content:flex-end;gap:0.45rem;">
@@ -957,8 +998,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
-  <script src="assets/js/guide-planner.js?v=522"></script>
-  <script src="assets/js/version.js?v=523"></script>
+  <script src="assets/js/guide-planner.js?v=524"></script>
+  <script src="assets/js/version.js?v=524"></script>
   <script>
     (function () {
       'use strict';
@@ -979,7 +1020,7 @@
       const PT_DAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const UF_DAEMON_URL = 'http://127.0.0.1:18423';
-      const RING_CIRC = 2 * Math.PI * 34; // 213.63
+      const RING_CIRC = 2 * Math.PI * 34;
 
       let guide = null;
       let courseMeta = null;
@@ -1019,17 +1060,19 @@
         drawerSwap: false,
         draftConfig: null,
         selectedPlanIso: null,
+        wizStep: 1,
         peekStepId: null,
-        lastStepDir: 0,
       };
 
       let pomo = {
         running: false,
-        mode: 'focus', // 'focus' | 'short' | 'long'
+        mode: 'focus',
         totalSec: 50 * 60,
         secLeft: 50 * 60,
         blocksDone: 0,
         timer: null,
+        idleTimer: null,
+        dockHovered: false,
       };
 
       let toastTimer = null;
@@ -1054,6 +1097,15 @@
         if (!p[0] || !p[1] || !p[2]) return iso;
         const d = new Date(p[0], p[1] - 1, p[2]);
         return PT_DAYS_SHORT[d.getDay()] + ' ' + String(p[2]).padStart(2, '0') + ' ' + PT_MONTHS_SHORT[p[1] - 1];
+      }
+
+      function daysUntilDate(iso) {
+        const p = String(iso || '').split('T')[0].split('-').map(Number);
+        if (!p[0] || !p[1] || !p[2]) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const target = new Date(p[0], p[1] - 1, p[2]);
+        return Math.round((target.getTime() - today.getTime()) / 86400000);
       }
 
       function computeOnColor(hex) {
@@ -1129,7 +1181,6 @@
       async function saveCloud() {
         const pill = document.getElementById('sync-pill');
         if (!userId || !window.PortalDB || !window.PortalDB.client || !guide) return;
-        // Só evita auto-registo a 0% se ainda nunca existiu linha na BD; se já existia, sincroniza mesmo ao desmarcar!
         if (!hasAnyProgress() && !hasCloudRow) return;
         const total = guide.steps.length || 1;
         const completed = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
@@ -1176,7 +1227,6 @@
         return subs.every(function (sub) { return Boolean(state.doneSubs[String(sub.id)]); });
       }
 
-      // Garante coerência: se um passo perder alguma checkbox/vídeo, deixa imediatamente de estar concluído
       function reconcileStepCompletion(step) {
         if (!step) return;
         if (state.doneSteps[String(step.id)] && !isStepAllSubsDone(step)) {
@@ -1290,6 +1340,22 @@
         return total;
       }
 
+      /* ==================== POMODORO DOCK + IDLE TRACEJADO ==================== */
+
+      function wakePomoDock(scheduleReDim) {
+        const dock = document.getElementById('pomo-dock');
+        if (!dock) return;
+        if (pomo.idleTimer) { clearTimeout(pomo.idleTimer); pomo.idleTimer = null; }
+        dock.classList.remove('is-focused-idle');
+        if (scheduleReDim && pomo.running && pomo.mode === 'focus' && !pomo.dockHovered) {
+          pomo.idleTimer = setTimeout(function () {
+            if (pomo.running && pomo.mode === 'focus' && !pomo.dockHovered) {
+              dock.classList.add('is-focused-idle');
+            }
+          }, 3500);
+        }
+      }
+
       function renderClock() {
         const mm = Math.floor(pomo.secLeft / 60);
         const ss = pomo.secLeft % 60;
@@ -1308,8 +1374,11 @@
         }
         if (toggleBtn) toggleBtn.textContent = pomo.running ? '⏸' : '▶';
         if (dock) {
-          dock.classList.toggle('is-running', pomo.running && pomo.mode === 'focus');
           dock.classList.toggle('is-break', pomo.mode !== 'focus');
+          if (!pomo.running || pomo.mode !== 'focus') {
+            if (pomo.idleTimer) { clearTimeout(pomo.idleTimer); pomo.idleTimer = null; }
+            dock.classList.remove('is-focused-idle');
+          }
         }
         if (ringEl) {
           const frac = pomo.totalSec > 0 ? Math.max(0, Math.min(1, pomo.secLeft / pomo.totalSec)) : 1;
@@ -1319,6 +1388,9 @@
       }
 
       function startPomodoroFocus() {
+        // Fix: limpar sempre peekStepId ao arrancar o cronómetro para que pausar volte a mostrar "Sessão em pausa"
+        ui.peekStepId = null;
+        document.getElementById('break-toast').classList.add('hidden');
         if (pomo.mode !== 'focus') {
           const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
           pomo.mode = 'focus';
@@ -1332,6 +1404,7 @@
           pomo.timer = setInterval(tickPomo, 1000);
         }
         renderClock();
+        wakePomoDock(true);
         renderFocusStep(window.__lastGuidePlan, 0);
       }
 
@@ -1339,8 +1412,36 @@
         if (pomo.timer) clearInterval(pomo.timer);
         pomo.timer = null;
         pomo.running = false;
+        wakePomoDock(false);
         renderClock();
         renderFocusStep(window.__lastGuidePlan, 0);
+      }
+
+      function triggerBreakPrompt(reasonTitle, reasonSub, allowPlus5) {
+        const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
+        pomo.blocksDone += 1;
+        const isLong = (pomo.blocksDone % (cfg.blocksBeforeLongBreak || 3)) === 0;
+        const brkMin = isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10);
+
+        if (pomo.timer) clearInterval(pomo.timer);
+        pomo.timer = null;
+        pomo.running = false;
+        pomo.mode = isLong ? 'long' : 'short';
+        pomo.totalSec = brkMin * 60;
+        pomo.secLeft = pomo.totalSec;
+
+        playGentleBell();
+        document.getElementById('bt-title').textContent = reasonTitle;
+        document.getElementById('bt-sub').textContent = reasonSub || (isLong
+          ? 'Completaste ' + pomo.blocksDone + ' blocos seguidos — recomenda-se pausa longa de ' + brkMin + ' min.'
+          : 'Faz ' + brkMin + ' min de descanso antes do próximo bloco.');
+        const startBrk = document.getElementById('bt-start-break');
+        startBrk.textContent = 'Iniciar pausa (' + brkMin + 'm)';
+        startBrk.setAttribute('data-break-min', String(brkMin));
+        startBrk.setAttribute('data-break-mode', isLong ? 'long' : 'short');
+        document.getElementById('bt-plus5').classList.toggle('hidden', !allowPlus5);
+        document.getElementById('break-toast').classList.remove('hidden');
+        renderClock();
       }
 
       function tickPomo() {
@@ -1349,32 +1450,28 @@
           renderClock();
           return;
         }
-        clearInterval(pomo.timer);
-        pomo.timer = null;
-        pomo.running = false;
-        playGentleBell();
         const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
         if (pomo.mode === 'focus') {
-          pomo.blocksDone += 1;
-          const isLong = (pomo.blocksDone % (cfg.blocksBeforeLongBreak || 3)) === 0;
-          const brkMin = isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10);
-          document.getElementById('bt-title').textContent = 'Bloco de ' + (cfg.focusMin || 50) + ' min concluído!';
-          document.getElementById('bt-sub').textContent = isLong
-            ? 'Completaste ' + pomo.blocksDone + ' blocos seguidos — recomenda-se pausa longa de ' + brkMin + ' min.'
-            : 'Faz ' + brkMin + ' min de descanso ou adiciona +5 min se estiveres a fechar o exercício.';
-          document.getElementById('bt-start-break').textContent = 'Pausa ' + brkMin + 'm';
-          document.getElementById('bt-start-break').setAttribute('data-break-min', String(brkMin));
-          document.getElementById('bt-start-break').setAttribute('data-break-mode', isLong ? 'long' : 'short');
-          document.getElementById('break-toast').classList.remove('hidden');
+          triggerBreakPrompt(
+            'Tempo do bloco (' + (cfg.focusMin || 50) + 'm) concluído!',
+            null,
+            true
+          );
         } else {
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = null;
+          pomo.running = false;
           pomo.mode = 'focus';
           pomo.totalSec = (cfg.focusMin || 50) * 60;
           pomo.secLeft = pomo.totalSec;
+          playGentleBell();
           showToast('Pausa terminada — pronto para o próximo bloco de 50 min!');
+          renderClock();
+          renderFocusStep(window.__lastGuidePlan, 0);
         }
-        renderClock();
-        renderFocusStep(window.__lastGuidePlan, 0);
       }
+
+      /* ==================== PISTA DA TURMA ==================== */
 
       function renderRaceTrack() {
         if (!guide || !guide.steps.length) return;
@@ -1382,17 +1479,15 @@
         const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
         const unlocked = getHighestUnlockedStep();
 
-        // Alinhar a barra verde exatamente com a escala do avatar (sem gap entre a barra e a foto!)
         const fillPct = doneCount >= total
           ? 100
           : (total > 1 ? ((unlocked - 1) / (total - 1)) * 100 : 0);
         document.getElementById('race-fill').style.width = fillPct.toFixed(1) + '%';
-        document.getElementById('race-end-lbl').textContent = 'Passo ' + total;
+        document.getElementById('race-end-lbl').textContent = 'Bloco ' + total;
 
         const avHost = document.getElementById('race-avatars');
         const summaryBtn = document.getElementById('btn-open-board');
 
-        // Refletir imediatamente o passo local do próprio utilizador na pista (mesmo antes do roundtrip à BD)
         const displayRows = boardRows.map(function (r) {
           if (userId && r.user_id === userId) {
             return Object.assign({}, r, {
@@ -1422,7 +1517,7 @@
           const edgeCls = ratio < 8 ? ' is-left' : (ratio > 92 ? ' is-right' : '');
           const hasMe = rows.some(function (r) { return r.user_id === userId; });
           const singleCls = rows.length === 1 ? ' is-single' : '';
-          html += '<button type="button" class="race-cluster' + edgeCls + (hasMe ? ' has-me' : '') + singleCls + '" style="left:' + ratio.toFixed(1) + '%;" data-open-board="1" title="Passo ' + stepNum + '">';
+          html += '<button type="button" class="race-cluster' + edgeCls + (hasMe ? ' has-me' : '') + singleCls + '" style="left:' + ratio.toFixed(1) + '%;" data-open-board="1" title="Bloco ' + stepNum + '">';
           rows.slice(0, 3).forEach(function (r) {
             const isMe = r.user_id === userId;
             const bg = r.avatar_bg || '#2563eb';
@@ -1438,7 +1533,7 @@
 
         const others = displayRows.filter(function (r) { return r.user_id !== userId; }).slice(0, 3);
         summaryBtn.textContent = others.length
-          ? 'Turma: ' + others.map(function (r) { return (r.display_name || 'Colega') + ' (P' + (r.current_step || 1) + ')'; }).join(' · ')
+          ? 'Turma: ' + others.map(function (r) { return (r.display_name || 'Colega') + ' (B' + (r.current_step || 1) + ')'; }).join(' · ')
           : 'Turma: ' + displayRows.length + ' participante(s) · Convidar';
       }
 
@@ -1452,7 +1547,7 @@
         if (!state.planConfigured) {
           el.className = 'today-strip is-setup';
           el.innerHTML =
-            '<span><strong>Organização prévia:</strong> define os teus dias livres e blocos 50-10 antes de arrancar.</span>' +
+            '<span><strong>Organização prévia:</strong> define em 3 passos os teus dias livres antes de começar.</span>' +
             '<div class="today-strip-actions">' +
               '<button type="button" class="btn btn-xs btn-primary" id="strip-edit-plan">Organizar plano 50-10</button>' +
             '</div>';
@@ -1462,7 +1557,7 @@
         if (plan.deficitBlocks > 0) {
           el.className = 'today-strip is-deficit';
           el.innerHTML =
-            '<span><strong>Défice no plano:</strong> faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') antes de ' + esc(guide.examDate) + '.</span>' +
+            '<span><strong>Défice no plano:</strong> faltam ' + plan.deficitBlocks + ' bloco(s) de 50m antes de ' + esc(formatShortDay(guide.examDate)) + '.</span>' +
             '<div class="today-strip-actions">' +
               '<button type="button" class="btn btn-xs btn-primary" data-rebalance="tomorrow">+1 bloco amanhã</button>' +
               '<button type="button" class="btn btn-xs" data-rebalance="spread">Espalhar pelos próximos dias</button>' +
@@ -1484,6 +1579,8 @@
           '<button type="button" class="btn btn-xs btn-ghost" id="strip-edit-plan">Ajustar horários</button>' + extra;
       }
 
+      /* ==================== ÍNDICE LATERAL (COM DIA DO EXAME E ACORDEÃO SUAVE) ==================== */
+
       function renderRail(plan, animateTab) {
         const dotsHost = document.getElementById('rail-dots');
         const contentHost = document.getElementById('rail-content');
@@ -1497,7 +1594,7 @@
         const viewingPhaseId = viewingStepObj ? viewingStepObj.phase : activePhaseId;
         if (ui.railExpanded === null) ui.railExpanded = viewingPhaseId;
 
-        document.getElementById('rail-head-title').textContent = (guide.phases || []).length + ' Fases · ' + total + ' Passos';
+        document.getElementById('rail-head-title').textContent = (guide.phases || []).length + ' Fases · ' + total + ' Blocos';
         document.getElementById('rail-head-count').textContent = doneTotal + '/' + total;
 
         dotsHost.innerHTML = (guide.phases || []).map(function (ph) {
@@ -1524,10 +1621,10 @@
             const isLocked = firstId > unlocked;
             const isExpanded = ui.railExpanded === ph.id;
             const subTxt = isDone
-              ? ('Concluída · P' + firstId + '–P' + lastId)
-              : (isLocked ? ('Bloqueada · P' + firstId + '–P' + lastId) : (doneInPh + '/' + phSteps.length + ' passos · P' + firstId + '–P' + lastId));
+              ? ('Concluída · B' + firstId + '–B' + lastId)
+              : (isLocked ? ('Bloqueada · B' + firstId + '–B' + lastId) : (doneInPh + '/' + phSteps.length + ' blocos · B' + firstId + '–B' + lastId));
 
-            return '<div class="pr-group' + (isExpanded ? ' is-expanded' : '') + '">' +
+            return '<div class="pr-group' + (isExpanded ? ' is-expanded' : '') + '" data-group-phase="' + esc(ph.id) + '">' +
               '<button type="button" class="pr-item' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '" data-rail-phase="' + esc(ph.id) + '">' +
                 '<span class="pr-num">' + (isDone ? '✓' : ph.num) + '</span>' +
                 '<span class="pr-info"><span class="pr-name">' + esc(ph.shortTitle || ph.title) + '</span><span class="pr-sub">' + esc(subTxt) + '</span></span>' +
@@ -1538,7 +1635,7 @@
                 const stCurrent = st.id === unlocked && doneTotal < total;
                 const stViewing = st.id === ui.viewingStep;
                 const stLocked = st.id > unlocked;
-                return '<button type="button" class="pr-step-btn' + (stDone ? ' is-done' : '') + (stCurrent ? ' is-current' : '') + (stViewing ? ' is-viewing' : '') + (stLocked ? ' is-locked' : '') + '" data-jump-step="' + st.id + '"' + (stLocked ? ' disabled' : '') + ' title="' + esc('Passo ' + st.id + ' — ' + st.title) + '">' +
+                return '<button type="button" class="pr-step-btn' + (stDone ? ' is-done' : '') + (stCurrent ? ' is-current' : '') + (stViewing ? ' is-viewing' : '') + (stLocked ? ' is-locked' : '') + '" data-jump-step="' + st.id + '"' + (stLocked ? ' disabled' : '') + ' title="' + esc('Bloco ' + st.id + ' — ' + st.title) + '">' +
                   '<span class="pr-step-dot">' + (stDone ? '✓' : st.id) + '</span>' +
                   '<span class="pr-step-label">' + esc(st.shortLabel || st.title) + '</span>' +
                 '</button>';
@@ -1552,8 +1649,18 @@
             byDate[b.date].push(b);
           });
           const dates = Object.keys(byDate);
+          const examDiff = daysUntilDate(guide.examDate);
+          const examTag = guide.section === 'testes' ? 'Dia do Teste' : 'Dia do Exame';
+          const examSub = examDiff == null ? '' : (examDiff <= 0 ? 'É hoje!' : (examDiff === 1 ? 'Amanhã' : ('em ' + examDiff + ' dias')));
+          const examCardHtml =
+            '<div class="rail-exam-card">' +
+              '<div><div class="rail-exam-title">🎯 ' + examTag + ' · ' + esc(formatShortDay(guide.examDate)) + '</div>' +
+              '<div class="rail-exam-sub">' + esc(guide.title || 'Avaliação') + '</div></div>' +
+              (examSub ? '<span class="badge b-video">' + esc(examSub) + '</span>' : '') +
+            '</div>';
+
           if (!dates.length) {
-            contentHost.innerHTML = '<div style="font-size:0.76rem;color:var(--muted);padding:0.4rem;">Todos os passos concluídos ou sem blocos definidos.</div>';
+            contentHost.innerHTML = '<div style="font-size:0.76rem;color:var(--muted);padding:0.4rem;">Todos os blocos concluídos ou sem dias agendados.</div>' + examCardHtml;
           } else {
             contentHost.innerHTML = dates.map(function (d, idx) {
               const dayLeft = plan.leftovers.find(function (l) { return l.date === d; });
@@ -1567,7 +1674,7 @@
                   return b.assigned.map(function (a) {
                     const locked = a.stepId > unlocked;
                     return '<button type="button" class="pr-step-btn' + (a.stepId === ui.viewingStep ? ' is-viewing' : '') + (locked ? ' is-locked' : '') + '" data-jump-step="' + a.stepId + '"' + (locked ? ' disabled' : '') + '>' +
-                      '<span class="pr-step-dot">' + a.stepId + '</span>' +
+                      '<span class="pr-step-dot">B' + a.stepId + '</span>' +
                       '<span class="pr-step-label">' + esc(b.startLabel + ' · ' + a.shortLabel + (a.partLabel ? ' (' + a.partLabel + ')' : '')) + '</span>' +
                     '</button>';
                   }).join('');
@@ -1576,7 +1683,7 @@
                 (dayLeft ? '<div class="rail-leftover">Sobra ' + dayLeft.minutes + 'm: ' + esc(dayLeft.suggestion) + '</div>' : '') +
                 '</div></div>' +
               '</div>';
-            }).join('');
+            }).join('') + examCardHtml;
           }
         }
 
@@ -1586,6 +1693,8 @@
           contentHost.classList.add('anim-fade-up');
         }
       }
+
+      /* ==================== CARTÃO DO BLOCO ATUAL ==================== */
 
       function renderFocusStep(plan, animDir) {
         const card = document.getElementById('focus-card');
@@ -1602,20 +1711,18 @@
         const allSubsOk = isStepAllSubsDone(step);
         const predMin = plan.pace.predictStepMinutes(step);
 
-        document.getElementById('step-pill').textContent = 'Passo ' + step.id + ' / ' + total;
+        document.getElementById('step-pill').textContent = 'Bloco ' + step.id + ' / ' + total;
         document.getElementById('pct-label').textContent = pct + '% concluído';
         document.getElementById('errors-count').textContent = String(state.errors.filter(function (e) { return !e.mastered; }).length);
         document.getElementById('notes-count').textContent = String(state.parkingNotes.length);
 
         const catCls = 'b-' + (step.cat || 'slides');
-        const badgeText = step.badge || (step.cat ? step.cat.toUpperCase() : 'Passo') + ' · ~' + predMin + ' min';
+        const badgeText = step.badge || (step.cat ? step.cat.toUpperCase() : 'Bloco') + ' · ~' + predMin + ' min';
 
-        // Gate Pomodoro: se o passo atual não está concluído, o modo "Ocultar em pausa" está ativo,
-        // o Pomodoro está parado e não foi pedido "espreitar", mostra o cartão "Começar / Retomar Passo"
         const isGated =
           state.focusGateEnabled !== false &&
           !isDone &&
-          !pomo.running &&
+          (!pomo.running || pomo.mode !== 'focus') &&
           ui.peekStepId !== step.id;
 
         let bodyHtml =
@@ -1626,21 +1733,36 @@
               '<span class="badge ' + esc(catCls) + '">' + esc(badgeText) + '</span>' +
             '</div>' +
           '</div>' +
-          '<h1 class="focus-title">Passo ' + step.id + ' — ' + esc(step.title) + '</h1>' +
+          '<h1 class="focus-title">Bloco ' + step.id + ' — ' + esc(step.title) + '</h1>' +
           (step.desc ? '<p class="focus-desc">' + esc(step.desc) + '</p>' : '');
 
         if (isGated) {
-          const midBlock = pomo.mode === 'focus' && pomo.secLeft < pomo.totalSec;
+          const isBreakRunning = pomo.running && pomo.mode !== 'focus';
+          const midFocus = pomo.mode === 'focus' && pomo.secLeft < pomo.totalSec;
           const mm = String(Math.floor(pomo.secLeft / 60)).padStart(2, '0');
           const ss = String(pomo.secLeft % 60).padStart(2, '0');
+          const focusDef = (state.scheduleConfig && state.scheduleConfig.focusMin) || 50;
+
+          let gateTitle = 'Pronto para começar o Bloco ' + step.id + '?';
+          let gateSub = 'Ao clicar em "Começar Bloco", o Pomodoro de ' + focusDef + ' min arranca no canto direito e o conteúdo abre imediatamente.';
+          let btnTxt = '▶ Começar Bloco (' + focusDef + ':00)';
+
+          if (isBreakRunning) {
+            gateTitle = 'Em pausa · ' + mm + ':' + ss + ' restantes';
+            gateSub = 'Aproveita o descanso para recarregar. Quando estiveres pronto, podes iniciar já o Bloco ' + step.id + '.';
+            btnTxt = '▶ Saltar pausa e começar Bloco ' + step.id;
+          } else if (midFocus) {
+            gateTitle = 'Sessão em pausa · ' + mm + ':' + ss + ' restantes';
+            gateSub = 'O conteúdo deste bloco fica escondido enquanto o Pomodoro está parado para proteger o teu foco.';
+            btnTxt = '▶ Retomar Bloco (' + mm + ':' + ss + ')';
+          }
+
           bodyHtml +=
             '<div class="step-gate-box">' +
-              '<h2 class="step-gate-title">' + (midBlock ? ('Sessão em pausa · ' + mm + ':' + ss + ' restantes') : ('Pronto para começar o Passo ' + step.id + '?')) + '</h2>' +
-              '<p class="step-gate-sub">' + (midBlock
-                ? 'O conteúdo deste passo fica escondido enquanto o Pomodoro está parado para proteger o teu ritmo de estudo.'
-                : ('Ao clicar em "Começar Passo", o Pomodoro de ' + Math.round(pomo.totalSec / 60) + ' min arranca no canto direito e o conteúdo abre imediatamente.')) + '</p>' +
+              '<h2 class="step-gate-title">' + gateTitle + '</h2>' +
+              '<p class="step-gate-sub">' + gateSub + '</p>' +
               '<div class="step-gate-actions">' +
-                '<button type="button" class="btn btn-primary" id="btn-start-step">' + (midBlock ? ('▶ Retomar Passo (' + mm + ':' + ss + ')') : ('▶ Começar Passo (' + mm + ':00)')) + '</button>' +
+                '<button type="button" class="btn btn-primary" id="btn-start-step">' + btnTxt + '</button>' +
                 '<button type="button" class="btn btn-xs btn-ghost" id="btn-peek-step">Ver sem cronómetro</button>' +
               '</div>' +
             '</div>';
@@ -1684,7 +1806,7 @@
           }
 
           if (Array.isArray(step.pdfs) && step.pdfs.length) {
-            inner += '<div class="res-group"><span class="res-label">Ficheiros deste passo (abrem aqui no Hub)</span>' +
+            inner += '<div class="res-group"><span class="res-label">Ficheiros deste bloco (abrem aqui no Hub)</span>' +
               step.pdfs.map(function (p, idx) {
                 const extTag = /\.html?$/i.test(p.file || '') ? 'HTML' : 'PDF';
                 return '<button type="button" class="pdf-btn" data-open-pdf="' + idx + '">' +
@@ -1752,7 +1874,7 @@
           }
 
           if (Array.isArray(step.subs) && step.subs.length && !(step.cat === 'video' && step.videos && step.videos.length)) {
-            inner += '<div class="check-box"><span class="res-label">Checklist obrigatória deste passo</span>' +
+            inner += '<div class="check-box"><span class="res-label">Tarefas obrigatórias deste bloco</span>' +
               step.subs.map(function (sub) {
                 const ck = Boolean(state.doneSubs[String(sub.id)]);
                 return '<label class="sub-row' + (ck ? ' is-done' : '') + '">' +
@@ -1773,14 +1895,16 @@
         }
 
         const missingSubs = (step.subs || []).filter(function (s) { return !state.doneSubs[String(s.id)]; }).length;
-        const nextLabel = step.id >= total ? 'Concluir Ultimate Guia ✓' : ('Avançar para Passo ' + (step.id + 1) + ' →');
+        const nextLabel = step.id >= total
+          ? 'Concluir Ultimate Guia ✓'
+          : (isDone ? ('Ir para Bloco ' + (step.id + 1) + ' →') : ('Concluir Bloco & Avançar →'));
         bodyHtml +=
           '<div class="focus-footer">' +
             '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
-              '<button type="button" class="btn btn-ghost" id="btn-prev-step"' + (step.id <= 1 ? ' disabled' : '') + '>← Passo anterior</button>' +
-              (isReviewingPast ? '<button type="button" class="btn btn-ghost btn-xs" id="btn-jump-current">Ir para Passo atual (' + unlocked + ')</button>' : '') +
+              '<button type="button" class="btn btn-ghost" id="btn-prev-step"' + (step.id <= 1 ? ' disabled' : '') + '>← Bloco anterior</button>' +
+              (isReviewingPast ? '<button type="button" class="btn btn-ghost btn-xs" id="btn-jump-current">Ir para Bloco atual (' + unlocked + ')</button>' : '') +
             '</div>' +
-            '<span class="footer-hint' + (allSubsOk ? ' is-ready' : '') + '">' + (allSubsOk ? 'Passo pronto ✓' : ('Falta concluir ' + missingSubs + ' item(ns)')) + '</span>' +
+            '<span class="footer-hint' + (allSubsOk ? ' is-ready' : '') + '">' + (allSubsOk ? 'Bloco pronto ✓' : ('Falta concluir ' + missingSubs + ' tarefa(s)')) + '</span>' +
             '<button type="button" class="btn btn-primary" id="btn-next-step"' + (allSubsOk ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
           '</div>';
 
@@ -1804,7 +1928,7 @@
         renderClock();
       }
 
-      /* ==================== ESTÚDIO INTERATIVO DE PLANO 50-10 ==================== */
+      /* ==================== WIZARD 3 PASSOS · PLANO 50-10 ==================== */
 
       function getDraftPlan() {
         const fakeState = Object.assign({}, state, { scheduleConfig: ui.draftConfig });
@@ -1823,165 +1947,253 @@
         return { mode: 'windows', blocks: 0, windows: wins.map(function (w) { return { start: w.start, end: w.end }; }) };
       }
 
-      function renderPlanStudio(animateEditor) {
+      function renderPlanWizard(animateStep) {
         const plan = getDraftPlan();
         const cfg = ui.draftConfig;
         const focusMin = cfg.focusMin || 50;
-        const totalSteps = guide.steps.length;
-        const doneStepsCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
-        const remStepsCount = Math.max(0, totalSteps - doneStepsCount);
-        const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; }).length;
-        const neededBlocks = Math.max(usedBlocks + plan.deficitBlocks, Math.ceil(plan.totalRemainingMin / focusMin));
+        const req = plan.requiredBlocks || window.GuidePlanner.computeRequiredBlocks(guide, Object.assign({}, state, { scheduleConfig: cfg }));
+        const neededBlocks = req.totalBlocksNeeded;
         const pureMin = neededBlocks * focusMin;
         const withBreaksMin = computeTotalWithBreaks(neededBlocks, cfg);
-
-        // 1. KPIs claros do guia (Passos, Blocos, Sem pausas, Com pausas)
-        document.getElementById('plan-summary-kpis').innerHTML =
-          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Passos do guia</span><strong class="plan-kpi-val">' + remStepsCount + ' por fazer</strong><span class="plan-kpi-sub">' + doneStepsCount + '/' + totalSteps + ' concluídos</span></div>' +
-          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Blocos 50-10</span><strong class="plan-kpi-val">' + neededBlocks + ' bloco(s)</strong><span class="plan-kpi-sub">de ' + focusMin + ' min cada</span></div>' +
-          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Estudo puro</span><strong class="plan-kpi-val">' + formatDurMin(pureMin) + '</strong><span class="plan-kpi-sub">sem contar pausas</span></div>' +
-          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Tempo total</span><strong class="plan-kpi-val">' + formatDurMin(withBreaksMin) + '</strong><span class="plan-kpi-sub">com pausas 10m / 20m</span></div>';
-
-        // 2. Barra de saúde ao vivo
-        const health = document.getElementById('plan-health-bar');
-        if (plan.deficitBlocks > 0) {
-          health.className = 'plan-health-bar is-warn';
-          health.innerHTML =
-            '<span>Faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') para caber tudo antes do exame (' + formatShortDay(guide.examDate) + ').</span>' +
-            '<span>Usa "Auto-distribuir" ou adiciona horas abaixo</span>';
-        } else {
-          health.className = 'plan-health-bar is-ok';
-          health.innerHTML =
-            '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Terminas a ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
-            '<span>Exame: ' + formatShortDay(guide.examDate) + '</span>';
-        }
-
-        // 3. Pills de horizonte
+        const daysLeft = daysUntilDate(guide.examDate);
+        const daysLeftTxt = daysLeft == null ? '—' : (daysLeft <= 0 ? 'Hoje!' : (daysLeft === 1 ? 'Falta 1 dia' : ('Faltam ' + daysLeft + ' dias')));
         const activeMode = cfg.horizonMode || 'auto';
-        document.querySelectorAll('#plan-horizon-pills [data-horizon]').forEach(function (btn) {
-          const h = btn.getAttribute('data-horizon');
-          btn.classList.toggle('is-active', activeMode === h || (activeMode === 'auto' && h === '7d' && plan.days.length <= 7));
+
+        // Atualizar tabs do wizard
+        document.querySelectorAll('#wiz-steps-nav [data-wiz-go]').forEach(function (btn) {
+          const n = Number(btn.getAttribute('data-wiz-go'));
+          btn.classList.toggle('is-active', n === ui.wizStep);
+          btn.classList.toggle('is-done', n < ui.wizStep);
         });
-        const customDateEl = document.getElementById('plan-custom-start');
-        if (customDateEl && plan.days.length) {
-          customDateEl.value = cfg.planStartDate || plan.days[0].iso;
-        }
 
-        if (!ui.selectedPlanIso || !plan.days.some(function (d) { return d.iso === ui.selectedPlanIso; })) {
-          ui.selectedPlanIso = plan.days[0] ? plan.days[0].iso : null;
-        }
+        const body = document.getElementById('wiz-body');
+        const foot = document.getElementById('wiz-footer');
 
-        // 4. Grelha de 7 dias por linha (compacta, sem órfãos)
-        const gridEl = document.getElementById('plan-day-grid');
-        gridEl.innerHTML = plan.days.map(function (d) {
-          const dayBlocks = plan.blocks.filter(function (b) { return b.date === d.iso; });
-          const assignedSteps = [];
-          dayBlocks.forEach(function (b) {
-            b.assigned.forEach(function (a) {
-              if (!assignedSteps.includes(a.stepId)) assignedSteps.push(a.stepId);
-            });
-          });
-          const dayLeft = plan.leftovers.find(function (l) { return l.date === d.iso; });
-          const isSel = d.iso === ui.selectedPlanIso;
-          const isOff = dayBlocks.length === 0;
-          return '<button type="button" class="plan-day-tile' + (isSel ? ' is-selected' : '') + (isOff ? ' is-off' : '') + '" data-select-day="' + esc(d.iso) + '">' +
-            '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);font-size:0.66rem;">Vésp.</span>' : '') + '</div>' +
-            '<div class="pdt-cap">' + (isOff ? 'Folga' : (dayBlocks.length + '× 50m')) + '</div>' +
-            '<div class="pdt-steps">' +
-              assignedSteps.slice(0, 4).map(function (id) { return '<span class="pdt-chip">P' + id + '</span>'; }).join('') +
-              (dayLeft ? '<span class="pdt-chip is-left">+' + dayLeft.minutes + 'm</span>' : '') +
+        // ===== PASSO 1: RESUMO & QUANDO COMEÇAS =====
+        if (ui.wizStep === 1) {
+          const avgPerDay = plan.days.length ? Math.max(1, Math.ceil(neededBlocks / plan.days.length)) : neededBlocks;
+          const examTag = guide.section === 'testes' ? 'Dia do Teste' : 'Dia do Exame';
+
+          body.innerHTML =
+            '<div class="wiz-hero-grid">' +
+              '<div class="plan-kpi-card is-accent"><span class="plan-kpi-lbl">' + examTag + '</span><strong class="plan-kpi-val">' + esc(formatShortDay(guide.examDate)) + '</strong><span class="plan-kpi-sub">' + esc(daysLeftTxt) + '</span></div>' +
+              '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Blocos neste guia</span><strong class="plan-kpi-val">' + neededBlocks + ' bloco(s)</strong><span class="plan-kpi-sub">' + guide.steps.length + ' blocos totais (' + focusMin + 'm cada)</span></div>' +
+              '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Estudo puro</span><strong class="plan-kpi-val">' + formatDurMin(pureMin) + '</strong><span class="plan-kpi-sub">sem contar pausas</span></div>' +
+              '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Tempo total</span><strong class="plan-kpi-val">' + formatDurMin(withBreaksMin) + '</strong><span class="plan-kpi-sub">com pausas 10m / 20m</span></div>' +
             '</div>' +
-          '</button>';
-        }).join('');
 
-        // 5. Editor do dia selecionado (com scroll interno para o modal nunca mudar de tamanho)
-        const editorEl = document.getElementById('plan-day-editor');
-        const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
-        if (!selDay) {
-          editorEl.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Nenhum dia disponível no horizonte escolhido.</div>';
-          return;
-        }
+            '<div class="wiz-explainer">' +
+              '<div><strong>Como funciona o ritmo 50-10:</strong> cada bloco dura até <strong>50 min</strong> de foco seguido de <strong>10 min</strong> de descanso (e 20 min após 3 blocos). Se um dia só conseguires fazer menos blocos, o plano rebalanceia automaticamente pelos dias seguintes.</div>' +
+            '</div>' +
 
-        const dc = getDayConfigForDraft(selDay.iso, selDay.dayKey);
-        const dayBlocks = plan.blocks.filter(function (b) { return b.date === selDay.iso; });
-        const dayLefts = plan.leftovers.filter(function (l) { return l.date === selDay.iso; });
-        const effectiveCount = dc.mode === 'count' ? dc.blocks : dayBlocks.length;
-
-        const leftCol =
-          '<div class="day-editor-col">' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">' +
-              '<strong>' + esc(formatShortDay(selDay.iso)) + (selDay.isVespera ? ' · Véspera' : '') + '</strong>' +
-              '<div class="plan-pills">' +
-                '<button type="button" class="pill-btn' + (dc.mode === 'windows' ? ' is-active' : '') + '" data-edit-mode="windows">Horários livres</button>' +
-                '<button type="button" class="pill-btn' + (dc.mode === 'count' ? ' is-active' : '') + '" data-edit-mode="count">N.º de blocos</button>' +
+            '<div class="wiz-horizon-box">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">' +
+                '<div><strong>Quando queres começar a estudar?</strong><div style="font-size:0.78rem;color:var(--muted);">Escolhe a tua janela até à véspera (' + plan.days.length + ' dias · média ~' + avgPerDay + ' bloco(s)/dia).</div></div>' +
+                '<input id="plan-custom-start" type="date" class="field-input" style="width:auto;" value="' + esc(cfg.planStartDate || (plan.days[0] ? plan.days[0].iso : '')) + '" title="Escolher dia de início">' +
               '</div>' +
-            '</div>' +
-            (dc.mode === 'count'
-              ? ('<div class="stepper-row">' +
-                  '<button type="button" class="btn btn-xs" data-count-delta="-1">−</button>' +
-                  '<span class="stepper-val">' + effectiveCount + ' bloco(s)</span>' +
-                  '<button type="button" class="btn btn-xs" data-count-delta="1">+</button>' +
-                  '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Dia livre</button>' +
-                '</div>' +
-                '<div class="plan-pills">' +
-                  [1, 2, 3, 4].map(function (n) {
-                    return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m (' + formatDurMin(computeTotalWithBreaks(n, cfg)) + ')</button>';
-                  }).join('') +
-                '</div>')
-              : ('<div style="display:flex;flex-direction:column;gap:0.4rem;">' +
-                  (dc.windows.length ? dc.windows : [{ start: '', end: '' }]).map(function (w, idx) {
-                    return '<div class="win-row">' +
-                      '<input type="time" class="field-input" data-win-start="' + idx + '" value="' + esc(w.start || '') + '">' +
-                      '<input type="time" class="field-input" data-win-end="' + idx + '" value="' + esc(w.end || '') + '">' +
-                      '<button type="button" class="btn btn-xs btn-ghost" data-win-del="' + idx + '" title="Remover janela">✕</button>' +
-                    '</div>';
-                  }).join('') +
-                '</div>' +
-                '<div class="plan-pills">' +
-                  '<button type="button" class="pill-btn" data-preset-win="09:30-11:00">09:30–11:00</button>' +
-                  '<button type="button" class="pill-btn" data-preset-win="15:00-18:00">15:00–18:00</button>' +
-                  '<button type="button" class="pill-btn" data-preset-win="19:00-21:00">19:00–21:00</button>' +
-                  '<button type="button" class="pill-btn" data-win-add="1">+ Janela</button>' +
-                '</div>')) +
-            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;padding-top:0.25rem;">' +
-              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="3">Copiar p/ próximos 3 dias</button>' +
-              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="99">Copiar p/ todos</button>' +
-            '</div>' +
-          '</div>';
+              '<div id="plan-horizon-pills" class="plan-pills">' +
+                '<button type="button" class="pill-btn' + (activeMode === 'today' ? ' is-active' : '') + '" data-horizon="today">Começar hoje</button>' +
+                '<button type="button" class="pill-btn' + (activeMode === '7d' || (activeMode === 'auto' && plan.days.length <= 7) ? ' is-active' : '') + '" data-horizon="7d">7 dias antes</button>' +
+                '<button type="button" class="pill-btn' + (activeMode === '10d' ? ' is-active' : '') + '" data-horizon="10d">10 dias antes</button>' +
+                '<button type="button" class="pill-btn' + (activeMode === '14d' ? ' is-active' : '') + '" data-horizon="14d">14 dias antes</button>' +
+              '</div>' +
+            '</div>';
 
-        const rightCol =
-          '<div class="day-editor-col">' +
-            '<span style="font-size:0.73rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Pré-visualização do dia (' + dayBlocks.length + ' bloco' + (dayBlocks.length === 1 ? '' : 's') + ')</span>' +
-            (dayBlocks.length
-              ? dayBlocks.map(function (b) {
-                  return '<div class="preview-blk">' +
-                    '<div class="preview-blk-head"><span>' + esc(b.startLabel + (b.isFlexible ? '' : ('–' + b.endLabel))) + '</span><span>' + (b.isVespera ? 'Véspera' : '50m + 10m') + '</span></div>' +
-                    (b.assigned.length
-                      ? b.assigned.map(function (a) {
-                          return '<div><strong>P' + a.stepId + '</strong> ' + esc(a.shortLabel) + (a.partLabel ? ' <span style="color:var(--muted);">(' + esc(a.partLabel) + ')</span>' : '') + '</div>';
-                        }).join('')
-                      : '<div style="color:var(--muted);">Bloco livre (margem extra)</div>') +
+          foot.innerHTML =
+            '<button id="btn-skip-plan" type="button" class="btn btn-xs btn-ghost">Decidir depois</button>' +
+            '<button type="button" class="btn btn-primary" data-wiz-go="2">Seguinte: Escolher horários →</button>';
+        }
+
+        // ===== PASSO 2: ESCOLHER DIAS & HORÁRIOS =====
+        else if (ui.wizStep === 2) {
+          if (!ui.selectedPlanIso || !plan.days.some(function (d) { return d.iso === ui.selectedPlanIso; })) {
+            ui.selectedPlanIso = plan.days[0] ? plan.days[0].iso : null;
+          }
+          const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; }).length;
+          const healthCls = plan.deficitBlocks > 0 ? 'plan-health-bar is-warn' : 'plan-health-bar is-ok';
+          const healthHtml = plan.deficitBlocks > 0
+            ? '<span>Faltam ' + plan.deficitBlocks + ' bloco(s) de 50m para caber tudo antes da prova.</span>' +
+              '<div class="plan-pills">' +
+                '<button id="btn-smart-auto" type="button" class="btn btn-xs btn-primary">Auto-distribuir (respeita as tuas escolhas)</button>' +
+                '<button id="btn-equal-auto" type="button" class="btn btn-xs btn-ghost">Igualar todos os dias</button>' +
+              '</div>'
+            : '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Terminas a ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
+              '<div class="plan-pills">' +
+                '<button id="btn-smart-auto" type="button" class="btn btn-xs btn-ghost">Auto-distribuir</button>' +
+                '<button id="btn-equal-auto" type="button" class="btn btn-xs btn-ghost">Igualar dias</button>' +
+              '</div>';
+
+          const gridHtml = plan.days.map(function (d) {
+            const dayBlocks = plan.blocks.filter(function (b) { return b.date === d.iso; });
+            const assignedSteps = [];
+            dayBlocks.forEach(function (b) {
+              b.assigned.forEach(function (a) {
+                if (!assignedSteps.includes(a.stepId)) assignedSteps.push(a.stepId);
+              });
+            });
+            const dayLeft = plan.leftovers.find(function (l) { return l.date === d.iso; });
+            const isSel = d.iso === ui.selectedPlanIso;
+            const isOff = dayBlocks.length === 0;
+            const hasWork = assignedSteps.length > 0;
+            const stateCls = isOff ? ' is-off' : (hasWork ? ' is-has-work' : ' is-spare');
+            const capTxt = isOff
+              ? 'Folga'
+              : (hasWork ? (assignedSteps.length + ' bloco' + (assignedSteps.length === 1 ? '' : 's') + ' agendado' + (assignedSteps.length === 1 ? '' : 's')) : ('Livre (' + dayBlocks.length + '× cap.)'));
+
+            return '<button type="button" class="plan-day-tile' + (isSel ? ' is-selected' : '') + stateCls + '" data-select-day="' + esc(d.iso) + '">' +
+              '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);font-size:0.66rem;">Vésp.</span>' : '') + '</div>' +
+              '<div class="pdt-cap">' + capTxt + '</div>' +
+              '<div class="pdt-steps">' +
+                assignedSteps.slice(0, 4).map(function (id) { return '<span class="pdt-chip">B' + id + '</span>'; }).join('') +
+                (dayLeft ? '<span class="pdt-chip is-left">+' + dayLeft.minutes + 'm</span>' : '') +
+              '</div>' +
+            '</button>';
+          }).join('');
+
+          const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
+          let editorHtml = '';
+          if (selDay) {
+            const dc = getDayConfigForDraft(selDay.iso, selDay.dayKey);
+            const dayBlocks = plan.blocks.filter(function (b) { return b.date === selDay.iso; });
+            const assignedDayBlocks = dayBlocks.filter(function (b) { return b.assigned.length > 0; });
+            const dayLefts = plan.leftovers.filter(function (l) { return l.date === selDay.iso; });
+            const effectiveCount = dc.mode === 'count' ? dc.blocks : dayBlocks.length;
+
+            editorHtml =
+              '<div class="day-editor-col">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">' +
+                  '<strong>' + esc(formatShortDay(selDay.iso)) + (selDay.isVespera ? ' · Véspera' : '') + '</strong>' +
+                  '<div class="plan-pills">' +
+                    '<button type="button" class="pill-btn' + (dc.mode === 'windows' ? ' is-active' : '') + '" data-edit-mode="windows">Horários livres</button>' +
+                    '<button type="button" class="pill-btn' + (dc.mode === 'count' ? ' is-active' : '') + '" data-edit-mode="count">N.º de blocos</button>' +
+                  '</div>' +
+                '</div>' +
+                (dc.mode === 'count'
+                  ? ('<div class="stepper-row">' +
+                      '<button type="button" class="btn btn-xs" data-count-delta="-1">−</button>' +
+                      '<span class="stepper-val">' + effectiveCount + ' bloco(s)</span>' +
+                      '<button type="button" class="btn btn-xs" data-count-delta="1">+</button>' +
+                      '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Dia de folga</button>' +
+                    '</div>' +
+                    '<div class="plan-pills">' +
+                      [1, 2, 3, 4].map(function (n) {
+                        return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m (' + formatDurMin(computeTotalWithBreaks(n, cfg)) + ')</button>';
+                      }).join('') +
+                    '</div>')
+                  : ('<div style="display:flex;flex-direction:column;gap:0.38rem;">' +
+                      (dc.windows.length ? dc.windows : [{ start: '', end: '' }]).map(function (w, idx) {
+                        return '<div class="win-row">' +
+                          '<input type="time" class="field-input" data-win-start="' + idx + '" value="' + esc(w.start || '') + '">' +
+                          '<input type="time" class="field-input" data-win-end="' + idx + '" value="' + esc(w.end || '') + '">' +
+                          '<button type="button" class="btn btn-xs btn-ghost" data-win-del="' + idx + '" title="Remover janela">✕</button>' +
+                        '</div>';
+                      }).join('') +
+                    '</div>' +
+                    '<div class="plan-pills">' +
+                      '<button type="button" class="pill-btn" data-preset-win="09:30-11:00">09:30–11:00</button>' +
+                      '<button type="button" class="pill-btn" data-preset-win="15:00-18:00">15:00–18:00</button>' +
+                      '<button type="button" class="pill-btn" data-preset-win="19:00-21:00">19:00–21:00</button>' +
+                      '<button type="button" class="pill-btn" data-win-add="1">+ Janela</button>' +
+                    '</div>')) +
+                '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;padding-top:0.2rem;">' +
+                  '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="3">Copiar p/ próximos 3 dias</button>' +
+                  '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="99">Copiar p/ todos</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="day-editor-col">' +
+                '<span style="font-size:0.73rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Blocos agendados neste dia (' + assignedDayBlocks.length + '/' + dayBlocks.length + ')</span>' +
+                (assignedDayBlocks.length
+                  ? assignedDayBlocks.map(function (b) {
+                      return '<div class="preview-blk">' +
+                        '<div class="preview-blk-head"><span>' + esc(b.startLabel + (b.isFlexible ? '' : ('–' + b.endLabel))) + '</span><span>' + (b.isVespera ? 'Véspera' : '50m + 10m') + '</span></div>' +
+                        b.assigned.map(function (a) {
+                          return '<div><strong>B' + a.stepId + '</strong> ' + esc(a.shortLabel) + (a.partLabel ? ' <span style="color:var(--muted);">(' + esc(a.partLabel) + ')</span>' : '') + '</div>';
+                        }).join('') +
+                      '</div>';
+                    }).join('')
+                  : '<div style="font-size:0.8rem;color:var(--muted);padding:0.65rem;border:1px dashed var(--border);border-radius:var(--r-sm);">' +
+                      (dayBlocks.length ? 'Nenhum bloco alocado aqui (toda a matéria já cabe nos dias anteriores — margem extra livre).' : 'Dia de folga (0 blocos 50-10).') +
+                    '</div>') +
+                dayLefts.map(function (l) {
+                  return '<div class="preview-blk" style="border-style:dashed;"><div class="preview-blk-head"><span>Sobra ' + esc(l.startLabel + '–' + l.endLabel) + '</span><span>' + l.minutes + 'm</span></div><div><em>Sugestão: ' + esc(l.suggestion) + '</em></div></div>';
+                }).join('') +
+              '</div>';
+          }
+
+          body.innerHTML =
+            '<div class="' + healthCls + '">' + healthHtml + '</div>' +
+            '<div id="plan-day-grid" class="plan-day-grid">' + gridHtml + '</div>' +
+            '<div id="plan-day-editor" class="day-editor-box">' + editorHtml + '</div>';
+
+          foot.innerHTML =
+            '<div style="display:flex;gap:0.4rem;">' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-wiz-go="1">← Anterior</button>' +
+              '<button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor padrão</button>' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary" data-wiz-go="3">Seguinte: Rever plano →</button>';
+        }
+
+        // ===== PASSO 3: REVISÃO FINAL LIMPA (SÓ DIAS COM BLOCOS + DIA DA PROVA) =====
+        else {
+          const byDate = {};
+          plan.blocks.filter(function (b) { return b.assigned.length > 0; }).forEach(function (b) {
+            if (!byDate[b.date]) byDate[b.date] = [];
+            byDate[b.date].push(b);
+          });
+          const activeDates = Object.keys(byDate);
+          const examTag = guide.section === 'testes' ? 'Dia do Teste' : 'Dia do Exame';
+
+          const rowsHtml = activeDates.map(function (d) {
+            const blks = byDate[d];
+            const isVesp = blks.some(function (b) { return b.isVespera; });
+            const dayLeft = plan.leftovers.find(function (l) { return l.date === d; });
+            return '<div class="review-day-row">' +
+              '<div style="min-width:140px;"><strong>' + esc(formatShortDay(d)) + (isVesp ? ' · Véspera' : '') + '</strong>' +
+              '<div style="font-size:0.75rem;color:var(--muted);">' + blks.length + ' bloco(s) · ' + formatDurMin(computeTotalWithBreaks(blks.length, cfg)) + '</div></div>' +
+              '<div style="flex:1;display:flex;flex-direction:column;gap:0.28rem;">' +
+                blks.map(function (b) {
+                  return '<div style="font-size:0.82rem;"><span style="color:var(--muted);font-variant-numeric:tabular-nums;">' + esc(b.startLabel + (b.isFlexible ? '' : ('–' + b.endLabel))) + '</span> · ' +
+                    b.assigned.map(function (a) { return '<strong>B' + a.stepId + '</strong> ' + esc(a.shortLabel) + (a.partLabel ? ' (' + esc(a.partLabel) + ')' : ''); }).join(' + ') +
                   '</div>';
-                }).join('')
-              : '<div style="font-size:0.8rem;color:var(--muted);padding:0.65rem;border:1px dashed var(--border);border-radius:var(--r-sm);">Dia de folga (0 blocos 50-10).</div>') +
-            dayLefts.map(function (l) {
-              return '<div class="preview-blk" style="border-style:dashed;"><div class="preview-blk-head"><span>Sobra ' + esc(l.startLabel + '–' + l.endLabel) + '</span><span>' + l.minutes + 'm</span></div><div><em>Sugestão: ' + esc(l.suggestion) + '</em></div></div>';
-            }).join('') +
-          '</div>';
+                }).join('') +
+                (dayLeft ? '<div style="font-size:0.75rem;color:var(--muted);">Sobra ' + dayLeft.minutes + 'm: <em>' + esc(dayLeft.suggestion) + '</em></div>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('');
 
-        editorEl.innerHTML = leftCol + rightCol;
-        if (animateEditor) {
-          editorEl.classList.remove('anim-fade-up');
-          void editorEl.offsetWidth;
-          editorEl.classList.add('anim-fade-up');
+          const examRow =
+            '<div class="review-day-row is-exam">' +
+              '<div><strong>🎯 ' + examTag + ' · ' + esc(formatShortDay(guide.examDate)) + '</strong>' +
+              '<div style="font-size:0.76rem;color:var(--text-2);">' + esc(guide.title || 'Avaliação') + '</div></div>' +
+              '<span class="badge b-video">' + esc(daysLeftTxt) + '</span>' +
+            '</div>';
+
+          body.innerHTML =
+            '<div class="plan-health-bar ' + (plan.deficitBlocks > 0 ? 'is-warn' : 'is-ok') + '">' +
+              (plan.deficitBlocks > 0
+                ? '<span>Atenção: ainda faltam ' + plan.deficitBlocks + ' bloco(s). Volta ao passo 2 e clica em "Auto-distribuir".</span>'
+                : '<span>Plano pronto: ' + activeDates.length + ' dia(s) de estudo · ' + neededBlocks + ' bloco(s) 50-10 (' + formatDurMin(withBreaksMin) + ' com pausas) ✓</span>') +
+            '</div>' +
+            '<div class="review-day-list">' + (rowsHtml || '<div style="font-size:0.84rem;color:var(--muted);">Sem blocos pendentes.</div>') + examRow + '</div>';
+
+          foot.innerHTML =
+            '<button type="button" class="btn btn-xs btn-ghost" data-wiz-go="2">← Ajustar horários</button>' +
+            '<button id="btn-save-plan" type="button" class="btn btn-primary">Guardar Plano & Começar ✓</button>';
+        }
+
+        if (animateStep) {
+          body.classList.remove('anim-fade-up');
+          void body.offsetWidth;
+          body.classList.add('anim-fade-up');
         }
       }
 
-      function openPlanModal() {
+      function openPlanModal(startStep) {
         ui.draftConfig = JSON.parse(JSON.stringify(state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults)));
         if (!ui.draftConfig.dateOverrides) ui.draftConfig.dateOverrides = {};
         ui.selectedPlanIso = null;
-        renderPlanStudio(false);
+        ui.wizStep = startStep || (state.planConfigured ? 2 : 1);
+        renderPlanWizard(false);
         document.getElementById('modal-plan').classList.remove('hidden');
       }
 
@@ -2037,7 +2249,7 @@
           const isMe = r.user_id === userId;
           const canRemove = isAdmin || isMe;
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);">' +
-            '<span><strong>#' + (idx + 1) + ' ' + esc(r.display_name || 'Colega') + (isMe ? ' (Tu)' : '') + '</strong> · Passo ' + (r.current_step || 1) + ' (' + (r.pct || 0) + '%)</span>' +
+            '<span><strong>#' + (idx + 1) + ' ' + esc(r.display_name || 'Colega') + (isMe ? ' (Tu)' : '') + '</strong> · Bloco ' + (r.current_step || 1) + ' (' + (r.pct || 0) + '%)</span>' +
             (canRemove ? '<button type="button" class="btn btn-xs btn-ghost" data-remove-board-uid="' + esc(r.user_id) + '">' + (isMe ? 'Sair' : 'Remover') + '</button>' : '') +
           '</div>';
         }).join('');
@@ -2104,7 +2316,7 @@
           const data = await res.json();
           ufToken = data && data.token ? data.token : null;
           el.textContent = data && data.locked
-            ? 'Daemon CachyOS ativo (bloqueado até Passo ' + (data.targetStep || '?') + ').'
+            ? 'Daemon CachyOS ativo (bloqueado até Bloco ' + (data.targetStep || '?') + ').'
             : 'Daemon CachyOS ligado e pronto (127.0.0.1:18423).';
           document.getElementById('btn-uf-stop').classList.toggle('hidden', !(data && data.locked));
         } catch (e) {
@@ -2177,9 +2389,8 @@
             else document.getElementById(id).classList.add('hidden');
           });
         });
-        document.getElementById('btn-skip-plan').addEventListener('click', dismissInitialPlanPrompt);
 
-        // Rail lateral
+        // Rail lateral (fix: acordeão anima diretamente no DOM sem recriar innerHTML!)
         const rail = document.getElementById('phase-rail');
         let railTimer = null;
         rail.addEventListener('mouseenter', function () {
@@ -2206,8 +2417,11 @@
           const phBtn = e.target.closest('[data-rail-phase]');
           if (phBtn) {
             const pid = phBtn.getAttribute('data-rail-phase');
-            ui.railExpanded = ui.railExpanded === pid ? '' : pid;
-            renderRail(window.__lastGuidePlan, false);
+            const nextExpanded = ui.railExpanded === pid ? '' : pid;
+            ui.railExpanded = nextExpanded;
+            document.querySelectorAll('#rail-content .pr-group[data-group-phase]').forEach(function (grp) {
+              grp.classList.toggle('is-expanded', grp.getAttribute('data-group-phase') === nextExpanded);
+            });
             return;
           }
           const stBtn = e.target.closest('[data-jump-step]');
@@ -2216,7 +2430,19 @@
           }
         });
 
-        // Pomodoro Dock (lado direito)
+        // Pomodoro Dock (hover/click acorda; após sair volta a tracejado em 3.5s)
+        const dockEl = document.getElementById('pomo-dock');
+        dockEl.addEventListener('mouseenter', function () {
+          pomo.dockHovered = true;
+          wakePomoDock(false);
+        });
+        dockEl.addEventListener('mouseleave', function () {
+          pomo.dockHovered = false;
+          wakePomoDock(true);
+        });
+        dockEl.addEventListener('click', function () {
+          wakePomoDock(true);
+        });
         document.getElementById('pomo-dock-toggle').addEventListener('click', function () {
           if (pomo.running) {
             pausePomodoro();
@@ -2233,6 +2459,7 @@
           pomo.mode = 'focus';
           pomo.totalSec = ((cfg && cfg.focusMin) || 50) * 60;
           pomo.secLeft = pomo.totalSec;
+          wakePomoDock(false);
           renderClock();
           renderFocusStep(window.__lastGuidePlan, 0);
           showToast('Bloco Pomodoro reposto.');
@@ -2257,30 +2484,29 @@
           pomo.timer = setInterval(tickPomo, 1000);
           document.getElementById('break-toast').classList.add('hidden');
           renderClock();
+          renderFocusStep(window.__lastGuidePlan, 0);
         });
         document.getElementById('bt-plus5').addEventListener('click', function () {
           pomo.mode = 'focus';
           pomo.totalSec = 5 * 60;
           pomo.secLeft = 5 * 60;
           pomo.running = true;
+          ui.peekStepId = null;
           if (pomo.timer) clearInterval(pomo.timer);
           pomo.timer = setInterval(tickPomo, 1000);
           document.getElementById('break-toast').classList.add('hidden');
           renderClock();
+          wakePomoDock(true);
           renderFocusStep(window.__lastGuidePlan, 0);
-          showToast('+5 min adicionados para fechar este passo.');
+          showToast('+5 min adicionados para fechar este bloco.');
         });
         document.getElementById('bt-skip').addEventListener('click', function () {
           const cfg = state.scheduleConfig;
           pomo.mode = 'focus';
           pomo.totalSec = ((cfg && cfg.focusMin) || 50) * 60;
           pomo.secLeft = pomo.totalSec;
-          pomo.running = true;
-          if (pomo.timer) clearInterval(pomo.timer);
-          pomo.timer = setInterval(tickPomo, 1000);
           document.getElementById('break-toast').classList.add('hidden');
-          renderClock();
-          renderFocusStep(window.__lastGuidePlan, 0);
+          startPomodoroFocus();
           showToast('Pausa ignorada — próximo bloco de 50 min iniciado.');
         });
 
@@ -2313,55 +2539,67 @@
           }
         });
 
-        // Estúdio de Plano 50-10
-        document.getElementById('plan-horizon-pills').addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-horizon]');
-          if (!btn) return;
-          ui.draftConfig.horizonMode = btn.getAttribute('data-horizon');
-          ui.draftConfig.planStartDate = null;
-          ui.selectedPlanIso = null;
-          renderPlanStudio(true);
-        });
-        document.getElementById('plan-custom-start').addEventListener('change', function (e) {
-          if (!e.target.value) return;
-          ui.draftConfig.horizonMode = 'custom';
-          ui.draftConfig.planStartDate = e.target.value;
-          ui.selectedPlanIso = e.target.value;
-          renderPlanStudio(true);
-        });
-        document.getElementById('btn-auto-distribute').addEventListener('click', function () {
-          const plan = getDraftPlan();
-          const focusMin = ui.draftConfig.focusMin || 50;
-          const totalBlocksNeeded = Math.max(1, Math.ceil(plan.totalRemainingMin / focusMin));
-          const nonVesp = plan.days.filter(function (d) { return !d.isVespera; });
-          const targets = nonVesp.length ? nonVesp : plan.days;
-          if (!targets.length) return;
-          const base = Math.floor(totalBlocksNeeded / targets.length);
-          let rem = totalBlocksNeeded % targets.length;
-          ui.draftConfig.dateOverrides = {};
-          targets.forEach(function (d) {
-            const c = Math.max(1, base + (rem > 0 ? 1 : 0));
-            if (rem > 0) rem -= 1;
-            ui.draftConfig.dateOverrides[d.iso] = { mode: 'count', blocks: Math.min(8, c) };
-          });
-          plan.days.filter(function (d) { return d.isVespera; }).forEach(function (d) {
-            ui.draftConfig.dateOverrides[d.iso] = { mode: 'count', blocks: 1 };
-          });
-          renderPlanStudio(true);
-          showToast('Blocos distribuídos automaticamente até à véspera.');
-        });
-        document.getElementById('btn-reset-sched').addEventListener('click', function () {
-          ui.draftConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
-          ui.selectedPlanIso = null;
-          renderPlanStudio(true);
-        });
-        document.getElementById('plan-day-grid').addEventListener('click', function (e) {
+        // Wizard Plano 50-10 (event delegation unificada)
+        const planModal = document.getElementById('modal-plan');
+        planModal.addEventListener('click', function (e) {
+          const goBtn = e.target.closest('[data-wiz-go]');
+          if (goBtn) {
+            const target = Number(goBtn.getAttribute('data-wiz-go')) || 1;
+            if (target !== ui.wizStep) {
+              ui.wizStep = target;
+              renderPlanWizard(true);
+            }
+            return;
+          }
+          if (e.target.closest('#btn-skip-plan')) { dismissInitialPlanPrompt(); return; }
+          if (e.target.closest('#btn-save-plan')) {
+            state.scheduleConfig = JSON.parse(JSON.stringify(ui.draftConfig));
+            state.planConfigured = true;
+            document.getElementById('modal-plan').classList.add('hidden');
+            scheduleSave();
+            renderAll(0);
+            showToast('Plano 50-10 guardado ✓');
+            return;
+          }
+          if (e.target.closest('#btn-reset-sched')) {
+            ui.draftConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+            ui.selectedPlanIso = null;
+            renderPlanWizard(false);
+            showToast('Horários padrão repostos.');
+            return;
+          }
+          if (e.target.closest('#btn-smart-auto')) {
+            const res = window.GuidePlanner.smartAutoDistribute(guide, state, ui.draftConfig, new Date(), false);
+            ui.draftConfig = res.config;
+            renderPlanWizard(false);
+            showToast(res.alreadyFits ? 'Já cabe tudo nos dias que definiste ✓' : 'Auto-distribuído respeitando as tuas escolhas ✓');
+            return;
+          }
+          if (e.target.closest('#btn-equal-auto')) {
+            const res = window.GuidePlanner.smartAutoDistribute(guide, state, ui.draftConfig, new Date(), true);
+            ui.draftConfig = res.config;
+            renderPlanWizard(false);
+            showToast('Blocos igualados pelos dias disponíveis ✓');
+            return;
+          }
+
+          const horBtn = e.target.closest('[data-horizon]');
+          if (horBtn) {
+            ui.draftConfig.horizonMode = horBtn.getAttribute('data-horizon');
+            ui.draftConfig.planStartDate = null;
+            ui.selectedPlanIso = null;
+            renderPlanWizard(false);
+            return;
+          }
+
           const tile = e.target.closest('[data-select-day]');
-          if (!tile) return;
-          ui.selectedPlanIso = tile.getAttribute('data-select-day');
-          renderPlanStudio(true);
-        });
-        document.getElementById('plan-day-editor').addEventListener('click', function (e) {
+          if (tile) {
+            ui.selectedPlanIso = tile.getAttribute('data-select-day');
+            renderPlanWizard(false);
+            return;
+          }
+
+          // Ações do editor do dia selecionado (Passo 2)
           const plan = getDraftPlan();
           const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
           if (!selDay) return;
@@ -2377,7 +2615,7 @@
               const wins = dc.windows.length ? dc.windows : [{ start: '19:00', end: '21:00' }];
               ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
             }
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
@@ -2386,14 +2624,14 @@
             const cur = dc.mode === 'count' ? dc.blocks : plan.blocks.filter(function (b) { return b.date === selDay.iso; }).length;
             const next = Math.max(0, Math.min(8, cur + Number(deltaBtn.getAttribute('data-count-delta'))));
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: next };
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
           const setCnt = e.target.closest('[data-set-count]');
           if (setCnt) {
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: Number(setCnt.getAttribute('data-set-count')) };
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
@@ -2405,7 +2643,7 @@
               wins.push({ start: p[0], end: p[1] });
             }
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
@@ -2413,7 +2651,7 @@
             const wins = dc.windows.slice();
             wins.push({ start: '15:00', end: '17:00' });
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
@@ -2423,7 +2661,7 @@
             const wins = dc.windows.slice();
             wins.splice(idx, 1);
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             return;
           }
 
@@ -2437,11 +2675,19 @@
             plan.days.slice(startIdx, startIdx + n).forEach(function (d) {
               ui.draftConfig.dateOverrides[d.iso] = JSON.parse(JSON.stringify(tpl));
             });
-            renderPlanStudio(false);
+            renderPlanWizard(false);
             showToast('Horário replicado.');
           }
         });
-        document.getElementById('plan-day-editor').addEventListener('change', function (e) {
+
+        planModal.addEventListener('change', function (e) {
+          if (e.target.id === 'plan-custom-start' && e.target.value) {
+            ui.draftConfig.horizonMode = 'custom';
+            ui.draftConfig.planStartDate = e.target.value;
+            ui.selectedPlanIso = e.target.value;
+            renderPlanWizard(false);
+            return;
+          }
           const inp = e.target.closest('[data-win-start], [data-win-end]');
           if (!inp) return;
           const plan = getDraftPlan();
@@ -2455,24 +2701,15 @@
           if (isStart) wins[idx].start = inp.value;
           else wins[idx].end = inp.value;
           ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-          renderPlanStudio(false);
-        });
-        document.getElementById('btn-save-plan').addEventListener('click', function () {
-          state.scheduleConfig = JSON.parse(JSON.stringify(ui.draftConfig));
-          state.planConfigured = true;
-          document.getElementById('modal-plan').classList.add('hidden');
-          scheduleSave();
-          renderAll(0);
-          showToast('Plano 50-10 guardado ✓');
+          renderPlanWizard(false);
         });
 
-        // Foco principal
+        // Cartão de foco principal
         document.getElementById('focus-card').addEventListener('click', function (e) {
           const step = getStepById(ui.viewingStep);
           if (!step) return;
 
           if (e.target.closest('#btn-start-step')) {
-            ui.peekStepId = null;
             startPomodoroFocus();
             return;
           }
@@ -2547,28 +2784,49 @@
 
           if (e.target.closest('#btn-next-step')) {
             if (!isStepAllSubsDone(step)) return;
+            const wasAlreadyDone = Boolean(state.doneSteps[String(step.id)]);
             const elapsedSec = Math.max(120, Math.round((Date.now() - ui.stepStartedAt) / 1000));
             state.doneSteps[String(step.id)] = true;
-            state.stepTelemetry[String(step.id)] = {
-              estMin: Number(step.estMinutes) || 35,
-              actualSec: elapsedSec,
-              cat: step.cat || 'geral',
-              completedAt: Date.now(),
-            };
+            if (!wasAlreadyDone) {
+              state.stepTelemetry[String(step.id)] = {
+                estMin: Number(step.estMinutes) || 35,
+                actualSec: elapsedSec,
+                cat: step.cat || 'geral',
+                completedAt: Date.now(),
+              };
+            }
             if (ufActiveTarget && step.id >= ufActiveTarget) {
               ufActiveTarget = null;
               postUfDaemon('/unlock', {});
               if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
               showToast('Objetivo Ultra Foco atingido! Pausa desbloqueada ✓');
             }
-            if (ui.viewingStep < guide.steps.length) {
+
+            const finishedId = step.id;
+            const isLast = ui.viewingStep >= guide.steps.length;
+            if (!isLast) {
               ui.viewingStep += 1;
               const nxt = getStepById(ui.viewingStep);
               if (nxt) ui.railExpanded = nxt.phase;
-            } else {
-              showToast('Parabéns! Concluíste todos os passos do Ultimate Guia ✓');
             }
-            ui.revealedSolStep = null; ui.openEmbedId = null; ui.peekStepId = null; ui.stepStartedAt = Date.now();
+            ui.revealedSolStep = null;
+            ui.openEmbedId = null;
+            ui.peekStepId = null;
+            ui.stepStartedAt = Date.now();
+
+            // Ao concluir um bloco novo, encerra o cronómetro de foco e avisa da pausa antes do próximo bloco
+            if (!wasAlreadyDone && !isLast) {
+              triggerBreakPrompt(
+                'Bloco ' + finishedId + ' concluído! ✓',
+                'Excelente ritmo! Faz uma pausa curta antes de arrancares o Bloco ' + ui.viewingStep + '.',
+                false
+              );
+            } else if (isLast) {
+              pausePomodoro();
+              playGentleBell();
+              showToast('Parabéns! Concluíste todos os blocos do Ultimate Guia ✓');
+            }
+
             scheduleSave();
             renderAll(1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2607,7 +2865,7 @@
         });
 
         // Botões de topo
-        document.getElementById('btn-plan').addEventListener('click', openPlanModal);
+        document.getElementById('btn-plan').addEventListener('click', function () { openPlanModal(); });
         document.getElementById('btn-errors').addEventListener('click', function () {
           renderErrorsModal(); document.getElementById('modal-errors').classList.remove('hidden');
         });
@@ -2629,7 +2887,7 @@
           const sel = document.getElementById('uf-target-select');
           const cur = getHighestUnlockedStep();
           sel.innerHTML = guide.steps.filter(function (s) { return s.id >= cur; }).map(function (s) {
-            return '<option value="' + s.id + '">Passo ' + s.id + ' — ' + esc(s.shortLabel || s.title) + '</option>';
+            return '<option value="' + s.id + '">Bloco ' + s.id + ' — ' + esc(s.shortLabel || s.title) + '</option>';
           }).join('');
           checkUfDaemon();
           document.getElementById('modal-uf').classList.remove('hidden');
@@ -2714,7 +2972,7 @@
           document.getElementById('modal-uf').classList.add('hidden');
           try { await document.documentElement.requestFullscreen(); } catch (e) {}
           await postUfDaemon('/lock', { targetStep: target, guideId: guide.guideId });
-          showToast('Ultra Foco ativo até ao Passo ' + target + '!');
+          showToast('Ultra Foco ativo até ao Bloco ' + target + '!');
         });
         document.getElementById('btn-uf-stop').addEventListener('click', async function () {
           ufActiveTarget = null;
@@ -2807,7 +3065,6 @@
           }
         } catch (e) {}
 
-        // Reconciliar coerência no arranque (caso algum passo antigo tenha ficado marcado sem subs completas)
         (guide.steps || []).forEach(reconcileStepCompletion);
 
         ui.viewingStep = getHighestUnlockedStep();
@@ -2816,11 +3073,10 @@
         bindEvents();
         renderAll(0);
 
-        // Na 1.ª abertura de um guia ainda não organizado, abrir logo o Estúdio de Plano 50-10
         if (!state.planConfigured) {
           setTimeout(function () {
             if (!document.querySelector('.modal-backdrop:not(.hidden)')) {
-              openPlanModal();
+              openPlanModal(1);
             }
           }, 220);
         }

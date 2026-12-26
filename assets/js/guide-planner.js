@@ -1,4 +1,4 @@
-// assets/js/guide-planner.js — Motor Ultimate Guia v2.2 (Blocos inteiros 50-10 + Horizonte Inteligente + Sobras + EWMA)
+// assets/js/guide-planner.js — Motor Ultimate Guia v2.4 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
 // Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
@@ -16,8 +16,7 @@
     shortBreakMin: 10,
     longBreakMin: 20,
     blocksBeforeLongBreak: 3,
-    // 'auto' | 'today' | '7d' | '10d' | '14d' | 'custom'
-    horizonMode: 'auto',
+    horizonMode: 'auto', // 'auto' | 'today' | '7d' | '10d' | '14d' | 'custom'
     planStartDate: null,
     weeklySlots: {
       mon: [{ start: '19:00', end: '21:00' }],
@@ -91,6 +90,7 @@
     const totalDaysUntilVespera = Math.round((vespera.getTime() - today.getTime()) / 86400000) + 1;
     const mode = (cfg && cfg.horizonMode) || 'auto';
     let startDay = today;
+    let endDay = vespera;
 
     if (mode === 'custom' && cfg && cfg.planStartDate) {
       const custom = parseLocalISO(cfg.planStartDate);
@@ -102,7 +102,6 @@
     } else if (mode === 'today') {
       startDay = today;
     } else {
-      // 'auto': se o exame está a >14 dias, planeia os últimos 7 dias antes da prova (compacto e realista)
       if (totalDaysUntilVespera > 14) {
         startDay = new Date(vespera.getFullYear(), vespera.getMonth(), vespera.getDate() - 6);
       } else {
@@ -110,16 +109,27 @@
       }
     }
 
-    return { startDay: startDay, endDay: vespera, lastIso: toISODate(vespera), isSynthetic: false };
+    // Limitar sempre a no máximo 14 dias na janela visível (2 linhas limpas de 7 dias, sem scroll infinito)
+    const spanDays = Math.round((endDay.getTime() - startDay.getTime()) / 86400000) + 1;
+    if (spanDays > 14) {
+      endDay = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() + 13);
+    }
+
+    return {
+      startDay: startDay,
+      endDay: endDay,
+      lastIso: toISODate(vespera),
+      windowEndIso: toISODate(endDay),
+      isSynthetic: false,
+    };
   }
 
   function listStudyDates(startDate, examDateStr, cfg) {
     const win = resolveStudyWindow(startDate, examDateStr, cfg);
     const out = [];
     const cur = new Date(win.startDay.getFullYear(), win.startDay.getMonth(), win.startDay.getDate());
-    // Segurança: nunca gerar mais de 31 dias na vista de edição
     let guard = 0;
-    while (cur <= win.endDay && guard < 31) {
+    while (cur <= win.endDay && guard < 14) {
       const iso = toISODate(cur);
       out.push({
         iso: iso,
@@ -131,7 +141,6 @@
       cur.setDate(cur.getDate() + 1);
       guard += 1;
     }
-    // Se a janela era >31 dias (ex.: 'today' num exame a 3 meses), garantir que a véspera entra se couber no final
     return out;
   }
 
@@ -291,8 +300,59 @@
     return { days: days, blocks: blocks, leftovers: leftovers };
   }
 
-  function expandDailyBlocks(scheduleConfig, startDate, examDateStr, pomodoroDefaults) {
-    return expandDailySchedule(scheduleConfig, startDate, examDateStr, pomodoroDefaults, null).blocks;
+  function simulateBlocksNeeded(stepList, pace, focusMin, maxStepsPerBlock) {
+    if (!stepList.length) return 0;
+    const virtual = [];
+    let bIdx = 0;
+    function ensureBlock(i) {
+      while (virtual.length <= i) virtual.push({ capacityMin: focusMin, remainingMin: focusMin, count: 0 });
+      return virtual[i];
+    }
+    stepList.forEach(function (step) {
+      let minsLeft = pace.predictStepMinutes(step);
+      const canSplitStep = step.splittable !== false;
+      while (minsLeft > 0) {
+        while (true) {
+          const blk = ensureBlock(bIdx);
+          const fitsWhole = minsLeft <= blk.remainingMin;
+          const canStartSplit =
+            canSplitStep &&
+            (minsLeft > blk.capacityMin || (minsLeft > blk.remainingMin && blk.remainingMin >= 25)) &&
+            blk.remainingMin >= 25;
+          if (blk.count < maxStepsPerBlock && (fitsWhole || canStartSplit)) break;
+          bIdx += 1;
+        }
+        const blk = ensureBlock(bIdx);
+        const alloc = Math.min(minsLeft, blk.remainingMin);
+        blk.remainingMin -= alloc;
+        blk.count += 1;
+        minsLeft -= alloc;
+        if (blk.remainingMin < 15 || blk.count >= maxStepsPerBlock) bIdx += 1;
+      }
+    });
+    return virtual.filter(function (b) { return b.count > 0; }).length;
+  }
+
+  function computeRequiredBlocks(guide, state) {
+    const st = state || {};
+    const pDefaults = (guide && guide.pomodoroDefaults) || {};
+    const focusMin = Math.max(20, Number((st.scheduleConfig && st.scheduleConfig.focusMin) || pDefaults.focusMin) || 50);
+    const maxStepsPerBlock = Math.max(1, Number(pDefaults.maxStepsPerBlock) || 2);
+    const steps = Array.isArray(guide && guide.steps) ? guide.steps : [];
+    const pace = computePaceModel(steps, st.stepTelemetry);
+    const doneMap = st.doneSteps || {};
+    const pending = steps.filter(function (s) { return s && !doneMap[String(s.id)]; });
+    const mainSteps = pending.filter(function (s) { return !s.isVespera; });
+    const vesperaSteps = pending.filter(function (s) { return Boolean(s.isVespera); });
+
+    const mainBlocksNeeded = simulateBlocksNeeded(mainSteps, pace, focusMin, maxStepsPerBlock);
+    const vesperaBlocksNeeded = simulateBlocksNeeded(vesperaSteps, pace, focusMin, maxStepsPerBlock);
+    return {
+      mainBlocksNeeded: mainBlocksNeeded,
+      vesperaBlocksNeeded: vesperaBlocksNeeded,
+      totalBlocksNeeded: mainBlocksNeeded + vesperaBlocksNeeded,
+      focusMin: focusMin,
+    };
   }
 
   function buildStudyPlan(guide, state, nowDate) {
@@ -341,7 +401,7 @@
             bIdx += 1;
           }
           if (bIdx >= targetBlocks.length) {
-            unscheduled.push({ stepId: step.id, title: step.title, missingMin: minsLeft });
+            unscheduled.push({ stepId: step.id, title: step.title, missingMin: minsLeft, isVespera: Boolean(step.isVespera) });
             break;
           }
           const blk = targetBlocks[bIdx];
@@ -393,8 +453,10 @@
       return acc + b.capacityMin;
     }, 0);
     const focusMin = Math.max(20, Number((st.scheduleConfig && st.scheduleConfig.focusMin) || pDefaults.focusMin) || 50);
+    const required = computeRequiredBlocks(guide, st);
+    const usedBlocksCount = allBlocks.filter(function (b) { return b.assigned.length > 0; }).length;
     const deficitMin = unscheduled.reduce(function (acc, u) { return acc + u.missingMin; }, 0);
-    const deficitBlocks = deficitMin > 0 ? Math.ceil(deficitMin / focusMin) : 0;
+    const deficitBlocks = unscheduled.length > 0 ? Math.max(1, required.totalBlocksNeeded - usedBlocksCount, Math.ceil(deficitMin / focusMin)) : 0;
     const lastUsedBlock = allBlocks.slice().reverse().find(function (b) {
       return b.assigned.length > 0;
     });
@@ -405,12 +467,100 @@
       blocks: allBlocks,
       leftovers: expanded.leftovers,
       unscheduled: unscheduled,
+      requiredBlocks: required,
       totalRemainingMin: totalRemainingMin,
       totalAvailableMin: totalAvailableMin,
       deficitMin: deficitMin,
       deficitBlocks: deficitBlocks,
       estimatedFinishDate: lastUsedBlock ? lastUsedBlock.date : null,
     };
+  }
+
+  // Auto-distribuir inteligente: respeita dias personalizados pelo utilizador e garante 0 défice
+  function smartAutoDistribute(guide, state, draftConfig, nowDate, resetManual) {
+    const cfg = JSON.parse(JSON.stringify(draftConfig || cloneDefaultSchedule(guide && guide.pomodoroDefaults)));
+    if (!cfg.dateOverrides) cfg.dateOverrides = {};
+    const fakeState = Object.assign({}, state || {}, { scheduleConfig: cfg });
+    const req = computeRequiredBlocks(guide, fakeState);
+    const currentPlan = buildStudyPlan(guide, fakeState, nowDate || new Date());
+    const days = currentPlan.days || [];
+    if (!days.length) return { config: cfg, changed: false, alreadyFits: false };
+
+    if (!resetManual && currentPlan.deficitBlocks === 0 && Object.keys(cfg.dateOverrides).length > 0) {
+      return { config: cfg, changed: false, alreadyFits: true };
+    }
+
+    const mainDays = days.filter(function (d) { return !d.isVespera; });
+    const vespDays = days.filter(function (d) { return d.isVespera; });
+    const effectiveMainDays = mainDays.length ? mainDays : days;
+
+    // Garantir bloco de véspera quando existem blocos de véspera
+    if (req.vesperaBlocksNeeded > 0 && vespDays.length) {
+      vespDays.forEach(function (vd) {
+        const curV = currentPlan.blocks.filter(function (b) { return b.date === vd.iso; }).length;
+        if (resetManual || curV < req.vesperaBlocksNeeded) {
+          cfg.dateOverrides[vd.iso] = { mode: 'count', blocks: Math.min(8, req.vesperaBlocksNeeded) };
+        }
+      });
+    }
+
+    if (resetManual) {
+      const n = effectiveMainDays.length;
+      const base = Math.floor(req.mainBlocksNeeded / n);
+      let rem = req.mainBlocksNeeded % n;
+      effectiveMainDays.forEach(function (d) {
+        const c = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem -= 1;
+        cfg.dateOverrides[d.iso] = { mode: 'count', blocks: Math.min(8, c) };
+      });
+    } else {
+      const counts = {};
+      const manualLocked = {};
+      effectiveMainDays.forEach(function (d) {
+        counts[d.iso] = currentPlan.blocks.filter(function (b) { return b.date === d.iso; }).length;
+        manualLocked[d.iso] = Object.prototype.hasOwnProperty.call(cfg.dateOverrides, d.iso);
+      });
+
+      const currentMainCap = effectiveMainDays.reduce(function (s, d) { return s + counts[d.iso]; }, 0);
+      let missing = Math.max(0, req.mainBlocksNeeded - currentMainCap);
+
+      let pool = effectiveMainDays.filter(function (d) { return !manualLocked[d.iso]; });
+      if (!pool.length) pool = effectiveMainDays.filter(function (d) { return counts[d.iso] > 0; });
+      if (!pool.length) pool = effectiveMainDays.slice();
+
+      let safety = 0;
+      while (missing > 0 && safety < 40) {
+        safety += 1;
+        pool.sort(function (a, b) {
+          return (counts[a.iso] - counts[b.iso]) || a.iso.localeCompare(b.iso);
+        });
+        const pick = pool[0];
+        if (counts[pick.iso] >= 8) {
+          pool = effectiveMainDays.filter(function (d) { return counts[d.iso] < 8; });
+          if (!pool.length) break;
+          continue;
+        }
+        counts[pick.iso] += 1;
+        cfg.dateOverrides[pick.iso] = { mode: 'count', blocks: counts[pick.iso] };
+        missing -= 1;
+      }
+
+      // Garantia final por simulação real para eliminar qualquer défice residual
+      let verifySafety = 0;
+      while (verifySafety < 6) {
+        verifySafety += 1;
+        const checkPlan = buildStudyPlan(guide, Object.assign({}, state || {}, { scheduleConfig: cfg }), nowDate || new Date());
+        if (checkPlan.deficitBlocks === 0) break;
+        const cand = effectiveMainDays.slice().sort(function (a, b) {
+          return (counts[a.iso] - counts[b.iso]) || a.iso.localeCompare(b.iso);
+        })[0];
+        if (!cand || counts[cand.iso] >= 8) break;
+        counts[cand.iso] += 1;
+        cfg.dateOverrides[cand.iso] = { mode: 'count', blocks: counts[cand.iso] };
+      }
+    }
+
+    return { config: cfg, changed: true, alreadyFits: false };
   }
 
   function addExtraBlocksToDate(scheduleConfig, isoDate, deltaBlocks, currentDayBlocks) {
@@ -451,9 +601,11 @@
     cloneDefaultSchedule: cloneDefaultSchedule,
     listStudyDates: listStudyDates,
     computePaceModel: computePaceModel,
+    computeRequiredBlocks: computeRequiredBlocks,
     expandDailySchedule: expandDailySchedule,
-    expandDailyBlocks: expandDailyBlocks,
+    expandDailyBlocks: function (sc, sd, ex, pd) { return expandDailySchedule(sc, sd, ex, pd, null).blocks; },
     buildStudyPlan: buildStudyPlan,
+    smartAutoDistribute: smartAutoDistribute,
     addExtraBlocksToDate: addExtraBlocksToDate,
     spreadExtraBlocksAcrossDays: spreadExtraBlocksAcrossDays,
     formatHHMM: formatHHMM,

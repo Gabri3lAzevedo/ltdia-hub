@@ -318,3 +318,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.2.3
 - **Ultimate Guia v2.3 (`guia.html`):** corrigido alinhamento entre barra de progresso e avatar na pista + reversão automática de `doneSteps` ao desmarcar sub-itens/vídeos; glow de fundo reduzido ~10%; Estúdio `Plano 50-10` com abertura automática na 1.ª entrada, dimensão fixa e larga (`920×710px`, 7 dias/linha) e KPIs de blocos + tempo com e sem pausas; Pomodoro Dock circular à direita com modo `Começar Passo` (oculta conteúdo enquanto em pausa) e animações suaves de troca de passo, tabs deslizantes e acordeão no índice lateral.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.2.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.3` e `?v=523`.
+
+### v5.2.4
+- **Ultimate Guia v2.4 (`guia.html`, `assets/js/guide-planner.js`):** modal `Plano 50-10` redesenhado como Wizard em 3 passos (`1. Resumo & Início` → `2. Dias & Horários` → `3. Plano Final`), limite de 14 dias visíveis (sem parede de 30 cartões), `smartAutoDistribute()` por simulação exata respeitando escolhas manuais e garantindo 0 défice, terminologia unificada (`Bloco`), acordeão animado no DOM sem snap em `#phase-rail`, cartão destacado `Dia do Exame/Teste` no fim de `Dias (50/10)`, Pomodoro Dock tracejado com baixa opacidade após 3.5s em foco, fix de `ui.peekStepId` ao retomar cronómetro e fecho automático do cronómetro + aviso de pausa ao concluir cada bloco.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.2.4`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.4` e `?v=524`.
