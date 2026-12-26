@@ -24,6 +24,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
+  <link rel="stylesheet" href="assets/css/rewards.css?v=530">
   <style>
     :root {
       color-scheme: light;
@@ -826,7 +827,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.2.6</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.3.0</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -865,12 +866,32 @@
     <div class="pomo-dock-btns">
       <button id="pomo-dock-toggle" type="button" class="btn btn-primary" title="Iniciar / Pausar Pomodoro">▶</button>
       <button id="pomo-dock-reset" type="button" class="btn btn-ghost" title="Repor bloco">↺</button>
+      <button id="pomo-sound-btn" type="button" class="btn btn-ghost" title="Som ambiente & sino Pomodoro">🔊</button>
     </div>
     <label class="pomo-gate-toggle" title="Oculta o bloco quando o Pomodoro está parado">
       <input id="pomo-gate-cb" type="checkbox" checked>
       <span>Ocultar em pausa</span>
     </label>
   </aside>
+
+  <div id="pomo-sound-pop" class="pomo-sound-pop hidden" role="dialog" aria-label="Sons Pomodoro">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:0.82rem;">Som Pomodoro (Web Audio)</strong>
+      <button id="pomo-sound-close" type="button" class="btn btn-xs btn-ghost">✕</button>
+    </div>
+    <label style="font-size:0.75rem;display:flex;flex-direction:column;gap:0.25rem;">
+      <span>Som ambiente no foco:</span>
+      <select id="pomo-amb-select" class="field-input"></select>
+    </label>
+    <label style="font-size:0.75rem;display:flex;flex-direction:column;gap:0.25rem;">
+      <span>Sino de fim de bloco:</span>
+      <select id="pomo-bell-select" class="field-input"></select>
+    </label>
+    <label style="font-size:0.75rem;display:flex;flex-direction:column;gap:0.25rem;">
+      <span>Volume:</span>
+      <input id="pomo-vol-slider" type="range" min="5" max="100" value="35">
+    </label>
+  </div>
 
   <main class="page">
     <section class="top-strip">
@@ -1071,8 +1092,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
+  <script src="assets/js/focus-audio.js?v=530"></script>
+  <script src="assets/js/rewards.js?v=530"></script>
   <script src="assets/js/guide-planner.js?v=526"></script>
-  <script src="assets/js/version.js?v=526"></script>
+  <script src="assets/js/version.js?v=530"></script>
   <script>
     (function () {
       'use strict';
@@ -1228,24 +1251,36 @@
         toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
       }
 
-      function playGentleBell() {
+      function readHubAudioPrefs() {
+        try { return JSON.parse(localStorage.getItem('portal_prefs') || '{}') || {}; } catch (e) { return {}; }
+      }
+
+      function saveHubAudioPref(patch) {
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          const ac = new AC();
-          const now = ac.currentTime;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(528, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 1.85);
+          const cur = readHubAudioPrefs();
+          localStorage.setItem('portal_prefs', JSON.stringify(Object.assign({}, cur, patch)));
         } catch (e) {}
+      }
+
+      function syncAmbientForFocus(runningFocus) {
+        if (!window.PortalFocusAudio) return;
+        const p = readHubAudioPrefs();
+        const amb = p.pomoAmbient || 'off';
+        const vol = Number.isFinite(Number(p.pomoVolume)) ? Number(p.pomoVolume) : 0.35;
+        if (runningFocus && amb !== 'off') {
+          window.PortalFocusAudio.startAmbient(amb, vol);
+        } else {
+          window.PortalFocusAudio.stopAmbient();
+        }
+      }
+
+      function playGentleBell() {
+        if (window.PortalFocusAudio) {
+          const p = readHubAudioPrefs();
+          const vol = Number.isFinite(Number(p.pomoVolume)) ? Number(p.pomoVolume) : 0.45;
+          window.PortalFocusAudio.playBell(p.pomoSound || 'soft', vol);
+          return;
+        }
       }
 
       function storageKey() {
@@ -1564,6 +1599,7 @@
         }
         renderClock();
         wakePomoDock(true);
+        syncAmbientForFocus(true);
         renderFocusStep(window.__lastGuidePlan, 0);
       }
 
@@ -1599,6 +1635,7 @@
         pomo.timer = null;
         pomo.running = false;
         wakePomoDock(false);
+        syncAmbientForFocus(false);
         scheduleSave();
         renderClock();
         renderFocusStep(window.__lastGuidePlan, 0);
@@ -1641,6 +1678,7 @@
         pomo.breakBlockId = completedBlockId != null ? String(completedBlockId) : null;
         pomo.breakStartedAt = 0;
 
+        syncAmbientForFocus(false);
         playGentleBell();
         let subText = reasonSub;
         if (!subText) {
@@ -2803,6 +2841,53 @@
           state.focusGateEnabled = e.target.checked;
           scheduleSave();
           renderFocusStep(window.__lastGuidePlan, 0);
+        });
+
+        function populateSoundPopover() {
+          const fa = window.PortalFocusAudio;
+          const rw = window.PortalRewards;
+          if (!fa) return;
+          const p = readHubAudioPrefs();
+          const ambSel = document.getElementById('pomo-amb-select');
+          const bellSel = document.getElementById('pomo-bell-select');
+          const volEl = document.getElementById('pomo-vol-slider');
+          ambSel.innerHTML = fa.AMBIENTS.map(function (a) {
+            const ok = !rw || rw.isRuleUnlocked(a.unlock);
+            return '<option value="' + a.id + '"' + ((p.pomoAmbient || 'off') === a.id ? ' selected' : '') + (!ok ? ' disabled' : '') + '>' + esc(a.label + (ok ? '' : ' (🔒 ' + rw.getRuleLabel(a.unlock) + ')')) + '</option>';
+          }).join('');
+          bellSel.innerHTML = fa.BELLS.map(function (b) {
+            const ok = !rw || rw.isRuleUnlocked(b.unlock);
+            return '<option value="' + b.id + '"' + ((p.pomoSound || 'soft') === b.id ? ' selected' : '') + (!ok ? ' disabled' : '') + '>' + esc(b.label + (ok ? '' : ' (🔒 ' + rw.getRuleLabel(b.unlock) + ')')) + '</option>';
+          }).join('');
+          if (volEl) volEl.value = String(Math.round((Number(p.pomoVolume) || 0.35) * 100));
+        }
+
+        document.getElementById('pomo-sound-btn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          const pop = document.getElementById('pomo-sound-pop');
+          if (pop.classList.contains('hidden')) {
+            populateSoundPopover();
+            pop.classList.remove('hidden');
+          } else {
+            pop.classList.add('hidden');
+          }
+        });
+        document.getElementById('pomo-sound-close').addEventListener('click', function () {
+          document.getElementById('pomo-sound-pop').classList.add('hidden');
+        });
+        document.getElementById('pomo-amb-select').addEventListener('change', function (e) {
+          saveHubAudioPref({ pomoAmbient: e.target.value });
+          if (pomo.running && pomo.mode === 'focus') syncAmbientForFocus(true);
+          else if (e.target.value === 'off' && window.PortalFocusAudio) window.PortalFocusAudio.stopAmbient();
+        });
+        document.getElementById('pomo-bell-select').addEventListener('change', function (e) {
+          saveHubAudioPref({ pomoSound: e.target.value });
+          playGentleBell();
+        });
+        document.getElementById('pomo-vol-slider').addEventListener('input', function (e) {
+          const v = Number(e.target.value) / 100;
+          saveHubAudioPref({ pomoVolume: v });
+          if (window.PortalFocusAudio) window.PortalFocusAudio.setVolume(v);
         });
 
         // Aviso discreto de pausa

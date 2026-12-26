@@ -1,0 +1,229 @@
+// assets/js/focus-audio.js — Sintetizador Web Audio API para Pomodoro (0 KB de MP3 · v5.3.0)
+(function () {
+  'use strict';
+
+  const BELLS = [
+    { id: 'soft', label: 'Sino Suave', desc: 'Tom puro 528 Hz (padrão)', unlock: 'free' },
+    { id: 'tibetan', label: 'Sino Tibetano FM', desc: 'Ressonância metálica rica com harmónicos', unlock: 'm25_or_top3' },
+    { id: 'zen', label: 'Acorde Zen', desc: 'Tríade calma de 3 notas em fade suave', unlock: 'm50_or_top3' },
+  ];
+
+  const AMBIENTS = [
+    { id: 'off', label: 'Sem som ambiente', desc: 'Silêncio total durante o foco', unlock: 'free' },
+    { id: 'rain', label: 'Chuva em Sintra', desc: 'Ruído rosa filtrado de chuva constante', unlock: 'm25_or_top3' },
+    { id: 'cafe', label: 'Café Ambiente', desc: 'Ruído castanho quente e acolhedor', unlock: 'm50_or_top2' },
+    { id: 'binaural14', label: 'Binaural 14 Hz (Foco)', desc: 'Ondas Beta suaves (usar auscultadores)', unlock: 'm50_or_top3' },
+    { id: 'binaural40', label: 'Binaural 40 Hz (Gamma)', desc: 'Concentração profunda (auscultadores)', unlock: 'm75_or_top2' },
+  ];
+
+  let ctx = null;
+  let activeAmbient = null;
+  let currentAmbientId = 'off';
+  let currentVolume = 0.35;
+
+  function getCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+    return ctx;
+  }
+
+  function playBell(bellId, vol) {
+    const ac = getCtx();
+    if (!ac) return;
+    const id = bellId || 'soft';
+    const v = Math.max(0.05, Math.min(1, Number.isFinite(vol) ? vol : 0.45));
+    const now = ac.currentTime;
+
+    try {
+      if (id === 'tibetan') {
+        // Síntese FM simples com parciais inarmónicos de taça tibetana
+        const freqs = [220, 443.2, 668.5];
+        freqs.forEach(function (f, i) {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          const amp = (v * 0.24) / (i + 1);
+          gain.gain.setValueAtTime(0.0008, now);
+          gain.gain.exponentialRampToValueAtTime(amp, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 3.2 - i * 0.45);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 3.3);
+        });
+        return;
+      }
+
+      if (id === 'zen') {
+        const notes = [392.0, 493.88, 587.33]; // Sol - Si - Ré
+        notes.forEach(function (f, i) {
+          const t0 = now + i * 0.14;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t0);
+          gain.gain.setValueAtTime(0.0008, t0);
+          gain.gain.exponentialRampToValueAtTime(v * 0.18, t0 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0006, t0 + 2.1);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 2.2);
+        });
+        return;
+      }
+
+      // Default: 'soft' 528 Hz
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(v * 0.25, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 1.85);
+    } catch (e) {}
+  }
+
+  function createNoiseBuffer(ac, type) {
+    const sampleRate = ac.sampleRate || 44100;
+    const length = sampleRate * 4;
+    const buf = ac.createBuffer(1, length, sampleRate);
+    const data = buf.getChannelData(0);
+    if (type === 'brown') {
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (last + 0.02 * white) / 1.02;
+        last = data[i];
+        data[i] *= 3.2;
+      }
+    } else {
+      // Pink noise (Paul Kellet)
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+        b6 = w * 0.115926;
+      }
+    }
+    return buf;
+  }
+
+  function stopAmbient() {
+    if (!activeAmbient) return;
+    try {
+      const a = activeAmbient;
+      activeAmbient = null;
+      if (a.master && ctx) {
+        a.master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+      }
+      setTimeout(function () {
+        (a.nodes || []).forEach(function (n) {
+          try { if (typeof n.stop === 'function') n.stop(); } catch (e) {}
+          try { n.disconnect(); } catch (e) {}
+        });
+      }, 260);
+    } catch (e) {
+      activeAmbient = null;
+    }
+  }
+
+  function startAmbient(ambientId, volume) {
+    stopAmbient();
+    const id = ambientId || 'off';
+    currentAmbientId = id;
+    if (Number.isFinite(volume)) currentVolume = Math.max(0.02, Math.min(1, volume));
+    if (id === 'off') return;
+
+    const ac = getCtx();
+    if (!ac) return;
+
+    try {
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.0001, ac.currentTime);
+      master.gain.setTargetAtTime(currentVolume * 0.45, ac.currentTime, 0.25);
+      master.connect(ac.destination);
+      const nodes = [master];
+
+      if (id === 'rain' || id === 'cafe') {
+        const src = ac.createBufferSource();
+        src.buffer = createNoiseBuffer(ac, id === 'cafe' ? 'brown' : 'pink');
+        src.loop = true;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = id === 'cafe' ? 'lowpass' : 'bandpass';
+        filter.frequency.value = id === 'cafe' ? 420 : 950;
+        filter.Q.value = id === 'cafe' ? 0.7 : 0.45;
+
+        src.connect(filter);
+        filter.connect(master);
+        src.start();
+        nodes.push(src, filter);
+      } else if (id === 'binaural14' || id === 'binaural40') {
+        const beat = id === 'binaural40' ? 40 : 14;
+        const base = id === 'binaural40' ? 220 : 200;
+        const merger = ac.createChannelMerger(2);
+
+        const oscL = ac.createOscillator();
+        const oscR = ac.createOscillator();
+        oscL.type = 'sine';
+        oscR.type = 'sine';
+        oscL.frequency.value = base;
+        oscR.frequency.value = base + beat;
+
+        const gL = ac.createGain();
+        const gR = ac.createGain();
+        gL.gain.value = 0.22;
+        gR.gain.value = 0.22;
+
+        oscL.connect(gL);
+        oscR.connect(gR);
+        gL.connect(merger, 0, 0);
+        gR.connect(merger, 0, 1);
+        merger.connect(master);
+
+        oscL.start();
+        oscR.start();
+        nodes.push(oscL, oscR, gL, gR, merger);
+      }
+
+      activeAmbient = { id: id, master: master, nodes: nodes };
+    } catch (e) {}
+  }
+
+  function setVolume(vol) {
+    if (!Number.isFinite(vol)) return;
+    currentVolume = Math.max(0.02, Math.min(1, vol));
+    if (activeAmbient && activeAmbient.master && ctx) {
+      activeAmbient.master.gain.setTargetAtTime(currentVolume * 0.45, ctx.currentTime, 0.08);
+    }
+  }
+
+  function isPlaying() {
+    return Boolean(activeAmbient);
+  }
+
+  window.PortalFocusAudio = {
+    BELLS: BELLS,
+    AMBIENTS: AMBIENTS,
+    playBell: playBell,
+    startAmbient: startAmbient,
+    stopAmbient: stopAmbient,
+    setVolume: setVolume,
+    isPlaying: isPlaying,
+    getCurrentAmbient: function () { return currentAmbientId; },
+  };
+})();

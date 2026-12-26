@@ -6,6 +6,7 @@
     resumos: 1,
     simulator: 1,
     idea: 3,
+    guide: 5,
   };
 
   const U = window.PortalUtils || {};
@@ -13,6 +14,26 @@
   const normName = U.normName;
   const formatDatePt = U.formatDatePt;
   const buildAvatarHtml = U.buildAvatarHtml;
+
+  let _cachedCompletedGuides = null;
+
+  async function fetchCompletedGuidesSummary(force) {
+    if (!force && Array.isArray(_cachedCompletedGuides)) return _cachedCompletedGuides;
+    if (!window.PortalDB || !window.PortalDB.client) return [];
+    try {
+      const { data, error } = await window.PortalDB.client.rpc('get_completed_study_guides_summary');
+      if (error) {
+        if (/function .* does not exist|could not find|schema cache/i.test(error.message || '')) {
+          return [];
+        }
+        return [];
+      }
+      _cachedCompletedGuides = Array.isArray(data) ? data : [];
+      return _cachedCompletedGuides;
+    } catch (e) {
+      return [];
+    }
+  }
 
   async function fetchFeatureIdeas() {
     if (!window.PortalDB) return [];
@@ -65,7 +86,7 @@
     if (error) throw error;
   }
 
-  function computeLeaderboard({ materials, simulators, ideas, publicProfiles }) {
+  function computeLeaderboard({ materials, simulators, ideas, publicProfiles, completedGuides }) {
     const entries = new Map();
     const profileByKey = new Map();
 
@@ -92,6 +113,8 @@
           simulators: 0,
           ideasCount: 0,
           ideaPoints: 0,
+          guidesCount: 0,
+          guidePoints: 0,
           totalPoints: 0,
         });
       }
@@ -127,6 +150,8 @@
           simulators: 0,
           ideasCount: 0,
           ideaPoints: 0,
+          guidesCount: 0,
+          guidePoints: 0,
           totalPoints: 0,
         });
       }
@@ -164,12 +189,24 @@
       person.ideaPoints += pts;
     }
 
+    // 4. Ultimate Guias oficiais concluídos a 100% (+5 pts cada)
+    const guidesList = Array.isArray(completedGuides) ? completedGuides : (Array.isArray(_cachedCompletedGuides) ? _cachedCompletedGuides : []);
+    for (let i = 0; i < guidesList.length; i++) {
+      const g = guidesList[i];
+      const person = ensurePerson(g.display_name || g.username);
+      if (!person) continue;
+      const cnt = Math.max(0, parseInt(g.guides_completed, 10) || 0);
+      person.guidesCount += cnt;
+      person.guidePoints += cnt * POINTS.guide;
+    }
+
     const all = Array.from(entries.values()).map(function (e) {
       e.totalPoints =
         e.powerpoints * POINTS.powerpoint +
         e.resumos * POINTS.resumos +
         e.simulators * POINTS.simulator +
-        e.ideaPoints;
+        e.ideaPoints +
+        e.guidePoints;
       return e;
     });
 
@@ -199,6 +236,7 @@
         resumos: rankBy('resumos'),
         simulators: rankBy('simulators'),
         ideas: rankBy('ideaPoints'),
+        guides: rankBy('guidePoints'),
       },
     };
   }
@@ -262,8 +300,18 @@
   }
 
   function renderPodiumModal(container, ctx) {
-    // ctx: { materials, simulators, ideas, publicProfiles, currentProfile }
+    // ctx: { materials, simulators, ideas, publicProfiles, currentProfile, completedGuides }
+    if (!Array.isArray(ctx.completedGuides) && _cachedCompletedGuides === null) {
+      fetchCompletedGuidesSummary(false).then(function (rows) {
+        if (Array.isArray(rows) && rows.length > 0 && container && container.isConnected) {
+          renderPodiumModal(container, Object.assign({}, ctx, { completedGuides: rows }));
+        }
+      });
+    }
     const board = computeLeaderboard(ctx);
+    if (window.PortalRewards && typeof window.PortalRewards.syncFromLeaderboard === 'function' && ctx.currentProfile) {
+      window.PortalRewards.syncFromLeaderboard(board, ctx.currentProfile);
+    }
     const currentKey = ctx.currentProfile ? normName(ctx.currentProfile.display_name) : '';
     const first = board.top3[0] || null;
     const second = board.top3[1] || null;
@@ -284,6 +332,8 @@
           <span class="podium-rule-chip">Resumo: <strong>1 pt</strong></span>
           <span class="podium-rule-chip">Testes + Exames: <strong>1 pt</strong></span>
           <span class="podium-rule-chip is-highlight podium-tip-trigger" tabindex="0" aria-describedby="podium-idea-tip">Ideia aprovada: <strong>3 pts</strong><span class="podium-tip-icon" aria-hidden="true">ⓘ</span><span id="podium-idea-tip" class="podium-tooltip" role="tooltip">Tens uma ideia de funcionalidade ou melhoria para o site? Diz ao Gabriel — se ele gostar e adicionar ao LTDIA Hub, ganhas <strong>+3 pontos extra</strong> no Pódio!</span></span>
+          <span class="podium-rule-chip is-highlight">Ultimate Guia 100%: <strong>5 pts</strong></span>
+          <button type="button" id="podium-open-rewards-btn" class="btn btn-primary btn-sm" style="margin-left:auto;">★ Recompensas & Tema →</button>
         </div>
 
         <section class="podium-stage" aria-label="Top 3 Contribuidores">
@@ -304,12 +354,13 @@
                   <th>Resumos</th>
                   <th>Testes + Exames</th>
                   <th>Ideias</th>
+                  <th>Guias</th>
                   <th>Total</th>
                 </tr>
               </thead>
               <tbody>
                 ${board.overall.length === 0 ? `
-                  <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1.25rem;">Ainda sem contribuições registadas.</td></tr>
+                  <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.25rem;">Ainda sem contribuições registadas.</td></tr>
                 ` : board.overall.map(function (row, idx) {
                   const isMe = currentKey && row.key === currentKey;
                   const rankBadge = idx === 0 && row.totalPoints > 0 ? '🥇' : idx === 1 && row.totalPoints > 0 ? '🥈' : idx === 2 && row.totalPoints > 0 ? '🥉' : `${idx + 1}.º`;
@@ -329,6 +380,7 @@
                       <td>${row.resumos}</td>
                       <td>${row.simulators}</td>
                       <td>${row.ideasCount > 0 ? `${row.ideasCount} <span class="field-hint">(+${row.ideaPoints})</span>` : '0'}</td>
+                      <td>${row.guidesCount > 0 ? `${row.guidesCount} <span class="field-hint">(+${row.guidePoints})</span>` : '0'}</td>
                       <td><strong class="podium-total-pill">${row.totalPoints} ${row.totalPoints === 1 ? 'pt' : 'pts'}</strong></td>
                     </tr>
                   `;
@@ -345,6 +397,7 @@
             ${buildMiniCategoryCard('Resumos', '<svg class="icon" aria-hidden="true"><use href="#i-notes"></use></svg>', board.byCategory.resumos, function (e) { return `${e.resumos}`; }, currentKey)}
             ${buildMiniCategoryCard('Testes + Exames', '<svg class="icon" aria-hidden="true"><use href="#i-practice"></use></svg>', board.byCategory.simulators, function (e) { return `${e.simulators}`; }, currentKey)}
             ${buildMiniCategoryCard('Ideias (+3 pts)', '<svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg>', board.byCategory.ideas, function (e) { return `${e.ideasCount} (+${e.ideaPoints})`; }, currentKey)}
+            ${buildMiniCategoryCard('Ultimate Guias (+5 pts)', '<svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>', board.byCategory.guides, function (e) { return `${e.guidesCount} (+${e.guidePoints})`; }, currentKey)}
           </div>
         </section>
 
@@ -372,11 +425,19 @@
         ` : ''}
       </div>
     `;
+
+    const rwBtn = container.querySelector('#podium-open-rewards-btn');
+    if (rwBtn && window.PortalRewards && typeof window.PortalRewards.openRewardsModal === 'function') {
+      rwBtn.addEventListener('click', function () {
+        window.PortalRewards.openRewardsModal('overview');
+      });
+    }
   }
 
   window.PortalPodium = {
     POINTS,
     fetchFeatureIdeas,
+    fetchCompletedGuidesSummary,
     awardFeatureIdea,
     deleteFeatureIdea,
     computeLeaderboard,
