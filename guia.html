@@ -580,8 +580,8 @@
     /* ==================== WIZARD 3 PASSOS · PLANO 50-10 (LARGO, LIMPO, SEM SCROLL SUFOCANTE) ==================== */
     .plan-modal-card {
       width: min(980px, 95vw) !important;
-      height: min(680px, 90dvh) !important;
-      max-height: 90dvh !important;
+      height: min(740px, 92dvh) !important;
+      max-height: 92dvh !important;
       overflow: hidden !important;
       padding: 1.35rem 1.55rem !important;
       gap: 0.9rem !important;
@@ -680,8 +680,8 @@
     .plan-day-tile.is-off { opacity: 0.48; border-style: dashed; }
     .pdt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.2rem; font-size: 0.73rem; font-weight: 760; }
     .pdt-cap { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.22rem; min-height: 18px; }
-    .pdt-chip { padding: 0.08rem 0.36rem; border-radius: 5px; font-size: 0.66rem; font-weight: 750; background: var(--accent-soft); color: var(--accent-text); }
+    .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.18rem; min-height: 18px; }
+    .pdt-chip { padding: 0.06rem 0.31rem; border-radius: 5px; font-size: 0.64rem; font-weight: 750; line-height: 1.35; background: var(--accent-soft); color: var(--accent-text); font-variant-numeric: tabular-nums; }
     .pdt-chip.is-left { background: var(--warn-bg); color: var(--warn); }
 
     .day-editor-box {
@@ -827,7 +827,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.3.2</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.3.3</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -1095,7 +1095,7 @@
   <script src="assets/js/focus-audio.js?v=530"></script>
   <script src="assets/js/rewards.js?v=530"></script>
   <script src="assets/js/guide-planner.js?v=531"></script>
-  <script src="assets/js/version.js?v=532"></script>
+  <script src="assets/js/version.js?v=533"></script>
   <script>
     (function () {
       'use strict';
@@ -2353,7 +2353,7 @@
               '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);font-size:0.66rem;">Vésp.</span>' : '') + '</div>' +
               '<div class="pdt-cap">' + capTxt + '</div>' +
               '<div class="pdt-steps">' +
-                assignedSteps.slice(0, 4).map(function (id) { return '<span class="pdt-chip">B' + id + '</span>'; }).join('') +
+                assignedSteps.map(function (id) { return '<span class="pdt-chip">B' + id + '</span>'; }).join('') +
                 (dayLeft ? '<span class="pdt-chip is-left">+' + dayLeft.minutes + 'm</span>' : '') +
               '</div>' +
             '</button>';
@@ -2385,7 +2385,7 @@
                       '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Dia de folga</button>' +
                     '</div>' +
                     '<div class="plan-pills">' +
-                      [1, 2, 3, 4].map(function (n) {
+                      [1, 2, 3, 4, 5, 6].map(function (n) {
                         return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m (' + formatDurMin(computeTotalWithBreaks(n, cfg)) + ')</button>';
                       }).join('') +
                     '</div>')
@@ -2410,7 +2410,7 @@
                 '</div>' +
               '</div>' +
               '<div class="day-editor-col">' +
-                '<span style="font-size:0.73rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Blocos agendados neste dia (' + assignedDayBlocks.length + '/' + dayBlocks.length + ')</span>' +
+                '<span style="position:sticky;top:0;z-index:2;background:var(--bg);padding:0.1rem 0 0.32rem;font-size:0.73rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Blocos agendados neste dia (' + assignedDayBlocks.length + '/' + dayBlocks.length + ')</span>' +
                 (assignedDayBlocks.length
                   ? assignedDayBlocks.map(function (b) {
                       return '<div class="preview-blk">' +

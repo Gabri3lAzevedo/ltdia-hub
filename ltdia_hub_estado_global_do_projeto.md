@@ -344,3 +344,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.2
 - **Ultimate Guias v2 integrados em Exame Final de Treino / Testes (`assets/js/app.js`, `data/guides/index.json`, `data/guides/tot_teste_2027_v1.json`, `data/timeline.json`):** `loadCatalog()` passa a carregar `data/guides/index.json` para `state.guides`; todos os Ultimate Guias v2 ativos surgem nativamente como cartões no topo da respetiva secção (com progresso 50-10, botão Abrir e copiar link) e entram nos contadores da barra lateral e do Hub. O Ultimate Guia de Estudo de TOT foi colocado em `exame` e ligado ao evento `tot-teste` em `data/timeline.json`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.2` e `?v=532`.
+
+### v5.3.3
+- **Wizard do Plano 50-10 (`guia.html`):** removido o limite `.slice(0, 4)` nos cartões de cada dia para exibir todos os blocos agendados (ex.: 5–6+ blocos por dia), adicionados atalhos rápidos até `6× 50m`, fixado (sticky) o cabeçalho da lista de blocos do dia e ajustada a altura do modal (`740px / 92dvh`) para o Passo 3 não cortar o cartão do Exame.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.3` e `?v=533`.
