@@ -661,7 +661,7 @@
 
     .plan-day-grid {
       display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 0.48rem; flex-shrink: 0;
+      gap: 0.48rem; flex-shrink: 0; max-height: 215px; overflow-y: auto; padding: 2px;
     }
     @media (max-width: 780px) { .plan-day-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } }
     .plan-day-tile {
@@ -827,7 +827,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.3.0</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.3.1</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -1094,8 +1094,8 @@
   <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/focus-audio.js?v=530"></script>
   <script src="assets/js/rewards.js?v=530"></script>
-  <script src="assets/js/guide-planner.js?v=526"></script>
-  <script src="assets/js/version.js?v=530"></script>
+  <script src="assets/js/guide-planner.js?v=531"></script>
+  <script src="assets/js/version.js?v=531"></script>
   <script>
     (function () {
       'use strict';
@@ -2151,14 +2151,17 @@
           }
 
           if ((Array.isArray(step.links) && step.links.length) || step.simId) {
+            const hasLinks = Array.isArray(step.links) && step.links.length > 0;
             inner += '<div class="res-group"><span class="res-label">Portal / Simulador</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;">';
-            if (step.simId) {
-              inner += '<a class="btn btn-primary" href="simulador.html?id=' + encodeURIComponent(step.simId) + '" target="_blank" rel="noopener">Abrir Simulador no Hub ↗</a>';
-            }
-            (step.links || []).forEach(function (lk) {
-              inner += '<a class="btn btn-primary" href="' + esc(lk.url) + '" target="_blank" rel="noopener">' + esc(lk.label) + ' ↗</a>' +
-                '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(lk.url) + '">Copiar link</button>';
+            (step.links || []).forEach(function (lk, idx) {
+              inner += '<a class="btn ' + (idx === 0 ? 'btn-primary' : '') + '" href="' + esc(lk.url) + '" target="_blank" rel="noopener">' + esc(lk.label) + ' ↗</a>';
             });
+            if (step.simId) {
+              inner += '<a class="btn ' + (hasLinks ? 'btn-ghost' : 'btn-primary') + '" href="simulador.html?id=' + encodeURIComponent(step.simId) + '" target="_blank" rel="noopener">' + (hasLinks ? 'Abrir no Hub ↗' : 'Abrir Simulador no Hub ↗') + '</a>';
+            }
+            if (hasLinks) {
+              inner += '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(step.links[0].url) + '">Copiar link</button>';
+            }
             inner += '</div></div>';
           }
 

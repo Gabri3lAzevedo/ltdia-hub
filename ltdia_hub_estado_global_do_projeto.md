@@ -336,3 +336,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **Sistema de Recompensas sem Coins (`assets/js/rewards.js`, `assets/css/rewards.css`, `index.html`):** Top 3 dinâmico (`1.º` acesso total, `2.º` tier Prata, `3.º` tier Bronze) + Marcos permanentes (`25 / 50 / 75 / 100` pts), 4 temas exclusivos (`Catppuccin Mocha`, `Tokyo Night`, `Terminal Fósforo`, `Papel Sebenta`), 7 molduras de avatar, 9 títulos LTDIA e Estúdio de Tema Customizável (5 controlos WCAG AA + Exportar/Importar código `LTDIA-T1-...`).
 - **Sons Pomodoro Web Audio (`assets/js/focus-audio.js`, `guia.html`):** sintetizador 0 KB com 3 sinos (`Suave`, `Tibetano FM`, `Zen`) e 4 ambientes (`Chuva em Sintra`, `Café Ambiente`, `Binaural 14 Hz`, `Binaural 40 Hz`) integrados no Pomodoro Dock.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.0` e `?v=530`.
+
+### v5.3.1
+- **Auditoria e Polimento do Ultimate Guia de TOT (`data/guides/tot_teste_2027_v1.json`, `assets/js/guide-planner.js`, `guia.html`, `TOT_Simulador_Moodle.html`):** consolidadas as 35 atividades em exatamente 24 blocos Pomodoro reais de 45–50 min (1 Bloco no guia = 1 Bloco 50-10), alargada a janela visível do planeador de 14 para 21 dias (evitando cortar Sáb 09 Jan e Véspera Dom 10 Jan no exame de 11 Jan), corrigidos os botões duplos de simulador e sincronizado o modo escuro inicial do Simulador Moodle de TOT com `portal_prefs`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.1` e `?v=531`.

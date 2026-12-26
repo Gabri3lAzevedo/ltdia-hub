@@ -1,4 +1,4 @@
-// assets/js/guide-planner.js — Motor Ultimate Guia v2.6 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
+// assets/js/guide-planner.js — Motor Ultimate Guia v2.7 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
 // Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
@@ -102,17 +102,17 @@
     } else if (mode === 'today') {
       startDay = today;
     } else {
-      if (totalDaysUntilVespera > 14) {
+      if (totalDaysUntilVespera > 21) {
         startDay = new Date(vespera.getFullYear(), vespera.getMonth(), vespera.getDate() - 6);
       } else {
         startDay = today;
       }
     }
 
-    // Limitar sempre a no máximo 14 dias na janela visível (2 linhas limpas de 7 dias, sem scroll infinito)
+    // Limitar a no máximo 21 dias visíveis (3 linhas limpas de 7 dias; cobre 2–3 semanas até à véspera sem cortar)
     const spanDays = Math.round((endDay.getTime() - startDay.getTime()) / 86400000) + 1;
-    if (spanDays > 14) {
-      endDay = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() + 13);
+    if (spanDays > 21) {
+      endDay = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() + 20);
     }
 
     return {
@@ -130,7 +130,7 @@
     const out = [];
     const cur = new Date(win.startDay.getFullYear(), win.startDay.getMonth(), win.startDay.getDate());
     let guard = 0;
-    while (cur <= win.endDay && guard < 14) {
+    while (cur <= win.endDay && guard < 21) {
       const iso = toISODate(cur);
       out.push({
         iso: iso,

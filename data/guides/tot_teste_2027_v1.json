@@ -106,13 +106,13 @@
     {
       "id": 1,
       "phase": "f1",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M1 Slides + Resumo",
-      "title": "M1: Rever slides e resumo — Mudanças do Trabalho e do Emprego",
-      "desc": "Consolidar Trabalho vs. Emprego (Giddens; OIT 2023), 5 formas de trabalho, exclusões, força de trabalho, Taylorismo vs. Fordismo, Estado-providência e Acemoglu & Johnson (2023).",
+      "badge": "Slides + Quiz M1 · 50 min",
+      "shortLabel": "M1 Slides + Quiz",
+      "title": "M1: Mudanças do Trabalho e do Emprego (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Consolidar Trabalho vs. Emprego (Giddens; OIT 2023), 5 formas de trabalho, exclusões, força de trabalho, Taylorismo vs. Fordismo, Estado-providência e Acemoglu & Johnson (2023). 2.ª metade (25m): Resolver as 15 perguntas de M1 no Simulador Moodle (8 EM · 4 V/F · 3 ligar) e colar abaixo a linha copiada da revisão.",
       "alert": "Armadilha V/F: na OIT (2023), atividades informais/ilegais que produzam bens contam como trabalho; dormir e estudar ficam excluídos; não estar empregado não basta para ser desempregado.",
       "pdfs": [
         {
@@ -133,27 +133,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M1"
         }
       ],
-      "subs": [
-        {
-          "id": "1_s1",
-          "text": "Ler slides M1 T e M1 TP (focar 5 formas de trabalho da OIT e 6 indicadores PT)"
-        },
-        {
-          "id": "1_s2",
-          "text": "Rever secção M1 em TOT Resumo Completo (?mod=m1) e anotar a distinção Taylorismo vs. Fordismo"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "phase": "f1",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M1 · 25 min",
-      "shortLabel": "Quiz M1 (15 Q)",
-      "title": "M1: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M1 no Simulador Moodle (8 EM · 4 V/F · 3 ligar) e colar abaixo a linha copiada da revisão.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m1",
       "quizPlaceholder": "Ex.: M1: 16,0/20 (12/15) — rever: Força de Trabalho e Estatísticas",
@@ -165,17 +144,25 @@
       ],
       "subs": [
         {
-          "id": "2_q1",
+          "id": "1_1",
+          "text": "Ler slides M1 T e M1 TP (focar 5 formas de trabalho da OIT e 6 indicadores PT)"
+        },
+        {
+          "id": "1_2",
+          "text": "Rever secção M1 em TOT Resumo Completo (pill M1) e anotar a distinção Taylorismo vs. Fordismo"
+        },
+        {
+          "id": "1_3",
           "text": "Completar tentativa M1 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "2_q2",
+          "id": "1_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 3,
+      "id": 2,
       "phase": "f1",
       "cat": "ficha",
       "estMinutes": 45,
@@ -201,25 +188,25 @@
       ],
       "subs": [
         {
-          "id": "3_f1",
+          "id": "2_1",
           "text": "Resolver Grupos I e II da Ficha M1 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "3_f2",
+          "id": "2_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 4,
+      "id": 3,
       "phase": "f1",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M2 Slides + Resumo",
-      "title": "M2: Rever slides e resumo — Desafio de Estudar TOT",
-      "desc": "Dominar imaginação sociológica (Mills, 1959), 4 finalidades de TOT, dados empíricos PT (I&D 87 009; desemprego superior 9,0%→4,6%; IA minoritária), ciência vs. senso comum e quantitativo vs. qualitativo (Gilbert; Bryman).",
+      "badge": "Slides + Quiz M2 · 50 min",
+      "shortLabel": "M2 Slides + Quiz",
+      "title": "M2: Desafio de Estudar TOT (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Dominar imaginação sociológica (Mills, 1959), 4 finalidades de TOT, dados empíricos PT (I&D 87 009; desemprego superior 9,0%→4,6%; IA minoritária), ciência vs. senso comum e quantitativo vs. qualitativo (Gilbert; Bryman). 2.ª metade (25m): Resolver as 15 perguntas de M2 no Simulador Moodle (8 EM · 4 V/F · 3 ligar) e registar a pontuação abaixo.",
       "alert": "Armadilha V/F: quantitativo = extensivo (generalização); qualitativo = intensivo (aprofundamento) — e podem ser combinados. Em I&D (2025), o maior setor são as Empresas (47 873), não o Estado.",
       "pdfs": [
         {
@@ -240,27 +227,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M2"
         }
       ],
-      "subs": [
-        {
-          "id": "4_s1",
-          "text": "Ler slides M2 T e M2 TP (distinguir RCAAP/b-on de INE/Eurostat/Pordata/DataLABOR)"
-        },
-        {
-          "id": "4_s2",
-          "text": "Rever secção M2 em TOT Resumo Completo (?mod=m2) e memorizar tabela Quantitativo vs. Qualitativo"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "phase": "f1",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M2 · 25 min",
-      "shortLabel": "Quiz M2 (15 Q)",
-      "title": "M2: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M2 no Simulador Moodle (8 EM · 4 V/F · 3 ligar) e registar a pontuação abaixo.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m2",
       "quizPlaceholder": "Ex.: M2: 17,3/20 (13/15) — rever: Dados Empíricos e Mitos em PT",
@@ -272,17 +238,25 @@
       ],
       "subs": [
         {
-          "id": "5_q1",
+          "id": "3_1",
+          "text": "Ler slides M2 T e M2 TP (distinguir RCAAP/b-on de INE/Eurostat/Pordata/DataLABOR)"
+        },
+        {
+          "id": "3_2",
+          "text": "Rever secção M2 em TOT Resumo Completo (pill M2) e memorizar tabela Quantitativo vs. Qualitativo"
+        },
+        {
+          "id": "3_3",
           "text": "Completar tentativa M2 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "5_q2",
+          "id": "3_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 6,
+      "id": 4,
       "phase": "f1",
       "cat": "ficha",
       "estMinutes": 45,
@@ -308,25 +282,25 @@
       ],
       "subs": [
         {
-          "id": "6_f1",
+          "id": "4_1",
           "text": "Resolver Grupos I e II da Ficha M2 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "6_f2",
+          "id": "4_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 7,
+      "id": 5,
       "phase": "f1",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M3 Slides + Resumo",
-      "title": "M3: Rever slides e resumo — Direitos e Deveres no Mundo do Trabalho",
-      "desc": "Fixar centralidade desde o séc. XVII (Cerejeira & Lopes, 2023), hedonismo vs. eudemonia (Aristóteles), CT art. 11.º vs. CC art. 1154.º, falso trabalho independente, Quadros de Pessoal 2024 e direitos/deveres.",
+      "badge": "Slides + Quiz M3 · 50 min",
+      "shortLabel": "M3 Slides + Quiz",
+      "title": "M3: Direitos e Deveres no Mundo do Trabalho (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Fixar centralidade desde o séc. XVII (Cerejeira & Lopes, 2023), hedonismo vs. eudemonia (Aristóteles), CT art. 11.º vs. CC art. 1154.º, falso trabalho independente, Quadros de Pessoal 2024 e direitos/deveres. 2.ª metade (25m): Resolver as 15 perguntas de M3 no Simulador Moodle e apontar os temas abaixo de 75%.",
       "alert": "Armadilha V/F: centralidade é desde o séc. XVII (não XVIII). Contrato de trabalho = CT Lei n.º 7/2009 art. 11.º; Prestação de serviços = CC DL n.º 47344/66 art. 1154.º. Não trocar base (7,94 €) com ganho (9,56 €).",
       "pdfs": [
         {
@@ -347,27 +321,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M3"
         }
       ],
-      "subs": [
-        {
-          "id": "7_s1",
-          "text": "Ler slides M3 T e M3 TP (analisar os 6 casos: Vanessa, Ivo, Marta, Beatriz, André e Samir)"
-        },
-        {
-          "id": "7_s2",
-          "text": "Rever secção M3 em TOT Resumo Completo (?mod=m3) e a nota metodológica M3 vs. M8"
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "phase": "f1",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M3 · 25 min",
-      "shortLabel": "Quiz M3 (15 Q)",
-      "title": "M3: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M3 no Simulador Moodle e apontar os temas abaixo de 75%.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m3",
       "quizPlaceholder": "Ex.: M3: 15,0/20 (11,25/15) — rever: Segmentação Contratual e Salarial",
@@ -379,17 +332,25 @@
       ],
       "subs": [
         {
-          "id": "8_q1",
+          "id": "5_1",
+          "text": "Ler slides M3 T e M3 TP (analisar os 6 casos: Vanessa, Ivo, Marta, Beatriz, André e Samir)"
+        },
+        {
+          "id": "5_2",
+          "text": "Rever secção M3 em TOT Resumo Completo (pill M3) e a nota metodológica M3 vs. M8"
+        },
+        {
+          "id": "5_3",
           "text": "Completar tentativa M3 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "8_q2",
+          "id": "5_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 9,
+      "id": 6,
       "phase": "f1",
       "cat": "ficha",
       "estMinutes": 45,
@@ -415,25 +376,25 @@
       ],
       "subs": [
         {
-          "id": "9_f1",
+          "id": "6_1",
           "text": "Resolver Grupos I e II da Ficha M3 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "9_f2",
+          "id": "6_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 10,
+      "id": 7,
       "phase": "f2",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M4 Slides + Resumo",
-      "title": "M4: Rever slides e resumo — Teorias Sociais da Tecnologia e Impacto da IA",
-      "desc": "Consolidar Hans Jonas (1984), Collingridge, Schumpeter (1942), Decker & Ladikas (2004), EVALSED (2013) + contrafactual, as 4 teorias sociais (Boreham; Braverman; Child; SCOT/Orlikowski), Crawford (2021) e Acemoglu & Restrepo (2019).",
+      "badge": "Slides + Quiz M4 · 50 min",
+      "shortLabel": "M4 Slides + Quiz",
+      "title": "M4: Teorias Sociais da Tecnologia e Impacto da IA (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Consolidar Hans Jonas (1984), Collingridge, Schumpeter (1942), Decker & Ladikas (2004), EVALSED (2013) + contrafactual, as 4 teorias sociais (Boreham; Braverman; Child; SCOT/Orlikowski), Crawford (2021) e Acemoglu & Restrepo (2019). 2.ª metade (25m): Resolver as 15 perguntas de M4 no Simulador Moodle (módulo nuclear para perguntas abertas e correspondência).",
       "alert": "Armadilha crítica: para Hans Jonas, o maior desafio é a tecnologia que funciona bem (amianto, poluição), não as avarias. Evolução antes/depois (−23% turnover) não prova impacto causal (EVALSED).",
       "pdfs": [
         {
@@ -454,27 +415,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M4"
         }
       ],
-      "subs": [
-        {
-          "id": "10_s1",
-          "text": "Ler slides M4 T e M4 TP (memorizar autores e críticas das 4 teorias sociais)"
-        },
-        {
-          "id": "10_s2",
-          "text": "Rever secção M4 em TOT Resumo Completo (?mod=m4), 4 mecanismos de Acemoglu & Restrepo e evidência EUA (−13%) vs. Dinamarca (~3%)"
-        }
-      ]
-    },
-    {
-      "id": 11,
-      "phase": "f2",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M4 · 25 min",
-      "shortLabel": "Quiz M4 (15 Q)",
-      "title": "M4: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M4 no Simulador Moodle (módulo nuclear para perguntas abertas e correspondência).",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m4",
       "quizPlaceholder": "Ex.: M4: 16,5/20 (12,4/15) — rever: Teorias Sociais da Tecnologia",
@@ -486,17 +426,25 @@
       ],
       "subs": [
         {
-          "id": "11_q1",
+          "id": "7_1",
+          "text": "Ler slides M4 T e M4 TP (memorizar autores e críticas das 4 teorias sociais)"
+        },
+        {
+          "id": "7_2",
+          "text": "Rever secção M4 em TOT Resumo Completo (pill M4), 4 mecanismos de Acemoglu & Restrepo e evidência EUA (−13%) vs. Dinamarca (~3%)"
+        },
+        {
+          "id": "7_3",
           "text": "Completar tentativa M4 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "11_q2",
+          "id": "7_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 12,
+      "id": 8,
       "phase": "f2",
       "cat": "ficha",
       "estMinutes": 45,
@@ -522,25 +470,25 @@
       ],
       "subs": [
         {
-          "id": "12_f1",
+          "id": "8_1",
           "text": "Resolver Grupos I e II da Ficha M4 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "12_f2",
+          "id": "8_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 13,
+      "id": 9,
       "phase": "f2",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M5 Slides + Resumo",
-      "title": "M5: Rever slides e resumo — Desenvolvimento, Inovação e Desigualdades Sociais",
-      "desc": "Dominar Grynspan (UNCTAD), Amartya Sen (1999), 5 A's (Hernandez & Roberts, 2018), Lapa & Vieira (2019), 5 camadas de poder, Stanford AI Index (>90%), Crawford/UNESCO, 100 empresas >40% I&D, 3 alavancas ONU e Vale (2009) vs. MIS.",
+      "badge": "Slides + Quiz M5 · 50 min",
+      "shortLabel": "M5 Slides + Quiz",
+      "title": "M5: Desenvolvimento, Inovação e Desigualdades Sociais (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Dominar Grynspan (UNCTAD), Amartya Sen (1999), 5 A's (Hernandez & Roberts, 2018), Lapa & Vieira (2019), 5 camadas de poder, Stanford AI Index (>90%), Crawford/UNESCO, 100 empresas >40% I&D, 3 alavancas ONU e Vale (2009) vs. MIS. 2.ª metade (25m): Resolver as 15 perguntas de M5 no Simulador Moodle e registar eventuais erros em inovação ou 5 A's.",
       "alert": "Armadilha V/F: crescimento/acesso físico ≠ desenvolvimento (Sen); o fosso digital não é binário (5 A's); sistemas territoriais tradicionais focam crescimento, enquanto MIS focam também desafios societais.",
       "pdfs": [
         {
@@ -561,27 +509,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M5"
         }
       ],
-      "subs": [
-        {
-          "id": "13_s1",
-          "text": "Ler slides M5 T e M5 TP (focar 5 camadas de poder, tipologias de inovação e EIS)"
-        },
-        {
-          "id": "13_s2",
-          "text": "Rever secção M5 em TOT Resumo Completo (?mod=m5), incluindo Readiness Index PT (32, 35, 33, 31, 49, 27)"
-        }
-      ]
-    },
-    {
-      "id": 14,
-      "phase": "f2",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M5 · 25 min",
-      "shortLabel": "Quiz M5 (15 Q)",
-      "title": "M5: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M5 no Simulador Moodle e registar eventuais erros em inovação ou 5 A's.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m5",
       "quizPlaceholder": "Ex.: M5: 17,0/20 (12,75/15) — rever: Inovação e Sistemas de Inovação",
@@ -593,17 +520,25 @@
       ],
       "subs": [
         {
-          "id": "14_q1",
+          "id": "9_1",
+          "text": "Ler slides M5 T e M5 TP (focar 5 camadas de poder, tipologias de inovação e EIS)"
+        },
+        {
+          "id": "9_2",
+          "text": "Rever secção M5 em TOT Resumo Completo (pill M5), incluindo Readiness Index PT (32, 35, 33, 31, 49, 27)"
+        },
+        {
+          "id": "9_3",
           "text": "Completar tentativa M5 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "14_q2",
+          "id": "9_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 15,
+      "id": 10,
       "phase": "f2",
       "cat": "ficha",
       "estMinutes": 45,
@@ -629,25 +564,25 @@
       ],
       "subs": [
         {
-          "id": "15_f1",
+          "id": "10_1",
           "text": "Resolver Grupos I e II da Ficha M5 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "15_f2",
+          "id": "10_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 16,
+      "id": 11,
       "phase": "f3",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M6 Slides + Resumo",
-      "title": "M6: Rever slides e resumo — O Futuro do Trabalho: Cenários e Dimensões",
-      "desc": "Consolidar 5 desafios estruturais, WID (2024), ILO (2019), 6 dimensões de análise, 11 categorias de indicadores, 4 tecnologias (BIM, robotização/exoesqueletos, drones, impressão 3D) e tendências WEF 2025.",
+      "badge": "Slides + Quiz M6 · 50 min",
+      "shortLabel": "M6 Slides + Quiz",
+      "title": "M6: O Futuro do Trabalho: Cenários e Dimensões (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Consolidar 5 desafios estruturais, WID (2024), ILO (2019), 6 dimensões de análise, 11 categorias de indicadores, 4 tecnologias (BIM, robotização/exoesqueletos, drones, impressão 3D) e tendências WEF 2025. 2.ª metade (25m): Resolver as 15 perguntas de M6 no Simulador Moodle e registar a classificação.",
       "alert": "Armadilha clássica WEF 2025: profissões digitais/IA lideram em crescimento PERCENTUAL (%), mas em VOLUME ABSOLUTO (milhões) dominam agricultura, entregas, construção civil, vendas e cuidados.",
       "pdfs": [
         {
@@ -663,27 +598,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M6"
         }
       ],
-      "subs": [
-        {
-          "id": "16_s1",
-          "text": "Ler slides M6 T (atenção às 6 dimensões, Coursera/LinkedIn verde e % vs. milhões)"
-        },
-        {
-          "id": "16_s2",
-          "text": "Rever secção M6 em TOT Resumo Completo (?mod=m6) e distinguir upskilling vs. reskilling"
-        }
-      ]
-    },
-    {
-      "id": 17,
-      "phase": "f3",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M6 · 25 min",
-      "shortLabel": "Quiz M6 (15 Q)",
-      "title": "M6: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M6 no Simulador Moodle e registar a classificação.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m6",
       "quizPlaceholder": "Ex.: M6: 18,0/20 (13,5/15) — sem temas críticos",
@@ -695,17 +609,25 @@
       ],
       "subs": [
         {
-          "id": "17_q1",
+          "id": "11_1",
+          "text": "Ler slides M6 T (atenção às 6 dimensões, Coursera/LinkedIn verde e % vs. milhões)"
+        },
+        {
+          "id": "11_2",
+          "text": "Rever secção M6 em TOT Resumo Completo (pill M6) e distinguir upskilling vs. reskilling"
+        },
+        {
+          "id": "11_3",
           "text": "Completar tentativa M6 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "17_q2",
+          "id": "11_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 18,
+      "id": 12,
       "phase": "f3",
       "cat": "ficha",
       "estMinutes": 45,
@@ -731,25 +653,25 @@
       ],
       "subs": [
         {
-          "id": "18_f1",
+          "id": "12_1",
           "text": "Resolver Grupos I e II da Ficha M6 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "18_f2",
+          "id": "12_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 19,
+      "id": 13,
       "phase": "f3",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M7 Slides + Resumo",
-      "title": "M7: Rever slides e resumo — Responsabilidade e Ética no Trabalho e nas Organizações",
-      "desc": "Dominar Moral vs. Ética, 4 ramos (descritiva, normativa — deontológica/consequencialista/virtudes, meta-ética, aplicada), Ética vs. Direito, Eurofound (2022), Mittelstadt et al. (2016), EU AI Act (4 níveis + 8 proibições c/ exceções) e 7 princípios CE (2019).",
+      "badge": "Slides + Quiz M7 · 50 min",
+      "shortLabel": "M7 Slides + Quiz",
+      "title": "M7: Responsabilidade e Ética no Trabalho e nas Organizações (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Dominar Moral vs. Ética, 4 ramos (descritiva, normativa — deontológica/consequencialista/virtudes, meta-ética, aplicada), Ética vs. Direito, Eurofound (2022), Mittelstadt et al. (2016), EU AI Act (4 níveis + 8 proibições c/ exceções) e 7 princípios CE (2019). 2.ª metade (25m): Resolver as 15 perguntas de M7 no Simulador Moodle com atenção máxima às exceções do EU AI Act.",
       "alert": "Armadilha de exame: atenção às exceções legais do EU AI Act! Inferência emocional no trabalho/escolas tem exceção médica/segurança; RBI em tempo real tem 3 exceções. Chatbots/deepfakes são risco LIMITADO (transparência).",
       "pdfs": [
         {
@@ -765,27 +687,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M7"
         }
       ],
-      "subs": [
-        {
-          "id": "19_s1",
-          "text": "Ler slides M7 T (memorizar as 8 práticas proibidas do EU AI Act e respetivas exceções)"
-        },
-        {
-          "id": "19_s2",
-          "text": "Rever secção M7 em TOT Resumo Completo (?mod=m7) e as 6 preocupações de Mittelstadt et al. (2016)"
-        }
-      ]
-    },
-    {
-      "id": 20,
-      "phase": "f3",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M7 · 25 min",
-      "shortLabel": "Quiz M7 (15 Q)",
-      "title": "M7: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M7 no Simulador Moodle com atenção máxima às exceções do EU AI Act.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m7",
       "quizPlaceholder": "Ex.: M7: 15,5/20 (11,6/15) — rever: EU AI Act e IA de Confiança",
@@ -797,17 +698,25 @@
       ],
       "subs": [
         {
-          "id": "20_q1",
+          "id": "13_1",
+          "text": "Ler slides M7 T (memorizar as 8 práticas proibidas do EU AI Act e respetivas exceções)"
+        },
+        {
+          "id": "13_2",
+          "text": "Rever secção M7 em TOT Resumo Completo (pill M7) e as 6 preocupações de Mittelstadt et al. (2016)"
+        },
+        {
+          "id": "13_3",
           "text": "Completar tentativa M7 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "20_q2",
+          "id": "13_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 21,
+      "id": 14,
       "phase": "f3",
       "cat": "ficha",
       "estMinutes": 45,
@@ -833,25 +742,25 @@
       ],
       "subs": [
         {
-          "id": "21_f1",
+          "id": "14_1",
           "text": "Resolver Grupos I e II da Ficha M7 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "21_f2",
+          "id": "14_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 22,
+      "id": 15,
       "phase": "f4",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M8 Slides + Resumo",
-      "title": "M8: Rever slides e resumo — Precariedade na Era Digital e Plataformas",
-      "desc": "Fixar 3 I's (Kalleberg & Vallas, 2019), Teresa Sá (2010), séries PORDATA (2012–2025), Giddens (compressão espaço-tempo; instituições incrustadas), Castells (espaço dos fluxos), EU-OSHA (2017), gestão algorítmica, Diretiva UE e 5 fragmentações de Heiland (2020).",
+      "badge": "Slides + Quiz M8 · 50 min",
+      "shortLabel": "M8 Slides + Quiz",
+      "title": "M8: Precariedade na Era Digital e Plataformas (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Fixar 3 I's (Kalleberg & Vallas, 2019), Teresa Sá (2010), séries PORDATA (2012–2025), Giddens (compressão espaço-tempo; instituições incrustadas), Castells (espaço dos fluxos), EU-OSHA (2017), gestão algorítmica, Diretiva UE e 5 fragmentações de Heiland (2020). 2.ª metade (25m): Resolver as 15 perguntas de M8 no Simulador Moodle e registar a pontuação abaixo.",
       "alert": "Armadilhas V/F: compressão espaço-tempo = Giddens; espaço dos fluxos = Castells. Granularisation = fragmentação ORGANIZACIONAL (não tecnológica). PORDATA (84,9% perm. 2025) ≠ Quadros de Pessoal M3 (70% em 2024).",
       "pdfs": [
         {
@@ -867,27 +776,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M8"
         }
       ],
-      "subs": [
-        {
-          "id": "22_s1",
-          "text": "Ler slides M8 Teórica (focar cadeia do carro alemão, gestão algorítmica e 5 fragmentações)"
-        },
-        {
-          "id": "22_s2",
-          "text": "Rever secção M8 em TOT Resumo Completo (?mod=m8) e os riscos/oportunidades Eurofound"
-        }
-      ]
-    },
-    {
-      "id": 23,
-      "phase": "f4",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M8 · 25 min",
-      "shortLabel": "Quiz M8 (15 Q)",
-      "title": "M8: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M8 no Simulador Moodle e registar a pontuação abaixo.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m8",
       "quizPlaceholder": "Ex.: M8: 16,0/20 (12/15) — rever: Cinco Fragmentações de Heiland",
@@ -899,17 +787,25 @@
       ],
       "subs": [
         {
-          "id": "23_q1",
+          "id": "15_1",
+          "text": "Ler slides M8 Teórica (focar cadeia do carro alemão, gestão algorítmica e 5 fragmentações)"
+        },
+        {
+          "id": "15_2",
+          "text": "Rever secção M8 em TOT Resumo Completo (pill M8) e os riscos/oportunidades Eurofound"
+        },
+        {
+          "id": "15_3",
           "text": "Completar tentativa M8 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "23_q2",
+          "id": "15_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 24,
+      "id": 16,
       "phase": "f4",
       "cat": "ficha",
       "estMinutes": 45,
@@ -935,25 +831,25 @@
       ],
       "subs": [
         {
-          "id": "24_f1",
+          "id": "16_1",
           "text": "Resolver Grupos I e II da Ficha M8 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "24_f2",
+          "id": "16_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 25,
+      "id": 17,
       "phase": "f4",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M9 Slides + Resumo",
-      "title": "M9: Rever slides e resumo — Sindicatos, Negociação Coletiva e Modelo Social Europeu",
-      "desc": "Consolidar Freire (2002), 4 papéis empresariais, CAP/CCP/CIP/CTP + CGTP-IN/UGT (CPCS), EPI/densidade sindical, diálogo vs. concertação vs. negociação vs. contratação (CCT/ACT/AE + portarias de extensão), 4 cenários OIT/Visser (2019) e Modelo Social Europeu.",
+      "badge": "Slides + Quiz M9 · 50 min",
+      "shortLabel": "M9 Slides + Quiz",
+      "title": "M9: Sindicatos, Negociação Coletiva e Modelo Social Europeu (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Consolidar Freire (2002), 4 papéis empresariais, CAP/CCP/CIP/CTP + CGTP-IN/UGT (CPCS), EPI/densidade sindical, diálogo vs. concertação vs. negociação vs. contratação (CCT/ACT/AE + portarias de extensão), 4 cenários OIT/Visser (2019) e Modelo Social Europeu. 2.ª metade (25m): Resolver as 15 perguntas de M9 no Simulador Moodle e apontar pontos a consolidar.",
       "alert": "Armadilha V/F: concertação = tripartida (com Governo, CPCS); negociação coletiva = bipartida (sem Governo). Cobertura > sindicalização devido às portarias de extensão. Associativismo patronal surgiu DEPOIS do movimento operário.",
       "pdfs": [
         {
@@ -969,27 +865,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M9"
         }
       ],
-      "subs": [
-        {
-          "id": "25_s1",
-          "text": "Ler slides M9 T (memorizar quadro da p. 28 e os 4 cenários OIT/Visser)"
-        },
-        {
-          "id": "25_s2",
-          "text": "Rever secção M9 em TOT Resumo Completo (?mod=m9), incluindo secção 9.4 sobre Modelo Social Europeu"
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "phase": "f4",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M9 · 25 min",
-      "shortLabel": "Quiz M9 (15 Q)",
-      "title": "M9: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M9 no Simulador Moodle e apontar pontos a consolidar.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m9",
       "quizPlaceholder": "Ex.: M9: 17,3/20 (13/15) — rever: Diálogo, Concertação e Negociação Coletiva",
@@ -1001,17 +876,25 @@
       ],
       "subs": [
         {
-          "id": "26_q1",
+          "id": "17_1",
+          "text": "Ler slides M9 T (memorizar quadro da p. 28 e os 4 cenários OIT/Visser)"
+        },
+        {
+          "id": "17_2",
+          "text": "Rever secção M9 em TOT Resumo Completo (pill M9), incluindo secção 9.4 sobre Modelo Social Europeu"
+        },
+        {
+          "id": "17_3",
           "text": "Completar tentativa M9 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "26_q2",
+          "id": "17_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 27,
+      "id": 18,
       "phase": "f4",
       "cat": "ficha",
       "estMinutes": 45,
@@ -1037,25 +920,25 @@
       ],
       "subs": [
         {
-          "id": "27_f1",
+          "id": "18_1",
           "text": "Resolver Grupos I e II da Ficha M9 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "27_f2",
+          "id": "18_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 28,
+      "id": 19,
       "phase": "f4",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "PPT + Resumo · 25 min",
-      "shortLabel": "M10 Slides + Resumo",
-      "title": "M10: Rever slides e resumo — Transformação Digital em Portugal e Políticas Públicas",
-      "desc": "Fixar marcos históricos (ACE Turing 1950, robôs anos 50, PCs/telemóvel anos 70, smartphone anos 90), 4 condicionantes, 4 perspetivas, INE/Pordata (Internet 19,4%→89,5%; empresas 11,3%→43,4%), 4 pilares Década Digital 2030, DESI 2026 e 5 metas EDN.",
+      "badge": "Slides + Quiz M10 · 50 min",
+      "shortLabel": "M10 Slides + Quiz",
+      "title": "M10: Transformação Digital em Portugal e Políticas Públicas (Slides, Resumo e Quiz 15 Q)",
+      "desc": "1.ª metade (25m): Fixar marcos históricos (ACE Turing 1950, robôs anos 50, PCs/telemóvel anos 70, smartphone anos 90), 4 condicionantes, 4 perspetivas, INE/Pordata (Internet 19,4%→89,5%; empresas 11,3%→43,4%), 4 pilares Década Digital 2030, DESI 2026 e 5 metas EDN. 2.ª metade (25m): Resolver as 15 perguntas de M10 no Simulador Moodle e registar a classificação.",
       "alert": "Armadilhas de números: maior salto EDN 2030 é IA nas empresas (12%→75%, +63 p.p.); grandes empresas na Internet = 94,7% vs. micro = 30,8% (não inverter!); DESI existe desde 2014.",
       "pdfs": [
         {
@@ -1071,27 +954,6 @@
           "hint": "TOT → Resumos (Guiao) · selecionar pill M10"
         }
       ],
-      "subs": [
-        {
-          "id": "28_s1",
-          "text": "Ler slides M10 T (comparar forças vs. fragilidades de Portugal no DESI 2026)"
-        },
-        {
-          "id": "28_s2",
-          "text": "Rever secção M10 em TOT Resumo Completo (?mod=m10) e memorizar as 5 metas exatas da EDN 2030"
-        }
-      ]
-    },
-    {
-      "id": 29,
-      "phase": "f4",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz M10 · 25 min",
-      "shortLabel": "Quiz M10 (15 Q)",
-      "title": "M10: Fazer quiz de 15 perguntas no Simulador Moodle",
-      "desc": "Resolver as 15 perguntas de M10 no Simulador Moodle e registar a classificação.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_m10",
       "quizPlaceholder": "Ex.: M10: 18,7/20 (14/15) — sem temas críticos",
@@ -1103,17 +965,25 @@
       ],
       "subs": [
         {
-          "id": "29_q1",
+          "id": "19_1",
+          "text": "Ler slides M10 T (comparar forças vs. fragilidades de Portugal no DESI 2026)"
+        },
+        {
+          "id": "19_2",
+          "text": "Rever secção M10 em TOT Resumo Completo (pill M10) e memorizar as 5 metas exatas da EDN 2030"
+        },
+        {
+          "id": "19_3",
           "text": "Completar tentativa M10 (15 perguntas: 8 EM · 4 V/F · 3 ligar) sem consulta"
         },
         {
-          "id": "29_q2",
+          "id": "19_4",
           "text": "Usar \"Copiar resumo para o Guia\", registar nota abaixo e apontar falhas na Folha de Erros"
         }
       ]
     },
     {
-      "id": 30,
+      "id": 20,
       "phase": "f4",
       "cat": "ficha",
       "estMinutes": 45,
@@ -1139,25 +1009,25 @@
       ],
       "subs": [
         {
-          "id": "30_f1",
+          "id": "20_1",
           "text": "Resolver Grupos I e II da Ficha M10 (tabela + 5 V/F com justificação) e conferir soluções"
         },
         {
-          "id": "30_f2",
+          "id": "20_2",
           "text": "Resolver Grupos III e IV (mini-caso + mini-desenvolvimento) e preencher rubrica 0–5 val."
         }
       ]
     },
     {
-      "id": 31,
+      "id": 21,
       "phase": "f5",
-      "cat": "slides",
-      "estMinutes": 25,
+      "cat": "quiz",
+      "estMinutes": 50,
       "splittable": false,
-      "badge": "Resumo Global · 25 min",
-      "shortLabel": "Apêndice Global",
-      "title": "Rever Apêndice Global: Autores, Legislação e Dados (M1–M10)",
-      "desc": "Consolidar numa leitura transversal as 3 tabelas do Apêndice em TOT Resumo Completo (Autores/Teorias, Diplomas/Políticas, Indicadores PT/UE) e a reconciliação de fontes.",
+      "badge": "Resumo + Quiz · 50 min",
+      "shortLabel": "Apêndice + Global (25 Q)",
+      "title": "Apêndice Global + Simulador Global (25 Q) e Treino de Erros",
+      "desc": "1.ª metade (25m): Consolidar numa leitura transversal as 3 tabelas do Apêndice em TOT Resumo Completo (Autores/Teorias, Diplomas/Políticas, Indicadores PT/UE) e a reconciliação de fontes. 2.ª metade (25m): Simular a componente objetiva misturando os 10 módulos (25 perguntas estratificadas com ≥4 de correspondência e ≥6 V/F). Se restarem temas <75%, correr o modo Treino de Erros.",
       "alert": "Atenção às duas reconciliações críticas de V/F: Quadros de Pessoal 2024 (M3: 70% sem termo) vs. PORDATA 2025 (M8: 84,9%); Lapa & Vieira 2019 (M5) vs. INE 2025 (M10).",
       "pdfs": [
         {
@@ -1166,27 +1036,6 @@
           "hint": "TOT → Resumos (Guiao)"
         }
       ],
-      "subs": [
-        {
-          "id": "31_a1",
-          "text": "Rever Tabela (A) Autores/Teorias-Chave e Tabela (B) Legislação e Políticas Públicas"
-        },
-        {
-          "id": "31_a2",
-          "text": "Rever Tabela (C) Indicadores Essenciais e a nota de reconciliação de fontes"
-        }
-      ]
-    },
-    {
-      "id": 32,
-      "phase": "f5",
-      "cat": "quiz",
-      "estMinutes": 25,
-      "splittable": false,
-      "badge": "Quiz Global · 25 min",
-      "shortLabel": "Global (25 Q)",
-      "title": "Fazer Simulador Global (25 perguntas M1–M10) e Treino de Erros",
-      "desc": "Simular a componente objetiva misturando os 10 módulos (25 perguntas estratificadas com ≥4 de correspondência e ≥6 V/F). Se restarem temas <75%, correr o modo Treino de Erros.",
       "simId": "tot-teste1-tot-simulador-moodle",
       "quizKey": "q_tot_global",
       "quizPlaceholder": "Ex.: Global: 16,8/20 (21/25) — rever: EU AI Act, Cinco Fragmentações",
@@ -1202,17 +1051,25 @@
       ],
       "subs": [
         {
-          "id": "32_g1",
+          "id": "21_1",
+          "text": "Rever Tabela (A) Autores/Teorias-Chave e Tabela (B) Legislação e Políticas Públicas"
+        },
+        {
+          "id": "21_2",
+          "text": "Rever Tabela (C) Indicadores Essenciais e a nota de reconciliação de fontes"
+        },
+        {
+          "id": "21_3",
           "text": "Completar Simulador Global (25 perguntas) cronometrado sem consulta"
         },
         {
-          "id": "32_g2",
+          "id": "21_4",
           "text": "Registar nota abaixo e completar 1 ronda de Treino de Erros se houver temas <75%"
         }
       ]
     },
     {
-      "id": 33,
+      "id": 22,
       "phase": "f5",
       "cat": "exame",
       "estMinutes": 50,
@@ -1239,17 +1096,17 @@
       ],
       "subs": [
         {
-          "id": "33_e1",
+          "id": "22_1",
           "text": "Resolver Parte A (A1, A2, A3) e Parte B com temporizador ligado e zero consulta"
         },
         {
-          "id": "33_e2",
+          "id": "22_2",
           "text": "Corrigir todas as partes, preencher rubrica da Parte B e atualizar Folha de Erros"
         }
       ]
     },
     {
-      "id": 34,
+      "id": 23,
       "phase": "f5",
       "cat": "ficha",
       "estMinutes": 50,
@@ -1275,17 +1132,17 @@
       ],
       "subs": [
         {
-          "id": "34_d1",
+          "id": "23_1",
           "text": "Redigir resposta completa a pelo menos 2 questões e esquema estruturado das outras 3"
         },
         {
-          "id": "34_d2",
+          "id": "23_2",
           "text": "Comparar com as respostas-modelo e pontuar cada questão na rubrica interativa (0–5 val.)"
         }
       ]
     },
     {
-      "id": 35,
+      "id": 24,
       "phase": "f5",
       "cat": "vespera",
       "estMinutes": 45,
@@ -1313,11 +1170,11 @@
       ],
       "subs": [
         {
-          "id": "35_v1",
+          "id": "24_1",
           "text": "Rever todos os itens pendentes na Folha de Erros e os módulos com pior nota nos quizzes"
         },
         {
-          "id": "35_v2",
+          "id": "24_2",
           "text": "Reler o Resumo-Chave TOT (autores, leis, datas e armadilhas) e fechar o estudo cedo"
         }
       ]

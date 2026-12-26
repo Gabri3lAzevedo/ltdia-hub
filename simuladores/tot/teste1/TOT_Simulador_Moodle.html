@@ -7,9 +7,18 @@
 <script>
   (function() {
     try {
-      if (localStorage.getItem("tot_quiz_dark_mode") === "true") {
-        document.documentElement.classList.add("dark-mode");
-      }
+      var saved = localStorage.getItem("tot_quiz_dark_mode");
+      var isDark = saved !== null
+        ? saved === "true"
+        : (function () {
+            var pRaw = localStorage.getItem("portal_prefs");
+            if (pRaw) {
+              var p = JSON.parse(pRaw);
+              if (p && p.theme) return p.theme !== "light" && p.theme !== "sepia" && p.theme !== "mint";
+            }
+            return localStorage.getItem("moodle_sim_dark_mode") !== "false";
+          })();
+      if (isDark) document.documentElement.classList.add("dark-mode");
     } catch (e) {}
   })();
 </script>
