@@ -1133,6 +1133,9 @@
     els.sidebarUserHandle.textContent = `@${state.profile.username}`;
     els.sidebarAdminBadge.classList.toggle('hidden', !isAdmin);
     els.navAdminBtn.classList.toggle('hidden', !isAdmin);
+    if (window.PortalRewards && typeof window.PortalRewards.applyActiveRewards === 'function') {
+      window.PortalRewards.applyActiveRewards();
+    }
   }
 
   async function enterAuthenticatedApp(session, options) {
@@ -1245,6 +1248,9 @@
     syncOfflineBanner();
     state.admin.loaded = false;
     renderUserIdentity();
+    if (window.PortalRewards && typeof window.PortalRewards.initForUser === 'function') {
+      window.PortalRewards.initForUser(state.user, state.profile);
+    }
 
     // Se veio de um link direto partilhado (WhatsApp/Chat) antes de fazer login, voltar logo para lá
     const postLoginUrl = sessionGet('portal_post_login_redirect');
@@ -3016,6 +3022,9 @@
     renderCourseSidebar(course, testesSims.length + testesPdfs.length + testesGuides.length, exameSims.length + examePdfs.length + exameGuides.length, ppMats.length, resMats.length);
     renderCoursePresencePill();
     pushCurrentPresence();
+    if (window.PortalRewards && typeof window.PortalRewards.trackCourseVisit === 'function' && course && course.id) {
+      window.PortalRewards.trackCourseVisit(course.id);
+    }
 
     els.viewTitle.textContent = SECTION_LABELS[state.activeSection] || 'Simuladores';
     els.viewSubtitle.textContent = `${course.sigla} · ${course.nome}`;

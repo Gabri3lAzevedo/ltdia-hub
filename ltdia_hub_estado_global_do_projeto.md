@@ -360,3 +360,11 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.6
 - **Hotfix Recompensas & Cor de Acento (`assets/js/rewards.js`, `assets/css/rewards.css`, `assets/js/podium.js`):** corrigido o overwrite da cor personalizada das Definições (`--accent`/`--on-accent`) quando `rewardTheme === 'none'`, adicionada atualização ao vivo dos rótulos/hex no Estúdio Custom e volume Pomodoro, botão `Repor padrão`, pré-visualização das molduras com o avatar real do utilizador, suporte completo dos 4 temas preset em `guia.html` e alinhamento do botão `★ Recompensas & Tema →` em `.podium-top-bar`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.6`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.6` e `?v=536`.
+
+### v5.4.0
+- **Sistema de Recompensas Públicas & Full Dopamine (`assets/js/rewards.js`, `assets/css/rewards.css`, `assets/js/focus-audio.js`, `supabase/sql/fase25_rewards_public_v540.sql`):**
+  - Nova escada permanente de 7 marcos (`10 / 20 / 35 / 50 / 67 / 80 / 100 pts`) + 11 títulos secretos automáticos (incl. Easter Egg `67`).
+  - Cosméticos públicos via Supabase (`get_public_cosmetics` / `set_my_cosmetics`) renderizados no Pódio (`podium.js`), Chat da Turma (`community.js`), Sidebar e Pista do Ultimate Guia (`guia.html`).
+  - Overlay Full Dopamine com confetti canvas 60fps, fanfarra Web Audio, lista de recompensas ganhas, guia de onde equipar e botão `⚡ Equipar Agora`.
+  - Modal reorganizado em 5 abas (`Progresso`, `Temas`, `Perfil & Estilo`, `Sons`, `Estúdio Custom v2` em modo rascunho com mini-preview ao vivo), 8 temas exclusivos, 10 molduras animadas, 4 efeitos de nome e novos sons Pomodoro (`Comboio da CP`, `Lareira`, `Acorde Piano`, `Campainha Clássica`).
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.4.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.0` e `?v=540`.

@@ -1460,6 +1460,10 @@
       window.visualViewport.addEventListener('scroll', syncViewportHeight);
     }
 
+    window.addEventListener('ltdia:cosmetics-updated', function () {
+      if (state.chatMode === 'open' || state.chatMode === 'expanded') renderChatMessagesOnly(false);
+    });
+
     state.mounted = true;
   }
 
@@ -1707,9 +1711,11 @@
         ? `<button type="button" class="chat-reply-quote" data-jump-msg="${escapeHtml(m.reply_to_id)}"><strong>↩ ${escapeHtml(m.reply_author || 'Mensagem')}</strong><span>${escapeHtml(m.reply_excerpt || '...')}</span></button>`
         : '';
 
+      const rwPerson = Object.assign({ user_id: m.user_id, display_name: m.author_name }, prof);
+      const rawChatAv = buildAvatarHtml(prof, 'profile-avatar-xs');
       const avatarSlot = isGrouped
         ? '<span class="chat-avatar-spacer" aria-hidden="true"></span>'
-        : buildAvatarHtml(prof, 'profile-avatar-xs');
+        : (window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(rawChatAv, rwPerson) : rawChatAv);
 
       const bodyHtml = isEditingHere
         ? `<div class="chat-edit-box">
@@ -1726,7 +1732,7 @@
           ${!isMe ? avatarSlot : ''}
           <div class="chat-bubble">
             <div class="chat-bubble-head">
-              ${isGrouped ? '' : `<strong>${escapeHtml(m.author_name)}</strong>`}
+              ${isGrouped ? '' : `<strong class="${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(rwPerson) : ''}">${escapeHtml(m.author_name)}</strong>${window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(rwPerson, { compact: true }) : ''}`}
               <span class="comm-time">${escapeHtml(formatTimeHm(m.created_at))}</span>
               ${m.edited_at ? '<span class="chat-edited-tag">(editada)</span>' : ''}
               <span class="chat-bubble-actions">

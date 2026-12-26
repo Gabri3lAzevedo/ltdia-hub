@@ -521,6 +521,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/css/rewards.css?v=540">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
@@ -1818,8 +1819,39 @@
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
               window.addEventListener(ev, markSimActivity, { passive: true });
             });
+            const __simLoadedAt = Date.now();
+            const __seenHistLen = {};
             window.addEventListener('message', function (ev) {
-              if (ev.source === els.frame.contentWindow) markSimActivity();
+              if (ev.source !== els.frame.contentWindow) return;
+              markSimActivity();
+              const d = ev.data;
+              if (d && d.type === 'ltdia-sim-storage' && d.op === 'set' && typeof d.value === 'string' && window.PortalRewards && typeof window.PortalRewards.trackSimulatorAttempt === 'function') {
+                try {
+                  const parsed = JSON.parse(d.value);
+                  const arr = Array.isArray(parsed) ? parsed : (parsed && (Array.isArray(parsed.history) ? parsed.history : (Array.isArray(parsed.attempts) ? parsed.attempts : null)));
+                  if (arr && arr.length > 0) {
+                    const prevLen = __seenHistLen[d.key] || 0;
+                    if (arr.length > prevLen) {
+                      __seenHistLen[d.key] = arr.length;
+                      const last = arr[arr.length - 1] || {};
+                      const totalQ = Number(last.total || last.totalQuestions || last.n || last.max || 0);
+                      const score = Number(last.correct != null ? last.correct : (last.score != null ? last.score : NaN));
+                      let pct = Number(last.pct != null ? last.pct : (last.percent != null ? last.percent : NaN));
+                      if (!Number.isFinite(pct) && Number.isFinite(score) && totalQ > 0) pct = (score / totalQ) * 100;
+                      const durSec = Number(last.durationSec || last.elapsedSec || last.timeSec || Math.round((Date.now() - __simLoadedAt) / 1000));
+                      if (Number.isFinite(pct)) {
+                        window.PortalRewards.trackSimulatorAttempt({
+                          simId: (sim && sim.id) || d.key,
+                          courseId: (sim && sim.courseId) || '',
+                          pct: pct,
+                          totalQuestions: totalQ,
+                          durationSec: durSec,
+                        });
+                      }
+                    }
+                  }
+                } catch (e) {}
+              }
             });
             pCh.subscribe(function (status) {
               if (status === 'SUBSCRIBED' && !simAway && !document.hidden) trackSimPresence();
@@ -1908,6 +1940,8 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js?v=536"></script>
+  <script src="assets/js/version.js?v=540"></script>
+  <script src="assets/js/focus-audio.js?v=540"></script>
+  <script src="assets/js/rewards.js?v=540"></script>
 </body>
 </html>

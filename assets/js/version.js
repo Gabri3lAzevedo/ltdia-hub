@@ -2,7 +2,7 @@
   'use strict';
 
   // Fonte única de verdade da versão do LTDIA Hub
-  const VERSION = "5.3.6";
+  const VERSION = "5.4.0";
   window.PORTAL_VERSION = VERSION;
 
   function createChip(extraClass) {

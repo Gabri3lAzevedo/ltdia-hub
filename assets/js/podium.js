@@ -261,9 +261,10 @@
       <div class="${cls}">
         <div class="podium-avatar-wrap">
           <span class="podium-medal" aria-hidden="true">${medal}</span>
-          ${buildAvatarHtml(entry, 'profile-avatar-podium')}
+          ${window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(buildAvatarHtml(entry, 'profile-avatar-podium'), entry) : buildAvatarHtml(entry, 'profile-avatar-podium')}
         </div>
-        <strong class="podium-name">${escapeHtml(entry.display_name)}</strong>
+        <strong class="podium-name ${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(entry) : ''}">${escapeHtml(entry.display_name)}</strong>
+        ${window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(entry, { compact: true }) : ''}
         <span class="podium-pts">${entry.totalPoints} ${entry.totalPoints === 1 ? 'pt' : 'pts'}</span>
         <div class="podium-pedestal"><span>${rank}.º</span></div>
       </div>
@@ -287,8 +288,8 @@
               return `
                 <li class="${isMe ? 'is-me' : ''}">
                   <span class="podium-mini-rank">${idx + 1}.º</span>
-                  ${buildAvatarHtml(item, 'profile-avatar-xs')}
-                  <span class="podium-mini-name">${escapeHtml(item.display_name)}</span>
+                  ${window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(buildAvatarHtml(item, 'profile-avatar-xs'), item) : buildAvatarHtml(item, 'profile-avatar-xs')}
+                  <span class="podium-mini-name ${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(item) : ''}">${escapeHtml(item.display_name)}</span>
                   <strong class="podium-mini-val">${escapeHtml(valueFormatter(item))}</strong>
                 </li>
               `;
@@ -311,6 +312,13 @@
     const board = computeLeaderboard(ctx);
     if (window.PortalRewards && typeof window.PortalRewards.syncFromLeaderboard === 'function' && ctx.currentProfile) {
       window.PortalRewards.syncFromLeaderboard(board, ctx.currentProfile);
+    }
+    if (window.PortalRewards && typeof window.PortalRewards.fetchPublicCosmetics === 'function' && !ctx._cosmeticsFetched) {
+      window.PortalRewards.fetchPublicCosmetics(false).then(function () {
+        if (container && container.isConnected) {
+          renderPodiumModal(container, Object.assign({}, ctx, { _cosmeticsFetched: true }));
+        }
+      });
     }
     const currentKey = ctx.currentProfile ? normName(ctx.currentProfile.display_name) : '';
     const first = board.top3[0] || null;
@@ -371,10 +379,11 @@
                       <td class="podium-rank-cell">${rankBadge}</td>
                       <td>
                         <div class="admin-user-cell">
-                          ${buildAvatarHtml(row, 'profile-avatar-sm')}
+                          ${window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(buildAvatarHtml(row, 'profile-avatar-sm'), row) : buildAvatarHtml(row, 'profile-avatar-sm')}
                           <div>
-                            <strong>${escapeHtml(row.display_name)}</strong>
+                            <strong class="${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(row) : ''}">${escapeHtml(row.display_name)}</strong>
                             ${isMe ? '<span class="badge badge-tipo-oficial" style="margin-left:0.35rem;">Tu</span>' : ''}
+                            ${window.PortalRewards ? ('<div style="margin-top:0.15rem;">' + window.PortalRewards.getTitleBadgeHtml(row, { compact: true }) + '</div>') : ''}
                           </div>
                         </div>
                       </td>
