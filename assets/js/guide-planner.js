@@ -1,4 +1,4 @@
-// assets/js/guide-planner.js — Motor Ultimate Guia v2.4 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
+// assets/js/guide-planner.js — Motor Ultimate Guia v2.5 (Blocos inteiros 50-10 + Simulação Exata + Auto-Distribuir Inteligente)
 // Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
@@ -506,13 +506,30 @@
 
     if (resetManual) {
       const n = effectiveMainDays.length;
-      const base = Math.floor(req.mainBlocksNeeded / n);
-      let rem = req.mainBlocksNeeded % n;
-      effectiveMainDays.forEach(function (d) {
-        const c = base + (rem > 0 ? 1 : 0);
-        if (rem > 0) rem -= 1;
-        cfg.dateOverrides[d.iso] = { mode: 'count', blocks: Math.min(8, c) };
-      });
+      const k = req.mainBlocksNeeded;
+      if (k <= 0) {
+        effectiveMainDays.forEach(function (d) {
+          cfg.dateOverrides[d.iso] = { mode: 'count', blocks: 0 };
+        });
+      } else if (k >= n) {
+        const base = Math.floor(k / n);
+        let rem = k % n;
+        effectiveMainDays.forEach(function (d) {
+          const c = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem -= 1;
+          cfg.dateOverrides[d.iso] = { mode: 'count', blocks: Math.min(8, c) };
+        });
+      } else {
+        // Menos blocos do que dias: espalhar uniformemente ao longo da janela (sem buraco de folgas antes da véspera)
+        effectiveMainDays.forEach(function (d) {
+          cfg.dateOverrides[d.iso] = { mode: 'count', blocks: 0 };
+        });
+        for (let i = 0; i < k; i++) {
+          const idx = k === 1 ? n - 1 : Math.round((i * (n - 1)) / (k - 1));
+          const iso = effectiveMainDays[Math.max(0, Math.min(n - 1, idx))].iso;
+          cfg.dateOverrides[iso].blocks += 1;
+        }
+      }
     } else {
       const counts = {};
       const manualLocked = {};
