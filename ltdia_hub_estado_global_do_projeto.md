@@ -314,3 +314,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **Polimento visual e interação (`guia.html`):** glow de fundo subtil replicando a `.sidebar` do Hub, `#phase-rail` 1:1 com o guia de MAT (animações `translate3d/scale`, badges numerados e estados bloqueado/concluído), fecho de todos os modais ao clicar fora e botões `Copiar link` + `Convidar no Chat do Hub` no modal da Turma.
 - **Modelo limpo (`data/guides/template.json`, `docs/ULTIMATE_GUIA_SPEC.md`):** substituídos os IDs placeholder por vídeos educativos reais.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.2.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.2` e `?v=522`.
+
+### v5.2.3
+- **Ultimate Guia v2.3 (`guia.html`):** corrigido alinhamento entre barra de progresso e avatar na pista + reversão automática de `doneSteps` ao desmarcar sub-itens/vídeos; glow de fundo reduzido ~10%; Estúdio `Plano 50-10` com abertura automática na 1.ª entrada, dimensão fixa e larga (`920×710px`, 7 dias/linha) e KPIs de blocos + tempo com e sem pausas; Pomodoro Dock circular à direita com modo `Começar Passo` (oculta conteúdo enquanto em pausa) e animações suaves de troca de passo, tabs deslizantes e acordeão no índice lateral.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.2.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.3` e `?v=523`.

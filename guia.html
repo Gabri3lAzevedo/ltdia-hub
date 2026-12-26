@@ -53,6 +53,7 @@
       --r-sm: 8px;
       --r-md: 12px;
       --r-lg: 18px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -94,7 +95,7 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    /* Glow de fundo muito subtil estilo Sidebar do Hub (topo + fundo) */
+    /* Glow de fundo subtil estilo Sidebar (~10% mais discreto) */
     body::before {
       content: "";
       position: fixed;
@@ -102,18 +103,47 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(120% 260px at 50% 0%, color-mix(in srgb, var(--course-accent) 13%, transparent), transparent 72%),
-        radial-gradient(120% 240px at 50% 100%, color-mix(in srgb, var(--course-accent) 10%, transparent), transparent 72%);
+        radial-gradient(120% 250px at 50% 0%, color-mix(in srgb, var(--course-accent) 11%, transparent), transparent 72%),
+        radial-gradient(120% 230px at 50% 100%, color-mix(in srgb, var(--course-accent) 8.5%, transparent), transparent 72%);
     }
     html:not(.dark-mode) body::before {
       background:
-        radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-accent) 9%, transparent), transparent 72%),
-        radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-accent) 6%, transparent), transparent 72%);
+        radial-gradient(120% 230px at 50% 0%, color-mix(in srgb, var(--course-accent) 7.5%, transparent), transparent 72%),
+        radial-gradient(120% 210px at 50% 100%, color-mix(in srgb, var(--course-accent) 5%, transparent), transparent 72%);
     }
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
     .hidden { display: none !important; }
 
+    /* ==================== ANIMAÇÕES FLUIDAS ==================== */
+    @keyframes stepSlideNext {
+      from { opacity: 0; transform: translate3d(14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes stepSlidePrev {
+      from { opacity: 0; transform: translate3d(-14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes softFadeUp {
+      from { opacity: 0; transform: translate3d(0, 7px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.975); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .anim-step-next { animation: stepSlideNext 0.26s var(--ease) both; }
+    .anim-step-prev { animation: stepSlidePrev 0.26s var(--ease) both; }
+    .anim-fade-up   { animation: softFadeUp 0.2s var(--ease) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-step-next, .anim-step-prev, .anim-fade-up, .modal-backdrop, .modal-card { animation: none !important; transition: none !important; }
+    }
+
+    /* ==================== TOPBAR ==================== */
     .hub-bar {
       position: sticky; top: 0; z-index: 40;
       height: 52px; padding: 0 1rem;
@@ -137,6 +167,7 @@
     }
     .sync-pill.is-local { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
 
+    /* ==================== PÁGINA CENTRADA ==================== */
     .page {
       position: relative; z-index: 1;
       max-width: 780px;
@@ -162,32 +193,23 @@
       border: 1px solid color-mix(in srgb, var(--course-accent) 30%, transparent);
     }
     .step-counter-pct { color: var(--muted); font-weight: 600; font-size: 0.79rem; }
-    .pomo-mini-btn {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      padding: 0.18rem 0.62rem; border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--course-accent) 45%, var(--border));
-      background: var(--accent-soft); color: var(--accent-text);
-      font-size: 0.76rem; font-weight: 750; font-variant-numeric: tabular-nums;
-      cursor: pointer;
-    }
-    .pomo-mini-btn.is-running { background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent); }
-    .pomo-mini-btn.is-break { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
     .corner-tools { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
 
+    /* Pista da Turma */
     .race-wrap { display: flex; flex-direction: column; gap: 0.34rem; padding-top: 0.35rem; }
     .race-track-shell { position: relative; height: 40px; display: flex; align-items: center; }
     .race-track {
       position: relative; width: 100%; height: 7px; border-radius: 999px;
       background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden;
     }
-    .race-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--course-accent), #22c55e); transition: width 0.3s ease; }
+    .race-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--course-accent), #22c55e); transition: width 0.35s var(--ease); }
     .race-avatars { position: absolute; inset: 0; pointer-events: none; }
     .race-cluster {
       position: absolute; top: 50%; transform: translate(-50%, -50%);
       pointer-events: auto; display: inline-flex; align-items: center; gap: 3px;
       padding: 2px; border-radius: 10px; border: 1px solid var(--border-strong);
       background: var(--surface); box-shadow: 0 3px 12px rgba(0,0,0,0.42);
-      cursor: pointer; transition: left 0.35s ease; z-index: 4;
+      cursor: pointer; transition: left 0.35s var(--ease); z-index: 4;
     }
     .race-cluster.is-left { transform: translate(0, -50%); }
     .race-cluster.is-right { transform: translate(-100%, -50%); }
@@ -216,12 +238,13 @@
     .today-strip.is-deficit { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); background: color-mix(in srgb, var(--warn-bg) 55%, var(--surface)); }
     .today-strip-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 
+    /* ==================== BOTÕES ==================== */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
       min-height: 35px; padding: 0.38rem 0.82rem; border-radius: var(--r-sm);
       border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
       font-size: 0.82rem; font-weight: 620; cursor: pointer; white-space: nowrap;
-      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
     }
     .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
@@ -239,6 +262,68 @@
       font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums;
     }
 
+    /* ==================== DOCK POMODORO À DIREITA (FORA DO CENTRO) ==================== */
+    .pomo-dock {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 42;
+      width: 136px;
+      padding: 0.75rem 0.7rem;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--course-accent) 26%, var(--border));
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.72;
+      transition: opacity 0.22s var(--ease), border-color 0.22s ease, transform 0.22s var(--ease);
+    }
+    .pomo-dock:hover, .pomo-dock.is-running {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
+    }
+    .pomo-dock.is-break {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+    }
+    .pomo-ring-wrap { position: relative; width: 78px; height: 78px; display: grid; place-items: center; }
+    .pomo-ring-svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+    .pomo-ring-bg { fill: none; stroke: var(--surface-alt); stroke-width: 5; }
+    .pomo-ring-fg {
+      fill: none; stroke: var(--course-accent); stroke-width: 5; stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s linear, stroke 0.2s ease;
+    }
+    .pomo-dock.is-break .pomo-ring-fg { stroke: var(--ok); }
+    .pomo-dock-time {
+      position: absolute; font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .pomo-dock-label { font-size: 0.69rem; font-weight: 720; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); text-align: center; }
+    .pomo-dock-btns { display: flex; align-items: center; gap: 0.32rem; width: 100%; }
+    .pomo-dock-btns .btn { flex: 1; min-height: 29px; padding: 0.2rem 0.35rem; font-size: 0.73rem; }
+    .pomo-gate-toggle {
+      display: flex; align-items: center; gap: 0.3rem; font-size: 0.67rem; color: var(--muted);
+      cursor: pointer; user-select: none; margin-top: 0.1rem;
+    }
+    .pomo-gate-toggle input { accent-color: var(--course-accent); margin: 0; }
+    @media (max-width: 1120px) {
+      .pomo-dock {
+        top: auto; bottom: 14px; right: 14px; transform: none;
+        width: auto; flex-direction: row; padding: 0.45rem 0.7rem; gap: 0.55rem; opacity: 0.96;
+      }
+      .pomo-ring-wrap { width: 42px; height: 42px; }
+      .pomo-ring-svg { width: 42px; height: 42px; }
+      .pomo-dock-time { font-size: 0.72rem; }
+      .pomo-dock-label, .pomo-gate-toggle { display: none; }
+      .pomo-dock-btns { width: auto; }
+    }
+
+    /* ==================== CARTÃO DO PASSO + PORTA "COMEÇAR PASSO" ==================== */
     .focus-card {
       border-radius: var(--r-lg); border: 1px solid var(--border);
       background: var(--surface); box-shadow: var(--shadow);
@@ -263,6 +348,23 @@
       color: var(--text); font-size: 0.83rem; font-weight: 560; line-height: 1.48;
     }
 
+    /* Véu de início / pausa do passo */
+    .step-gate-box {
+      padding: 1.75rem 1.25rem;
+      border-radius: var(--r-md);
+      border: 1px dashed color-mix(in srgb, var(--course-accent) 45%, var(--border-strong));
+      background:
+        radial-gradient(380px 150px at 50% 0%, color-mix(in srgb, var(--course-accent) 10%, transparent), transparent 72%),
+        var(--bg);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.7rem;
+      animation: softFadeUp 0.22s var(--ease) both;
+    }
+    .step-gate-title { margin: 0; font-size: 1.02rem; font-weight: 760; }
+    .step-gate-sub { margin: 0; font-size: 0.84rem; color: var(--text-2); max-width: 460px; }
+    .step-gate-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: center; margin-top: 0.25rem; }
+    .step-body-wrap { display: flex; flex-direction: column; gap: 1.05rem; animation: softFadeUp 0.24s var(--ease) both; }
+
+    /* Vídeos 1-a-1 */
     .video-stage {
       border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg);
       padding: 0.95rem 1rem; display: flex; flex-direction: column; gap: 0.7rem;
@@ -290,6 +392,7 @@
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
       padding: 0.62rem 0.85rem; border-radius: var(--r-sm); border: 1px solid var(--border);
       background: var(--bg); color: var(--text); text-align: left; cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
     }
     .pdf-btn:hover { border-color: var(--course-accent); background: var(--surface-alt); }
     .pdf-btn-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
@@ -322,112 +425,75 @@
     .footer-hint { font-size: 0.79rem; font-weight: 650; color: var(--muted); }
     .footer-hint.is-ready { color: var(--ok); }
 
-    /* ==================== MINI ÍNDICE LATERAL (ESTILO 1:1 GUIA MAT + ANIMAÇÕES SUAVES) ==================== */
+    /* ==================== MINI ÍNDICE LATERAL (COM ANIMAÇÃO DE TABS E ACORDEÃO) ==================== */
     .phase-rail {
-      position: fixed;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 22px 14px 22px 14px;
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      pointer-events: auto;
+      position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+      padding: 22px 14px; z-index: 45; display: flex; align-items: center; pointer-events: auto;
     }
     .phase-rail-trigger {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      padding: 10px 6px;
-      border-radius: 999px;
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 10px 6px; border-radius: 999px;
       border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
       background: color-mix(in srgb, var(--surface) 65%, transparent);
-      backdrop-filter: blur(8px);
-      opacity: 0.52;
-      cursor: pointer;
-      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background-color 0.24s ease;
+      backdrop-filter: blur(8px); opacity: 0.52; cursor: pointer;
+      transition: opacity 0.24s var(--ease), border-color 0.24s ease, background-color 0.24s ease;
     }
     .phase-rail.is-hover-open .phase-rail-trigger,
     .phase-rail.is-open .phase-rail-trigger,
-    .phase-rail:focus-within .phase-rail-trigger {
-      opacity: 1;
-      border-color: var(--border-strong);
-      background: var(--surface);
-    }
+    .phase-rail:focus-within .phase-rail-trigger { opacity: 1; border-color: var(--border-strong); background: var(--surface); }
     .pr-dot {
-      width: 6px;
-      height: 16px;
-      border-radius: 999px;
-      background: var(--border-strong);
-      transition: background-color 0.2s ease, height 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      width: 6px; height: 16px; border-radius: 999px; background: var(--border-strong);
+      transition: background-color 0.2s ease, height 0.2s var(--ease), transform 0.2s ease;
     }
     .pr-dot.is-done { background: var(--ok); }
     .pr-dot.is-current { background: var(--course-accent); height: 24px; }
     .pr-dot.is-viewing { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
 
     .phase-rail-panel {
-      position: absolute;
-      left: calc(100% - 4px);
-      top: 50%;
-      width: 288px;
-      max-height: min(78vh, 560px);
-      overflow-y: auto;
-      scrollbar-width: thin;
-      padding: 0.65rem;
-      border-radius: var(--r-md);
+      position: absolute; left: calc(100% - 4px); top: 50%; width: 290px;
+      max-height: min(78vh, 560px); overflow-y: auto; scrollbar-width: thin;
+      padding: 0.65rem; border-radius: var(--r-md);
       border: 1px solid var(--border-strong);
       background: color-mix(in srgb, var(--surface) 96%, transparent);
-      backdrop-filter: blur(14px);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 0.32rem;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      backdrop-filter: blur(14px); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.34rem;
+      opacity: 0; visibility: hidden; pointer-events: none;
       transform: translate3d(-10px, -50%, 0) scale(0.97);
-      transition:
-        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.2s ease;
+      transition: opacity 0.22s var(--ease), transform 0.24s var(--ease), visibility 0.22s ease;
     }
-    .phase-rail-panel::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -24px;
-      width: 24px;
-    }
+    .phase-rail-panel::before { content: ""; position: absolute; top: 0; bottom: 0; left: -24px; width: 24px; }
     .phase-rail.is-hover-open .phase-rail-panel,
     .phase-rail.is-open .phase-rail-panel,
     .phase-rail:focus-within .phase-rail-panel {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translate3d(0, -50%, 0) scale(1);
+      opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0, -50%, 0) scale(1);
     }
     .phase-rail-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.1rem 0.35rem 0.42rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.7rem;
-      font-weight: 760;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.1rem 0.35rem 0.42rem; border-bottom: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 760; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
     }
-    .rail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin: 0.18rem 0; }
+    /* Segmented control com indicador deslizante */
+    .rail-tabs {
+      position: relative; display: grid; grid-template-columns: 1fr 1fr;
+      padding: 3px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
+      margin: 0.18rem 0;
+    }
+    .rail-tab-thumb {
+      position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--course-accent) 45%, transparent);
+      transition: transform 0.24s var(--ease);
+      pointer-events: none;
+    }
+    .rail-tabs.is-days .rail-tab-thumb { transform: translateX(100%); }
     .rail-tab-btn {
-      padding: 0.28rem 0.45rem; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--bg); font-size: 0.72rem; font-weight: 700; color: var(--muted); cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      position: relative; z-index: 1; padding: 0.28rem 0.45rem; border: 0;
+      background: transparent; font-size: 0.72rem; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: color 0.18s ease;
     }
-    .rail-tab-btn.is-active { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--course-accent) 45%, var(--border)); }
+    .rail-tab-btn.is-active { color: var(--accent-text); }
+
     .pr-group { display: flex; flex-direction: column; }
     .pr-item {
       width: 100%; display: flex; align-items: center; gap: 0.55rem;
@@ -448,12 +514,17 @@
     .pr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pr-name { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pr-sub { font-size: 0.69rem; color: var(--muted); }
-    .pr-chev { font-size: 0.7rem; color: var(--muted); transition: transform 0.18s ease; }
+    .pr-chev { font-size: 0.7rem; color: var(--muted); transition: transform 0.22s var(--ease); }
     .pr-group.is-expanded .pr-chev { transform: rotate(90deg); }
-    .pr-steps {
-      display: flex; flex-direction: column; gap: 0.16rem;
-      padding: 0.15rem 0.25rem 0.35rem 1.85rem;
+    /* Acordeão animado com grid-template-rows */
+    .pr-collapse {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s var(--ease), opacity 0.2s ease;
+      opacity: 0;
     }
+    .pr-group.is-expanded .pr-collapse { grid-template-rows: 1fr; opacity: 1; }
+    .pr-collapse-inner { overflow: hidden; }
+    .pr-steps { display: flex; flex-direction: column; gap: 0.16rem; padding: 0.15rem 0.25rem 0.35rem 1.85rem; }
     .pr-step-btn {
       width: 100%; display: flex; align-items: center; gap: 0.45rem;
       padding: 0.3rem 0.45rem; border-radius: 7px; border: 1px solid transparent;
@@ -475,77 +546,103 @@
     .rail-leftover { margin: 0.15rem 0.3rem 0.35rem 1.85rem; padding: 0.32rem 0.48rem; border-radius: 6px; border: 1px dashed var(--border-strong); font-size: 0.7rem; color: var(--muted); }
     @media (max-width: 960px) { .phase-rail { display: none; } }
 
-    /* ==================== ESTÚDIO INTERATIVO DE PLANO 50-10 (SEM SCROLL INFINITO) ==================== */
-    .plan-modal-card { width: min(760px, 100%) !important; gap: 0.85rem !important; }
-    .plan-horizon-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-      padding: 0.65rem 0.8rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
+    /* ==================== ESTÚDIO PLANO 50-10 (DIMENSÃO FIXA, LARGO E RESPIRADO) ==================== */
+    .plan-modal-card {
+      width: min(920px, 95vw) !important;
+      height: min(710px, 89dvh) !important;
+      max-height: 89dvh !important;
+      overflow: hidden !important;
+      padding: 1.25rem 1.4rem !important;
+      gap: 0.85rem !important;
     }
-    .plan-pills { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .plan-summary-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+    @media (max-width: 680px) { .plan-summary-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .plan-kpi-card {
+      padding: 0.58rem 0.75rem; border-radius: var(--r-md);
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 0.12rem;
+    }
+    .plan-kpi-lbl { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .plan-kpi-val { font-size: 0.96rem; font-weight: 780; font-variant-numeric: tabular-nums; }
+    .plan-kpi-sub { font-size: 0.71rem; color: var(--muted); }
+
+    .plan-health-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      padding: 0.52rem 0.85rem; border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 650; flex-shrink: 0;
+    }
+    .plan-health-bar.is-ok { background: var(--ok-bg); color: var(--ok); }
+    .plan-health-bar.is-warn { background: var(--warn-bg); color: var(--warn); }
+
+    .plan-horizon-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      padding: 0.65rem 0.85rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
+      flex-shrink: 0;
+    }
+    .plan-pills { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
     .pill-btn {
-      padding: 0.28rem 0.62rem; border-radius: 999px; border: 1px solid var(--border);
+      padding: 0.3rem 0.68rem; border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text-2); font-size: 0.76rem; font-weight: 650;
       cursor: pointer; transition: all 0.14s ease;
     }
     .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
-    .pill-btn.is-active {
-      background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent);
-    }
+    .pill-btn.is-active { background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent); }
+
     .plan-day-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-      gap: 0.45rem;
-      max-height: 210px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.5rem;
+      max-height: 152px;
       overflow-y: auto;
       padding: 2px;
+      flex-shrink: 0;
     }
+    @media (max-width: 780px) { .plan-day-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } }
     .plan-day-tile {
-      display: flex; flex-direction: column; gap: 0.28rem; padding: 0.55rem 0.6rem;
+      display: flex; flex-direction: column; gap: 0.28rem; padding: 0.58rem 0.62rem;
       border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
-      text-align: left; cursor: pointer; transition: all 0.14s ease;
+      text-align: left; cursor: pointer; transition: all 0.16s var(--ease);
     }
     .plan-day-tile:hover { border-color: var(--border-strong); background: var(--surface-alt); }
     .plan-day-tile.is-selected {
       border-color: var(--course-accent);
-      background: color-mix(in srgb, var(--accent-soft) 75%, var(--bg));
+      background: color-mix(in srgb, var(--accent-soft) 78%, var(--bg));
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--course-accent) 45%, transparent);
     }
-    .plan-day-tile.is-off { opacity: 0.58; }
-    .pdt-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 760; }
-    .pdt-cap { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.22rem; }
-    .pdt-chip {
-      padding: 0.08rem 0.36rem; border-radius: 5px; font-size: 0.66rem; font-weight: 750;
-      background: var(--accent-soft); color: var(--accent-text);
-    }
+    .plan-day-tile.is-off { opacity: 0.56; }
+    .pdt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.2rem; font-size: 0.74rem; font-weight: 760; }
+    .pdt-cap { font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.22rem; min-height: 18px; }
+    .pdt-chip { padding: 0.08rem 0.36rem; border-radius: 5px; font-size: 0.66rem; font-weight: 750; background: var(--accent-soft); color: var(--accent-text); }
     .pdt-chip.is-left { background: var(--warn-bg); color: var(--warn); }
 
     .day-editor-box {
-      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 0.85rem;
-      padding: 0.85rem 0.95rem; border-radius: var(--r-md);
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1rem;
+      padding: 0.95rem 1.05rem; border-radius: var(--r-md);
       border: 1px solid var(--border-strong); background: var(--bg);
+      overflow: hidden;
     }
-    @media (max-width: 680px) { .day-editor-box { grid-template-columns: 1fr; } }
-    .day-editor-col { display: flex; flex-direction: column; gap: 0.6rem; }
-    .stepper-row { display: flex; align-items: center; gap: 0.5rem; }
-    .stepper-val { min-width: 96px; text-align: center; font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .win-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.35rem; align-items: center; }
+    @media (max-width: 720px) { .day-editor-box { grid-template-columns: 1fr; overflow-y: auto; } }
+    .day-editor-col { display: flex; flex-direction: column; gap: 0.65rem; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    .stepper-row { display: flex; align-items: center; gap: 0.55rem; }
+    .stepper-val { min-width: 102px; text-align: center; font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .win-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; align-items: center; }
     .preview-blk {
-      padding: 0.45rem 0.6rem; border-radius: var(--r-sm); border: 1px solid var(--border);
-      background: var(--surface); font-size: 0.77rem; display: flex; flex-direction: column; gap: 0.22rem;
+      padding: 0.52rem 0.68rem; border-radius: var(--r-sm); border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.78rem; display: flex; flex-direction: column; gap: 0.22rem;
     }
-    .preview-blk-head { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .plan-health-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-      padding: 0.55rem 0.8rem; border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 650;
-    }
-    .plan-health-bar.is-ok { background: var(--ok-bg); color: var(--ok); }
-    .plan-health-bar.is-warn { background: var(--warn-bg); color: var(--warn); }
+    .preview-blk-head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     /* ==================== DRAWER DE MATERIAIS & VISTA 50/50 ==================== */
     .mat-drawer-backdrop {
       position: fixed; inset: 0; z-index: 80; background: rgba(4, 6, 14, 0.68);
       backdrop-filter: blur(3px); display: flex; justify-content: flex-end;
+      animation: backdropFade 0.18s ease both;
     }
     .mat-drawer-backdrop.is-split { justify-content: center; padding: 12px; }
     .mat-drawer-split-wrap { width: 100%; height: 100%; display: flex; gap: 16px; background: transparent; }
@@ -572,14 +669,16 @@
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 70; background: rgba(4, 6, 14, 0.72);
       backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 1rem;
+      animation: backdropFade 0.16s ease both;
     }
     .modal-card {
       width: min(600px, 100%); max-height: 88dvh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border-strong);
       border-radius: var(--r-lg); padding: 1.15rem 1.25rem; box-shadow: var(--shadow);
       display: flex; flex-direction: column; gap: 0.9rem;
+      animation: modalPopIn 0.22s var(--ease) both;
     }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-shrink: 0; }
     .modal-title { margin: 0; font-size: 1.05rem; font-weight: 760; }
     .field-input {
       width: 100%; padding: 0.44rem 0.62rem; border-radius: var(--r-sm);
@@ -599,6 +698,7 @@
       border: 1px solid color-mix(in srgb, var(--course-accent) 55%, var(--border-strong));
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
       display: flex; flex-direction: column; gap: 0.55rem;
+      animation: modalPopIn 0.22s var(--ease) both;
     }
     .break-toast-title { font-size: 0.86rem; font-weight: 760; display: flex; align-items: center; justify-content: space-between; }
     .break-toast-sub { font-size: 0.78rem; color: var(--text-2); }
@@ -616,7 +716,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.2.2</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.2.3</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -633,12 +733,33 @@
         <span id="rail-head-title">Fases</span>
         <span id="rail-head-count">0/0</span>
       </div>
-      <div class="rail-tabs">
+      <div id="rail-tabs" class="rail-tabs">
+        <span class="rail-tab-thumb" aria-hidden="true"></span>
         <button id="rail-tab-phases" type="button" class="rail-tab-btn is-active">Fases</button>
         <button id="rail-tab-days" type="button" class="rail-tab-btn">Dias (50/10)</button>
       </div>
       <div id="rail-content" style="display:flex;flex-direction:column;gap:0.24rem;"></div>
     </div>
+  </aside>
+
+  <!-- Pomodoro Dock discreto à direita (fora do centro) -->
+  <aside id="pomo-dock" class="pomo-dock" aria-label="Temporizador Pomodoro 50-10">
+    <div class="pomo-ring-wrap">
+      <svg class="pomo-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+        <circle class="pomo-ring-bg" cx="40" cy="40" r="34"></circle>
+        <circle id="pomo-ring-fg" class="pomo-ring-fg" cx="40" cy="40" r="34" stroke-dasharray="213.63" stroke-dashoffset="0"></circle>
+      </svg>
+      <span id="pomo-dock-time" class="pomo-dock-time">50:00</span>
+    </div>
+    <span id="pomo-dock-label" class="pomo-dock-label">Foco · 50 min</span>
+    <div class="pomo-dock-btns">
+      <button id="pomo-dock-toggle" type="button" class="btn btn-primary" title="Iniciar / Pausar Pomodoro">▶</button>
+      <button id="pomo-dock-reset" type="button" class="btn btn-ghost" title="Repor bloco">↺</button>
+    </div>
+    <label class="pomo-gate-toggle" title="Oculta o passo quando o Pomodoro está parado">
+      <input id="pomo-gate-cb" type="checkbox" checked>
+      <span>Ocultar em pausa</span>
+    </label>
   </aside>
 
   <main class="page">
@@ -647,7 +768,6 @@
         <div class="step-counter">
           <span id="step-pill" class="step-counter-pill">Passo 1 / 1</span>
           <span id="pct-label" class="step-counter-pct">0% concluído</span>
-          <button id="pomo-mini-btn" type="button" class="pomo-mini-btn" title="Iniciar / pausar bloco Pomodoro 50 min">⏱ 50:00</button>
         </div>
         <div class="corner-tools">
           <button id="btn-plan" type="button" class="btn btn-xs">Plano 50/10</button>
@@ -715,19 +835,23 @@
     </div>
   </div>
 
-  <!-- Estúdio Interativo de Organização Prévia 50-10 -->
+  <!-- Estúdio Interativo de Organização Prévia 50-10 (dimensão fixa e larga) -->
   <div id="modal-plan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
     <div class="modal-card plan-modal-card">
       <div class="modal-head">
-        <h2 id="plan-modal-title" class="modal-title">Organizar Estudo · Blocos 50-10</h2>
+        <div>
+          <h2 id="plan-modal-title" class="modal-title">Organizar Estudo · Blocos 50-10</h2>
+          <div id="plan-modal-sub" style="font-size:0.78rem;color:var(--muted);">Escolhe os dias e horários livres antes de começares. O plano ajusta-se automaticamente se falhares algum bloco.</div>
+        </div>
         <button type="button" class="btn btn-xs" data-close-modal="modal-plan">✕</button>
       </div>
 
+      <div id="plan-summary-kpis" class="plan-summary-kpis"></div>
       <div id="plan-health-bar" class="plan-health-bar is-ok"></div>
 
       <div class="plan-horizon-row">
-        <div style="display:flex;flex-direction:column;gap:0.25rem;">
-          <span style="font-size:0.75rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Quando queres estudar?</span>
+        <div style="display:flex;flex-direction:column;gap:0.28rem;">
+          <span style="font-size:0.72rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Horizonte de estudo</span>
           <div id="plan-horizon-pills" class="plan-pills">
             <button type="button" class="pill-btn" data-horizon="today">Começar hoje</button>
             <button type="button" class="pill-btn" data-horizon="7d">7 dias antes</button>
@@ -735,21 +859,20 @@
             <button type="button" class="pill-btn" data-horizon="14d">14 dias antes</button>
           </div>
         </div>
-        <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
           <input id="plan-custom-start" type="date" class="field-input" style="width:auto;" title="Escolher dia de início">
-          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Auto-distribuir</button>
+          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Auto-distribuir blocos</button>
         </div>
       </div>
 
       <div id="plan-day-grid" class="plan-day-grid"></div>
-
       <div id="plan-day-editor" class="day-editor-box"></div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;">
         <button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor padrão</button>
         <div style="display:flex;gap:0.45rem;">
-          <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-plan">Cancelar</button>
-          <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar Plano ✓</button>
+          <button id="btn-skip-plan" type="button" class="btn btn-xs btn-ghost">Fechar / Decidir depois</button>
+          <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar Plano & Começar ✓</button>
         </div>
       </div>
     </div>
@@ -835,7 +958,7 @@
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
   <script src="assets/js/guide-planner.js?v=522"></script>
-  <script src="assets/js/version.js?v=522"></script>
+  <script src="assets/js/version.js?v=523"></script>
   <script>
     (function () {
       'use strict';
@@ -856,12 +979,14 @@
       const PT_DAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const UF_DAEMON_URL = 'http://127.0.0.1:18423';
+      const RING_CIRC = 2 * Math.PI * 34; // 213.63
 
       let guide = null;
       let courseMeta = null;
       let userId = null;
       let userDisplayName = 'Estudante';
       let isAdmin = false;
+      let hasCloudRow = false;
       let courseMaterials = [];
       let boardRows = [];
       let ufToken = null;
@@ -878,6 +1003,7 @@
         stepTelemetry: {},
         scheduleConfig: null,
         planConfigured: false,
+        focusGateEnabled: true,
         updatedAt: 0,
       };
 
@@ -893,11 +1019,14 @@
         drawerSwap: false,
         draftConfig: null,
         selectedPlanIso: null,
+        peekStepId: null,
+        lastStepDir: 0,
       };
 
       let pomo = {
         running: false,
-        mode: 'focus',
+        mode: 'focus', // 'focus' | 'short' | 'long'
+        totalSec: 50 * 60,
         secLeft: 50 * 60,
         blocksDone: 0,
         timer: null,
@@ -994,13 +1123,14 @@
       function scheduleSave() {
         saveLocal();
         if (saveTimer) clearTimeout(saveTimer);
-        saveTimer = setTimeout(saveCloud, 450);
+        saveTimer = setTimeout(saveCloud, 400);
       }
 
       async function saveCloud() {
         const pill = document.getElementById('sync-pill');
         if (!userId || !window.PortalDB || !window.PortalDB.client || !guide) return;
-        if (!hasAnyProgress()) return;
+        // Só evita auto-registo a 0% se ainda nunca existiu linha na BD; se já existia, sincroniza mesmo ao desmarcar!
+        if (!hasAnyProgress() && !hasCloudRow) return;
         const total = guide.steps.length || 1;
         const completed = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
         const pct = Math.round((completed / total) * 100);
@@ -1015,6 +1145,7 @@
             state: state,
             updated_at: new Date().toISOString(),
           }, { onConflict: 'guide_id,user_id' });
+          hasCloudRow = true;
           if (pill) { pill.textContent = 'Guardado na nuvem ✓'; pill.classList.remove('is-local'); }
           loadBoard();
         } catch (e) {
@@ -1028,6 +1159,7 @@
           const res = await window.PortalDB.client.rpc('get_study_guide_board', { p_guide_id: guide.guideId });
           if (res && Array.isArray(res.data)) {
             boardRows = res.data;
+            if (userId && boardRows.some(function (r) { return r.user_id === userId; })) hasCloudRow = true;
             renderRaceTrack();
           }
         } catch (e) {}
@@ -1042,6 +1174,14 @@
         const subs = Array.isArray(step.subs) ? step.subs : [];
         if (!subs.length) return true;
         return subs.every(function (sub) { return Boolean(state.doneSubs[String(sub.id)]); });
+      }
+
+      // Garante coerência: se um passo perder alguma checkbox/vídeo, deixa imediatamente de estar concluído
+      function reconcileStepCompletion(step) {
+        if (!step) return;
+        if (state.doneSteps[String(step.id)] && !isStepAllSubsDone(step)) {
+          delete state.doneSteps[String(step.id)];
+        }
       }
 
       function getHighestUnlockedStep() {
@@ -1134,15 +1274,73 @@
         return h > 0 ? (h + 'h' + (r > 0 ? String(r).padStart(2, '0') + 'm' : '')) : (r + ' min');
       }
 
+      function computeTotalWithBreaks(blocksCount, cfg) {
+        if (blocksCount <= 0) return 0;
+        const focusMin = (cfg && cfg.focusMin) || 50;
+        const shortB = (cfg && cfg.shortBreakMin) || 10;
+        const longB = (cfg && cfg.longBreakMin) || 20;
+        const everyLong = (cfg && cfg.blocksBeforeLongBreak) || 3;
+        let total = 0;
+        for (let i = 1; i <= blocksCount; i++) {
+          total += focusMin;
+          if (i < blocksCount) {
+            total += (i % everyLong === 0) ? longB : shortB;
+          }
+        }
+        return total;
+      }
+
       function renderClock() {
         const mm = Math.floor(pomo.secLeft / 60);
         const ss = pomo.secLeft % 60;
-        const btn = document.getElementById('pomo-mini-btn');
-        if (!btn) return;
-        const prefix = pomo.mode === 'focus' ? '⏱ ' : '☕ ';
-        btn.textContent = prefix + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
-        btn.classList.toggle('is-running', pomo.running && pomo.mode === 'focus');
-        btn.classList.toggle('is-break', pomo.mode !== 'focus');
+        const dock = document.getElementById('pomo-dock');
+        const timeEl = document.getElementById('pomo-dock-time');
+        const lblEl = document.getElementById('pomo-dock-label');
+        const toggleBtn = document.getElementById('pomo-dock-toggle');
+        const ringEl = document.getElementById('pomo-ring-fg');
+        const gateCb = document.getElementById('pomo-gate-cb');
+
+        if (timeEl) timeEl.textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+        if (lblEl) {
+          lblEl.textContent = pomo.mode === 'focus'
+            ? (pomo.running ? 'Em foco' : 'Foco · 50m')
+            : (pomo.mode === 'long' ? 'Pausa longa' : 'Pausa · 10m');
+        }
+        if (toggleBtn) toggleBtn.textContent = pomo.running ? '⏸' : '▶';
+        if (dock) {
+          dock.classList.toggle('is-running', pomo.running && pomo.mode === 'focus');
+          dock.classList.toggle('is-break', pomo.mode !== 'focus');
+        }
+        if (ringEl) {
+          const frac = pomo.totalSec > 0 ? Math.max(0, Math.min(1, pomo.secLeft / pomo.totalSec)) : 1;
+          ringEl.style.strokeDashoffset = (RING_CIRC * (1 - frac)).toFixed(2);
+        }
+        if (gateCb) gateCb.checked = state.focusGateEnabled !== false;
+      }
+
+      function startPomodoroFocus() {
+        if (pomo.mode !== 'focus') {
+          const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide && guide.pomodoroDefaults);
+          pomo.mode = 'focus';
+          pomo.totalSec = (cfg.focusMin || 50) * 60;
+          pomo.secLeft = pomo.totalSec;
+        }
+        if (!pomo.running) {
+          pomo.running = true;
+          ui.stepStartedAt = Date.now();
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = setInterval(tickPomo, 1000);
+        }
+        renderClock();
+        renderFocusStep(window.__lastGuidePlan, 0);
+      }
+
+      function pausePomodoro() {
+        if (pomo.timer) clearInterval(pomo.timer);
+        pomo.timer = null;
+        pomo.running = false;
+        renderClock();
+        renderFocusStep(window.__lastGuidePlan, 0);
       }
 
       function tickPomo() {
@@ -1170,30 +1368,49 @@
           document.getElementById('break-toast').classList.remove('hidden');
         } else {
           pomo.mode = 'focus';
-          pomo.secLeft = (cfg.focusMin || 50) * 60;
+          pomo.totalSec = (cfg.focusMin || 50) * 60;
+          pomo.secLeft = pomo.totalSec;
           showToast('Pausa terminada — pronto para o próximo bloco de 50 min!');
         }
         renderClock();
+        renderFocusStep(window.__lastGuidePlan, 0);
       }
 
       function renderRaceTrack() {
         if (!guide || !guide.steps.length) return;
         const total = guide.steps.length;
         const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
-        const pct = Math.round((doneCount / total) * 100);
-        document.getElementById('race-fill').style.width = pct + '%';
+        const unlocked = getHighestUnlockedStep();
+
+        // Alinhar a barra verde exatamente com a escala do avatar (sem gap entre a barra e a foto!)
+        const fillPct = doneCount >= total
+          ? 100
+          : (total > 1 ? ((unlocked - 1) / (total - 1)) * 100 : 0);
+        document.getElementById('race-fill').style.width = fillPct.toFixed(1) + '%';
         document.getElementById('race-end-lbl').textContent = 'Passo ' + total;
 
         const avHost = document.getElementById('race-avatars');
         const summaryBtn = document.getElementById('btn-open-board');
-        if (!boardRows.length) {
+
+        // Refletir imediatamente o passo local do próprio utilizador na pista (mesmo antes do roundtrip à BD)
+        const displayRows = boardRows.map(function (r) {
+          if (userId && r.user_id === userId) {
+            return Object.assign({}, r, {
+              current_step: unlocked,
+              pct: Math.round((doneCount / total) * 100),
+            });
+          }
+          return r;
+        });
+
+        if (!displayRows.length) {
           avHost.innerHTML = '';
           summaryBtn.textContent = 'Turma: sê o 1.º na pista · Convidar colegas';
           return;
         }
 
         const clusters = new Map();
-        boardRows.forEach(function (r) {
+        displayRows.forEach(function (r) {
           const st = Math.max(1, Math.min(total, Number(r.current_step) || 1));
           if (!clusters.has(st)) clusters.set(st, []);
           clusters.get(st).push(r);
@@ -1219,10 +1436,10 @@
         });
         avHost.innerHTML = html;
 
-        const others = boardRows.filter(function (r) { return r.user_id !== userId; }).slice(0, 3);
+        const others = displayRows.filter(function (r) { return r.user_id !== userId; }).slice(0, 3);
         summaryBtn.textContent = others.length
           ? 'Turma: ' + others.map(function (r) { return (r.display_name || 'Colega') + ' (P' + (r.current_step || 1) + ')'; }).join(' · ')
-          : 'Turma: ' + boardRows.length + ' participante(s) · Convidar';
+          : 'Turma: ' + displayRows.length + ' participante(s) · Convidar';
       }
 
       function renderTodayStrip(plan) {
@@ -1235,7 +1452,7 @@
         if (!state.planConfigured) {
           el.className = 'today-strip is-setup';
           el.innerHTML =
-            '<span><strong>Organização prévia:</strong> define em 20s os teus dias livres e blocos 50-10 antes de arrancar.</span>' +
+            '<span><strong>Organização prévia:</strong> define os teus dias livres e blocos 50-10 antes de arrancar.</span>' +
             '<div class="today-strip-actions">' +
               '<button type="button" class="btn btn-xs btn-primary" id="strip-edit-plan">Organizar plano 50-10</button>' +
             '</div>';
@@ -1267,9 +1484,10 @@
           '<button type="button" class="btn btn-xs btn-ghost" id="strip-edit-plan">Ajustar horários</button>' + extra;
       }
 
-      function renderRail(plan) {
+      function renderRail(plan, animateTab) {
         const dotsHost = document.getElementById('rail-dots');
         const contentHost = document.getElementById('rail-content');
+        const tabsEl = document.getElementById('rail-tabs');
         const total = guide.steps.length;
         const doneTotal = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
         const unlocked = getHighestUnlockedStep();
@@ -1290,6 +1508,7 @@
           return '<span class="pr-dot' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '" title="Fase ' + ph.num + ': ' + esc(ph.shortTitle || ph.title) + '"></span>';
         }).join('');
 
+        if (tabsEl) tabsEl.classList.toggle('is-days', ui.railTab === 'days');
         document.getElementById('rail-tab-phases').classList.toggle('is-active', ui.railTab === 'phases');
         document.getElementById('rail-tab-days').classList.toggle('is-active', ui.railTab === 'days');
 
@@ -1314,7 +1533,7 @@
                 '<span class="pr-info"><span class="pr-name">' + esc(ph.shortTitle || ph.title) + '</span><span class="pr-sub">' + esc(subTxt) + '</span></span>' +
                 '<span class="pr-chev">▸</span>' +
               '</button>' +
-              (isExpanded ? ('<div class="pr-steps">' + phSteps.map(function (st) {
+              '<div class="pr-collapse"><div class="pr-collapse-inner"><div class="pr-steps">' + phSteps.map(function (st) {
                 const stDone = Boolean(state.doneSteps[String(st.id)]);
                 const stCurrent = st.id === unlocked && doneTotal < total;
                 const stViewing = st.id === ui.viewingStep;
@@ -1323,7 +1542,7 @@
                   '<span class="pr-step-dot">' + (stDone ? '✓' : st.id) + '</span>' +
                   '<span class="pr-step-label">' + esc(st.shortLabel || st.title) + '</span>' +
                 '</button>';
-              }).join('') + '</div>') : '') +
+              }).join('') + '</div></div></div>' +
             '</div>';
           }).join('');
         } else {
@@ -1343,7 +1562,7 @@
                   '<span class="pr-num">' + (idx + 1) + '</span>' +
                   '<span class="pr-info"><span class="pr-name">' + esc(formatShortDay(d)) + '</span><span class="pr-sub">' + byDate[d].length + ' bloco(s) 50-10</span></span>' +
                 '</div>' +
-                '<div class="pr-steps">' +
+                '<div class="pr-collapse"><div class="pr-collapse-inner"><div class="pr-steps">' +
                 byDate[d].map(function (b) {
                   return b.assigned.map(function (a) {
                     const locked = a.stepId > unlocked;
@@ -1355,13 +1574,20 @@
                 }).join('') +
                 '</div>' +
                 (dayLeft ? '<div class="rail-leftover">Sobra ' + dayLeft.minutes + 'm: ' + esc(dayLeft.suggestion) + '</div>' : '') +
+                '</div></div>' +
               '</div>';
             }).join('');
           }
         }
+
+        if (animateTab) {
+          contentHost.classList.remove('anim-fade-up');
+          void contentHost.offsetWidth;
+          contentHost.classList.add('anim-fade-up');
+        }
       }
 
-      function renderFocusStep(plan) {
+      function renderFocusStep(plan, animDir) {
         const card = document.getElementById('focus-card');
         const step = getStepById(ui.viewingStep);
         if (!step) return;
@@ -1384,6 +1610,14 @@
         const catCls = 'b-' + (step.cat || 'slides');
         const badgeText = step.badge || (step.cat ? step.cat.toUpperCase() : 'Passo') + ' · ~' + predMin + ' min';
 
+        // Gate Pomodoro: se o passo atual não está concluído, o modo "Ocultar em pausa" está ativo,
+        // o Pomodoro está parado e não foi pedido "espreitar", mostra o cartão "Começar / Retomar Passo"
+        const isGated =
+          state.focusGateEnabled !== false &&
+          !isDone &&
+          !pomo.running &&
+          ui.peekStepId !== step.id;
+
         let bodyHtml =
           '<div class="focus-meta">' +
             '<span class="phase-tag">' + (phaseObj ? ('Fase ' + phaseObj.num + ' · ' + esc(phaseObj.title)) : '') + '</span>' +
@@ -1393,128 +1627,149 @@
             '</div>' +
           '</div>' +
           '<h1 class="focus-title">Passo ' + step.id + ' — ' + esc(step.title) + '</h1>' +
-          (step.desc ? '<p class="focus-desc">' + esc(step.desc) + '</p>' : '') +
-          (step.alert ? '<div class="alert-box">' + esc(step.alert) + '</div>' : '');
+          (step.desc ? '<p class="focus-desc">' + esc(step.desc) + '</p>' : '');
 
-        if (Array.isArray(step.videos) && step.videos.length) {
-          const vIdx = Math.max(0, Math.min(step.videos.length - 1, ui.videoIndex[step.id] || 0));
-          const v = step.videos[vIdx];
-          const vDone = Boolean(state.doneSubs[String(v.subId)]);
-          const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+        if (isGated) {
+          const midBlock = pomo.mode === 'focus' && pomo.secLeft < pomo.totalSec;
+          const mm = String(Math.floor(pomo.secLeft / 60)).padStart(2, '0');
+          const ss = String(pomo.secLeft % 60).padStart(2, '0');
           bodyHtml +=
-            '<div class="video-stage">' +
-              '<div class="video-stage-head">' +
-                '<span class="video-counter">VÍDEO ' + (vIdx + 1) + ' DE ' + step.videos.length + (v.dur ? ' · ' + esc(v.dur) : '') + '</span>' +
-                '<div class="video-dots">' +
-                  step.videos.map(function (vv, idx) {
-                    const d = Boolean(state.doneSubs[String(vv.subId)]);
-                    return '<button type="button" class="vdot' + (idx === vIdx ? ' is-active' : '') + (d ? ' is-done' : '') + '" data-vdot="' + idx + '">' + (d ? '✓' : (idx + 1)) + '</button>';
-                  }).join('') +
-                '</div>' +
-              '</div>' +
-              '<div><h3 class="video-main-title">' + esc(v.title) + '</h3>' +
-              (v.channel ? '<div class="video-main-sub">' + esc(v.channel) + '</div>' : '') + '</div>' +
-              (v.note ? '<p class="video-note">' + esc(v.note) + '</p>' : '') +
-              (ui.openEmbedId === v.id ? '<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0" allowfullscreen></iframe>' : '') +
-              '<div class="video-actions">' +
-                '<div class="video-actions-left">' +
-                  '<a class="btn btn-xs btn-primary" href="' + ytUrl + '" target="_blank" rel="noopener">Abrir YouTube ↗</a>' +
-                  '<button type="button" class="btn btn-xs" data-copy-url="' + ytUrl + '">Copiar link</button>' +
-                  '<button type="button" class="btn btn-xs" data-toggle-embed="' + esc(v.id) + '">' + (ui.openEmbedId === v.id ? 'Fechar vídeo' : 'Ver aqui') + '</button>' +
-                '</div>' +
-                '<div class="video-actions-right">' +
-                  '<button type="button" class="btn btn-xs' + (vDone ? ' btn-ok' : '') + '" data-toggle-vdone="' + esc(v.subId) + '">' + (vDone ? 'Vídeo visto ✓' : 'Marcar como visto') + '</button>' +
-                  '<button type="button" class="btn btn-xs" data-vnav="-1"' + (vIdx <= 0 ? ' disabled' : '') + '>←</button>' +
-                  '<button type="button" class="btn btn-xs" data-vnav="1"' + (vIdx >= step.videos.length - 1 ? ' disabled' : '') + '>→</button>' +
-                '</div>' +
+            '<div class="step-gate-box">' +
+              '<h2 class="step-gate-title">' + (midBlock ? ('Sessão em pausa · ' + mm + ':' + ss + ' restantes') : ('Pronto para começar o Passo ' + step.id + '?')) + '</h2>' +
+              '<p class="step-gate-sub">' + (midBlock
+                ? 'O conteúdo deste passo fica escondido enquanto o Pomodoro está parado para proteger o teu ritmo de estudo.'
+                : ('Ao clicar em "Começar Passo", o Pomodoro de ' + Math.round(pomo.totalSec / 60) + ' min arranca no canto direito e o conteúdo abre imediatamente.')) + '</p>' +
+              '<div class="step-gate-actions">' +
+                '<button type="button" class="btn btn-primary" id="btn-start-step">' + (midBlock ? ('▶ Retomar Passo (' + mm + ':' + ss + ')') : ('▶ Começar Passo (' + mm + ':00)')) + '</button>' +
+                '<button type="button" class="btn btn-xs btn-ghost" id="btn-peek-step">Ver sem cronómetro</button>' +
               '</div>' +
             '</div>';
-        }
+        } else {
+          let inner = '';
+          if (step.alert) inner += '<div class="alert-box">' + esc(step.alert) + '</div>';
 
-        if (Array.isArray(step.pdfs) && step.pdfs.length) {
-          bodyHtml += '<div class="res-group"><span class="res-label">Ficheiros deste passo (abrem aqui no Hub)</span>' +
-            step.pdfs.map(function (p, idx) {
-              const extTag = /\.html?$/i.test(p.file || '') ? 'HTML' : 'PDF';
-              return '<button type="button" class="pdf-btn" data-open-pdf="' + idx + '">' +
-                '<span class="pdf-btn-left"><span class="pdf-tag">' + extTag + '</span><span class="pdf-name">' + esc(p.label || p.file) + '</span></span>' +
-                '<span class="pdf-open-lbl">Abrir no Hub</span>' +
-              '</button>';
-            }).join('') +
-          '</div>';
-        }
+          if (Array.isArray(step.videos) && step.videos.length) {
+            const vIdx = Math.max(0, Math.min(step.videos.length - 1, ui.videoIndex[step.id] || 0));
+            const v = step.videos[vIdx];
+            const vDone = Boolean(state.doneSubs[String(v.subId)]);
+            const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+            inner +=
+              '<div class="video-stage">' +
+                '<div class="video-stage-head">' +
+                  '<span class="video-counter">VÍDEO ' + (vIdx + 1) + ' DE ' + step.videos.length + (v.dur ? ' · ' + esc(v.dur) : '') + '</span>' +
+                  '<div class="video-dots">' +
+                    step.videos.map(function (vv, idx) {
+                      const d = Boolean(state.doneSubs[String(vv.subId)]);
+                      return '<button type="button" class="vdot' + (idx === vIdx ? ' is-active' : '') + (d ? ' is-done' : '') + '" data-vdot="' + idx + '">' + (d ? '✓' : (idx + 1)) + '</button>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+                '<div><h3 class="video-main-title">' + esc(v.title) + '</h3>' +
+                (v.channel ? '<div class="video-main-sub">' + esc(v.channel) + '</div>' : '') + '</div>' +
+                (v.note ? '<p class="video-note">' + esc(v.note) + '</p>' : '') +
+                (ui.openEmbedId === v.id ? '<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0" allowfullscreen></iframe>' : '') +
+                '<div class="video-actions">' +
+                  '<div class="video-actions-left">' +
+                    '<a class="btn btn-xs btn-primary" href="' + ytUrl + '" target="_blank" rel="noopener">Abrir YouTube ↗</a>' +
+                    '<button type="button" class="btn btn-xs" data-copy-url="' + ytUrl + '">Copiar link</button>' +
+                    '<button type="button" class="btn btn-xs" data-toggle-embed="' + esc(v.id) + '">' + (ui.openEmbedId === v.id ? 'Fechar vídeo' : 'Ver aqui') + '</button>' +
+                  '</div>' +
+                  '<div class="video-actions-right">' +
+                    '<button type="button" class="btn btn-xs' + (vDone ? ' btn-ok' : '') + '" data-toggle-vdone="' + esc(v.subId) + '">' + (vDone ? 'Vídeo visto ✓' : 'Marcar como visto') + '</button>' +
+                    '<button type="button" class="btn btn-xs" data-vnav="-1"' + (vIdx <= 0 ? ' disabled' : '') + '>←</button>' +
+                    '<button type="button" class="btn btn-xs" data-vnav="1"' + (vIdx >= step.videos.length - 1 ? ' disabled' : '') + '>→</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+          }
 
-        if (Array.isArray(step.consulta) && step.consulta.length) {
-          bodyHtml += '<details class="res-group"><summary class="btn btn-xs btn-ghost" style="width:fit-content;">▸ Material de Consulta (' + step.consulta.length + ' opcional)</summary>' +
-            '<div class="res-group" style="margin-top:0.45rem;">' +
-            step.consulta.map(function (c, idx) {
-              return '<button type="button" class="pdf-btn" data-open-consulta="' + idx + '">' +
-                '<span class="pdf-btn-left"><span class="pdf-tag">DOC</span><span class="pdf-name">' + esc(c.label || c.file) + '</span></span>' +
-                '<span class="pdf-open-lbl">Abrir no Hub</span>' +
-              '</button>';
-            }).join('') +
-            '</div></details>';
-        }
-
-        if (Array.isArray(step.solutions) && step.solutions.length) {
-          const revealed = ui.revealedSolStep === step.id;
-          const canSplit = Array.isArray(step.pdfs) && step.pdfs.length > 0;
-          bodyHtml += '<div class="sol-box">';
-          if (!revealed) {
-            bodyHtml += '<div class="sol-box-row"><span>Tenta resolver primeiro antes de abrir a solução.</span>' +
-              '<button type="button" class="btn btn-xs" id="btn-reveal-sol">Mostrar solução</button></div>';
-          } else {
-            bodyHtml += '<div class="sol-box-row"><span>Soluções reveladas</span>' +
-              (canSplit ? '<button type="button" class="btn btn-xs btn-primary" data-open-split="0">◫ Lado a lado (50/50)</button>' : '') +
-              '</div>' +
-              step.solutions.map(function (s, idx) {
-                return '<button type="button" class="pdf-btn" data-open-sol="' + idx + '">' +
-                  '<span class="pdf-btn-left"><span class="pdf-tag is-sol">SOL</span><span class="pdf-name">' + esc(s.label || s.file) + '</span></span>' +
+          if (Array.isArray(step.pdfs) && step.pdfs.length) {
+            inner += '<div class="res-group"><span class="res-label">Ficheiros deste passo (abrem aqui no Hub)</span>' +
+              step.pdfs.map(function (p, idx) {
+                const extTag = /\.html?$/i.test(p.file || '') ? 'HTML' : 'PDF';
+                return '<button type="button" class="pdf-btn" data-open-pdf="' + idx + '">' +
+                  '<span class="pdf-btn-left"><span class="pdf-tag">' + extTag + '</span><span class="pdf-name">' + esc(p.label || p.file) + '</span></span>' +
                   '<span class="pdf-open-lbl">Abrir no Hub</span>' +
                 '</button>';
-              }).join('');
-          }
-          bodyHtml += '</div>';
-        }
-
-        if ((Array.isArray(step.links) && step.links.length) || step.simId) {
-          bodyHtml += '<div class="res-group"><span class="res-label">Portal / Simulador</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;">';
-          if (step.simId) {
-            bodyHtml += '<a class="btn btn-primary" href="simulador.html?id=' + encodeURIComponent(step.simId) + '" target="_blank" rel="noopener">Abrir Simulador no Hub ↗</a>';
-          }
-          (step.links || []).forEach(function (lk) {
-            bodyHtml += '<a class="btn btn-primary" href="' + esc(lk.url) + '" target="_blank" rel="noopener">' + esc(lk.label) + ' ↗</a>' +
-              '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(lk.url) + '">Copiar link</button>';
-          });
-          bodyHtml += '</div></div>';
-        }
-
-        if (step.showQuizSummary) {
-          const keys = Object.keys(state.quizNotes).filter(function (k) { return state.quizNotes[k]; });
-          if (keys.length) {
-            bodyHtml += '<div class="res-group"><span class="res-label">Notas dos teus quizzes anteriores</span>' +
-              keys.map(function (k) {
-                return '<div class="video-note"><strong>' + esc(k) + ':</strong> ' + esc(state.quizNotes[k]) + '</div>';
               }).join('') +
             '</div>';
           }
-        }
 
-        if (Array.isArray(step.subs) && step.subs.length && !(step.cat === 'video' && step.videos && step.videos.length)) {
-          bodyHtml += '<div class="check-box"><span class="res-label">Checklist obrigatória deste passo</span>' +
-            step.subs.map(function (sub) {
-              const ck = Boolean(state.doneSubs[String(sub.id)]);
-              return '<label class="sub-row' + (ck ? ' is-done' : '') + '">' +
-                '<input type="checkbox" data-sub-id="' + esc(sub.id) + '"' + (ck ? ' checked' : '') + '>' +
-                '<span>' + esc(sub.text) + '</span>' +
-              '</label>';
-            }).join('') +
-          '</div>';
-        }
+          if (Array.isArray(step.consulta) && step.consulta.length) {
+            inner += '<details class="res-group"><summary class="btn btn-xs btn-ghost" style="width:fit-content;">▸ Material de Consulta (' + step.consulta.length + ' opcional)</summary>' +
+              '<div class="res-group" style="margin-top:0.45rem;">' +
+              step.consulta.map(function (c, idx) {
+                return '<button type="button" class="pdf-btn" data-open-consulta="' + idx + '">' +
+                  '<span class="pdf-btn-left"><span class="pdf-tag">DOC</span><span class="pdf-name">' + esc(c.label || c.file) + '</span></span>' +
+                  '<span class="pdf-open-lbl">Abrir no Hub</span>' +
+                '</button>';
+              }).join('') +
+              '</div></details>';
+          }
 
-        if (step.quizKey) {
-          bodyHtml += '<label class="res-group"><span class="res-label">Nota opcional (pontuação ou pontos fracos para rever na véspera)</span>' +
-            '<input type="text" class="quiz-note-input" data-quiz-key="' + esc(step.quizKey) + '" value="' + esc(state.quizNotes[step.quizKey] || '') + '" placeholder="' + esc(step.quizPlaceholder || 'Ex.: 8/10 — rever tema X') + '">' +
-          '</label>';
+          if (Array.isArray(step.solutions) && step.solutions.length) {
+            const revealed = ui.revealedSolStep === step.id;
+            const canSplit = Array.isArray(step.pdfs) && step.pdfs.length > 0;
+            inner += '<div class="sol-box">';
+            if (!revealed) {
+              inner += '<div class="sol-box-row"><span>Tenta resolver primeiro antes de abrir a solução.</span>' +
+                '<button type="button" class="btn btn-xs" id="btn-reveal-sol">Mostrar solução</button></div>';
+            } else {
+              inner += '<div class="sol-box-row"><span>Soluções reveladas</span>' +
+                (canSplit ? '<button type="button" class="btn btn-xs btn-primary" data-open-split="0">◫ Lado a lado (50/50)</button>' : '') +
+                '</div>' +
+                step.solutions.map(function (s, idx) {
+                  return '<button type="button" class="pdf-btn" data-open-sol="' + idx + '">' +
+                    '<span class="pdf-btn-left"><span class="pdf-tag is-sol">SOL</span><span class="pdf-name">' + esc(s.label || s.file) + '</span></span>' +
+                    '<span class="pdf-open-lbl">Abrir no Hub</span>' +
+                  '</button>';
+                }).join('');
+            }
+            inner += '</div>';
+          }
+
+          if ((Array.isArray(step.links) && step.links.length) || step.simId) {
+            inner += '<div class="res-group"><span class="res-label">Portal / Simulador</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;">';
+            if (step.simId) {
+              inner += '<a class="btn btn-primary" href="simulador.html?id=' + encodeURIComponent(step.simId) + '" target="_blank" rel="noopener">Abrir Simulador no Hub ↗</a>';
+            }
+            (step.links || []).forEach(function (lk) {
+              inner += '<a class="btn btn-primary" href="' + esc(lk.url) + '" target="_blank" rel="noopener">' + esc(lk.label) + ' ↗</a>' +
+                '<button type="button" class="btn btn-ghost" data-copy-url="' + esc(lk.url) + '">Copiar link</button>';
+            });
+            inner += '</div></div>';
+          }
+
+          if (step.showQuizSummary) {
+            const keys = Object.keys(state.quizNotes).filter(function (k) { return state.quizNotes[k]; });
+            if (keys.length) {
+              inner += '<div class="res-group"><span class="res-label">Notas dos teus quizzes anteriores</span>' +
+                keys.map(function (k) {
+                  return '<div class="video-note"><strong>' + esc(k) + ':</strong> ' + esc(state.quizNotes[k]) + '</div>';
+                }).join('') +
+              '</div>';
+            }
+          }
+
+          if (Array.isArray(step.subs) && step.subs.length && !(step.cat === 'video' && step.videos && step.videos.length)) {
+            inner += '<div class="check-box"><span class="res-label">Checklist obrigatória deste passo</span>' +
+              step.subs.map(function (sub) {
+                const ck = Boolean(state.doneSubs[String(sub.id)]);
+                return '<label class="sub-row' + (ck ? ' is-done' : '') + '">' +
+                  '<input type="checkbox" data-sub-id="' + esc(sub.id) + '"' + (ck ? ' checked' : '') + '>' +
+                  '<span>' + esc(sub.text) + '</span>' +
+                '</label>';
+              }).join('') +
+            '</div>';
+          }
+
+          if (step.quizKey) {
+            inner += '<label class="res-group"><span class="res-label">Nota opcional (pontuação ou pontos fracos para rever na véspera)</span>' +
+              '<input type="text" class="quiz-note-input" data-quiz-key="' + esc(step.quizKey) + '" value="' + esc(state.quizNotes[step.quizKey] || '') + '" placeholder="' + esc(step.quizPlaceholder || 'Ex.: 8/10 — rever tema X') + '">' +
+            '</label>';
+          }
+
+          bodyHtml += '<div class="step-body-wrap">' + inner + '</div>';
         }
 
         const missingSubs = (step.subs || []).filter(function (s) { return !state.doneSubs[String(s.id)]; }).length;
@@ -1530,16 +1785,22 @@
           '</div>';
 
         card.innerHTML = bodyHtml;
+
+        if (animDir) {
+          card.classList.remove('anim-step-next', 'anim-step-prev');
+          void card.offsetWidth;
+          card.classList.add(animDir > 0 ? 'anim-step-next' : 'anim-step-prev');
+        }
       }
 
-      function renderAll() {
+      function renderAll(animDir) {
         if (!guide || !guide.steps.length) return;
         const plan = window.GuidePlanner.buildStudyPlan(guide, state, new Date());
         window.__lastGuidePlan = plan;
         renderRaceTrack();
         renderTodayStrip(plan);
-        renderRail(plan);
-        renderFocusStep(plan);
+        renderRail(plan, false);
+        renderFocusStep(plan, animDir || 0);
         renderClock();
       }
 
@@ -1562,26 +1823,40 @@
         return { mode: 'windows', blocks: 0, windows: wins.map(function (w) { return { start: w.start, end: w.end }; }) };
       }
 
-      function renderPlanStudio() {
+      function renderPlanStudio(animateEditor) {
         const plan = getDraftPlan();
         const cfg = ui.draftConfig;
-
-        // 1. Barra de saúde ao vivo
-        const health = document.getElementById('plan-health-bar');
+        const focusMin = cfg.focusMin || 50;
+        const totalSteps = guide.steps.length;
+        const doneStepsCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const remStepsCount = Math.max(0, totalSteps - doneStepsCount);
         const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; }).length;
+        const neededBlocks = Math.max(usedBlocks + plan.deficitBlocks, Math.ceil(plan.totalRemainingMin / focusMin));
+        const pureMin = neededBlocks * focusMin;
+        const withBreaksMin = computeTotalWithBreaks(neededBlocks, cfg);
+
+        // 1. KPIs claros do guia (Passos, Blocos, Sem pausas, Com pausas)
+        document.getElementById('plan-summary-kpis').innerHTML =
+          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Passos do guia</span><strong class="plan-kpi-val">' + remStepsCount + ' por fazer</strong><span class="plan-kpi-sub">' + doneStepsCount + '/' + totalSteps + ' concluídos</span></div>' +
+          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Blocos 50-10</span><strong class="plan-kpi-val">' + neededBlocks + ' bloco(s)</strong><span class="plan-kpi-sub">de ' + focusMin + ' min cada</span></div>' +
+          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Estudo puro</span><strong class="plan-kpi-val">' + formatDurMin(pureMin) + '</strong><span class="plan-kpi-sub">sem contar pausas</span></div>' +
+          '<div class="plan-kpi-card"><span class="plan-kpi-lbl">Tempo total</span><strong class="plan-kpi-val">' + formatDurMin(withBreaksMin) + '</strong><span class="plan-kpi-sub">com pausas 10m / 20m</span></div>';
+
+        // 2. Barra de saúde ao vivo
+        const health = document.getElementById('plan-health-bar');
         if (plan.deficitBlocks > 0) {
           health.className = 'plan-health-bar is-warn';
           health.innerHTML =
-            '<span>Faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') para caber tudo antes de ' + esc(guide.examDate) + '.</span>' +
-            '<span>Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>';
+            '<span>Faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') para caber tudo antes do exame (' + formatShortDay(guide.examDate) + ').</span>' +
+            '<span>Usa "Auto-distribuir" ou adiciona horas abaixo</span>';
         } else {
           health.className = 'plan-health-bar is-ok';
           health.innerHTML =
-            '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Fim estimado: ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
-            '<span>Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>';
+            '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Terminas a ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
+            '<span>Exame: ' + formatShortDay(guide.examDate) + '</span>';
         }
 
-        // 2. Pills de horizonte
+        // 3. Pills de horizonte
         const activeMode = cfg.horizonMode || 'auto';
         document.querySelectorAll('#plan-horizon-pills [data-horizon]').forEach(function (btn) {
           const h = btn.getAttribute('data-horizon');
@@ -1592,12 +1867,11 @@
           customDateEl.value = cfg.planStartDate || plan.days[0].iso;
         }
 
-        // Garantir dia selecionado válido
         if (!ui.selectedPlanIso || !plan.days.some(function (d) { return d.iso === ui.selectedPlanIso; })) {
           ui.selectedPlanIso = plan.days[0] ? plan.days[0].iso : null;
         }
 
-        // 3. Grelha compacta de dias (zero scroll infinito!)
+        // 4. Grelha de 7 dias por linha (compacta, sem órfãos)
         const gridEl = document.getElementById('plan-day-grid');
         gridEl.innerHTML = plan.days.map(function (d) {
           const dayBlocks = plan.blocks.filter(function (b) { return b.date === d.iso; });
@@ -1611,7 +1885,7 @@
           const isSel = d.iso === ui.selectedPlanIso;
           const isOff = dayBlocks.length === 0;
           return '<button type="button" class="plan-day-tile' + (isSel ? ' is-selected' : '') + (isOff ? ' is-off' : '') + '" data-select-day="' + esc(d.iso) + '">' +
-            '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);">Véspera</span>' : '') + '</div>' +
+            '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);font-size:0.66rem;">Vésp.</span>' : '') + '</div>' +
             '<div class="pdt-cap">' + (isOff ? 'Folga' : (dayBlocks.length + '× 50m')) + '</div>' +
             '<div class="pdt-steps">' +
               assignedSteps.slice(0, 4).map(function (id) { return '<span class="pdt-chip">P' + id + '</span>'; }).join('') +
@@ -1620,7 +1894,7 @@
           '</button>';
         }).join('');
 
-        // 4. Editor do dia selecionado + Pré-visualização ao vivo
+        // 5. Editor do dia selecionado (com scroll interno para o modal nunca mudar de tamanho)
         const editorEl = document.getElementById('plan-day-editor');
         const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
         if (!selDay) {
@@ -1638,8 +1912,8 @@
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">' +
               '<strong>' + esc(formatShortDay(selDay.iso)) + (selDay.isVespera ? ' · Véspera' : '') + '</strong>' +
               '<div class="plan-pills">' +
-                '<button type="button" class="pill-btn' + (dc.mode === 'windows' ? ' is-active' : '') + '" data-edit-mode="windows">Horários</button>' +
-                '<button type="button" class="pill-btn' + (dc.mode === 'count' ? ' is-active' : '') + '" data-edit-mode="count">N.º Blocos</button>' +
+                '<button type="button" class="pill-btn' + (dc.mode === 'windows' ? ' is-active' : '') + '" data-edit-mode="windows">Horários livres</button>' +
+                '<button type="button" class="pill-btn' + (dc.mode === 'count' ? ' is-active' : '') + '" data-edit-mode="count">N.º de blocos</button>' +
               '</div>' +
             '</div>' +
             (dc.mode === 'count'
@@ -1647,14 +1921,14 @@
                   '<button type="button" class="btn btn-xs" data-count-delta="-1">−</button>' +
                   '<span class="stepper-val">' + effectiveCount + ' bloco(s)</span>' +
                   '<button type="button" class="btn btn-xs" data-count-delta="1">+</button>' +
-                  '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Folga</button>' +
+                  '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Dia livre</button>' +
                 '</div>' +
                 '<div class="plan-pills">' +
                   [1, 2, 3, 4].map(function (n) {
-                    return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m</button>';
+                    return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m (' + formatDurMin(computeTotalWithBreaks(n, cfg)) + ')</button>';
                   }).join('') +
                 '</div>')
-              : ('<div style="display:flex;flex-direction:column;gap:0.38rem;">' +
+              : ('<div style="display:flex;flex-direction:column;gap:0.4rem;">' +
                   (dc.windows.length ? dc.windows : [{ start: '', end: '' }]).map(function (w, idx) {
                     return '<div class="win-row">' +
                       '<input type="time" class="field-input" data-win-start="' + idx + '" value="' + esc(w.start || '') + '">' +
@@ -1669,15 +1943,15 @@
                   '<button type="button" class="pill-btn" data-preset-win="19:00-21:00">19:00–21:00</button>' +
                   '<button type="button" class="pill-btn" data-win-add="1">+ Janela</button>' +
                 '</div>')) +
-            '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;padding-top:0.2rem;">' +
-              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="3">Copiar para próximos 3 dias</button>' +
-              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="99">Copiar para todos</button>' +
+            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;padding-top:0.25rem;">' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="3">Copiar p/ próximos 3 dias</button>' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="99">Copiar p/ todos</button>' +
             '</div>' +
           '</div>';
 
         const rightCol =
           '<div class="day-editor-col">' +
-            '<span style="font-size:0.74rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Pré-visualização do dia</span>' +
+            '<span style="font-size:0.73rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Pré-visualização do dia (' + dayBlocks.length + ' bloco' + (dayBlocks.length === 1 ? '' : 's') + ')</span>' +
             (dayBlocks.length
               ? dayBlocks.map(function (b) {
                   return '<div class="preview-blk">' +
@@ -1686,24 +1960,38 @@
                       ? b.assigned.map(function (a) {
                           return '<div><strong>P' + a.stepId + '</strong> ' + esc(a.shortLabel) + (a.partLabel ? ' <span style="color:var(--muted);">(' + esc(a.partLabel) + ')</span>' : '') + '</div>';
                         }).join('')
-                      : '<div style="color:var(--muted);">Bloco livre (margem de segurança)</div>') +
+                      : '<div style="color:var(--muted);">Bloco livre (margem extra)</div>') +
                   '</div>';
                 }).join('')
-              : '<div style="font-size:0.79rem;color:var(--muted);padding:0.5rem;border:1px dashed var(--border);border-radius:var(--r-sm);">Dia de folga (0 blocos 50-10).</div>') +
+              : '<div style="font-size:0.8rem;color:var(--muted);padding:0.65rem;border:1px dashed var(--border);border-radius:var(--r-sm);">Dia de folga (0 blocos 50-10).</div>') +
             dayLefts.map(function (l) {
               return '<div class="preview-blk" style="border-style:dashed;"><div class="preview-blk-head"><span>Sobra ' + esc(l.startLabel + '–' + l.endLabel) + '</span><span>' + l.minutes + 'm</span></div><div><em>Sugestão: ' + esc(l.suggestion) + '</em></div></div>';
             }).join('') +
           '</div>';
 
         editorEl.innerHTML = leftCol + rightCol;
+        if (animateEditor) {
+          editorEl.classList.remove('anim-fade-up');
+          void editorEl.offsetWidth;
+          editorEl.classList.add('anim-fade-up');
+        }
       }
 
       function openPlanModal() {
         ui.draftConfig = JSON.parse(JSON.stringify(state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults)));
         if (!ui.draftConfig.dateOverrides) ui.draftConfig.dateOverrides = {};
         ui.selectedPlanIso = null;
-        renderPlanStudio();
+        renderPlanStudio(false);
         document.getElementById('modal-plan').classList.remove('hidden');
+      }
+
+      function dismissInitialPlanPrompt() {
+        document.getElementById('modal-plan').classList.add('hidden');
+        if (!state.planConfigured) {
+          state.planConfigured = true;
+          saveLocal();
+          renderTodayStrip(window.__lastGuidePlan);
+        }
       }
 
       function renderErrorsModal() {
@@ -1833,6 +2121,20 @@
         } catch (e) {}
       }
 
+      function jumpToStep(stepId) {
+        const nextId = Number(stepId) || 1;
+        const dir = nextId > ui.viewingStep ? 1 : (nextId < ui.viewingStep ? -1 : 0);
+        ui.viewingStep = nextId;
+        const obj = getStepById(nextId);
+        if (obj) ui.railExpanded = obj.phase;
+        ui.revealedSolStep = null;
+        ui.openEmbedId = null;
+        ui.peekStepId = null;
+        ui.stepStartedAt = Date.now();
+        renderAll(dir);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       function bindEvents() {
         document.getElementById('btn-theme').addEventListener('click', function () {
           const root = document.documentElement;
@@ -1851,6 +2153,7 @@
           else if (e.key === 'Escape') {
             if (document.body.classList.contains('is-focus-mode')) document.body.classList.remove('is-focus-mode');
             closeDrawer();
+            if (!document.getElementById('modal-plan').classList.contains('hidden')) dismissInitialPlanPrompt();
             document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.add('hidden'); });
           } else if ((e.key === 'n' || e.key === 'N') && isAdmin) {
             renderNotesModal();
@@ -1858,19 +2161,25 @@
           }
         });
 
-        // Fechar QUALQUER modal ao clicar fora (no backdrop)
+        // Fechar QUALQUER modal ao clicar fora
         document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
           modal.addEventListener('click', function (e) {
-            if (e.target === modal) modal.classList.add('hidden');
+            if (e.target === modal) {
+              if (modal.id === 'modal-plan') dismissInitialPlanPrompt();
+              else modal.classList.add('hidden');
+            }
           });
         });
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
+            const id = btn.getAttribute('data-close-modal');
+            if (id === 'modal-plan') dismissInitialPlanPrompt();
+            else document.getElementById(id).classList.add('hidden');
           });
         });
+        document.getElementById('btn-skip-plan').addEventListener('click', dismissInitialPlanPrompt);
 
-        // Rail lateral 1:1 com MAT (hover suave + clique para fixar)
+        // Rail lateral
         const rail = document.getElementById('phase-rail');
         let railTimer = null;
         rail.addEventListener('mouseenter', function () {
@@ -1886,48 +2195,63 @@
           rail.classList.toggle('is-open', ui.railPinned);
         });
         document.getElementById('rail-tab-phases').addEventListener('click', function () {
-          ui.railTab = 'phases'; renderRail(window.__lastGuidePlan);
+          if (ui.railTab === 'phases') return;
+          ui.railTab = 'phases'; renderRail(window.__lastGuidePlan, true);
         });
         document.getElementById('rail-tab-days').addEventListener('click', function () {
-          ui.railTab = 'days'; renderRail(window.__lastGuidePlan);
+          if (ui.railTab === 'days') return;
+          ui.railTab = 'days'; renderRail(window.__lastGuidePlan, true);
         });
         document.getElementById('rail-content').addEventListener('click', function (e) {
           const phBtn = e.target.closest('[data-rail-phase]');
           if (phBtn) {
             const pid = phBtn.getAttribute('data-rail-phase');
             ui.railExpanded = ui.railExpanded === pid ? '' : pid;
-            renderRail(window.__lastGuidePlan);
+            renderRail(window.__lastGuidePlan, false);
             return;
           }
           const stBtn = e.target.closest('[data-jump-step]');
           if (stBtn && !stBtn.disabled) {
-            ui.viewingStep = Number(stBtn.getAttribute('data-jump-step')) || 1;
-            ui.revealedSolStep = null;
-            ui.openEmbedId = null;
-            ui.stepStartedAt = Date.now();
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            jumpToStep(stBtn.getAttribute('data-jump-step'));
           }
         });
 
-        // Pomodoro + aviso discreto
-        document.getElementById('pomo-mini-btn').addEventListener('click', function () {
+        // Pomodoro Dock (lado direito)
+        document.getElementById('pomo-dock-toggle').addEventListener('click', function () {
           if (pomo.running) {
-            clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
+            pausePomodoro();
             showToast('Pomodoro em pausa.');
           } else {
-            pomo.running = true;
-            pomo.timer = setInterval(tickPomo, 1000);
+            startPomodoroFocus();
           }
-          renderClock();
         });
+        document.getElementById('pomo-dock-reset').addEventListener('click', function () {
+          const cfg = state.scheduleConfig;
+          if (pomo.timer) clearInterval(pomo.timer);
+          pomo.timer = null;
+          pomo.running = false;
+          pomo.mode = 'focus';
+          pomo.totalSec = ((cfg && cfg.focusMin) || 50) * 60;
+          pomo.secLeft = pomo.totalSec;
+          renderClock();
+          renderFocusStep(window.__lastGuidePlan, 0);
+          showToast('Bloco Pomodoro reposto.');
+        });
+        document.getElementById('pomo-gate-cb').addEventListener('change', function (e) {
+          state.focusGateEnabled = e.target.checked;
+          scheduleSave();
+          renderFocusStep(window.__lastGuidePlan, 0);
+        });
+
+        // Aviso discreto de pausa
         document.getElementById('bt-close').addEventListener('click', function () {
           document.getElementById('break-toast').classList.add('hidden');
         });
         document.getElementById('bt-start-break').addEventListener('click', function (e) {
           const mins = Number(e.currentTarget.getAttribute('data-break-min')) || 10;
           pomo.mode = e.currentTarget.getAttribute('data-break-mode') || 'short';
-          pomo.secLeft = mins * 60;
+          pomo.totalSec = mins * 60;
+          pomo.secLeft = pomo.totalSec;
           pomo.running = true;
           if (pomo.timer) clearInterval(pomo.timer);
           pomo.timer = setInterval(tickPomo, 1000);
@@ -1936,23 +2260,27 @@
         });
         document.getElementById('bt-plus5').addEventListener('click', function () {
           pomo.mode = 'focus';
+          pomo.totalSec = 5 * 60;
           pomo.secLeft = 5 * 60;
           pomo.running = true;
           if (pomo.timer) clearInterval(pomo.timer);
           pomo.timer = setInterval(tickPomo, 1000);
           document.getElementById('break-toast').classList.add('hidden');
           renderClock();
+          renderFocusStep(window.__lastGuidePlan, 0);
           showToast('+5 min adicionados para fechar este passo.');
         });
         document.getElementById('bt-skip').addEventListener('click', function () {
           const cfg = state.scheduleConfig;
           pomo.mode = 'focus';
-          pomo.secLeft = ((cfg && cfg.focusMin) || 50) * 60;
+          pomo.totalSec = ((cfg && cfg.focusMin) || 50) * 60;
+          pomo.secLeft = pomo.totalSec;
           pomo.running = true;
           if (pomo.timer) clearInterval(pomo.timer);
           pomo.timer = setInterval(tickPomo, 1000);
           document.getElementById('break-toast').classList.add('hidden');
           renderClock();
+          renderFocusStep(window.__lastGuidePlan, 0);
           showToast('Pausa ignorada — próximo bloco de 50 min iniciado.');
         });
 
@@ -1973,14 +2301,14 @@
               window.GuidePlanner.addExtraBlocksToDate(state.scheduleConfig, nextDay.iso, 1, byDate[nextDay.iso] || 0);
               state.planConfigured = true;
               scheduleSave();
-              renderAll();
+              renderAll(0);
               showToast('+1 bloco de 50 min adicionado a ' + formatShortDay(nextDay.iso) + '.');
             }
           } else if (mode === 'spread') {
             window.GuidePlanner.spreadExtraBlocksAcrossDays(state.scheduleConfig, plan.days, byDate, plan.deficitBlocks, todayIso);
             state.planConfigured = true;
             scheduleSave();
-            renderAll();
+            renderAll(0);
             showToast('Blocos em falta distribuídos pelos próximos dias.');
           }
         });
@@ -1992,14 +2320,14 @@
           ui.draftConfig.horizonMode = btn.getAttribute('data-horizon');
           ui.draftConfig.planStartDate = null;
           ui.selectedPlanIso = null;
-          renderPlanStudio();
+          renderPlanStudio(true);
         });
         document.getElementById('plan-custom-start').addEventListener('change', function (e) {
           if (!e.target.value) return;
           ui.draftConfig.horizonMode = 'custom';
           ui.draftConfig.planStartDate = e.target.value;
           ui.selectedPlanIso = e.target.value;
-          renderPlanStudio();
+          renderPlanStudio(true);
         });
         document.getElementById('btn-auto-distribute').addEventListener('click', function () {
           const plan = getDraftPlan();
@@ -2019,19 +2347,19 @@
           plan.days.filter(function (d) { return d.isVespera; }).forEach(function (d) {
             ui.draftConfig.dateOverrides[d.iso] = { mode: 'count', blocks: 1 };
           });
-          renderPlanStudio();
+          renderPlanStudio(true);
           showToast('Blocos distribuídos automaticamente até à véspera.');
         });
         document.getElementById('btn-reset-sched').addEventListener('click', function () {
           ui.draftConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
           ui.selectedPlanIso = null;
-          renderPlanStudio();
+          renderPlanStudio(true);
         });
         document.getElementById('plan-day-grid').addEventListener('click', function (e) {
           const tile = e.target.closest('[data-select-day]');
           if (!tile) return;
           ui.selectedPlanIso = tile.getAttribute('data-select-day');
-          renderPlanStudio();
+          renderPlanStudio(true);
         });
         document.getElementById('plan-day-editor').addEventListener('click', function (e) {
           const plan = getDraftPlan();
@@ -2049,7 +2377,7 @@
               const wins = dc.windows.length ? dc.windows : [{ start: '19:00', end: '21:00' }];
               ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
             }
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
@@ -2058,14 +2386,14 @@
             const cur = dc.mode === 'count' ? dc.blocks : plan.blocks.filter(function (b) { return b.date === selDay.iso; }).length;
             const next = Math.max(0, Math.min(8, cur + Number(deltaBtn.getAttribute('data-count-delta'))));
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: next };
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
           const setCnt = e.target.closest('[data-set-count]');
           if (setCnt) {
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: Number(setCnt.getAttribute('data-set-count')) };
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
@@ -2077,7 +2405,7 @@
               wins.push({ start: p[0], end: p[1] });
             }
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
@@ -2085,7 +2413,7 @@
             const wins = dc.windows.slice();
             wins.push({ start: '15:00', end: '17:00' });
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
@@ -2095,7 +2423,7 @@
             const wins = dc.windows.slice();
             wins.splice(idx, 1);
             ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-            renderPlanStudio();
+            renderPlanStudio(false);
             return;
           }
 
@@ -2109,7 +2437,7 @@
             plan.days.slice(startIdx, startIdx + n).forEach(function (d) {
               ui.draftConfig.dateOverrides[d.iso] = JSON.parse(JSON.stringify(tpl));
             });
-            renderPlanStudio();
+            renderPlanStudio(false);
             showToast('Horário replicado.');
           }
         });
@@ -2127,14 +2455,14 @@
           if (isStart) wins[idx].start = inp.value;
           else wins[idx].end = inp.value;
           ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
-          renderPlanStudio();
+          renderPlanStudio(false);
         });
         document.getElementById('btn-save-plan').addEventListener('click', function () {
           state.scheduleConfig = JSON.parse(JSON.stringify(ui.draftConfig));
           state.planConfigured = true;
           document.getElementById('modal-plan').classList.add('hidden');
           scheduleSave();
-          renderAll();
+          renderAll(0);
           showToast('Plano 50-10 guardado ✓');
         });
 
@@ -2143,15 +2471,27 @@
           const step = getStepById(ui.viewingStep);
           if (!step) return;
 
+          if (e.target.closest('#btn-start-step')) {
+            ui.peekStepId = null;
+            startPomodoroFocus();
+            return;
+          }
+
+          if (e.target.closest('#btn-peek-step')) {
+            ui.peekStepId = step.id;
+            renderFocusStep(window.__lastGuidePlan, 0);
+            return;
+          }
+
           const vdot = e.target.closest('[data-vdot]');
-          if (vdot) { ui.videoIndex[step.id] = Number(vdot.getAttribute('data-vdot')) || 0; ui.openEmbedId = null; renderFocusStep(window.__lastGuidePlan); return; }
+          if (vdot) { ui.videoIndex[step.id] = Number(vdot.getAttribute('data-vdot')) || 0; ui.openEmbedId = null; renderFocusStep(window.__lastGuidePlan, 0); return; }
 
           const vnav = e.target.closest('[data-vnav]');
           if (vnav) {
             const cur = ui.videoIndex[step.id] || 0;
             ui.videoIndex[step.id] = Math.max(0, Math.min(step.videos.length - 1, cur + Number(vnav.getAttribute('data-vnav'))));
             ui.openEmbedId = null;
-            renderFocusStep(window.__lastGuidePlan);
+            renderFocusStep(window.__lastGuidePlan, 0);
             return;
           }
 
@@ -2159,7 +2499,7 @@
           if (emb) {
             const vid = emb.getAttribute('data-toggle-embed');
             ui.openEmbedId = ui.openEmbedId === vid ? null : vid;
-            renderFocusStep(window.__lastGuidePlan);
+            renderFocusStep(window.__lastGuidePlan, 0);
             return;
           }
 
@@ -2175,8 +2515,9 @@
             const sid = vdone.getAttribute('data-toggle-vdone');
             if (state.doneSubs[sid]) delete state.doneSubs[sid];
             else state.doneSubs[sid] = true;
+            reconcileStepCompletion(step);
             scheduleSave();
-            renderAll();
+            renderAll(0);
             return;
           }
 
@@ -2186,7 +2527,7 @@
           const consBtn = e.target.closest('[data-open-consulta]');
           if (consBtn) { openDrawer(step.consulta[Number(consBtn.getAttribute('data-open-consulta'))], null); return; }
 
-          if (e.target.closest('#btn-reveal-sol')) { ui.revealedSolStep = step.id; renderFocusStep(window.__lastGuidePlan); return; }
+          if (e.target.closest('#btn-reveal-sol')) { ui.revealedSolStep = step.id; renderFocusStep(window.__lastGuidePlan, 0); return; }
 
           const solBtn = e.target.closest('[data-open-sol]');
           if (solBtn) { openDrawer(step.solutions[Number(solBtn.getAttribute('data-open-sol'))], null); return; }
@@ -2195,22 +2536,12 @@
           if (splitBtn) { openDrawer(step.solutions[0], step.pdfs[0]); return; }
 
           if (e.target.closest('#btn-prev-step') && ui.viewingStep > 1) {
-            ui.viewingStep -= 1;
-            const prev = getStepById(ui.viewingStep);
-            if (prev) ui.railExpanded = prev.phase;
-            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            jumpToStep(ui.viewingStep - 1);
             return;
           }
 
           if (e.target.closest('#btn-jump-current')) {
-            ui.viewingStep = getHighestUnlockedStep();
-            const cur = getStepById(ui.viewingStep);
-            if (cur) ui.railExpanded = cur.phase;
-            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            jumpToStep(getHighestUnlockedStep());
             return;
           }
 
@@ -2237,9 +2568,9 @@
             } else {
               showToast('Parabéns! Concluíste todos os passos do Ultimate Guia ✓');
             }
-            ui.revealedSolStep = null; ui.openEmbedId = null; ui.stepStartedAt = Date.now();
+            ui.revealedSolStep = null; ui.openEmbedId = null; ui.peekStepId = null; ui.stepStartedAt = Date.now();
             scheduleSave();
-            renderAll();
+            renderAll(1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         });
@@ -2247,11 +2578,13 @@
         document.getElementById('focus-card').addEventListener('change', function (e) {
           const cb = e.target.closest('input[data-sub-id]');
           if (cb) {
+            const step = getStepById(ui.viewingStep);
             const sid = cb.getAttribute('data-sub-id');
             if (cb.checked) state.doneSubs[sid] = true;
             else delete state.doneSubs[sid];
+            reconcileStepCompletion(step);
             scheduleSave();
-            renderAll();
+            renderAll(0);
           }
         });
 
@@ -2302,7 +2635,7 @@
           document.getElementById('modal-uf').classList.remove('hidden');
         });
 
-        // Convidar colegas (Link + Chat do Hub)
+        // Convidar colegas
         document.getElementById('btn-invite-copy').addEventListener('click', function () {
           const url = window.location.origin + window.location.pathname + '?guide=' + encodeURIComponent(guide.guideId);
           if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
@@ -2319,13 +2652,13 @@
           inp.value = '';
           scheduleSave();
           renderErrorsModal();
-          renderFocusStep(window.__lastGuidePlan);
+          renderFocusStep(window.__lastGuidePlan, 0);
         });
         document.getElementById('err-list').addEventListener('click', function (e) {
           const del = e.target.closest('[data-err-del]');
           if (del) {
             state.errors.splice(Number(del.getAttribute('data-err-del')), 1);
-            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan);
+            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan, 0);
           }
         });
         document.getElementById('err-list').addEventListener('change', function (e) {
@@ -2333,7 +2666,7 @@
           if (cb) {
             const idx = Number(cb.getAttribute('data-err-toggle'));
             if (state.errors[idx]) state.errors[idx].mastered = cb.checked;
-            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan);
+            scheduleSave(); renderErrorsModal(); renderFocusStep(window.__lastGuidePlan, 0);
           }
         });
 
@@ -2344,13 +2677,13 @@
           if (!txt) return;
           state.parkingNotes.unshift({ text: txt, createdAt: Date.now() });
           inp.value = '';
-          scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan);
+          scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan, 0);
         });
         document.getElementById('notes-list').addEventListener('click', function (e) {
           const del = e.target.closest('[data-note-del]');
           if (del) {
             state.parkingNotes.splice(Number(del.getAttribute('data-note-del')), 1);
-            scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan);
+            scheduleSave(); renderNotesModal(); renderFocusStep(window.__lastGuidePlan, 0);
           }
         });
         document.getElementById('scratchpad-input').addEventListener('input', function (e) {
@@ -2365,6 +2698,7 @@
           const uid = btn.getAttribute('data-remove-board-uid');
           try {
             await window.PortalDB.client.from('study_guide_progress').delete().eq('guide_id', guide.guideId).eq('user_id', uid);
+            if (uid === userId) hasCloudRow = false;
             await loadBoard();
             renderBoardModal();
             showToast('Participante removido da pista.');
@@ -2438,7 +2772,8 @@
         if (!state.scheduleConfig) {
           state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
         }
-        pomo.secLeft = (state.scheduleConfig.focusMin || 50) * 60;
+        pomo.totalSec = (state.scheduleConfig.focusMin || 50) * 60;
+        pomo.secLeft = pomo.totalSec;
 
         try {
           if (window.PortalDB && window.PortalDB.client) {
@@ -2458,6 +2793,7 @@
               }
               if (matsRes && Array.isArray(matsRes.data)) courseMaterials = matsRes.data;
               if (rowRes && rowRes.data && rowRes.data.state) {
+                hasCloudRow = true;
                 const cloudTs = Number(rowRes.data.state.updatedAt || 0);
                 if (cloudTs > (Number(state.updatedAt) || 0)) {
                   state = Object.assign(state, rowRes.data.state);
@@ -2471,11 +2807,23 @@
           }
         } catch (e) {}
 
+        // Reconciliar coerência no arranque (caso algum passo antigo tenha ficado marcado sem subs completas)
+        (guide.steps || []).forEach(reconcileStepCompletion);
+
         ui.viewingStep = getHighestUnlockedStep();
         const curStepObj = getStepById(ui.viewingStep);
         ui.railExpanded = curStepObj ? curStepObj.phase : null;
         bindEvents();
-        renderAll();
+        renderAll(0);
+
+        // Na 1.ª abertura de um guia ainda não organizado, abrir logo o Estúdio de Plano 50-10
+        if (!state.planConfigured) {
+          setTimeout(function () {
+            if (!document.querySelector('.modal-backdrop:not(.hidden)')) {
+              openPlanModal();
+            }
+          }, 220);
+        }
       }
 
       boot();
