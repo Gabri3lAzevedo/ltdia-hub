@@ -352,3 +352,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.4
 - **Popup simples no Hub + Auto-abertura em Exame para guias ativos (`index.html`, `assets/css/style.css`, `assets/js/app.js`, `assets/js/prefs.js`):** redesenhado `#guide-promo-modal` para uma pergunta direta centrada (`Vieste estudar <UC>?` com `Não` / `Sim, abrir Guia →`), ativado em todas as entradas no Hub (sem bloqueio por `sessionStorage`) e alargado o horizonte de deteção para `21` dias em provas com Ultimate Guia v2 ativo (permitindo que clicar em TOT abra diretamente `Exame Final de Treino` já hoje).
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.4`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.4` e `?v=534`.
+
+### v5.3.5
+- **Fixes Popup do Ultimate Guia no Hub (`index.html`, `assets/css/style.css`, `assets/js/app.js`):** bloqueado o fecho acidental ao clicar fora do cartão (backdrop), removida a opção `Não voltar a perguntar neste exame` (ignorando estados `dismissed` antigos) e limitada a exibição a 1× por entrada no Hub (`guidePromoHandledThisLoad`), deixando de reaparecer ao trocar de cadeira ou voltar ao Hub durante a mesma navegação.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.5`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.5` e `?v=535`.

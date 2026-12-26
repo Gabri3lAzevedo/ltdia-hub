@@ -1321,6 +1321,7 @@
     state.profile = null;
     state.activeCourseId = null;
     state.hubSemester = getDefaultHubSemester();
+    guidePromoHandledThisLoad = false;
     state.hubSelectedCourseId = null;
     state.onlineUsers = [];
     state.favorites = new Set();
@@ -2017,7 +2018,7 @@
   let activeGuidePromoTarget = null;
   let guidePromoBound = false;
   let guidePromoLoading = false;
-  let lastHubGuideDeclinedAt = 0;
+  let guidePromoHandledThisLoad = false;
 
   function parseTimelineDateLocal(rawVal) {
     const rawDate = String(rawVal || '').trim();
@@ -2153,21 +2154,10 @@
     return null;
   }
 
-  function persistGuidePromptState(guideId, patch) {
-    if (!guideId || !window.PortalPrefs || typeof window.PortalPrefs.updatePrefs !== 'function') return;
-    const current = getPrefs();
-    const map = Object.assign({}, (current && current.guidePrompts) || {});
-    map[guideId] = Object.assign({}, map[guideId] || {}, patch || {});
-    const updated = window.PortalPrefs.updatePrefs({ guidePrompts: map });
-    if (window.PortalSync && state.user && typeof window.PortalSync.syncUserStateToCloud === 'function') {
-      window.PortalSync.syncUserStateToCloud(state.user.id, { prefs: updated });
-    }
-  }
-
-  function closeGuidePromoModal(markDeclined) {
+  function closeGuidePromoModal() {
     const modal = document.getElementById('guide-promo-modal');
     if (modal) modal.classList.add('hidden');
-    if (markDeclined) lastHubGuideDeclinedAt = Date.now();
+    guidePromoHandledThisLoad = true;
     activeGuidePromoTarget = null;
   }
 
@@ -2179,33 +2169,12 @@
 
     const closeBtn = document.getElementById('gpm-close');
     const noBtn = document.getElementById('gpm-no');
-    const dismissBtn = document.getElementById('gpm-dismiss');
     const ctaEl = document.getElementById('gpm-cta');
 
-    if (closeBtn) closeBtn.addEventListener('click', function () { closeGuidePromoModal(true); });
-    if (noBtn) noBtn.addEventListener('click', function () { closeGuidePromoModal(true); });
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) closeGuidePromoModal(true);
-    });
-    if (dismissBtn) {
-      dismissBtn.addEventListener('click', function () {
-        if (activeGuidePromoTarget) {
-          persistGuidePromptState(activeGuidePromoTarget.guideId, { dismissed: true });
-        }
-        closeGuidePromoModal(true);
-        showToast('Aviso desativado para esta avaliação.');
-      });
-    }
-    if (ctaEl) {
-      ctaEl.addEventListener('click', function () {
-        closeGuidePromoModal(false);
-      });
-    }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-        closeGuidePromoModal(true);
-      }
-    });
+    // Não fechar ao clicar fora do cartão (backdrop); fechar apenas pelos botões explícitos
+    if (closeBtn) closeBtn.addEventListener('click', closeGuidePromoModal);
+    if (noBtn) noBtn.addEventListener('click', closeGuidePromoModal);
+    if (ctaEl) ctaEl.addEventListener('click', closeGuidePromoModal);
   }
 
   function renderAndOpenGuidePromoModal(target, myRow) {
@@ -2213,6 +2182,7 @@
     if (!modal || !target) return;
     bindGuidePromoModalEvents();
     activeGuidePromoTarget = target;
+    guidePromoHandledThisLoad = true;
 
     const badgeEl = document.getElementById('gpm-badge');
     const titleEl = document.getElementById('gpm-title');
@@ -2263,17 +2233,14 @@
   async function maybeShowGuidePromoPopup(opts) {
     const o = opts || {};
     if (!state.user || guidePromoLoading || document.querySelector('.modal-backdrop:not(.hidden)')) return;
-    if (o.source === 'course' && !o.force && (Date.now() - lastHubGuideDeclinedAt) < 60000) return;
+    // Aparece apenas uma vez ao entrar no Hub (nunca ao navegar/mudar de cadeira já dentro do site)
+    if (!o.force && guidePromoHandledThisLoad) return;
+    if (o.source !== 'hub' && !o.force) return;
 
     const horizon = Number.isFinite(o.horizonDays) ? o.horizonDays : UPCOMING_GUIDE_HORIZON_DAYS;
     const target = findUpcomingGuideTarget(o.courseId || null, horizon);
     if (!target) return;
 
-    const prefs = getPrefs();
-    const promptState = (prefs && prefs.guidePrompts && prefs.guidePrompts[target.guideId]) || {};
-    if (!o.force && promptState.dismissed) return;
-
-    // Verificar conclusão local rápida antes de consultar a nuvem
     const localProg = typeof getLocalGuideProgress === 'function'
       ? getLocalGuideProgress(target.guideEntry || { guideId: target.guideId, title: target.title })
       : { pct: 0 };
@@ -2294,9 +2261,10 @@
       guidePromoLoading = false;
     }
 
+    if (!o.force && guidePromoHandledThisLoad) return;
     if (!o.force && myRow && Number(myRow.pct) >= 100) return;
     if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
-    if (o.source === 'hub' && (state.screen !== 'hub' || state.hubSelectedCourseId)) return;
+    if (state.screen !== 'hub' || state.hubSelectedCourseId) return;
 
     renderAndOpenGuidePromoModal(target, myRow);
   }
@@ -2352,11 +2320,9 @@
         window.history[method]({ ltdiaScreen: 'course', courseId: state.activeCourseId }, '', window.location.pathname);
       } catch (e) {}
     }
+    guidePromoHandledThisLoad = true;
     setScreen('course');
     renderCourseView();
-    if ((opts && opts.triggerGuidePopup) || (upcomingExam && (state.activeSection === 'exame' || state.activeSection === 'testes'))) {
-      maybeShowGuidePromoPopup({ courseId: courseId, source: 'course' });
-    }
   }
 
   function setCourseSection(section) {
