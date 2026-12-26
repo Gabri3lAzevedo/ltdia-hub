@@ -57,6 +57,7 @@
     courses: [],
     courseNotices: {},
     timeline: [],
+    guides: [],
     simulators: [],
     materials: [],
     materialVotes: [],
@@ -1657,9 +1658,11 @@
     const ppCount = courseMats.filter(function (m) { return m.section === 'powerpoint'; }).length;
     const resCount = courseMats.filter(function (m) { return m.section === 'resumos'; }).length;
     const testesCount = courseSims.filter(function (s) { return !isExamSim(s); }).length +
-      courseMats.filter(function (m) { return m.section === 'testes'; }).length;
+      courseMats.filter(function (m) { return m.section === 'testes'; }).length +
+      getCourseSectionGuides(course.id, 'testes').length;
     const exameCount = courseSims.filter(function (s) { return isExamSim(s); }).length +
-      courseMats.filter(function (m) { return m.section === 'exame'; }).length;
+      courseMats.filter(function (m) { return m.section === 'exame'; }).length +
+      getCourseSectionGuides(course.id, 'exame').length;
 
     const noticeMsg = getActiveCourseNotice(course.id);
 
@@ -2332,8 +2335,8 @@
     } else if (upcomingExam && SECTION_LABELS[upcomingExam.section || 'exame']) {
       state.activeSection = upcomingExam.section || 'exame';
     } else {
-      const hasTestes = courseSims.some(function (s) { return !isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'testes'; });
-      const hasExame = courseSims.some(function (s) { return isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'exame'; });
+      const hasTestes = courseSims.some(function (s) { return !isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'testes'; }) || getCourseSectionGuides(courseId, 'testes').length > 0;
+      const hasExame = courseSims.some(function (s) { return isExamSim(s); }) || courseMats.some(function (m) { return m.section === 'exame'; }) || getCourseSectionGuides(courseId, 'exame').length > 0;
       const hasPP = courseMats.some(function (m) { return m.section === 'powerpoint'; });
       const hasRes = courseMats.some(function (m) { return m.section === 'resumos'; });
       if (hasTestes) state.activeSection = 'testes';
@@ -2730,11 +2733,120 @@
     `;
   }
 
+  function getCourseSectionGuides(courseId, section) {
+    return (Array.isArray(state.guides) ? state.guides : []).filter(function (g) {
+      if (!g || g.isTemplate || g.isLegacy) return false;
+      if (g.status === 'modelo' || g.status === 'historico') return false;
+      if (g.courseId !== courseId) return false;
+      return (g.section || 'exame') === section;
+    });
+  }
+
+  function applyGuideFilters(sectionGuides) {
+    const query = state.filters.search.trim().toLowerCase();
+    return (sectionGuides || []).filter(function (g) {
+      if (state.filters.onlyFavorites) return false;
+      if (!query) return true;
+      return `${g.title || ''} ${g.guideId || ''} ${g.examDate || ''} ultimate guia estudo 50-10`.toLowerCase().includes(query);
+    });
+  }
+
+  function getLocalGuideProgress(g) {
+    let totalBlocks = Number(g && g.totalBlocks) || 0;
+    if (!totalBlocks && g && g.title) {
+      const m = String(g.title).match(/(\d+)\s*blocos?/i);
+      if (m) totalBlocks = parseInt(m[1], 10) || 0;
+    }
+    let doneCount = 0;
+    try {
+      const rawSaved = safeGet('ltdia_guide_v2_' + g.guideId);
+      if (rawSaved) {
+        const parsed = JSON.parse(rawSaved);
+        if (parsed && parsed.doneSteps && typeof parsed.doneSteps === 'object') {
+          doneCount = Object.keys(parsed.doneSteps).filter(function (k) { return Boolean(parsed.doneSteps[k]); }).length;
+        }
+      }
+    } catch (e) {}
+    const pct = totalBlocks > 0 ? Math.min(100, Math.round((doneCount / totalBlocks) * 100)) : 0;
+    return { doneCount: doneCount, totalBlocks: totalBlocks, pct: pct };
+  }
+
+  function formatGuideExamDatePt(iso) {
+    const p = String(iso || '').split('T')[0].split('-');
+    if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+    return iso || '';
+  }
+
+  function buildGuideRowHtml(g) {
+    const url = g.url || (`guia.html?guide=${encodeURIComponent(g.guideId)}`);
+    const prog = getLocalGuideProgress(g);
+    const examLabel = g.examDate ? `Prova: ${formatGuideExamDatePt(g.examDate)}` : '';
+    const blocksLabel = prog.totalBlocks > 0 ? `${prog.totalBlocks} blocos 50-10` : 'Plano 50-10';
+    const progressHtml = prog.doneCount > 0
+      ? `
+        <div class="sim-row-progress">
+          <div class="sim-stats-row">
+            <strong>${prog.pct}%</strong>
+            <span>${prog.doneCount}${prog.totalBlocks > 0 ? '/' + prog.totalBlocks : ''} blocos</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${getPerformanceClass(prog.pct)}" style="width:${prog.pct}%;"></div>
+          </div>
+        </div>
+      `
+      : `<div class="sim-row-progress"><span class="sim-unstarted">Por iniciar</span></div>`;
+
+    return `
+      <article class="sim-row is-exam" data-guide-id="${escapeHtml(g.guideId)}">
+        <span class="star-btn is-fav" style="cursor:default;pointer-events:none;" aria-hidden="true">${uiIcon('star-fill')}</span>
+
+        <div class="sim-row-main">
+          <div class="sim-row-header">
+            <span class="badge badge-exame">Ultimate Guia</span>
+            <h3 class="sim-row-title">${escapeHtml(g.title || g.guideId)}</h3>
+          </div>
+          <div class="sim-meta">
+            <span>${escapeHtml(blocksLabel)}</span>
+            ${examLabel ? `<span>${escapeHtml(examLabel)}</span>` : ''}
+            <span>Plano 50-10 · Motor v2</span>
+          </div>
+        </div>
+
+        ${progressHtml}
+
+        <div class="sim-row-actions">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(url)}"${getPrefs().openSimNewTab ? ' target="_blank" rel="noopener noreferrer"' : ''}>Abrir</a>
+          <button type="button" class="icon-btn row-link-btn" data-guide-copy-url="${escapeHtml(url)}" title="Copiar link direto" aria-label="Copiar link direto"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></button>
+        </div>
+      </article>
+    `;
+  }
+
   function renderSimulatorsList(filteredSims, totalSimsInSec, filteredPdfs, totalPdfsInSec) {
     const pdfsList = Array.isArray(filteredPdfs) ? filteredPdfs : [];
-    const totalInSection = (totalSimsInSec || 0) + (totalPdfsInSec || 0);
+    const sectionGuides = getCourseSectionGuides(state.activeCourseId, state.activeSection);
+    const filteredGuides = applyGuideFilters(sectionGuides);
+    const totalInSection = (totalSimsInSec || 0) + (totalPdfsInSec || 0) + sectionGuides.length;
 
-    if (filteredSims.length === 0 && pdfsList.length === 0) {
+    if (els.simulatorsContainer && !els.simulatorsContainer._guideCopyBound) {
+      els.simulatorsContainer._guideCopyBound = true;
+      els.simulatorsContainer.addEventListener('click', function (e) {
+        const copyBtn = e.target.closest('[data-guide-copy-url]');
+        if (!copyBtn) return;
+        const rel = copyBtn.getAttribute('data-guide-copy-url');
+        if (!rel) return;
+        const fullUrl = new URL(rel, window.location.href).href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullUrl).then(function () {
+            showToast('Link do Ultimate Guia copiado ✓');
+          }).catch(function () {
+            showToast(fullUrl);
+          });
+        }
+      });
+    }
+
+    if (filteredSims.length === 0 && pdfsList.length === 0 && filteredGuides.length === 0) {
       els.simulatorsContainer.innerHTML = '';
       els.emptyState.classList.remove('hidden');
 
@@ -2773,16 +2885,22 @@
       state.accordionContextKey = ctxKey;
     }
 
-    // Unificar grupos de simuladores (.teste) e PDFs (.grupo)
+    // Unificar grupos de Ultimate Guias v2, simuladores (.teste) e PDFs (.grupo)
     const groupMap = new Map();
+    const defaultGuideGroup = state.activeSection === 'exame' ? 'Exame' : 'Ultimate Guia';
+    for (let i = 0; i < filteredGuides.length; i++) {
+      const key = defaultGuideGroup;
+      if (!groupMap.has(key)) groupMap.set(key, { key, sims: [], pdfs: [], guides: [] });
+      groupMap.get(key).guides.push(filteredGuides[i]);
+    }
     for (let i = 0; i < filteredSims.length; i++) {
       const key = filteredSims[i].teste || 'Geral';
-      if (!groupMap.has(key)) groupMap.set(key, { key, sims: [], pdfs: [] });
+      if (!groupMap.has(key)) groupMap.set(key, { key, sims: [], pdfs: [], guides: [] });
       groupMap.get(key).sims.push(filteredSims[i]);
     }
     for (let i = 0; i < pdfsList.length; i++) {
       const key = pdfsList[i].grupo || 'Geral';
-      if (!groupMap.has(key)) groupMap.set(key, { key, sims: [], pdfs: [] });
+      if (!groupMap.has(key)) groupMap.set(key, { key, sims: [], pdfs: [], guides: [] });
       groupMap.get(key).pdfs.push(pdfsList[i]);
     }
 
@@ -2836,7 +2954,11 @@
           ? preservedOpen.has(group.key)
           : (accMode === 'all' || (accMode === 'first' && g === 0)));
 
+      const sortedGuides = Array.isArray(group.guides) ? group.guides : [];
       let rowsHtml = '<div class="simulators-list">';
+      for (let i = 0; i < sortedGuides.length; i++) {
+        rowsHtml += buildGuideRowHtml(sortedGuides[i]);
+      }
       for (let i = 0; i < sortedSims.length; i++) {
         rowsHtml += buildListRowHtml(sortedSims[i]);
       }
@@ -2845,17 +2967,28 @@
       }
       rowsHtml += '</div>';
 
-      let countLabel = '';
-      if (sortedSims.length > 0 && sortedPdfs.length > 0) {
-        countLabel = `${sortedSims.length} sim. · ${sortedPdfs.length} PDF`;
-      } else if (sortedPdfs.length > 0) {
-        countLabel = `${sortedPdfs.length} ${sortedPdfs.length === 1 ? 'ficha PDF' : 'fichas PDF'}`;
-      } else {
-        countLabel = `${sortedSims.length} ${sortedSims.length === 1 ? 'simulador' : 'simuladores'}`;
+      const countParts = [];
+      if (sortedGuides.length > 0) {
+        countParts.push(`${sortedGuides.length} ${sortedGuides.length === 1 ? 'guia' : 'guias'}`);
       }
+      if (sortedSims.length > 0) {
+        countParts.push(
+          countParts.length > 0 || sortedPdfs.length > 0
+            ? `${sortedSims.length} sim.`
+            : `${sortedSims.length} ${sortedSims.length === 1 ? 'simulador' : 'simuladores'}`
+        );
+      }
+      if (sortedPdfs.length > 0) {
+        countParts.push(
+          countParts.length > 0
+            ? `${sortedPdfs.length} PDF`
+            : `${sortedPdfs.length} ${sortedPdfs.length === 1 ? 'ficha PDF' : 'fichas PDF'}`
+        );
+      }
+      let countLabel = countParts.join(' · ');
 
       let canRenamePdfGroup = false;
-      if (sortedSims.length === 0 && sortedPdfs.length > 0) {
+      if (sortedSims.length === 0 && sortedGuides.length === 0 && sortedPdfs.length > 0) {
         const isAdmNow = Boolean(state.profile && state.profile.role === 'admin');
         const allSecGroupPdfs = state.materials.filter(function (m) {
           return m.course_id === course.id && m.section === state.activeSection && (m.grupo || 'Geral') === group.key;
@@ -2916,7 +3049,9 @@
     const testesPdfs = courseMats.filter(function (m) { return m.section === 'testes'; });
     const examePdfs = courseMats.filter(function (m) { return m.section === 'exame'; });
 
-    renderCourseSidebar(course, testesSims.length + testesPdfs.length, exameSims.length + examePdfs.length, ppMats.length, resMats.length);
+    const testesGuides = getCourseSectionGuides(course.id, 'testes');
+    const exameGuides = getCourseSectionGuides(course.id, 'exame');
+    renderCourseSidebar(course, testesSims.length + testesPdfs.length + testesGuides.length, exameSims.length + examePdfs.length + exameGuides.length, ppMats.length, resMats.length);
     renderCoursePresencePill();
     pushCurrentPresence();
 
@@ -6253,6 +6388,17 @@
     state.courses = res.courses;
     state.timeline = res.timeline;
     state.simulators = res.simulators;
+    try {
+      const gRes = await fetch('data/guides/index.json', { cache: 'no-cache' });
+      if (gRes.ok) {
+        const parsed = await gRes.json();
+        state.guides = Array.isArray(parsed) ? parsed : [];
+      } else {
+        state.guides = [];
+      }
+    } catch (e) {
+      state.guides = [];
+    }
   }
 
   async function init() {

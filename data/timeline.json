@@ -28,8 +28,10 @@
     "courseId": "tot",
     "titulo": "Teste",
     "nota": "1.ª Época",
-    "section": "testes",
-    "date": "2027-01-11T14:00:00+00:00"
+    "section": "exame",
+    "date": "2027-01-11T14:00:00+00:00",
+    "guideId": "tot_teste_2027_v1",
+    "guideTitle": "Ultimate Guia de Estudo — TOT (24 Blocos)"
   },
   {
     "id": "fad-exame1",

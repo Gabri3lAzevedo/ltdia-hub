@@ -340,3 +340,7 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 ### v5.3.1
 - **Auditoria e Polimento do Ultimate Guia de TOT (`data/guides/tot_teste_2027_v1.json`, `assets/js/guide-planner.js`, `guia.html`, `TOT_Simulador_Moodle.html`):** consolidadas as 35 atividades em exatamente 24 blocos Pomodoro reais de 45–50 min (1 Bloco no guia = 1 Bloco 50-10), alargada a janela visível do planeador de 14 para 21 dias (evitando cortar Sáb 09 Jan e Véspera Dom 10 Jan no exame de 11 Jan), corrigidos os botões duplos de simulador e sincronizado o modo escuro inicial do Simulador Moodle de TOT com `portal_prefs`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.3.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.1` e `?v=531`.
+
+### v5.3.2
+- **Ultimate Guias v2 integrados em Exame Final de Treino / Testes (`assets/js/app.js`, `data/guides/index.json`, `data/guides/tot_teste_2027_v1.json`, `data/timeline.json`):** `loadCatalog()` passa a carregar `data/guides/index.json` para `state.guides`; todos os Ultimate Guias v2 ativos surgem nativamente como cartões no topo da respetiva secção (com progresso 50-10, botão Abrir e copiar link) e entram nos contadores da barra lateral e do Hub. O Ultimate Guia de Estudo de TOT foi colocado em `exame` e ligado ao evento `tot-teste` em `data/timeline.json`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.3.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.3.2` e `?v=532`.
