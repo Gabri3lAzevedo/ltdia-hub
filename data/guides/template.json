@@ -64,8 +64,8 @@
       "id": 1,
       "phase": "f1",
       "cat": "video",
-      "badge": "Vídeos · 28 min",
-      "shortLabel": "Vídeos Big-O (28m)",
+      "badge": "Vídeos · 24 min",
+      "shortLabel": "Vídeos Demo (24m)",
       "title": "Ver os 2 vídeos base de Notação Big-O",
       "desc": "Assiste por ordem e tira notas rápidas dos casos de ciclos aninhados e divisão por 2.",
       "alert": "Atenção: despreza constantes multiplicativas e termos de menor ordem.",
@@ -73,30 +73,30 @@
       "splittable": false,
       "videos": [
         {
-          "id": "dQw4w9WgXcQ",
+          "id": "c9wynYH2-qI",
           "subId": "1_v1",
           "title": "Introdução prática a Big-O",
-          "channel": "Canal Exemplo",
-          "dur": "14m10s",
-          "note": "Diferença entre melhor caso, caso médio e pior caso."
+          "channel": "IEEE Academic Portugal · IST (vídeo demo)",
+          "dur": "9m41s",
+          "note": "Vídeo educativo real de demonstração do Hub (substituir pelos vídeos da cadeira ao gerar um guia novo)."
         },
         {
-          "id": "9bZkp7q19f0",
+          "id": "_wVyExgeVcU",
           "subId": "1_v2",
           "title": "Recorrências e Complexidade de Recursão",
-          "channel": "Canal Exemplo",
-          "dur": "13m50s",
-          "note": "Árvore de recursão e custo da call stack."
+          "channel": "IEEE Academic Portugal · IST (vídeo demo)",
+          "dur": "14m35s",
+          "note": "Segundo vídeo educativo real de demonstração do Hub."
         }
       ],
       "subs": [
         {
           "id": "1_v1",
-          "text": "Vídeo 1: Introdução prática a Big-O (14m10s)"
+          "text": "Vídeo 1: Introdução prática a Big-O (9m41s)"
         },
         {
           "id": "1_v2",
-          "text": "Vídeo 2: Recorrências e Recursão (13m50s)"
+          "text": "Vídeo 2: Recorrências e Recursão (14m35s)"
         }
       ]
     },

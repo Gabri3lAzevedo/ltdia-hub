@@ -94,6 +94,7 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    /* Glow de fundo muito subtil estilo Sidebar do Hub (topo + fundo) */
     body::before {
       content: "";
       position: fixed;
@@ -101,12 +102,13 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(620px 300px at 50% -60px, color-mix(in srgb, var(--course-accent) 16%, transparent), transparent 72%),
-        radial-gradient(420px 260px at 88% 12%, color-mix(in srgb, var(--course-accent) 7%, transparent), transparent 70%);
+        radial-gradient(120% 260px at 50% 0%, color-mix(in srgb, var(--course-accent) 13%, transparent), transparent 72%),
+        radial-gradient(120% 240px at 50% 100%, color-mix(in srgb, var(--course-accent) 10%, transparent), transparent 72%);
     }
     html:not(.dark-mode) body::before {
       background:
-        radial-gradient(620px 280px at 50% -60px, color-mix(in srgb, var(--course-accent) 11%, transparent), transparent 72%);
+        radial-gradient(120% 240px at 50% 0%, color-mix(in srgb, var(--course-accent) 9%, transparent), transparent 72%),
+        radial-gradient(120% 220px at 50% 100%, color-mix(in srgb, var(--course-accent) 6%, transparent), transparent 72%);
     }
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -203,9 +205,13 @@
 
     .today-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
-      padding: 0.62rem 0.9rem; border-radius: var(--r-md);
+      padding: 0.68rem 0.95rem; border-radius: var(--r-md);
       border: 1px solid var(--border); background: var(--surface);
-      font-size: 0.8rem; color: var(--text-2);
+      font-size: 0.81rem; color: var(--text-2);
+    }
+    .today-strip.is-setup {
+      border-color: color-mix(in srgb, var(--course-accent) 45%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
     }
     .today-strip.is-deficit { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); background: color-mix(in srgb, var(--warn-bg) 55%, var(--surface)); }
     .today-strip-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
@@ -215,9 +221,10 @@
       min-height: 35px; padding: 0.38rem 0.82rem; border-radius: var(--r-sm);
       border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
       font-size: 0.82rem; font-weight: 620; cursor: pointer; white-space: nowrap;
-      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
     }
     .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-primary { background: var(--course-accent); border-color: var(--course-accent); color: var(--on-course-accent); }
     .btn-primary:hover:not(:disabled) { filter: brightness(0.93); background: var(--course-accent); border-color: var(--course-accent); }
@@ -315,53 +322,227 @@
     .footer-hint { font-size: 0.79rem; font-weight: 650; color: var(--muted); }
     .footer-hint.is-ready { color: var(--ok); }
 
+    /* ==================== MINI ÍNDICE LATERAL (ESTILO 1:1 GUIA MAT + ANIMAÇÕES SUAVES) ==================== */
     .phase-rail {
-      position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 35;
-      padding: 20px 12px 20px 8px;
-      display: flex; align-items: center;
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 22px 14px 22px 14px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
     }
-    .phase-rail-dots {
-      display: flex; flex-direction: column; gap: 6px; padding: 8px 5px;
-      border-radius: 999px; border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      box-shadow: var(--shadow); cursor: pointer;
+    .phase-rail-trigger {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 6px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: color-mix(in srgb, var(--surface) 65%, transparent);
+      backdrop-filter: blur(8px);
+      opacity: 0.52;
+      cursor: pointer;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background-color 0.24s ease;
     }
-    .rail-seg { width: 5px; height: 16px; border-radius: 999px; background: var(--border-strong); transition: all 0.16s ease; }
-    .rail-seg.is-done { background: var(--ok); }
-    .rail-seg.is-active { background: var(--course-accent); height: 24px; }
+    .phase-rail.is-hover-open .phase-rail-trigger,
+    .phase-rail.is-open .phase-rail-trigger,
+    .phase-rail:focus-within .phase-rail-trigger {
+      opacity: 1;
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .pr-dot {
+      width: 6px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background-color 0.2s ease, height 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    }
+    .pr-dot.is-done { background: var(--ok); }
+    .pr-dot.is-current { background: var(--course-accent); height: 24px; }
+    .pr-dot.is-viewing { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+
     .phase-rail-panel {
-      position: absolute; left: 32px; top: 50%; transform: translateY(-50%);
-      width: 280px; max-height: 76dvh; overflow-y: auto;
-      padding: 0.8rem; border-radius: var(--r-lg);
-      border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow);
-      display: none; flex-direction: column; gap: 0.55rem;
+      position: absolute;
+      left: calc(100% - 4px);
+      top: 50%;
+      width: 288px;
+      max-height: min(78vh, 560px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: 0.65rem;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-strong);
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(-10px, -50%, 0) scale(0.97);
+      transition:
+        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.2s ease;
     }
-    .phase-rail-panel::before { content: ""; position: absolute; left: -24px; top: 0; bottom: 0; width: 24px; }
-    .phase-rail.is-open .phase-rail-panel { display: flex; }
-    .rail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+    .phase-rail-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -24px;
+      width: 24px;
+    }
+    .phase-rail.is-hover-open .phase-rail-panel,
+    .phase-rail.is-open .phase-rail-panel,
+    .phase-rail:focus-within .phase-rail-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, -50%, 0) scale(1);
+    }
+    .phase-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.1rem 0.35rem 0.42rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .rail-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin: 0.18rem 0; }
     .rail-tab-btn {
-      padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); font-size: 0.75rem; font-weight: 700; color: var(--muted); cursor: pointer;
+      padding: 0.28rem 0.45rem; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 0.72rem; font-weight: 700; color: var(--muted); cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
-    .rail-tab-btn.is-active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--course-accent); }
-    .rail-group { border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); overflow: hidden; }
-    .rail-group-head {
-      width: 100%; border: 0; background: transparent; padding: 0.48rem 0.65rem;
-      display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
-      font-size: 0.78rem; font-weight: 700; text-align: left; cursor: pointer;
+    .rail-tab-btn.is-active { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--course-accent) 45%, var(--border)); }
+    .pr-group { display: flex; flex-direction: column; }
+    .pr-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.42rem 0.48rem; border-radius: var(--r-sm);
+      border: 1px solid transparent; background: transparent; color: var(--text-2);
+      text-align: left; cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .rail-step-list { display: flex; flex-direction: column; padding: 0 0.4rem 0.45rem; gap: 0.2rem; }
-    .rail-step-btn {
-      border: 0; background: transparent; padding: 0.32rem 0.45rem; border-radius: 6px;
-      text-align: left; font-size: 0.75rem; color: var(--text-2); cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; gap: 0.35rem;
+    .pr-item:hover { background: var(--surface-alt); color: var(--text); }
+    .pr-item.is-viewing { background: var(--accent-soft); border-color: color-mix(in srgb, var(--course-accent) 40%, transparent); color: var(--text); }
+    .pr-num {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 0.72rem; font-weight: 800;
+      background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border);
     }
-    .rail-step-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .rail-step-btn.is-current { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
-    .rail-step-btn.is-done { color: var(--ok); }
-    .rail-leftover { margin: 0.25rem 0.45rem 0.45rem; padding: 0.38rem 0.5rem; border-radius: 6px; border: 1px dashed var(--border-strong); font-size: 0.72rem; color: var(--muted); }
+    .pr-item.is-done .pr-num { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+    .pr-item.is-current .pr-num { background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent); }
+    .pr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pr-name { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pr-sub { font-size: 0.69rem; color: var(--muted); }
+    .pr-chev { font-size: 0.7rem; color: var(--muted); transition: transform 0.18s ease; }
+    .pr-group.is-expanded .pr-chev { transform: rotate(90deg); }
+    .pr-steps {
+      display: flex; flex-direction: column; gap: 0.16rem;
+      padding: 0.15rem 0.25rem 0.35rem 1.85rem;
+    }
+    .pr-step-btn {
+      width: 100%; display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.3rem 0.45rem; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--text-2); text-align: left; font-size: 0.74rem;
+      cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .pr-step-btn:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .pr-step-btn.is-viewing { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+    .pr-step-btn.is-done { color: var(--ok); }
+    .pr-step-btn.is-locked { opacity: 0.45; cursor: not-allowed; }
+    .pr-step-dot {
+      width: 17px; height: 17px; border-radius: 5px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 0.67rem; font-weight: 800;
+      background: var(--surface-alt); color: var(--muted);
+    }
+    .pr-step-btn.is-done .pr-step-dot { background: var(--ok-bg); color: var(--ok); }
+    .pr-step-btn.is-current .pr-step-dot { background: var(--course-accent); color: var(--on-course-accent); }
+    .pr-step-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rail-leftover { margin: 0.15rem 0.3rem 0.35rem 1.85rem; padding: 0.32rem 0.48rem; border-radius: 6px; border: 1px dashed var(--border-strong); font-size: 0.7rem; color: var(--muted); }
     @media (max-width: 960px) { .phase-rail { display: none; } }
 
+    /* ==================== ESTÚDIO INTERATIVO DE PLANO 50-10 (SEM SCROLL INFINITO) ==================== */
+    .plan-modal-card { width: min(760px, 100%) !important; gap: 0.85rem !important; }
+    .plan-horizon-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      padding: 0.65rem 0.8rem; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
+    }
+    .plan-pills { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.28rem 0.62rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-2); font-size: 0.76rem; font-weight: 650;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill-btn.is-active {
+      background: var(--course-accent); color: var(--on-course-accent); border-color: var(--course-accent);
+    }
+    .plan-day-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 0.45rem;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .plan-day-tile {
+      display: flex; flex-direction: column; gap: 0.28rem; padding: 0.55rem 0.6rem;
+      border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg);
+      text-align: left; cursor: pointer; transition: all 0.14s ease;
+    }
+    .plan-day-tile:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .plan-day-tile.is-selected {
+      border-color: var(--course-accent);
+      background: color-mix(in srgb, var(--accent-soft) 75%, var(--bg));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--course-accent) 45%, transparent);
+    }
+    .plan-day-tile.is-off { opacity: 0.58; }
+    .pdt-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 760; }
+    .pdt-cap { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pdt-steps { display: flex; flex-wrap: wrap; gap: 0.22rem; }
+    .pdt-chip {
+      padding: 0.08rem 0.36rem; border-radius: 5px; font-size: 0.66rem; font-weight: 750;
+      background: var(--accent-soft); color: var(--accent-text);
+    }
+    .pdt-chip.is-left { background: var(--warn-bg); color: var(--warn); }
+
+    .day-editor-box {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 0.85rem;
+      padding: 0.85rem 0.95rem; border-radius: var(--r-md);
+      border: 1px solid var(--border-strong); background: var(--bg);
+    }
+    @media (max-width: 680px) { .day-editor-box { grid-template-columns: 1fr; } }
+    .day-editor-col { display: flex; flex-direction: column; gap: 0.6rem; }
+    .stepper-row { display: flex; align-items: center; gap: 0.5rem; }
+    .stepper-val { min-width: 96px; text-align: center; font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .win-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.35rem; align-items: center; }
+    .preview-blk {
+      padding: 0.45rem 0.6rem; border-radius: var(--r-sm); border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.77rem; display: flex; flex-direction: column; gap: 0.22rem;
+    }
+    .preview-blk-head { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .plan-health-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      padding: 0.55rem 0.8rem; border-radius: var(--r-sm); font-size: 0.8rem; font-weight: 650;
+    }
+    .plan-health-bar.is-ok { background: var(--ok-bg); color: var(--ok); }
+    .plan-health-bar.is-warn { background: var(--warn-bg); color: var(--warn); }
+
+    /* ==================== DRAWER DE MATERIAIS & VISTA 50/50 ==================== */
     .mat-drawer-backdrop {
       position: fixed; inset: 0; z-index: 80; background: rgba(4, 6, 14, 0.68);
       backdrop-filter: blur(3px); display: flex; justify-content: flex-end;
@@ -387,12 +568,13 @@
     .mat-drawer-body iframe { width: 100%; height: 100%; border: 0; display: block; }
     .mat-drawer-msg { padding: 2rem 1.25rem; text-align: center; color: var(--muted); font-size: 0.88rem; }
 
+    /* ==================== MODAIS ==================== */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 70; background: rgba(4, 6, 14, 0.72);
       backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 1rem;
     }
     .modal-card {
-      width: min(620px, 100%); max-height: 86dvh; overflow-y: auto;
+      width: min(600px, 100%); max-height: 88dvh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border-strong);
       border-radius: var(--r-lg); padding: 1.15rem 1.25rem; box-shadow: var(--shadow);
       display: flex; flex-direction: column; gap: 0.9rem;
@@ -400,16 +582,14 @@
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .modal-title { margin: 0; font-size: 1.05rem; font-weight: 760; }
     .field-input {
-      width: 100%; padding: 0.48rem 0.65rem; border-radius: var(--r-sm);
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem;
+      width: 100%; padding: 0.44rem 0.62rem; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.84rem;
     }
     .sched-day-card {
       padding: 0.65rem 0.75rem; border-radius: var(--r-md);
       border: 1px solid var(--border); background: var(--bg);
       display: flex; flex-direction: column; gap: 0.45rem;
     }
-    .sched-day-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-    .sched-day-inputs { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; align-items: center; }
 
     .break-toast {
       position: fixed; right: 16px; bottom: 16px; z-index: 65;
@@ -436,7 +616,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.2.0</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.2.2</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -447,13 +627,17 @@
   </header>
 
   <aside id="phase-rail" class="phase-rail" aria-label="Navegação rápida">
-    <div id="rail-dots" class="phase-rail-dots" title="Índice de Fases e Dias"></div>
+    <div id="rail-dots" class="phase-rail-trigger" title="Índice de Fases e Dias"></div>
     <div id="rail-panel" class="phase-rail-panel">
+      <div class="phase-rail-head">
+        <span id="rail-head-title">Fases</span>
+        <span id="rail-head-count">0/0</span>
+      </div>
       <div class="rail-tabs">
         <button id="rail-tab-phases" type="button" class="rail-tab-btn is-active">Fases</button>
         <button id="rail-tab-days" type="button" class="rail-tab-btn">Dias (50/10)</button>
       </div>
-      <div id="rail-content" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+      <div id="rail-content" style="display:flex;flex-direction:column;gap:0.24rem;"></div>
     </div>
   </aside>
 
@@ -531,30 +715,42 @@
     </div>
   </div>
 
+  <!-- Estúdio Interativo de Organização Prévia 50-10 -->
   <div id="modal-plan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
-    <div class="modal-card" style="width:min(680px,100%);">
+    <div class="modal-card plan-modal-card">
       <div class="modal-head">
-        <h2 id="plan-modal-title" class="modal-title">Plano Multi-Dia (Blocos Inteiros 50-10)</h2>
+        <h2 id="plan-modal-title" class="modal-title">Organizar Estudo · Blocos 50-10</h2>
         <button type="button" class="btn btn-xs" data-close-modal="modal-plan">✕</button>
       </div>
-      <div id="plan-kpi-bar" style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-2);"></div>
-      <div class="sched-day-card">
-        <div style="font-size:0.78rem;font-weight:700;">Atalho rápido: aplicar horário a vários dias seguidos</div>
-        <div style="display:grid;grid-template-columns:70px 1fr 1fr auto;gap:0.4rem;align-items:center;">
-          <input id="bulk-days" type="number" min="1" max="14" value="3" class="field-input" title="Número de dias">
-          <input id="bulk-start" type="time" value="15:00" class="field-input">
-          <input id="bulk-end" type="time" value="18:00" class="field-input">
-          <button id="btn-bulk-apply" type="button" class="btn btn-xs btn-primary">Aplicar</button>
+
+      <div id="plan-health-bar" class="plan-health-bar is-ok"></div>
+
+      <div class="plan-horizon-row">
+        <div style="display:flex;flex-direction:column;gap:0.25rem;">
+          <span style="font-size:0.75rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Quando queres estudar?</span>
+          <div id="plan-horizon-pills" class="plan-pills">
+            <button type="button" class="pill-btn" data-horizon="today">Começar hoje</button>
+            <button type="button" class="pill-btn" data-horizon="7d">7 dias antes</button>
+            <button type="button" class="pill-btn" data-horizon="10d">10 dias antes</button>
+            <button type="button" class="pill-btn" data-horizon="14d">14 dias antes</button>
+          </div>
         </div>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Distribuir blocos igualmente até à véspera</button>
-          <button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor horários padrão</button>
+        <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+          <input id="plan-custom-start" type="date" class="field-input" style="width:auto;" title="Escolher dia de início">
+          <button id="btn-auto-distribute" type="button" class="btn btn-xs">Auto-distribuir</button>
         </div>
       </div>
-      <div id="plan-days-editor" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
-        <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-plan">Fechar</button>
-        <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar & Recalcular</button>
+
+      <div id="plan-day-grid" class="plan-day-grid"></div>
+
+      <div id="plan-day-editor" class="day-editor-box"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <button id="btn-reset-sched" type="button" class="btn btn-xs btn-ghost">Repor padrão</button>
+        <div style="display:flex;gap:0.45rem;">
+          <button type="button" class="btn btn-xs btn-ghost" data-close-modal="modal-plan">Cancelar</button>
+          <button id="btn-save-plan" type="button" class="btn btn-xs btn-primary">Guardar Plano ✓</button>
+        </div>
       </div>
     </div>
   </div>
@@ -588,6 +784,13 @@
       <div class="modal-head">
         <h2 id="board-modal-title" class="modal-title">Progresso da Turma neste Guia</h2>
         <button type="button" class="btn btn-xs" data-close-modal="modal-board">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;padding:0.65rem 0.78rem;border-radius:var(--r-md);border:1px solid var(--border);background:var(--bg);">
+        <span style="font-size:0.8rem;color:var(--text-2);">Estudar com colegas na pista dá mais ritmo:</span>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button id="btn-invite-copy" type="button" class="btn btn-xs">Copiar link</button>
+          <button id="btn-invite-chat" type="button" class="btn btn-xs btn-primary">Convidar no Chat do Hub</button>
+        </div>
       </div>
       <div id="board-modal-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
     </div>
@@ -631,8 +834,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/supabase-client.js?v=4163"></script>
-  <script src="assets/js/guide-planner.js?v=520"></script>
-  <script src="assets/js/version.js?v=521"></script>
+  <script src="assets/js/guide-planner.js?v=522"></script>
+  <script src="assets/js/version.js?v=522"></script>
   <script>
     (function () {
       'use strict';
@@ -650,15 +853,20 @@
         pgp:  { cor: '#fbbf24', corClaro: '#b45309', sigla: 'PGP' },
       };
 
+      const PT_DAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const UF_DAEMON_URL = 'http://127.0.0.1:18423';
+
       let guide = null;
       let courseMeta = null;
       let userId = null;
+      let userDisplayName = 'Estudante';
       let isAdmin = false;
       let courseMaterials = [];
       let boardRows = [];
       let ufToken = null;
       let ufActiveTarget = null;
+      let lastChatInviteAt = 0;
 
       let state = {
         doneSteps: {},
@@ -669,6 +877,7 @@
         scratchpad: '',
         stepTelemetry: {},
         scheduleConfig: null,
+        planConfigured: false,
         updatedAt: 0,
       };
 
@@ -682,6 +891,8 @@
         railPinned: false,
         stepStartedAt: Date.now(),
         drawerSwap: false,
+        draftConfig: null,
+        selectedPlanIso: null,
       };
 
       let pomo = {
@@ -707,6 +918,13 @@
           .toLowerCase()
           .replace(/\.(?:pdf|png|jpe?g|webp|html?|pptx?|docx?)$/i, '')
           .replace(/[^a-z0-9]+/g, ' ').trim();
+      }
+
+      function formatShortDay(iso) {
+        const p = String(iso || '').split('-').map(Number);
+        if (!p[0] || !p[1] || !p[2]) return iso;
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        return PT_DAYS_SHORT[d.getDay()] + ' ' + String(p[2]).padStart(2, '0') + ' ' + PT_MONTHS_SHORT[p[1] - 1];
       }
 
       function computeOnColor(hex) {
@@ -970,7 +1188,7 @@
         const summaryBtn = document.getElementById('btn-open-board');
         if (!boardRows.length) {
           avHost.innerHTML = '';
-          summaryBtn.textContent = 'Turma: sê o 1.º a entrar na pista';
+          summaryBtn.textContent = 'Turma: sê o 1.º na pista · Convidar colegas';
           return;
         }
 
@@ -1004,7 +1222,7 @@
         const others = boardRows.filter(function (r) { return r.user_id !== userId; }).slice(0, 3);
         summaryBtn.textContent = others.length
           ? 'Turma: ' + others.map(function (r) { return (r.display_name || 'Colega') + ' (P' + (r.current_step || 1) + ')'; }).join(' · ')
-          : 'Turma: ' + boardRows.length + ' participante(s)';
+          : 'Turma: ' + boardRows.length + ' participante(s) · Convidar';
       }
 
       function renderTodayStrip(plan) {
@@ -1013,6 +1231,16 @@
         const todayIso = window.GuidePlanner.toISODate(new Date());
         const todayBlocks = plan.blocks.filter(function (b) { return b.date === todayIso && b.assigned.length > 0; });
         const todayLeftover = plan.leftovers.find(function (l) { return l.date === todayIso; });
+
+        if (!state.planConfigured) {
+          el.className = 'today-strip is-setup';
+          el.innerHTML =
+            '<span><strong>Organização prévia:</strong> define em 20s os teus dias livres e blocos 50-10 antes de arrancar.</span>' +
+            '<div class="today-strip-actions">' +
+              '<button type="button" class="btn btn-xs btn-primary" id="strip-edit-plan">Organizar plano 50-10</button>' +
+            '</div>';
+          return;
+        }
 
         if (plan.deficitBlocks > 0) {
           el.className = 'today-strip is-deficit';
@@ -1027,8 +1255,9 @@
 
         el.className = 'today-strip';
         const parts = [];
-        parts.push('<strong>Hoje:</strong> ' + todayBlocks.length + ' bloco(s) 50-10');
-        if (plan.estimatedFinishDate) parts.push('Fim estimado: <strong>' + esc(plan.estimatedFinishDate) + '</strong>');
+        if (todayBlocks.length > 0) parts.push('<strong>Hoje:</strong> ' + todayBlocks.length + ' bloco(s) 50-10');
+        else if (plan.days.length) parts.push('<strong>Início do plano:</strong> ' + formatShortDay(plan.days[0].iso));
+        if (plan.estimatedFinishDate) parts.push('Fim estimado: <strong>' + formatShortDay(plan.estimatedFinishDate) + '</strong>');
         if (plan.pace.samples > 0) parts.push('Ritmo: <strong>' + plan.pace.globalFactor.toFixed(2) + '×</strong>');
         let extra = '';
         if (todayLeftover) {
@@ -1041,14 +1270,24 @@
       function renderRail(plan) {
         const dotsHost = document.getElementById('rail-dots');
         const contentHost = document.getElementById('rail-content');
-        const step = getStepById(ui.viewingStep);
-        const curPhaseId = step ? step.phase : null;
+        const total = guide.steps.length;
+        const doneTotal = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const unlocked = getHighestUnlockedStep();
+        const activeStepObj = getStepById(unlocked);
+        const viewingStepObj = getStepById(ui.viewingStep);
+        const activePhaseId = activeStepObj ? activeStepObj.phase : (guide.phases[0] && guide.phases[0].id);
+        const viewingPhaseId = viewingStepObj ? viewingStepObj.phase : activePhaseId;
+        if (ui.railExpanded === null) ui.railExpanded = viewingPhaseId;
+
+        document.getElementById('rail-head-title').textContent = (guide.phases || []).length + ' Fases · ' + total + ' Passos';
+        document.getElementById('rail-head-count').textContent = doneTotal + '/' + total;
 
         dotsHost.innerHTML = (guide.phases || []).map(function (ph) {
           const phSteps = guide.steps.filter(function (s) { return s.phase === ph.id; });
-          const allDone = phSteps.length > 0 && phSteps.every(function (s) { return Boolean(state.doneSteps[String(s.id)]); });
-          const isAct = ph.id === curPhaseId;
-          return '<span class="rail-seg' + (allDone ? ' is-done' : '') + (isAct ? ' is-active' : '') + '" title="Fase ' + ph.num + ': ' + esc(ph.shortTitle || ph.title) + '"></span>';
+          const isDone = phSteps.length > 0 && phSteps.every(function (s) { return Boolean(state.doneSteps[String(s.id)]); });
+          const isCurrent = ph.id === activePhaseId && doneTotal < total;
+          const isViewing = ph.id === viewingPhaseId;
+          return '<span class="pr-dot' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '" title="Fase ' + ph.num + ': ' + esc(ph.shortTitle || ph.title) + '"></span>';
         }).join('');
 
         document.getElementById('rail-tab-phases').classList.toggle('is-active', ui.railTab === 'phases');
@@ -1057,18 +1296,32 @@
         if (ui.railTab === 'phases') {
           contentHost.innerHTML = (guide.phases || []).map(function (ph) {
             const phSteps = guide.steps.filter(function (s) { return s.phase === ph.id; });
-            const doneCnt = phSteps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
-            const expanded = (ui.railExpanded || curPhaseId) === ph.id;
-            return '<div class="rail-group">' +
-              '<button type="button" class="rail-group-head" data-rail-phase="' + esc(ph.id) + '">' +
-                '<span>F' + ph.num + ' · ' + esc(ph.shortTitle || ph.title) + '</span>' +
-                '<span style="color:var(--muted);font-size:0.72rem;">' + doneCnt + '/' + phSteps.length + '</span>' +
+            const firstId = phSteps[0] ? phSteps[0].id : 1;
+            const lastId = phSteps[phSteps.length - 1] ? phSteps[phSteps.length - 1].id : 1;
+            const doneInPh = phSteps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+            const isDone = phSteps.length > 0 && doneInPh === phSteps.length;
+            const isCurrent = ph.id === activePhaseId && doneTotal < total;
+            const isViewing = ph.id === viewingPhaseId;
+            const isLocked = firstId > unlocked;
+            const isExpanded = ui.railExpanded === ph.id;
+            const subTxt = isDone
+              ? ('Concluída · P' + firstId + '–P' + lastId)
+              : (isLocked ? ('Bloqueada · P' + firstId + '–P' + lastId) : (doneInPh + '/' + phSteps.length + ' passos · P' + firstId + '–P' + lastId));
+
+            return '<div class="pr-group' + (isExpanded ? ' is-expanded' : '') + '">' +
+              '<button type="button" class="pr-item' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isViewing ? ' is-viewing' : '') + '" data-rail-phase="' + esc(ph.id) + '">' +
+                '<span class="pr-num">' + (isDone ? '✓' : ph.num) + '</span>' +
+                '<span class="pr-info"><span class="pr-name">' + esc(ph.shortTitle || ph.title) + '</span><span class="pr-sub">' + esc(subTxt) + '</span></span>' +
+                '<span class="pr-chev">▸</span>' +
               '</button>' +
-              (expanded ? ('<div class="rail-step-list">' + phSteps.map(function (s) {
-                const isDone = Boolean(state.doneSteps[String(s.id)]);
-                const isCur = s.id === ui.viewingStep;
-                return '<button type="button" class="rail-step-btn' + (isCur ? ' is-current' : '') + (isDone ? ' is-done' : '') + '" data-jump-step="' + s.id + '">' +
-                  '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (isDone ? '✓ ' : 'P' + s.id + ' · ') + esc(s.shortLabel || s.title) + '</span>' +
+              (isExpanded ? ('<div class="pr-steps">' + phSteps.map(function (st) {
+                const stDone = Boolean(state.doneSteps[String(st.id)]);
+                const stCurrent = st.id === unlocked && doneTotal < total;
+                const stViewing = st.id === ui.viewingStep;
+                const stLocked = st.id > unlocked;
+                return '<button type="button" class="pr-step-btn' + (stDone ? ' is-done' : '') + (stCurrent ? ' is-current' : '') + (stViewing ? ' is-viewing' : '') + (stLocked ? ' is-locked' : '') + '" data-jump-step="' + st.id + '"' + (stLocked ? ' disabled' : '') + ' title="' + esc('Passo ' + st.id + ' — ' + st.title) + '">' +
+                  '<span class="pr-step-dot">' + (stDone ? '✓' : st.id) + '</span>' +
+                  '<span class="pr-step-label">' + esc(st.shortLabel || st.title) + '</span>' +
                 '</button>';
               }).join('') + '</div>') : '') +
             '</div>';
@@ -1081,17 +1334,22 @@
           });
           const dates = Object.keys(byDate);
           if (!dates.length) {
-            contentHost.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:0.4rem;">Todos os passos concluídos ou sem horários definidos.</div>';
+            contentHost.innerHTML = '<div style="font-size:0.76rem;color:var(--muted);padding:0.4rem;">Todos os passos concluídos ou sem blocos definidos.</div>';
           } else {
-            contentHost.innerHTML = dates.map(function (d) {
+            contentHost.innerHTML = dates.map(function (d, idx) {
               const dayLeft = plan.leftovers.find(function (l) { return l.date === d; });
-              return '<div class="rail-group">' +
-                '<div class="rail-group-head"><span>' + esc(d) + '</span><span style="color:var(--muted);font-size:0.72rem;">' + byDate[d].length + ' bloco(s)</span></div>' +
-                '<div class="rail-step-list">' +
+              return '<div class="pr-group is-expanded">' +
+                '<div class="pr-item" style="cursor:default;">' +
+                  '<span class="pr-num">' + (idx + 1) + '</span>' +
+                  '<span class="pr-info"><span class="pr-name">' + esc(formatShortDay(d)) + '</span><span class="pr-sub">' + byDate[d].length + ' bloco(s) 50-10</span></span>' +
+                '</div>' +
+                '<div class="pr-steps">' +
                 byDate[d].map(function (b) {
                   return b.assigned.map(function (a) {
-                    return '<button type="button" class="rail-step-btn' + (a.stepId === ui.viewingStep ? ' is-current' : '') + '" data-jump-step="' + a.stepId + '">' +
-                      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(b.startLabel) + ' · P' + a.stepId + ' ' + esc(a.shortLabel) + (a.partLabel ? ' (' + esc(a.partLabel) + ')' : '') + '</span>' +
+                    const locked = a.stepId > unlocked;
+                    return '<button type="button" class="pr-step-btn' + (a.stepId === ui.viewingStep ? ' is-viewing' : '') + (locked ? ' is-locked' : '') + '" data-jump-step="' + a.stepId + '"' + (locked ? ' disabled' : '') + '>' +
+                      '<span class="pr-step-dot">' + a.stepId + '</span>' +
+                      '<span class="pr-step-label">' + esc(b.startLabel + ' · ' + a.shortLabel + (a.partLabel ? ' (' + a.partLabel + ')' : '')) + '</span>' +
                     '</button>';
                   }).join('');
                 }).join('') +
@@ -1285,51 +1543,166 @@
         renderClock();
       }
 
-      function openPlanModal() {
-        const plan = window.__lastGuidePlan || window.GuidePlanner.buildStudyPlan(guide, state, new Date());
-        const kpiEl = document.getElementById('plan-kpi-bar');
+      /* ==================== ESTÚDIO INTERATIVO DE PLANO 50-10 ==================== */
+
+      function getDraftPlan() {
+        const fakeState = Object.assign({}, state, { scheduleConfig: ui.draftConfig });
+        return window.GuidePlanner.buildStudyPlan(guide, fakeState, new Date());
+      }
+
+      function getDayConfigForDraft(iso, dayKey) {
+        const cfg = ui.draftConfig;
+        const ov = cfg.dateOverrides && cfg.dateOverrides[iso];
+        if (ov && !Array.isArray(ov) && ov.mode === 'count') {
+          return { mode: 'count', blocks: Number(ov.blocks) || 0, windows: [] };
+        }
+        const wins = Array.isArray(ov)
+          ? ov
+          : (ov && Array.isArray(ov.windows) ? ov.windows : (cfg.weeklySlots[dayKey] || []));
+        return { mode: 'windows', blocks: 0, windows: wins.map(function (w) { return { start: w.start, end: w.end }; }) };
+      }
+
+      function renderPlanStudio() {
+        const plan = getDraftPlan();
+        const cfg = ui.draftConfig;
+
+        // 1. Barra de saúde ao vivo
+        const health = document.getElementById('plan-health-bar');
         const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; }).length;
-        kpiEl.innerHTML =
-          '<span class="badge b-slides">Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>' +
-          '<span class="badge b-quiz">Blocos agendados: ' + usedBlocks + '</span>' +
-          '<span class="badge b-ficha">Ritmo EWMA: ' + plan.pace.globalFactor.toFixed(2) + '×</span>' +
-          '<span class="badge b-exame">Exame: ' + esc(guide.examDate) + '</span>';
+        if (plan.deficitBlocks > 0) {
+          health.className = 'plan-health-bar is-warn';
+          health.innerHTML =
+            '<span>Faltam ' + plan.deficitBlocks + ' bloco(s) de 50m (' + formatDurMin(plan.deficitMin) + ') para caber tudo antes de ' + esc(guide.examDate) + '.</span>' +
+            '<span>Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>';
+        } else {
+          health.className = 'plan-health-bar is-ok';
+          health.innerHTML =
+            '<span>Tudo encaixado em ' + usedBlocks + ' bloco(s) 50-10 ✓ · Fim estimado: ' + (plan.estimatedFinishDate ? formatShortDay(plan.estimatedFinishDate) : 'Concluído') + '</span>' +
+            '<span>Restante: ' + formatDurMin(plan.totalRemainingMin) + '</span>';
+        }
 
-        const cfg = state.scheduleConfig;
-        const editor = document.getElementById('plan-days-editor');
-        editor.innerHTML = plan.days.map(function (d) {
-          const ov = cfg.dateOverrides && cfg.dateOverrides[d.iso];
-          const isCount = Boolean(ov && !Array.isArray(ov) && ov.mode === 'count');
+        // 2. Pills de horizonte
+        const activeMode = cfg.horizonMode || 'auto';
+        document.querySelectorAll('#plan-horizon-pills [data-horizon]').forEach(function (btn) {
+          const h = btn.getAttribute('data-horizon');
+          btn.classList.toggle('is-active', activeMode === h || (activeMode === 'auto' && h === '7d' && plan.days.length <= 7));
+        });
+        const customDateEl = document.getElementById('plan-custom-start');
+        if (customDateEl && plan.days.length) {
+          customDateEl.value = cfg.planStartDate || plan.days[0].iso;
+        }
+
+        // Garantir dia selecionado válido
+        if (!ui.selectedPlanIso || !plan.days.some(function (d) { return d.iso === ui.selectedPlanIso; })) {
+          ui.selectedPlanIso = plan.days[0] ? plan.days[0].iso : null;
+        }
+
+        // 3. Grelha compacta de dias (zero scroll infinito!)
+        const gridEl = document.getElementById('plan-day-grid');
+        gridEl.innerHTML = plan.days.map(function (d) {
           const dayBlocks = plan.blocks.filter(function (b) { return b.date === d.iso; });
-          const assignedCount = dayBlocks.filter(function (b) { return b.assigned.length > 0; }).length;
-          const firstWin = Array.isArray(ov) ? ov[0] : (ov && Array.isArray(ov.windows) ? ov.windows[0] : (cfg.weeklySlots[d.dayKey] && cfg.weeklySlots[d.dayKey][0]));
-          const stVal = firstWin ? firstWin.start : '';
-          const enVal = firstWin ? firstWin.end : '';
-          const cntVal = isCount ? (Number(ov.blocks) || 0) : dayBlocks.length;
+          const assignedSteps = [];
+          dayBlocks.forEach(function (b) {
+            b.assigned.forEach(function (a) {
+              if (!assignedSteps.includes(a.stepId)) assignedSteps.push(a.stepId);
+            });
+          });
           const dayLeft = plan.leftovers.find(function (l) { return l.date === d.iso; });
-
-          return '<div class="sched-day-card" data-plan-iso="' + esc(d.iso) + '">' +
-            '<div class="sched-day-top">' +
-              '<strong>' + esc(d.iso) + (d.isVespera ? ' · Véspera' : '') + '</strong>' +
-              '<span style="font-size:0.74rem;color:var(--muted);">' + assignedCount + ' bloco(s) usados / ' + dayBlocks.length + ' disponíveis</span>' +
+          const isSel = d.iso === ui.selectedPlanIso;
+          const isOff = dayBlocks.length === 0;
+          return '<button type="button" class="plan-day-tile' + (isSel ? ' is-selected' : '') + (isOff ? ' is-off' : '') + '" data-select-day="' + esc(d.iso) + '">' +
+            '<div class="pdt-head"><span>' + esc(formatShortDay(d.iso)) + '</span>' + (d.isVespera ? '<span style="color:var(--warn);">Véspera</span>' : '') + '</div>' +
+            '<div class="pdt-cap">' + (isOff ? 'Folga' : (dayBlocks.length + '× 50m')) + '</div>' +
+            '<div class="pdt-steps">' +
+              assignedSteps.slice(0, 4).map(function (id) { return '<span class="pdt-chip">P' + id + '</span>'; }).join('') +
+              (dayLeft ? '<span class="pdt-chip is-left">+' + dayLeft.minutes + 'm</span>' : '') +
             '</div>' +
-            '<div class="sched-day-inputs">' +
-              '<select class="field-input" data-day-mode="' + esc(d.iso) + '">' +
-                '<option value="windows"' + (!isCount ? ' selected' : '') + '>Horário (início–fim)</option>' +
-                '<option value="count"' + (isCount ? ' selected' : '') + '>N.º de blocos (50m)</option>' +
-              '</select>' +
-              '<div class="win-inputs' + (isCount ? ' hidden' : '') + '" style="display:flex;gap:0.35rem;">' +
-                '<input type="time" class="field-input" data-day-start="' + esc(d.iso) + '" value="' + esc(stVal) + '">' +
-                '<input type="time" class="field-input" data-day-end="' + esc(d.iso) + '" value="' + esc(enVal) + '">' +
-              '</div>' +
-              '<div class="cnt-inputs' + (!isCount ? ' hidden' : '') + '">' +
-                '<input type="number" min="0" max="8" class="field-input" data-day-count="' + esc(d.iso) + '" value="' + cntVal + '" title="Blocos de 50 min">' +
-              '</div>' +
-            '</div>' +
-            (dayLeft ? '<div style="font-size:0.74rem;color:var(--muted);">Sobra ' + dayLeft.minutes + 'm (' + esc(dayLeft.startLabel + '–' + dayLeft.endLabel) + '): ' + esc(dayLeft.suggestion) + '</div>' : '') +
-          '</div>';
+          '</button>';
         }).join('');
 
+        // 4. Editor do dia selecionado + Pré-visualização ao vivo
+        const editorEl = document.getElementById('plan-day-editor');
+        const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
+        if (!selDay) {
+          editorEl.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Nenhum dia disponível no horizonte escolhido.</div>';
+          return;
+        }
+
+        const dc = getDayConfigForDraft(selDay.iso, selDay.dayKey);
+        const dayBlocks = plan.blocks.filter(function (b) { return b.date === selDay.iso; });
+        const dayLefts = plan.leftovers.filter(function (l) { return l.date === selDay.iso; });
+        const effectiveCount = dc.mode === 'count' ? dc.blocks : dayBlocks.length;
+
+        const leftCol =
+          '<div class="day-editor-col">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">' +
+              '<strong>' + esc(formatShortDay(selDay.iso)) + (selDay.isVespera ? ' · Véspera' : '') + '</strong>' +
+              '<div class="plan-pills">' +
+                '<button type="button" class="pill-btn' + (dc.mode === 'windows' ? ' is-active' : '') + '" data-edit-mode="windows">Horários</button>' +
+                '<button type="button" class="pill-btn' + (dc.mode === 'count' ? ' is-active' : '') + '" data-edit-mode="count">N.º Blocos</button>' +
+              '</div>' +
+            '</div>' +
+            (dc.mode === 'count'
+              ? ('<div class="stepper-row">' +
+                  '<button type="button" class="btn btn-xs" data-count-delta="-1">−</button>' +
+                  '<span class="stepper-val">' + effectiveCount + ' bloco(s)</span>' +
+                  '<button type="button" class="btn btn-xs" data-count-delta="1">+</button>' +
+                  '<button type="button" class="btn btn-xs btn-ghost" data-set-count="0">Folga</button>' +
+                '</div>' +
+                '<div class="plan-pills">' +
+                  [1, 2, 3, 4].map(function (n) {
+                    return '<button type="button" class="pill-btn' + (effectiveCount === n ? ' is-active' : '') + '" data-set-count="' + n + '">' + n + '× 50m</button>';
+                  }).join('') +
+                '</div>')
+              : ('<div style="display:flex;flex-direction:column;gap:0.38rem;">' +
+                  (dc.windows.length ? dc.windows : [{ start: '', end: '' }]).map(function (w, idx) {
+                    return '<div class="win-row">' +
+                      '<input type="time" class="field-input" data-win-start="' + idx + '" value="' + esc(w.start || '') + '">' +
+                      '<input type="time" class="field-input" data-win-end="' + idx + '" value="' + esc(w.end || '') + '">' +
+                      '<button type="button" class="btn btn-xs btn-ghost" data-win-del="' + idx + '" title="Remover janela">✕</button>' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+                '<div class="plan-pills">' +
+                  '<button type="button" class="pill-btn" data-preset-win="09:30-11:00">09:30–11:00</button>' +
+                  '<button type="button" class="pill-btn" data-preset-win="15:00-18:00">15:00–18:00</button>' +
+                  '<button type="button" class="pill-btn" data-preset-win="19:00-21:00">19:00–21:00</button>' +
+                  '<button type="button" class="pill-btn" data-win-add="1">+ Janela</button>' +
+                '</div>')) +
+            '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;padding-top:0.2rem;">' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="3">Copiar para próximos 3 dias</button>' +
+              '<button type="button" class="btn btn-xs btn-ghost" data-apply-next="99">Copiar para todos</button>' +
+            '</div>' +
+          '</div>';
+
+        const rightCol =
+          '<div class="day-editor-col">' +
+            '<span style="font-size:0.74rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Pré-visualização do dia</span>' +
+            (dayBlocks.length
+              ? dayBlocks.map(function (b) {
+                  return '<div class="preview-blk">' +
+                    '<div class="preview-blk-head"><span>' + esc(b.startLabel + (b.isFlexible ? '' : ('–' + b.endLabel))) + '</span><span>' + (b.isVespera ? 'Véspera' : '50m + 10m') + '</span></div>' +
+                    (b.assigned.length
+                      ? b.assigned.map(function (a) {
+                          return '<div><strong>P' + a.stepId + '</strong> ' + esc(a.shortLabel) + (a.partLabel ? ' <span style="color:var(--muted);">(' + esc(a.partLabel) + ')</span>' : '') + '</div>';
+                        }).join('')
+                      : '<div style="color:var(--muted);">Bloco livre (margem de segurança)</div>') +
+                  '</div>';
+                }).join('')
+              : '<div style="font-size:0.79rem;color:var(--muted);padding:0.5rem;border:1px dashed var(--border);border-radius:var(--r-sm);">Dia de folga (0 blocos 50-10).</div>') +
+            dayLefts.map(function (l) {
+              return '<div class="preview-blk" style="border-style:dashed;"><div class="preview-blk-head"><span>Sobra ' + esc(l.startLabel + '–' + l.endLabel) + '</span><span>' + l.minutes + 'm</span></div><div><em>Sugestão: ' + esc(l.suggestion) + '</em></div></div>';
+            }).join('') +
+          '</div>';
+
+        editorEl.innerHTML = leftCol + rightCol;
+      }
+
+      function openPlanModal() {
+        ui.draftConfig = JSON.parse(JSON.stringify(state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults)));
+        if (!ui.draftConfig.dateOverrides) ui.draftConfig.dateOverrides = {};
+        ui.selectedPlanIso = null;
+        renderPlanStudio();
         document.getElementById('modal-plan').classList.remove('hidden');
       }
 
@@ -1369,7 +1742,7 @@
       function renderBoardModal() {
         const host = document.getElementById('board-modal-list');
         if (!boardRows.length) {
-          host.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Ainda ninguém registou progresso neste guia.</div>';
+          host.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);text-align:center;padding:0.6rem;">Ainda ninguém registou progresso neste guia. Usa o botão acima para convidar a turma!</div>';
           return;
         }
         host.innerHTML = boardRows.map(function (r, idx) {
@@ -1395,6 +1768,45 @@
             '<button type="button" class="btn btn-xs btn-ghost" data-note-del="' + idx + '">✕</button>' +
           '</div>';
         }).join('');
+      }
+
+      async function inviteToHubChat() {
+        if (!window.PortalDB || !window.PortalDB.client || !userId) {
+          showToast('Faz login no LTDIA Hub para enviar no Chat da Turma.');
+          return;
+        }
+        if (Date.now() - lastChatInviteAt < 10000) {
+          showToast('Convite já enviado há instantes.');
+          return;
+        }
+        const btn = document.getElementById('btn-invite-chat');
+        const sigla = (courseMeta && courseMeta.sigla) || String(guide.courseId || '').toUpperCase();
+        const url = window.location.origin + window.location.pathname + '?guide=' + encodeURIComponent(guide.guideId);
+        const body = 'Bora estudar juntos no ' + (guide.title || 'Ultimate Guia') + ' (' + sigla + ')! Entra na pista aqui: ' + url;
+
+        btn.disabled = true;
+        try {
+          let res = await window.PortalDB.client.from('chat_messages').insert({
+            user_id: userId,
+            author_name: userDisplayName,
+            body: body,
+          });
+          if (res && res.error && /author_name|column/i.test(res.error.message || '')) {
+            res = await window.PortalDB.client.from('chat_messages').insert({
+              user_id: userId,
+              body: body,
+            });
+          }
+          if (res && res.error) throw res.error;
+          lastChatInviteAt = Date.now();
+          if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+          showToast('Convite enviado no Chat do Hub e link copiado ✓');
+        } catch (err) {
+          if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+          showToast('Não foi possível enviar no chat (' + ((err && err.message) || 'erro') + '), mas o link foi copiado.');
+        } finally {
+          btn.disabled = false;
+        }
       }
 
       async function checkUfDaemon() {
@@ -1446,15 +1858,28 @@
           }
         });
 
+        // Fechar QUALQUER modal ao clicar fora (no backdrop)
+        document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        });
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
+          });
+        });
+
+        // Rail lateral 1:1 com MAT (hover suave + clique para fixar)
         const rail = document.getElementById('phase-rail');
         let railTimer = null;
         rail.addEventListener('mouseenter', function () {
           if (railTimer) clearTimeout(railTimer);
-          rail.classList.add('is-open');
+          rail.classList.add('is-hover-open');
         });
         rail.addEventListener('mouseleave', function () {
           if (ui.railPinned) return;
-          railTimer = setTimeout(function () { rail.classList.remove('is-open'); }, 340);
+          railTimer = setTimeout(function () { rail.classList.remove('is-hover-open'); }, 340);
         });
         document.getElementById('rail-dots').addEventListener('click', function () {
           ui.railPinned = !ui.railPinned;
@@ -1469,12 +1894,13 @@
         document.getElementById('rail-content').addEventListener('click', function (e) {
           const phBtn = e.target.closest('[data-rail-phase]');
           if (phBtn) {
-            ui.railExpanded = phBtn.getAttribute('data-rail-phase');
+            const pid = phBtn.getAttribute('data-rail-phase');
+            ui.railExpanded = ui.railExpanded === pid ? '' : pid;
             renderRail(window.__lastGuidePlan);
             return;
           }
           const stBtn = e.target.closest('[data-jump-step]');
-          if (stBtn) {
+          if (stBtn && !stBtn.disabled) {
             ui.viewingStep = Number(stBtn.getAttribute('data-jump-step')) || 1;
             ui.revealedSolStep = null;
             ui.openEmbedId = null;
@@ -1484,6 +1910,7 @@
           }
         });
 
+        // Pomodoro + aviso discreto
         document.getElementById('pomo-mini-btn').addEventListener('click', function () {
           if (pomo.running) {
             clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
@@ -1529,6 +1956,7 @@
           showToast('Pausa ignorada — próximo bloco de 50 min iniciado.');
         });
 
+        // Today strip
         document.getElementById('today-strip').addEventListener('click', function (e) {
           if (e.target.closest('#strip-edit-plan')) { openPlanModal(); return; }
           const reb = e.target.closest('[data-rebalance]');
@@ -1540,21 +1968,177 @@
           const byDate = {};
           plan.blocks.forEach(function (b) { byDate[b.date] = (byDate[b.date] || 0) + 1; });
           if (mode === 'tomorrow') {
-            const nextDay = plan.days.find(function (d) { return d.iso > todayIso; });
+            const nextDay = plan.days.find(function (d) { return d.iso > todayIso; }) || plan.days[0];
             if (nextDay) {
               window.GuidePlanner.addExtraBlocksToDate(state.scheduleConfig, nextDay.iso, 1, byDate[nextDay.iso] || 0);
+              state.planConfigured = true;
               scheduleSave();
               renderAll();
-              showToast('+1 bloco de 50 min adicionado a ' + nextDay.iso + '.');
+              showToast('+1 bloco de 50 min adicionado a ' + formatShortDay(nextDay.iso) + '.');
             }
           } else if (mode === 'spread') {
             window.GuidePlanner.spreadExtraBlocksAcrossDays(state.scheduleConfig, plan.days, byDate, plan.deficitBlocks, todayIso);
+            state.planConfigured = true;
             scheduleSave();
             renderAll();
             showToast('Blocos em falta distribuídos pelos próximos dias.');
           }
         });
 
+        // Estúdio de Plano 50-10
+        document.getElementById('plan-horizon-pills').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-horizon]');
+          if (!btn) return;
+          ui.draftConfig.horizonMode = btn.getAttribute('data-horizon');
+          ui.draftConfig.planStartDate = null;
+          ui.selectedPlanIso = null;
+          renderPlanStudio();
+        });
+        document.getElementById('plan-custom-start').addEventListener('change', function (e) {
+          if (!e.target.value) return;
+          ui.draftConfig.horizonMode = 'custom';
+          ui.draftConfig.planStartDate = e.target.value;
+          ui.selectedPlanIso = e.target.value;
+          renderPlanStudio();
+        });
+        document.getElementById('btn-auto-distribute').addEventListener('click', function () {
+          const plan = getDraftPlan();
+          const focusMin = ui.draftConfig.focusMin || 50;
+          const totalBlocksNeeded = Math.max(1, Math.ceil(plan.totalRemainingMin / focusMin));
+          const nonVesp = plan.days.filter(function (d) { return !d.isVespera; });
+          const targets = nonVesp.length ? nonVesp : plan.days;
+          if (!targets.length) return;
+          const base = Math.floor(totalBlocksNeeded / targets.length);
+          let rem = totalBlocksNeeded % targets.length;
+          ui.draftConfig.dateOverrides = {};
+          targets.forEach(function (d) {
+            const c = Math.max(1, base + (rem > 0 ? 1 : 0));
+            if (rem > 0) rem -= 1;
+            ui.draftConfig.dateOverrides[d.iso] = { mode: 'count', blocks: Math.min(8, c) };
+          });
+          plan.days.filter(function (d) { return d.isVespera; }).forEach(function (d) {
+            ui.draftConfig.dateOverrides[d.iso] = { mode: 'count', blocks: 1 };
+          });
+          renderPlanStudio();
+          showToast('Blocos distribuídos automaticamente até à véspera.');
+        });
+        document.getElementById('btn-reset-sched').addEventListener('click', function () {
+          ui.draftConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+          ui.selectedPlanIso = null;
+          renderPlanStudio();
+        });
+        document.getElementById('plan-day-grid').addEventListener('click', function (e) {
+          const tile = e.target.closest('[data-select-day]');
+          if (!tile) return;
+          ui.selectedPlanIso = tile.getAttribute('data-select-day');
+          renderPlanStudio();
+        });
+        document.getElementById('plan-day-editor').addEventListener('click', function (e) {
+          const plan = getDraftPlan();
+          const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
+          if (!selDay) return;
+          const dc = getDayConfigForDraft(selDay.iso, selDay.dayKey);
+
+          const modeBtn = e.target.closest('[data-edit-mode]');
+          if (modeBtn) {
+            const m = modeBtn.getAttribute('data-edit-mode');
+            if (m === 'count') {
+              const curBlocks = plan.blocks.filter(function (b) { return b.date === selDay.iso; }).length;
+              ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: curBlocks };
+            } else {
+              const wins = dc.windows.length ? dc.windows : [{ start: '19:00', end: '21:00' }];
+              ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+            }
+            renderPlanStudio();
+            return;
+          }
+
+          const deltaBtn = e.target.closest('[data-count-delta]');
+          if (deltaBtn) {
+            const cur = dc.mode === 'count' ? dc.blocks : plan.blocks.filter(function (b) { return b.date === selDay.iso; }).length;
+            const next = Math.max(0, Math.min(8, cur + Number(deltaBtn.getAttribute('data-count-delta'))));
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: next };
+            renderPlanStudio();
+            return;
+          }
+
+          const setCnt = e.target.closest('[data-set-count]');
+          if (setCnt) {
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'count', blocks: Number(setCnt.getAttribute('data-set-count')) };
+            renderPlanStudio();
+            return;
+          }
+
+          const preset = e.target.closest('[data-preset-win]');
+          if (preset) {
+            const p = preset.getAttribute('data-preset-win').split('-');
+            const wins = dc.windows.filter(function (w) { return w.start && w.end; });
+            if (!wins.some(function (w) { return w.start === p[0] && w.end === p[1]; })) {
+              wins.push({ start: p[0], end: p[1] });
+            }
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+            renderPlanStudio();
+            return;
+          }
+
+          if (e.target.closest('[data-win-add]')) {
+            const wins = dc.windows.slice();
+            wins.push({ start: '15:00', end: '17:00' });
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+            renderPlanStudio();
+            return;
+          }
+
+          const delWin = e.target.closest('[data-win-del]');
+          if (delWin) {
+            const idx = Number(delWin.getAttribute('data-win-del'));
+            const wins = dc.windows.slice();
+            wins.splice(idx, 1);
+            ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+            renderPlanStudio();
+            return;
+          }
+
+          const applyNext = e.target.closest('[data-apply-next]');
+          if (applyNext) {
+            const n = Number(applyNext.getAttribute('data-apply-next')) || 3;
+            const startIdx = plan.days.findIndex(function (d) { return d.iso === selDay.iso; });
+            const tpl = dc.mode === 'count'
+              ? { mode: 'count', blocks: dc.blocks }
+              : { mode: 'windows', windows: JSON.parse(JSON.stringify(dc.windows)) };
+            plan.days.slice(startIdx, startIdx + n).forEach(function (d) {
+              ui.draftConfig.dateOverrides[d.iso] = JSON.parse(JSON.stringify(tpl));
+            });
+            renderPlanStudio();
+            showToast('Horário replicado.');
+          }
+        });
+        document.getElementById('plan-day-editor').addEventListener('change', function (e) {
+          const inp = e.target.closest('[data-win-start], [data-win-end]');
+          if (!inp) return;
+          const plan = getDraftPlan();
+          const selDay = plan.days.find(function (d) { return d.iso === ui.selectedPlanIso; });
+          if (!selDay) return;
+          const dc = getDayConfigForDraft(selDay.iso, selDay.dayKey);
+          const wins = dc.windows.length ? dc.windows.slice() : [{ start: '', end: '' }];
+          const isStart = inp.hasAttribute('data-win-start');
+          const idx = Number(inp.getAttribute(isStart ? 'data-win-start' : 'data-win-end'));
+          if (!wins[idx]) wins[idx] = { start: '', end: '' };
+          if (isStart) wins[idx].start = inp.value;
+          else wins[idx].end = inp.value;
+          ui.draftConfig.dateOverrides[selDay.iso] = { mode: 'windows', windows: wins };
+          renderPlanStudio();
+        });
+        document.getElementById('btn-save-plan').addEventListener('click', function () {
+          state.scheduleConfig = JSON.parse(JSON.stringify(ui.draftConfig));
+          state.planConfigured = true;
+          document.getElementById('modal-plan').classList.add('hidden');
+          scheduleSave();
+          renderAll();
+          showToast('Plano 50-10 guardado ✓');
+        });
+
+        // Foco principal
         document.getElementById('focus-card').addEventListener('click', function (e) {
           const step = getStepById(ui.viewingStep);
           if (!step) return;
@@ -1608,10 +2192,7 @@
           if (solBtn) { openDrawer(step.solutions[Number(solBtn.getAttribute('data-open-sol'))], null); return; }
 
           const splitBtn = e.target.closest('[data-open-split]');
-          if (splitBtn) {
-            openDrawer(step.solutions[0], step.pdfs[0]);
-            return;
-          }
+          if (splitBtn) { openDrawer(step.solutions[0], step.pdfs[0]); return; }
 
           if (e.target.closest('#btn-prev-step') && ui.viewingStep > 1) {
             ui.viewingStep -= 1;
@@ -1682,6 +2263,7 @@
           }
         });
 
+        // Drawer
         document.getElementById('drawer-close').addEventListener('click', closeDrawer);
         document.getElementById('mat-drawer-bg').addEventListener('click', function (e) {
           if (e.target.id === 'mat-drawer-bg') closeDrawer();
@@ -1691,11 +2273,7 @@
           document.getElementById('mat-drawer-split-wrap').classList.toggle('is-swapped', ui.drawerSwap);
         });
 
-        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
-          });
-        });
+        // Botões de topo
         document.getElementById('btn-plan').addEventListener('click', openPlanModal);
         document.getElementById('btn-errors').addEventListener('click', function () {
           renderErrorsModal(); document.getElementById('modal-errors').classList.remove('hidden');
@@ -1724,72 +2302,15 @@
           document.getElementById('modal-uf').classList.remove('hidden');
         });
 
-        document.getElementById('plan-days-editor').addEventListener('change', function (e) {
-          const sel = e.target.closest('[data-day-mode]');
-          if (!sel) return;
-          const card = sel.closest('.sched-day-card');
-          const isCount = sel.value === 'count';
-          card.querySelector('.win-inputs').classList.toggle('hidden', isCount);
-          card.querySelector('.cnt-inputs').classList.toggle('hidden', !isCount);
+        // Convidar colegas (Link + Chat do Hub)
+        document.getElementById('btn-invite-copy').addEventListener('click', function () {
+          const url = window.location.origin + window.location.pathname + '?guide=' + encodeURIComponent(guide.guideId);
+          if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+          showToast('Link do guia copiado ✓');
         });
-        document.getElementById('btn-bulk-apply').addEventListener('click', function () {
-          const n = Math.max(1, Number(document.getElementById('bulk-days').value) || 3);
-          const st = document.getElementById('bulk-start').value;
-          const en = document.getElementById('bulk-end').value;
-          if (!st || !en || en <= st) { showToast('Define um horário de fim posterior ao início.'); return; }
-          const cards = Array.from(document.querySelectorAll('#plan-days-editor .sched-day-card')).slice(0, n);
-          cards.forEach(function (card) {
-            card.querySelector('[data-day-mode]').value = 'windows';
-            card.querySelector('.win-inputs').classList.remove('hidden');
-            card.querySelector('.cnt-inputs').classList.add('hidden');
-            card.querySelector('[data-day-start]').value = st;
-            card.querySelector('[data-day-end]').value = en;
-          });
-          showToast('Horário aplicado aos próximos ' + cards.length + ' dia(s). Clica em Guardar.');
-        });
-        document.getElementById('btn-auto-distribute').addEventListener('click', function () {
-          const plan = window.__lastGuidePlan;
-          if (!plan) return;
-          const focusMin = (state.scheduleConfig && state.scheduleConfig.focusMin) || 50;
-          const totalBlocksNeeded = Math.max(1, Math.ceil(plan.totalRemainingMin / focusMin));
-          const cards = Array.from(document.querySelectorAll('#plan-days-editor .sched-day-card'));
-          if (!cards.length) return;
-          const perDay = Math.max(1, Math.ceil(totalBlocksNeeded / cards.length));
-          cards.forEach(function (card) {
-            card.querySelector('[data-day-mode]').value = 'count';
-            card.querySelector('.win-inputs').classList.add('hidden');
-            card.querySelector('.cnt-inputs').classList.remove('hidden');
-            card.querySelector('[data-day-count]').value = String(perDay);
-          });
-          showToast('Distribuídos ' + perDay + ' bloco(s)/dia. Clica em Guardar.');
-        });
-        document.getElementById('btn-reset-sched').addEventListener('click', function () {
-          state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
-          scheduleSave();
-          renderAll();
-          openPlanModal();
-        });
-        document.getElementById('btn-save-plan').addEventListener('click', function () {
-          const cfg = state.scheduleConfig || window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
-          cfg.dateOverrides = {};
-          document.querySelectorAll('#plan-days-editor .sched-day-card').forEach(function (card) {
-            const iso = card.getAttribute('data-plan-iso');
-            const mode = card.querySelector('[data-day-mode]').value;
-            if (mode === 'count') {
-              cfg.dateOverrides[iso] = { mode: 'count', blocks: Math.max(0, Math.min(8, Number(card.querySelector('[data-day-count]').value) || 0)) };
-            } else {
-              const st = card.querySelector('[data-day-start]').value;
-              const en = card.querySelector('[data-day-end]').value;
-              cfg.dateOverrides[iso] = { mode: 'windows', windows: (st && en && en > st) ? [{ start: st, end: en }] : [] };
-            }
-          });
-          state.scheduleConfig = cfg;
-          document.getElementById('modal-plan').classList.add('hidden');
-          scheduleSave();
-          renderAll();
-          showToast('Plano 50-10 recalculado ✓');
-        });
+        document.getElementById('btn-invite-chat').addEventListener('click', inviteToHubChat);
 
+        // Folha de Erros
         document.getElementById('btn-add-err').addEventListener('click', function () {
           const inp = document.getElementById('err-input');
           const txt = inp.value.trim();
@@ -1816,6 +2337,7 @@
           }
         });
 
+        // Ideias
         document.getElementById('btn-add-note').addEventListener('click', function () {
           const inp = document.getElementById('note-input');
           const txt = inp.value.trim();
@@ -1836,6 +2358,7 @@
           scheduleSave();
         });
 
+        // Board remove
         document.getElementById('board-modal-list').addEventListener('click', async function (e) {
           const btn = e.target.closest('[data-remove-board-uid]');
           if (!btn || !window.PortalDB || !window.PortalDB.client) return;
@@ -1850,6 +2373,7 @@
           }
         });
 
+        // Ultra Foco
         document.getElementById('btn-uf-start').addEventListener('click', async function () {
           const target = Number(document.getElementById('uf-target-select').value) || getHighestUnlockedStep();
           ufActiveTarget = target;
@@ -1922,11 +2446,12 @@
             userId = auth && auth.data && auth.data.user ? auth.data.user.id : null;
             if (userId) {
               const [profRes, rowRes, matsRes] = await Promise.all([
-                window.PortalDB.client.from('profiles').select('role').eq('id', userId).maybeSingle(),
+                window.PortalDB.client.from('profiles').select('role, display_name').eq('id', userId).maybeSingle(),
                 window.PortalDB.client.from('study_guide_progress').select('state').eq('guide_id', guide.guideId).eq('user_id', userId).maybeSingle(),
                 window.PortalDB.client.from('materials').select('id, titulo, filename, section, file_ext').eq('course_id', guide.courseId),
               ]);
               isAdmin = Boolean(profRes && profRes.data && profRes.data.role === 'admin');
+              if (profRes && profRes.data && profRes.data.display_name) userDisplayName = profRes.data.display_name;
               if (isAdmin) {
                 document.getElementById('btn-ultrafocus').classList.remove('hidden');
                 document.getElementById('btn-notes').classList.remove('hidden');

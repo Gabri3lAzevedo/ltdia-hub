@@ -1,4 +1,4 @@
-// assets/js/guide-planner.js — Motor Ultimate Guia v2 (Blocos inteiros 50-10 + Sobras + EWMA)
+// assets/js/guide-planner.js — Motor Ultimate Guia v2.2 (Blocos inteiros 50-10 + Horizonte Inteligente + Sobras + EWMA)
 // Zero dependências externas. Imune a DST (Europe/Lisbon).
 (function () {
   'use strict';
@@ -16,6 +16,9 @@
     shortBreakMin: 10,
     longBreakMin: 20,
     blocksBeforeLongBreak: 3,
+    // 'auto' | 'today' | '7d' | '10d' | '14d' | 'custom'
+    horizonMode: 'auto',
+    planStartDate: null,
     weeklySlots: {
       mon: [{ start: '19:00', end: '21:00' }],
       tue: [{ start: '19:00', end: '21:00' }],
@@ -52,6 +55,13 @@
     );
   }
 
+  function parseLocalISO(iso) {
+    const clean = String(iso || '').split('T')[0];
+    const p = clean.split('-').map(Number);
+    if (!p[0] || !p[1] || !p[2]) return null;
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+
   function cloneDefaultSchedule(pomodoroDefaults) {
     const def = pomodoroDefaults || {};
     return {
@@ -59,48 +69,69 @@
       shortBreakMin: Number(def.shortBreakMin ?? def.breakMin) || DEFAULT_SCHEDULE_CONFIG.shortBreakMin,
       longBreakMin: Number(def.longBreakMin) || DEFAULT_SCHEDULE_CONFIG.longBreakMin,
       blocksBeforeLongBreak: Number(def.blocksBeforeLongBreak) || DEFAULT_SCHEDULE_CONFIG.blocksBeforeLongBreak,
+      horizonMode: 'auto',
+      planStartDate: null,
       weeklySlots: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_CONFIG.weeklySlots)),
       dateOverrides: {},
     };
   }
 
-  function listStudyDates(startDate, examDateStr) {
-    const cleanExam = String(examDateStr || '').split('T')[0];
-    const parts = cleanExam.split('-').map(Number);
-    const ey = parts[0], em = parts[1], ed = parts[2];
-    if (!ey || !em || !ed) return [];
+  function resolveStudyWindow(startDate, examDateStr, cfg) {
+    const now = startDate instanceof Date ? startDate : new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const exam = parseLocalISO(examDateStr);
+    if (!exam) return { startDay: today, endDay: today, lastIso: toISODate(today), isSynthetic: true };
 
-    const start = startDate instanceof Date ? startDate : new Date();
-    const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    const lastStudyDay = new Date(ey, em - 1, ed - 1);
-    const lastIso = toISODate(lastStudyDay);
-    const out = [];
-
-    if (cur > lastStudyDay) {
-      for (let i = 0; i < 5; i++) {
-        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-        out.push({
-          iso: toISODate(d),
-          dayKey: DAY_KEYS[d.getDay()],
-          dateObj: d,
-          isVespera: i === 4,
-          isSyntheticHorizon: true,
-        });
-      }
-      return out;
+    const vespera = new Date(exam.getFullYear(), exam.getMonth(), exam.getDate() - 1);
+    if (today > vespera) {
+      const synthEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 4);
+      return { startDay: today, endDay: synthEnd, lastIso: toISODate(synthEnd), isSynthetic: true };
     }
 
-    while (cur <= lastStudyDay) {
+    const totalDaysUntilVespera = Math.round((vespera.getTime() - today.getTime()) / 86400000) + 1;
+    const mode = (cfg && cfg.horizonMode) || 'auto';
+    let startDay = today;
+
+    if (mode === 'custom' && cfg && cfg.planStartDate) {
+      const custom = parseLocalISO(cfg.planStartDate);
+      if (custom && custom >= today && custom <= vespera) startDay = custom;
+    } else if (mode === '7d' || mode === '10d' || mode === '14d') {
+      const n = parseInt(mode, 10) || 7;
+      const cand = new Date(vespera.getFullYear(), vespera.getMonth(), vespera.getDate() - (n - 1));
+      startDay = cand > today ? cand : today;
+    } else if (mode === 'today') {
+      startDay = today;
+    } else {
+      // 'auto': se o exame está a >14 dias, planeia os últimos 7 dias antes da prova (compacto e realista)
+      if (totalDaysUntilVespera > 14) {
+        startDay = new Date(vespera.getFullYear(), vespera.getMonth(), vespera.getDate() - 6);
+      } else {
+        startDay = today;
+      }
+    }
+
+    return { startDay: startDay, endDay: vespera, lastIso: toISODate(vespera), isSynthetic: false };
+  }
+
+  function listStudyDates(startDate, examDateStr, cfg) {
+    const win = resolveStudyWindow(startDate, examDateStr, cfg);
+    const out = [];
+    const cur = new Date(win.startDay.getFullYear(), win.startDay.getMonth(), win.startDay.getDate());
+    // Segurança: nunca gerar mais de 31 dias na vista de edição
+    let guard = 0;
+    while (cur <= win.endDay && guard < 31) {
       const iso = toISODate(cur);
       out.push({
         iso: iso,
         dayKey: DAY_KEYS[cur.getDay()],
         dateObj: new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()),
-        isVespera: iso === lastIso,
-        isSyntheticHorizon: false,
+        isVespera: iso === win.lastIso,
+        isSyntheticHorizon: win.isSynthetic,
       });
       cur.setDate(cur.getDate() + 1);
+      guard += 1;
     }
+    // Se a janela era >31 dias (ex.: 'today' num exame a 3 meses), garantir que a véspera entra se couber no final
     return out;
   }
 
@@ -172,7 +203,7 @@
     const suggestions = Array.isArray(quickReviews) && quickReviews.length ? quickReviews : DEFAULT_QUICK_REVIEWS;
     let suggestionCursor = 0;
 
-    const days = listStudyDates(start, examDateStr);
+    const days = listStudyDates(start, examDateStr, cfg);
     const blocks = [];
     const leftovers = [];
 

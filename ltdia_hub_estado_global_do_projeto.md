@@ -308,3 +308,9 @@ pub-sim "chore(v4.16.1): mensagem do commit"
 - **Hotfix GitHub Pages/Jekyll (`.nojekyll`, `data/guides/template.json`, `data/guides/index.json`, `guia.html`):** criado `.nojekyll` na raiz e renomeado `_template.json` para `template.json` (com alias automático em `guia.html`), corrigindo o HTTP 404 causado pelo filtro de ficheiros com `_` do Jekyll.
 - **Moderação → Guias (`assets/js/app.js`):** aplicadas as cores reais de cada cadeira (`AED`, `MAT`, etc.) nos badges e bordas dos cartões.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.2.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.1` e `?v=521`.
+
+### v5.2.2
+- **Estúdio Interativo de Plano 50-10 (`guia.html`, `assets/js/guide-planner.js`):** substituída a lista vertical longa por um planeador compacto com horizonte inteligente (`Começar hoje`, `7d/10d/14d antes`, data livre), grelha clicável de dias, editor do dia selecionado (blocos 50m ou múltiplas janelas horárias com presets e pré-visualização ao vivo) e faixa de organização prévia na 1.ª abertura.
+- **Polimento visual e interação (`guia.html`):** glow de fundo subtil replicando a `.sidebar` do Hub, `#phase-rail` 1:1 com o guia de MAT (animações `translate3d/scale`, badges numerados e estados bloqueado/concluído), fecho de todos os modais ao clicar fora e botões `Copiar link` + `Convidar no Chat do Hub` no modal da Turma.
+- **Modelo limpo (`data/guides/template.json`, `docs/ULTIMATE_GUIA_SPEC.md`):** substituídos os IDs placeholder por vídeos educativos reais.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.2.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.2.2` e `?v=522`.
