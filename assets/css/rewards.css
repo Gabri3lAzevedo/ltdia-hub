@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.4.2 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.5.0 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -486,7 +486,7 @@ html[data-custom-glow="on"] body::after {
 .podium-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .podium-top-bar .podium-rules-bar { flex: 1; min-width: 240px; }
 
-/* ==================== MODAL RECOMPENSAS v5.4.2 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
+/* ==================== MODAL RECOMPENSAS v5.5.0 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
 .rw-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1227,3 +1227,657 @@ html[data-custom-glow="on"] body::after {
 }
 .pomo-sound-pop.hidden { display: none !important; }
 @media (max-width: 1120px) { .pomo-sound-pop { top: auto; bottom: 66px; right: 12px; transform: none; } }
+
+
+/* ==================== v5.5.0 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
+/* Camada ambiental leve (Sakura pétalas / Estrelas cadentes / Partículas Aura 67) */
+.rw-theme-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+@keyframes rwPetalFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.42; }
+  88% { opacity: 0.34; }
+  100% { transform: translate3d(-16vw, 110vh, 0) rotate(320deg); opacity: 0; }
+}
+.rw-fx-petal {
+  position: absolute;
+  top: -8vh;
+  width: 11px;
+  height: 7px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, rgba(255, 182, 203, 0.72), rgba(255, 143, 171, 0.45));
+  filter: blur(0.3px);
+  animation: rwPetalFall linear infinite;
+}
+@keyframes rwMeteor {
+  0%, 82% { transform: translate3d(0, 0, 0) rotate(-32deg); opacity: 0; }
+  85% { opacity: 0.9; }
+  95% { transform: translate3d(-420px, 260px, 0) rotate(-32deg); opacity: 0; }
+  100% { opacity: 0; }
+}
+.rw-fx-meteor {
+  position: absolute;
+  width: 110px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffffff, rgba(129, 140, 248, 0.55), transparent);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+  opacity: 0;
+  animation: rwMeteor 12s linear infinite;
+}
+@keyframes rwAuraMote {
+  0% { transform: translate3d(0, 102vh, 0) scale(0.6); opacity: 0; }
+  18% { opacity: 0.55; }
+  82% { opacity: 0.35; }
+  100% { transform: translate3d(18px, -10vh, 0) scale(1.1); opacity: 0; }
+}
+.rw-fx-mote {
+  position: absolute;
+  bottom: -6vh;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #f59e0b, 0 0 16px rgba(56, 189, 248, 0.6);
+  animation: rwAuraMote linear infinite;
+}
+
+/* 1. Synthwave 84: horizonte 3D néon + brilho em hover */
+html[data-reward-theme="synthwave"] body::before {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 28vh;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(to top, rgba(255, 42, 133, 0.14), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.08) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(0deg, rgba(255, 42, 133, 0.09) 0 1px, transparent 1px 22px);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+}
+html[data-reward-theme="synthwave"] .course-tile-box:hover {
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 18px rgba(255, 42, 133, 0.36), 0 0 28px rgba(0, 240, 255, 0.18) !important;
+}
+
+/* 2. Blueprint Arquiteto: cantos CAD + fonte técnica + marca de água discreta */
+html[data-reward-theme="blueprint"] .course-tile-box {
+  position: relative;
+  border-radius: 6px !important;
+}
+html[data-reward-theme="blueprint"] .course-tile-box::before,
+html[data-reward-theme="blueprint"] .course-tile-box::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  border-color: rgba(125, 211, 252, 0.65);
+  border-style: solid;
+}
+html[data-reward-theme="blueprint"] .course-tile-box::before {
+  top: 5px; left: 5px; border-width: 1.5px 0 0 1.5px;
+}
+html[data-reward-theme="blueprint"] .course-tile-box::after {
+  bottom: 5px; right: 5px; border-width: 0 1.5px 1.5px 0;
+}
+html[data-reward-theme="blueprint"] .badge,
+html[data-reward-theme="blueprint"] .podium-total-pill,
+html[data-reward-theme="blueprint"] .hub-ver-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html[data-reward-theme="blueprint"] body::before {
+  content: "ISCTE · LTDIA CAD // REV 5.5";
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: rgba(125, 211, 252, 0.24);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 3. Aura 67: linha superior animada ouro-ciano */
+@keyframes rwAuraLine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+html[data-reward-theme="aura67"] .course-tile-box,
+html[data-reward-theme="aura67"] .focus-card {
+  position: relative;
+  overflow: hidden;
+}
+html[data-reward-theme="aura67"] .course-tile-box::before,
+html[data-reward-theme="aura67"] .focus-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #f59e0b, #38bdf8, #fde047, #f59e0b);
+  background-size: 200% 100%;
+  animation: rwAuraLine 4s linear infinite;
+  pointer-events: none;
+}
+
+/* 4. Cyberpunk F1: telemetria + faixa racing + scan hover */
+html[data-reward-theme="cyberf1"] .course-tile-box {
+  position: relative;
+  overflow: hidden;
+  border-left: 3px solid #ef4444 !important;
+  border-radius: 10px 4px 10px 4px !important;
+}
+html[data-reward-theme="cyberf1"] .course-tile-box:hover {
+  border-left-color: #fbbf24 !important;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.24) !important;
+}
+
+/* 5. Ouro Real VIP: reflexo metálico diagonal ao hover + placa dupla */
+html[data-reward-theme="obsidian_gold"] .course-tile-box {
+  position: relative;
+  overflow: hidden;
+}
+html[data-reward-theme="obsidian_gold"] .course-tile-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(253, 230, 138, 0.12) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+html[data-reward-theme="obsidian_gold"] .course-tile-box:hover::after {
+  transform: translateX(110%);
+}
+
+/* 6. Prisma Holográfico: foil interativo que segue o rato */
+html[data-reward-theme="holo_prism"] .course-tile-box {
+  position: relative;
+  overflow: hidden;
+}
+html[data-reward-theme="holo_prism"] .course-tile-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: radial-gradient(240px circle at var(--holo-x, 50%) var(--holo-y, 50%), rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.16) 40%, rgba(236, 72, 153, 0.12) 65%, transparent 80%);
+}
+html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
+  opacity: 1;
+}
+
+/* ==================== SISTEMA DE RARIDADE UNIFICADO ==================== */
+.rw-rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.08rem 0.44rem;
+  border-radius: 999px;
+  font-size: 0.61rem;
+  font-weight: 820;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+.rw-rarity-pill.r-common { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.34); }
+.rw-rarity-pill.r-uncommon { background: rgba(6, 182, 212, 0.14); color: #67e8f9; border-color: rgba(6, 182, 212, 0.36); }
+.rw-rarity-pill.r-rare { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.38); }
+.rw-rarity-pill.r-epic { background: rgba(217, 70, 239, 0.16); color: #f0abfc; border-color: rgba(217, 70, 239, 0.4); }
+.rw-rarity-pill.r-mythic { background: rgba(245, 158, 11, 0.18); color: #fde047; border-color: rgba(245, 158, 11, 0.46); }
+.rw-rarity-pill.r-legendary { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.46); }
+.rw-rarity-pill.r-transcendent {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.26), rgba(236, 72, 153, 0.24));
+  color: #ffffff;
+  border-color: rgba(192, 132, 252, 0.55);
+}
+.rw-rarity-pill.r-podium { background: rgba(251, 191, 36, 0.16); color: #fde047; border-color: rgba(251, 191, 36, 0.44); }
+.rw-rarity-pill.r-secret { background: rgba(168, 85, 247, 0.2); color: #e879f9; border-color: rgba(217, 70, 239, 0.48); }
+
+/* Botão discreto "▶ Rever" nos Marcos e Secretos */
+.rw-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 760;
+  border: 1px solid color-mix(in srgb, var(--ms-c, var(--accent, #22d3ee)) 44%, var(--border-color, #283047));
+  background: color-mix(in srgb, var(--ms-c, var(--accent, #22d3ee)) 12%, var(--bg-surface, #131724));
+  color: var(--text-primary, #f3f5fc);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.rw-replay-btn:hover {
+  background: color-mix(in srgb, var(--ms-c, var(--accent, #22d3ee)) 26%, var(--bg-surface, #131724));
+  transform: translateY(-1px);
+}
+
+/* ==================== BANNERS DE PERFIL PÚBLICOS (8 ESTILOS) ==================== */
+.rw-banner-strip {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rw-banner-none { background: linear-gradient(135deg, #101625, #182238); }
+.rw-banner-cosmic {
+  background:
+    radial-gradient(1.5px 1.5px at 16% 28%, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 72%, #2dd4bf 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 74% 30%, #c7d2fe 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 66%, #fff 50%, transparent 100%),
+    radial-gradient(circle at 22% 20%, rgba(99, 102, 241, 0.44), transparent 58%),
+    radial-gradient(circle at 82% 85%, rgba(45, 212, 191, 0.36), transparent 58%),
+    #04050e;
+}
+.rw-banner-synthwave {
+  background:
+    linear-gradient(rgba(0, 240, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 42, 133, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, #0d081d 0%, #2a1250 55%, #47114c 100%);
+  background-size: 16px 16px, 16px 16px, 100% 100%;
+}
+.rw-banner-blueprint {
+  background:
+    linear-gradient(rgba(125, 211, 252, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.18) 1px, transparent 1px),
+    linear-gradient(135deg, #06152b, #0e2e5c);
+  background-size: 14px 14px, 14px 14px, 100% 100%;
+}
+.rw-banner-aura67 {
+  background:
+    radial-gradient(circle at 18% 25%, rgba(245, 158, 11, 0.48), transparent 54%),
+    radial-gradient(circle at 84% 78%, rgba(56, 189, 248, 0.42), transparent 56%),
+    #020308;
+}
+.rw-banner-cyberf1 {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 7px),
+    linear-gradient(125deg, #0a0a0f 0%, #380d14 60%, #521d0c 100%);
+}
+.rw-banner-goldvip {
+  background:
+    linear-gradient(125deg, #070609 0%, #241a08 48%, #47320d 78%, #1a1306 100%);
+}
+.rw-banner-prism {
+  background:
+    linear-gradient(115deg, rgba(56, 189, 248, 0.44), rgba(168, 85, 247, 0.48), rgba(236, 72, 153, 0.42), rgba(251, 191, 36, 0.34)),
+    #03040a;
+}
+
+/* Banner discreto no topo dos slots do Pódio Top 3 */
+.podium-slot { position: relative; overflow: hidden; }
+.podium-slot-banner {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58px;
+  opacity: 0.65;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+}
+
+/* ==================== PERSONALIZAÇÃO SUBTIL NO CHAT (TOP 3 DO PÓDIO) ==================== */
+.chat-bubble.rw-chat-accent-gold { border-left: 3px solid #fbbf24 !important; background: linear-gradient(90deg, rgba(251, 191, 36, 0.10), transparent 65%), var(--bg-surface-alt, #1a2033); }
+.chat-bubble.rw-chat-accent-cyan { border-left: 3px solid #22d3ee !important; background: linear-gradient(90deg, rgba(34, 211, 238, 0.10), transparent 65%), var(--bg-surface-alt, #1a2033); }
+.chat-bubble.rw-chat-accent-crimson { border-left: 3px solid #ef4444 !important; background: linear-gradient(90deg, rgba(239, 68, 68, 0.10), transparent 65%), var(--bg-surface-alt, #1a2033); }
+.chat-bubble.rw-chat-accent-emerald { border-left: 3px solid #10b981 !important; background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), transparent 65%), var(--bg-surface-alt, #1a2033); }
+.chat-bubble.rw-chat-accent-violet { border-left: 3px solid #c084fc !important; background: linear-gradient(90deg, rgba(192, 132, 252, 0.11), transparent 65%), var(--bg-surface-alt, #1a2033); }
+.chat-bubble.rw-chat-accent-prism { border-left: 3px solid #a855f7 !important; box-shadow: inset 3px 0 12px rgba(56, 189, 248, 0.16); background: linear-gradient(90deg, rgba(168, 85, 247, 0.11), rgba(56, 189, 248, 0.04) 55%, transparent), var(--bg-surface-alt, #1a2033); }
+.chat-msg.is-me .chat-bubble[class*="rw-chat-accent-"] {
+  border-left-width: 1px !important;
+  border-right-width: 3px !important;
+  border-right-style: solid !important;
+}
+.chat-msg.is-me .chat-bubble.rw-chat-accent-gold { border-right-color: #fbbf24 !important; }
+.chat-msg.is-me .chat-bubble.rw-chat-accent-cyan { border-right-color: #22d3ee !important; }
+.chat-msg.is-me .chat-bubble.rw-chat-accent-crimson { border-right-color: #ef4444 !important; }
+.chat-msg.is-me .chat-bubble.rw-chat-accent-emerald { border-right-color: #10b981 !important; }
+.chat-msg.is-me .chat-bubble.rw-chat-accent-violet { border-right-color: #c084fc !important; }
+.chat-msg.is-me .chat-bubble.rw-chat-accent-prism { border-right-color: #38bdf8 !important; }
+
+.rw-chat-sample {
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #283047);
+  font-size: 0.74rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+/* ==================== CARTÃO DE INSPEÇÃO DE COLEGA (DISCORD / VALORANT) ==================== */
+.rw-inspectable { cursor: pointer; }
+.rw-inspectable:hover { filter: brightness(1.06); }
+
+.rw-inspect-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 132;
+  background: rgba(3, 5, 12, 0.76);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.rw-inspect-backdrop.hidden { display: none !important; }
+.rw-inspect-card {
+  width: min(470px, 95vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--bg-surface, #131724);
+  color: var(--text-primary, #f4f7ff);
+  border: 1px solid var(--border-strong, #414d70);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  animation: rwPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rw-inspect-hero {
+  position: relative;
+  height: 106px;
+  flex-shrink: 0;
+}
+.rw-inspect-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(8, 10, 18, 0.66);
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.rw-inspect-close:hover { background: rgba(8, 10, 18, 0.9); }
+.rw-inspect-body {
+  padding: 0 1.25rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.rw-inspect-identity {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: -34px;
+  position: relative;
+  z-index: 2;
+}
+.rw-inspect-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  border: 3px solid var(--bg-surface, #131724);
+  display: grid;
+  place-items: center;
+  font-size: 1.55rem;
+  color: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.rw-inspect-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rw-inspect-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.rw-inspect-stat {
+  padding: 0.55rem 0.45rem;
+  border-radius: 11px;
+  background: var(--bg-base, #080a12);
+  border: 1px solid var(--border-color, #283047);
+  text-align: center;
+}
+.rw-inspect-stat strong { display: block; font-size: 0.96rem; font-weight: 820; }
+.rw-inspect-stat span { font-size: 0.67rem; color: var(--text-muted, #8f98b8); }
+.rw-inspect-section {
+  padding: 0.72rem 0.85rem;
+  border-radius: 13px;
+  background: var(--bg-base, #080a12);
+  border: 1px solid var(--border-color, #283047);
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+.rw-sealed-secret {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 740;
+  background: rgba(168, 85, 247, 0.16);
+  color: #e879f9;
+  border: 1px solid rgba(192, 132, 252, 0.42);
+}
+
+/* ==================== CUTSCENES PROGRESSIVAS SOL'S RNG (7 MARCOS + CAMPEÃO + 20/20) ==================== */
+@keyframes rwRngShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(7px, -5px); }
+  45% { transform: translate(-5px, -4px); }
+  60% { transform: translate(5px, 4px); }
+  75% { transform: translate(-3px, 2px); }
+}
+@keyframes rwRngGyroA {
+  0% { transform: rotate(0deg) scale(0.5); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: rotate(360deg) scale(1.45); opacity: 0.1; }
+}
+@keyframes rwRngGyroB {
+  0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: rotate(-360deg) scale(1.75); opacity: 0.1; }
+}
+@keyframes rwRngSpeedLine {
+  0% { transform: translateX(-120vw); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: translateX(120vw); opacity: 0; }
+}
+@keyframes rwRngCrownDrop {
+  0% { transform: translateY(-180px) scale(0.5) rotate(-16deg); opacity: 0; }
+  65% { transform: translateY(10px) scale(1.18) rotate(4deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes rwRngFakeGlitch {
+  0%, 100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+  20% { transform: translate(-14px, 3px) skewX(-12deg); filter: hue-rotate(120deg) contrast(1.8); }
+  45% { transform: translate(16px, -4px) skewX(14deg); filter: hue-rotate(-90deg) brightness(1.6); }
+  70% { transform: translate(-10px, 2px) skewX(-8deg); filter: saturate(2.5); }
+}
+@keyframes rwRngEclipseSpin {
+  0% { transform: rotate(0deg) scale(0.25); opacity: 0; }
+  20% { opacity: 1; }
+  85% { transform: rotate(420deg) scale(1.35); opacity: 1; }
+  100% { transform: rotate(540deg) scale(3.5); opacity: 0; }
+}
+@keyframes rwRng67Pulse {
+  0% { transform: scale(0.4); opacity: 0; }
+  40% { transform: scale(1.15); opacity: 0.28; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.rw-rng-overlay.is-shaking { animation: rwRngShake 0.42s ease-out; }
+.rw-rng-overlay.tier-m10 { --rng-c: #10b981; --rng-c2: #34d399; }
+.rw-rng-overlay.tier-m20 { --rng-c: #06b6d4; --rng-c2: #38bdf8; }
+.rw-rng-overlay.tier-m35 { --rng-c: #6366f1; --rng-c2: #ff2a85; }
+.rw-rng-overlay.tier-m50 { --rng-c: #d946ef; --rng-c2: #a855f7; }
+.rw-rng-overlay.tier-m67 { --rng-c: #f59e0b; --rng-c2: #38bdf8; }
+.rw-rng-overlay.tier-m80 { --rng-c: #ef4444; --rng-c2: #fbbf24; }
+.rw-rng-overlay.tier-m100 { --rng-c: #a855f7; --rng-c2: #38bdf8; }
+.rw-rng-overlay.tier-champion { --rng-c: #fbbf24; --rng-c2: #f97316; }
+.rw-rng-overlay.tier-perfect20 { --rng-c: #10b981; --rng-c2: #fde047; }
+
+.rw-rng-overlay.is-fakeout-glitch .rw-rng-stage {
+  animation: rwRngFakeGlitch 0.45s steps(2, end) infinite;
+}
+.rw-rng-gyro-a, .rw-rng-gyro-b {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--rng-c2) 72%, #ffffff);
+  pointer-events: none;
+}
+.rw-rng-gyro-a { width: 220px; height: 220px; animation: rwRngGyroA 2.2s linear infinite; }
+.rw-rng-gyro-b { width: 270px; height: 270px; border-color: color-mix(in srgb, var(--rng-c) 72%, #ffffff); animation: rwRngGyroB 2.2s linear infinite; }
+
+.rw-rng-star-diag-a, .rw-rng-star-diag-b {
+  position: absolute;
+  width: 240px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #ffffff 42%, #ffffff 58%, transparent);
+  box-shadow: 0 0 22px var(--rng-c), 0 0 48px var(--rng-c2);
+}
+.rw-rng-star-diag-a { transform: rotate(45deg); }
+.rw-rng-star-diag-b { transform: rotate(-45deg); }
+
+.rw-rng-speed-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.rw-rng-speedline {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 34vw;
+  background: linear-gradient(90deg, transparent, var(--rng-c), #ffffff, transparent);
+  animation: rwRngSpeedLine 0.72s ease-in infinite;
+}
+
+.rw-rng-grid-floor {
+  position: absolute;
+  left: -20%; right: -20%; bottom: 0;
+  height: 45vh;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.22) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(0deg, rgba(255, 42, 133, 0.24) 0 1px, transparent 1px 26px);
+  transform: perspective(360px) rotateX(62deg);
+  transform-origin: bottom center;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* F1 5 Lights Gantry (Marco 80 pts) */
+.rw-rng-f1-gantry {
+  position: absolute;
+  top: 18%;
+  display: flex;
+  gap: 16px;
+  padding: 14px 24px;
+  border-radius: 16px;
+  background: #0d0e14;
+  border: 2px solid #2a2d3d;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+  z-index: 3;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.rw-rng-f1-gantry.is-go { opacity: 0; transform: translateY(-20px) scale(0.92); }
+.rw-rng-f1-light {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #231518;
+  border: 2px solid #3f2228;
+  transition: background 0.08s ease, box-shadow 0.08s ease;
+}
+.rw-rng-f1-light.is-lit {
+  background: #ff1e2d;
+  border-color: #ff8a93;
+  box-shadow: 0 0 18px #ef4444, 0 0 40px #dc2626;
+}
+
+/* Stor 67 Giant Watermark */
+.rw-rng-67-ghost {
+  position: absolute;
+  font-size: clamp(7rem, 24vw, 15rem);
+  font-weight: 950;
+  color: #fbbf24;
+  text-shadow: 0 0 42px #f59e0b, 0 0 80px #38bdf8;
+  opacity: 0;
+  pointer-events: none;
+}
+.rw-rng-67-ghost.is-show { animation: rwRng67Pulse 1.3s ease-out forwards; }
+
+/* Eclipse Transcendente (Marco 100 pts) */
+.rw-rng-eclipse {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: #000000;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 36px #38bdf8,
+    0 0 72px #a855f7,
+    0 0 120px #ec4899;
+  animation: rwRngEclipseSpin 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rw-rng-eclipse::before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, #fbbf24, #34d399, #38bdf8);
+  mask: radial-gradient(circle, transparent 62%, #000 66%, transparent 76%);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 66%, transparent 76%);
+}
+
+/* Coroa 1.º Lugar & 20/20 */
+.rw-rng-crown {
+  font-size: 4.5rem;
+  filter: drop-shadow(0 0 28px #fbbf24) drop-shadow(0 0 54px #f97316);
+  animation: rwRngCrownDrop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Toggle Switch Micro-sons de UI */
+.rw-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.rw-toggle-btn {
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, #414d70);
+  background: var(--bg-surface, #131724);
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.76rem;
+  font-weight: 740;
+  cursor: pointer;
+}
+.rw-toggle-btn.is-on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.52);
+  color: #4ade80;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-fx-petal, .rw-fx-meteor, .rw-fx-mote,
+  html[data-reward-theme="aura67"] .course-tile-box::before,
+  html[data-reward-theme="aura67"] .focus-card::before,
+  .rw-rng-overlay.is-shaking {
+    animation: none !important;
+  }
+}

@@ -385,3 +385,11 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Marcos com cor subtil individual (`10..100 pts`) e estilo tracejado + opacidade reduzida quando bloqueados; índice lateral colorido por tópico com efeito glitch em `Títulos Secretos`.
   - Secção renomeada para `Temas Exclusivos` com o 8.º tema (`Constelação Cósmica` com campo de estrelas e nebulosa), desequipar direto em temas/molduras/efeitos/títulos, botão `▶ Ouvir / ⏹ Parar` nos sons ambiente e fix definitivo das setas do scrollbar no Chrome Linux.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.4.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.2` e `?v=542`.
+
+### v5.5.0
+- **Expansão Recompensas & Pódio (`rewards.js`, `rewards.css`, `focus-audio.js`, `podium.js`, `community.js`, `app.js`, `guia.html`, `supabase/sql/fase26_rewards_v550.sql`):**
+  - **Cutscenes progressivas estilo Sol's RNG** para todos os 7 marcos (`10..100 pts`, incl. Fake-out 67, 5 luzes F1 nos 80 pts e Eclipse Transcendente nos 100 pts), Novo Campeão (1.º lugar) e Perfeito 20/20, com botões `▶ Rever` e seletor `🎬 Testar Cutscene`.
+  - **8 Temas Exclusivos aprimorados** com detalhes ambientais próprios (horizonte 3D Synthwave, pétalas Sakura, estrelas cadentes Constelação, cantos CAD Blueprint, partículas Aura 67, telemetria F1, reflexo Ouro Real e foil interativo ao rato no Prisma Holográfico).
+  - **Cartão de Inspeção de Colega** (clique em qualquer perfil no Pódio ou Chat) com Banner Público, estatísticas, marcos e contador de secretos sem spoilers.
+  - **Sistema de Raridade Unificado**, **8 Banners de Perfil Públicos**, **Personalização Subtil no Chat (Top 3)**, **4 novos Títulos Secretos** (`Rei da Conversa`, `Caçador de Segredos`, `Fiel ao Hub (agr qual hub)`, `Estudo de Véspera` — total 15) e **Micro-sons de UI** com toggle.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.0`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.0` e `?v=550`.

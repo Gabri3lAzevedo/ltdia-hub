@@ -257,8 +257,10 @@
         </div>
       `;
     }
+    const rwBanner = window.PortalRewards && typeof window.PortalRewards.getBannerClassFor === 'function' ? window.PortalRewards.getBannerClassFor(entry) : '';
     return `
-      <div class="${cls}">
+      <div class="${cls} rw-inspectable" data-inspect-name="${escapeHtml(entry.display_name)}" data-inspect-user="${escapeHtml(entry.username || '')}" title="Clica para inspecionar ${escapeHtml(entry.display_name)}">
+        ${rwBanner && rwBanner !== 'rw-banner-none' ? `<div class="podium-slot-banner ${rwBanner}" aria-hidden="true"></div>` : ''}
         <div class="podium-avatar-wrap">
           <span class="podium-medal" aria-hidden="true">${medal}</span>
           ${window.PortalRewards ? window.PortalRewards.decorateAvatarHtml(buildAvatarHtml(entry, 'profile-avatar-podium'), entry) : buildAvatarHtml(entry, 'profile-avatar-podium')}
@@ -311,7 +313,7 @@
     }
     const board = computeLeaderboard(ctx);
     if (window.PortalRewards && typeof window.PortalRewards.syncFromLeaderboard === 'function' && ctx.currentProfile) {
-      window.PortalRewards.syncFromLeaderboard(board, ctx.currentProfile);
+      window.PortalRewards.syncFromLeaderboard(board, ctx.currentProfile, ctx.publicProfiles);
     }
     if (window.PortalRewards && typeof window.PortalRewards.fetchPublicCosmetics === 'function' && !ctx._cosmeticsFetched) {
       window.PortalRewards.fetchPublicCosmetics(false).then(function () {
@@ -375,7 +377,7 @@
                   const isMe = currentKey && row.key === currentKey;
                   const rankBadge = idx === 0 && row.totalPoints > 0 ? '🥇' : idx === 1 && row.totalPoints > 0 ? '🥈' : idx === 2 && row.totalPoints > 0 ? '🥉' : `${idx + 1}.º`;
                   return `
-                    <tr class="${isMe ? 'podium-row-me' : ''}">
+                    <tr class="${isMe ? 'podium-row-me ' : ''}rw-inspectable" data-inspect-name="${escapeHtml(row.display_name)}" data-inspect-user="${escapeHtml(row.username || '')}" title="Clica para inspecionar ${escapeHtml(row.display_name)}">
                       <td class="podium-rank-cell">${rankBadge}</td>
                       <td>
                         <div class="admin-user-cell">
@@ -443,6 +445,15 @@
         window.PortalRewards.openRewardsModal('overview');
       });
     }
+    container.querySelectorAll('[data-inspect-name]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (!window.PortalRewards || typeof window.PortalRewards.openInspectModal !== 'function') return;
+        window.PortalRewards.openInspectModal({
+          display_name: el.getAttribute('data-inspect-name') || '',
+          username: el.getAttribute('data-inspect-user') || '',
+        });
+      });
+    });
   }
 
   window.PortalPodium = {

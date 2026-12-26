@@ -1249,7 +1249,7 @@
     state.admin.loaded = false;
     renderUserIdentity();
     if (window.PortalRewards && typeof window.PortalRewards.initForUser === 'function') {
-      window.PortalRewards.initForUser(state.user, state.profile);
+      window.PortalRewards.initForUser(state.user, state.profile, state.publicProfiles);
     }
 
     // Se veio de um link direto partilhado (WhatsApp/Chat) antes de fazer login, voltar logo para lá
@@ -1945,6 +1945,9 @@
       .sort(function (x, y) {
         return x._ms - y._ms;
       });
+    try {
+      localStorage.setItem('ltdia_timeline_cache_v1', JSON.stringify(upcoming.map(function (ev) { return ev._ms; })));
+    } catch (e) {}
 
     if (upcoming.length === 0) {
       els.hubTimeline.innerHTML = '';

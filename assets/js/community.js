@@ -700,6 +700,9 @@
       updateMaxIds();
     }
     markChatRead();
+    if (window.PortalRewards && typeof window.PortalRewards.trackChatMessage === 'function') {
+      window.PortalRewards.trackChatMessage();
+    }
     return data;
   }
 
@@ -1727,12 +1730,16 @@
            </div>`
         : (formatted.html ? `<div class="chat-bubble-body">${formatted.html}</div>` : '');
 
+      const rwChatCls = window.PortalRewards && typeof window.PortalRewards.getChatAccentClassFor === 'function' ? window.PortalRewards.getChatAccentClassFor(rwPerson) : '';
+      const inspectAttrs = `data-inspect-uid="${escapeHtml(m.user_id || '')}" data-inspect-name="${escapeHtml(m.author_name || '')}" data-inspect-user="${escapeHtml((prof && prof.username) || '')}"`;
+      const clickableAvatar = isGrouped ? avatarSlot : `<span class="rw-inspectable" ${inspectAttrs} title="Inspecionar ${escapeHtml(m.author_name)}">${avatarSlot}</span>`;
+
       html += `
         <div class="chat-msg ${isMe ? 'is-me' : ''} ${isGrouped ? 'is-grouped' : ''} ${isMentioned ? 'is-mentioned' : ''}" data-msg-id="${escapeHtml(m.id)}">
-          ${!isMe ? avatarSlot : ''}
-          <div class="chat-bubble">
+          ${!isMe ? clickableAvatar : ''}
+          <div class="chat-bubble ${rwChatCls}">
             <div class="chat-bubble-head">
-              ${isGrouped ? '' : `<strong class="${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(rwPerson) : ''}">${escapeHtml(m.author_name)}</strong>${window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(rwPerson, { compact: true }) : ''}`}
+              ${isGrouped ? '' : `<strong class="rw-inspectable ${window.PortalRewards ? window.PortalRewards.getNameEffectClassFor(rwPerson) : ''}" ${inspectAttrs} title="Inspecionar ${escapeHtml(m.author_name)}">${escapeHtml(m.author_name)}</strong>${window.PortalRewards ? window.PortalRewards.getTitleBadgeHtml(rwPerson, { compact: true }) : ''}`}
               <span class="comm-time">${escapeHtml(formatTimeHm(m.created_at))}</span>
               ${m.edited_at ? '<span class="chat-edited-tag">(editada)</span>' : ''}
               <span class="chat-bubble-actions">
@@ -1749,7 +1756,7 @@
             ${reactPillsHtml}
             ${reactPickerHtml}
           </div>
-          ${isMe ? avatarSlot : ''}
+          ${isMe ? clickableAvatar : ''}
         </div>
       `;
     }
@@ -2057,10 +2064,21 @@
       }
     }
 
-    // Cliques dentro das mensagens (apagar + abrir anexo)
+    // Cliques dentro das mensagens (inspeção + apagar + abrir anexo)
     msgBox.addEventListener('click', async function (e) {
       if (e.target.closest('.chat-ref-launch')) {
         return; // deixa abrir o link direto normalmente
+      }
+
+      const inspEl = e.target.closest('[data-inspect-name]');
+      if (inspEl && window.PortalRewards && typeof window.PortalRewards.openInspectModal === 'function') {
+        e.stopPropagation();
+        window.PortalRewards.openInspectModal({
+          user_id: inspEl.getAttribute('data-inspect-uid') || null,
+          display_name: inspEl.getAttribute('data-inspect-name') || '',
+          username: inspEl.getAttribute('data-inspect-user') || '',
+        });
+        return;
       }
 
       const refCard = e.target.closest('.chat-ref-card[data-chat-ref-id]');
