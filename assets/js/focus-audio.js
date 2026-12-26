@@ -1,4 +1,4 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.4.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.4.2 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
@@ -212,6 +212,77 @@
     } catch (e) {}
   }
 
+
+  function playSecretCutsceneAudio(isGold) {
+    const ac = getCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const v = 0.30;
+    try {
+      const sub = ac.createOscillator();
+      const subG = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(52, now);
+      sub.frequency.exponentialRampToValueAtTime(118, now + 1.82);
+      subG.gain.setValueAtTime(0.001, now);
+      subG.gain.linearRampToValueAtTime(v * 0.62, now + 0.5);
+      subG.gain.linearRampToValueAtTime(v * 0.85, now + 1.78);
+      subG.gain.exponentialRampToValueAtTime(0.0008, now + 2.05);
+      sub.connect(subG);
+      subG.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 2.1);
+
+      const pulseTimes = [0.22, 0.78, 1.32];
+      const pulseFreqs = isGold ? [523.25, 659.25, 783.99] : [440.0, 587.33, 739.99];
+      pulseTimes.forEach(function (pt, idx) {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(pulseFreqs[idx], now + pt);
+        o.frequency.exponentialRampToValueAtTime(pulseFreqs[idx] * 1.03, now + pt + 0.42);
+        g.gain.setValueAtTime(0.0008, now + pt);
+        g.gain.exponentialRampToValueAtTime(v * (0.28 + idx * 0.14), now + pt + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + pt + 0.52);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(now + pt);
+        o.stop(now + pt + 0.55);
+      });
+
+      const boom = ac.createOscillator();
+      const boomG = ac.createGain();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(140, now + 1.85);
+      boom.frequency.exponentialRampToValueAtTime(36, now + 2.55);
+      boomG.gain.setValueAtTime(0.001, now + 1.85);
+      boomG.gain.exponentialRampToValueAtTime(v * 0.95, now + 1.88);
+      boomG.gain.exponentialRampToValueAtTime(0.0006, now + 2.75);
+      boom.connect(boomG);
+      boomG.connect(ac.destination);
+      boom.start(now + 1.85);
+      boom.stop(now + 2.8);
+
+      const chord = isGold
+        ? [261.63, 392.0, 493.88, 587.33, 783.99, 1046.5]
+        : [293.66, 440.0, 554.37, 659.25, 880.0, 1174.66];
+      chord.forEach(function (f, i) {
+        const t0 = now + 1.86 + i * 0.03;
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = i % 2 === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(0.0008, t0);
+        g.gain.exponentialRampToValueAtTime(v * 0.34, t0 + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.85);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t0);
+        o.stop(t0 + 1.9);
+      });
+    } catch (e) {}
+  }
+
   function createNoiseBuffer(ac, type) {
     const sampleRate = ac.sampleRate || 44100;
     const length = sampleRate * 4;
@@ -393,6 +464,7 @@
     AMBIENTS: AMBIENTS,
     playBell: playBell,
     playUnlockFanfare: playUnlockFanfare,
+    playSecretCutsceneAudio: playSecretCutsceneAudio,
     startAmbient: startAmbient,
     stopAmbient: stopAmbient,
     setVolume: setVolume,

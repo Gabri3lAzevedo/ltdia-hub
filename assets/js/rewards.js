@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.4.1 · 13 Temas Criativos, 8 Efeitos de Nome, Sticky Preview, Índice Externo, Milestones Dopamina & Pódio Exato
+// assets/js/rewards.js — LTDIA Hub v5.4.2 · 13 Temas Criativos, 8 Efeitos de Nome, Sticky Preview, Índice Externo, Milestones Dopamina & Pódio Exato
 (function () {
   'use strict';
 
@@ -7,7 +7,7 @@
   const CELEBRATED_KEY = 'ltdia_rewards_celebrated_v1';
   const STATS_KEY = 'ltdia_rewards_secret_stats_v1';
 
-  /* ==================== 1. CATÁLOGO OFICIAL v5.4.1 ==================== */
+  /* ==================== 1. CATÁLOGO OFICIAL v5.4.2 ==================== */
 
   const MILESTONES = [
     {
@@ -51,7 +51,7 @@
     {
       pts: 35, label: 'Veterano do Hub', icon: '⚡',
       loot: [
-        'Tema Assinatura "Synthwave 84" + Tokyo Night',
+        'Tema Exclusivo "Synthwave 84" + Tokyo Night',
         'Moldura Circuito PCB',
         'Efeito de Nome "Brilho Neon"',
         'Café Ambiente + Binaural 14 Hz',
@@ -72,19 +72,21 @@
     {
       pts: 50, label: 'Especialista', icon: '🔥',
       loot: [
-        'Tema Assinatura "Sakura Midnight" + Rosé Pine & Sebenta',
+        'Temas Exclusivos "Sakura Midnight" & "Constelação Cósmica" + Rosé Pine & Sebenta',
         'Moldura Aura Cósmica (animada)',
         'Efeito de Nome "Glitch Cyber"',
         'Som Lareira + Sino Acorde Zen',
         'Títulos "Acordei Cedo p/ Atrasar c/ Calma - Stefano" e "No Terminal Dá Erro"',
       ],
       lootItems: [
+        { lt: 'theme', ic: '🌌', label: 'Constelação Cósmica ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
         { lt: 'theme', ic: '🌸', label: 'Sakura Midnight ★', tab: 'themes', sec: 'rw-sec-themes-sig' },
         { lt: 'theme', ic: '🎨', label: 'Rosé Pine & Sebenta', tab: 'themes', sec: 'rw-sec-themes-classic' },
         { lt: 'frame', ic: '🖼️', label: 'Aura Cósmica', tab: 'profile', sec: 'rw-sec-frames' },
         { lt: 'effect', ic: '⚡', label: 'Nome: Glitch Cyber', tab: 'profile', sec: 'rw-sec-effects' },
         { lt: 'audio', ic: '🔥', label: 'Lareira + Acorde Zen', tab: 'audio', sec: 'rw-sec-amb' },
         { lt: 'title', ic: '🏷️', label: 'Acordei Cedo... - Stefano', tab: 'profile', sec: 'rw-sec-titles-ms' },
+        { lt: 'title', ic: '🏷️', label: 'No Terminal Dá Erro', tab: 'profile', sec: 'rw-sec-titles-ms' },
       ],
       howto: 'Vai a ★ Recompensas → "Temas" para Sakura Midnight ou "Perfil & Estilo" para Glitch Cyber e Aura Cósmica!',
       defaultTab: 'profile',
@@ -93,7 +95,7 @@
     {
       pts: 67, label: 'Aura do Stor 67', icon: '✨', aura67: true,
       loot: [
-        'Temas Assinatura "Aura 67" & "Blueprint Arquiteto"',
+        'Temas Exclusivos "Aura 67" & "Blueprint Arquiteto"',
         'Moldura Aura 67 (animada)',
         'Efeito de Nome "Aura Infinita"',
         'Binaural 40 Hz (Gamma)',
@@ -106,6 +108,7 @@
         { lt: 'effect', ic: '🌈', label: 'Nome: Aura Infinita', tab: 'profile', sec: 'rw-sec-effects' },
         { lt: 'audio', ic: '🎧', label: 'Binaural 40 Hz', tab: 'audio', sec: 'rw-sec-amb' },
         { lt: 'title', ic: '🏷️', label: 'Farmador de Aura', tab: 'profile', sec: 'rw-sec-titles-ms' },
+        { lt: 'title', ic: '🏷️', label: 'Ir p/ Lisboa Sem o Stor 67', tab: 'profile', sec: 'rw-sec-titles-ms' },
       ],
       howto: 'ÉPICO! Vai a ★ Recompensas → "Temas" para Aura 67 / Blueprint e "Perfil & Estilo" para o efeito Aura Infinita!',
       defaultTab: 'profile',
@@ -114,7 +117,7 @@
     {
       pts: 80, label: 'Mestre da Turma', icon: '🏎️',
       loot: [
-        'Temas Assinatura "Ouro Real · VIP" & "Cyberpunk F1" + Terminal Fósforo',
+        'Temas Exclusivos "Ouro Real · VIP" & "Cyberpunk F1" + Terminal Fósforo',
         'Moldura Carbono & Neon',
         'Efeito de Nome "Gelo Ártico"',
         'Sino Campainha Clássica',
@@ -135,7 +138,7 @@
     {
       pts: 100, label: 'Lenda LTDIA', icon: '👑',
       loot: [
-        'Tema Assinatura "Prisma Holográfico" + AMOLED Sintra',
+        'Tema Exclusivo "Prisma Holográfico" + AMOLED Sintra',
         'Estúdio de Tema Custom v2 Completo (permanente)',
         'Moldura Fogo F1 · Lenda 100+',
         'Efeitos de Nome "Chama Dourada" & "Prisma Lendário"',
@@ -170,6 +173,13 @@
       isDark: true, swatches: ['#140d16', '#ff8fab', '#ffd166'], unlock: 'm50_or_top2',
       bannerBg: 'linear-gradient(135deg, #140d16 0%, #2b152a 60%, #3a1f28 100%)',
       bannerCard: '#1d1421', bannerAccent: '#ff8fab', bannerAccent2: '#ffd166',
+    },
+    {
+      id: 'cosmic_starfield', group: 'signature', tag: 'Estrelas',
+      label: 'Constelação Cósmica', desc: 'Espaço profundo estrelado com nebulosa índigo-turquesa viva no fundo',
+      isDark: true, swatches: ['#04050e', '#818cf8', '#2dd4bf'], unlock: 'm50_or_top2',
+      bannerBg: 'radial-gradient(1.5px 1.5px at 18% 30%, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 52% 24%, #2dd4bf 50%, transparent 100%), radial-gradient(1.5px 1.5px at 80% 72%, #c7d2fe 50%, transparent 100%), radial-gradient(circle at 20% 20%, rgba(99,102,241,0.34), transparent 55%), radial-gradient(circle at 85% 85%, rgba(45,212,191,0.28), transparent 55%), #04050e',
+      bannerCard: '#0b0e1f', bannerAccent: '#818cf8', bannerAccent2: '#2dd4bf',
     },
     {
       id: 'blueprint', group: 'signature', tag: 'Grelha CAD',
@@ -266,8 +276,8 @@
     { id: 'cosmic', label: 'Aura Cósmica', cls: 'rw-frame-cosmic', unlock: 'm50_or_top2' },
     { id: 'aura67', label: 'Aura 67', cls: 'rw-frame-aura67', unlock: 'm67_or_top1' },
     { id: 'carbon', label: 'Carbono & Neon', cls: 'rw-frame-carbon', unlock: 'm80_or_top2' },
-    { id: 'bronze', label: 'Bronze Pódio', cls: 'rw-frame-bronze', unlock: 'top3_only' },
-    { id: 'silver', label: 'Prata Pódio', cls: 'rw-frame-silver', unlock: 'top2_only' },
+    { id: 'bronze', label: 'Bronze Pódio', cls: 'rw-frame-bronze', unlock: 'exact_rank_3' },
+    { id: 'silver', label: 'Prata Pódio', cls: 'rw-frame-silver', unlock: 'exact_rank_2' },
     { id: 'gold', label: 'Ouro Campeão', cls: 'rw-frame-gold', unlock: 'top1_only' },
     { id: 'f1legend', label: 'Fogo F1 · Lenda 100+', cls: 'rw-frame-f1legend', unlock: 'm100_or_top1' },
   ];
@@ -354,6 +364,8 @@
   const celebrationQueue = [];
   let celebrationActive = false;
   let confettiRaf = null;
+  let rngRaf = null;
+  let rngTimers = [];
 
   try {
     const cached = JSON.parse(localStorage.getItem(STANDING_CACHE_KEY) || 'null');
@@ -762,12 +774,130 @@
     confettiRaf = requestAnimationFrame(frame);
   }
 
-  function showNextCelebration() {
-    if (celebrationActive || celebrationQueue.length === 0) return;
-    celebrationActive = true;
-    ensureCelebrateDom();
+  function stopRngCutscene() {
+    rngTimers.forEach(function (t) { clearTimeout(t); });
+    rngTimers = [];
+    if (rngRaf) { cancelAnimationFrame(rngRaf); rngRaf = null; }
+    const ov = document.getElementById('rw-rng-overlay');
+    if (ov) {
+      ov.classList.add('hidden');
+      ov.innerHTML = '';
+    }
+  }
 
-    const ev = celebrationQueue.shift();
+  function playSolsRngCutscene(ev, onComplete) {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { onComplete(); return; }
+
+    let ov = document.getElementById('rw-rng-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'rw-rng-overlay';
+      ov.className = 'rw-rng-overlay hidden';
+      document.body.appendChild(ov);
+    }
+
+    stopRngCutscene();
+    const isGold = ev.kind === 'aura67';
+    ov.className = 'rw-rng-overlay' + (isGold ? ' is-gold' : '');
+    ov.innerHTML =
+      '<canvas id="rw-rng-canvas" class="rw-rng-canvas"></canvas>' +
+      '<div class="rw-rng-stage">' +
+        '<div class="rw-rng-ring r1"></div>' +
+        '<div class="rw-rng-ring r2"></div>' +
+        '<div class="rw-rng-ring r3"></div>' +
+        '<div class="rw-rng-star-wrap">' +
+          '<div class="rw-rng-halo"></div>' +
+          '<div class="rw-rng-ray-h"></div>' +
+          '<div class="rw-rng-ray-v"></div>' +
+          '<div class="rw-rng-core"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="rw-rng-flash" class="rw-rng-flash"></div>' +
+      '<div id="rw-rng-reveal" class="rw-rng-reveal">' +
+        '<div class="rw-rng-reveal-kicker">' + esc(isGold ? '✦ EASTER EGG LENDÁRIO ✦' : '✦ TÍTULO SECRETO DESCOBERTO ✦') + '</div>' +
+        '<div class="rw-rng-reveal-title">' + esc(ev.title || 'SECRETO') + '</div>' +
+        '<div class="rw-rng-reveal-sub">' + esc(ev.subtitle || '') + '</div>' +
+      '</div>' +
+      '<button id="rw-rng-skip" type="button" class="rw-rng-skip">Saltar ⏭</button>';
+
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      stopRngCutscene();
+      onComplete();
+    }
+
+    ov.onclick = function (e) {
+      if (e.target.closest('#rw-rng-skip')) finish();
+    };
+
+    const cv = document.getElementById('rw-rng-canvas');
+    if (cv) {
+      const c2 = cv.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      c2.scale(dpr, dpr);
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+      const dots = [];
+      for (let i = 0; i < 75; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 70 + Math.random() * maxR;
+        dots.push({
+          ang: ang,
+          dist: dist,
+          speed: 2.2 + Math.random() * 5.2,
+          size: 1.2 + Math.random() * 2.4,
+          col: i % 3 === 0 ? '#ffffff' : (isGold ? (i % 2 === 0 ? '#fbbf24' : '#38bdf8') : (i % 2 === 0 ? '#c084fc' : '#38bdf8')),
+        });
+      }
+      function tickStars() {
+        c2.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.dist -= d.speed;
+          d.ang += 0.008;
+          if (d.dist < 10) {
+            d.dist = maxR * (0.65 + Math.random() * 0.35);
+            d.ang = Math.random() * Math.PI * 2;
+          }
+          const x = cx + Math.cos(d.ang) * d.dist;
+          const y = cy + Math.sin(d.ang) * d.dist;
+          const alpha = Math.min(1, d.dist / 160);
+          c2.globalAlpha = alpha * 0.85;
+          c2.fillStyle = d.col;
+          c2.beginPath();
+          c2.arc(x, y, d.size, 0, Math.PI * 2);
+          c2.fill();
+        }
+        c2.globalAlpha = 1;
+        rngRaf = requestAnimationFrame(tickStars);
+      }
+      rngRaf = requestAnimationFrame(tickStars);
+    }
+
+    if (window.PortalFocusAudio && typeof window.PortalFocusAudio.playSecretCutsceneAudio === 'function') {
+      window.PortalFocusAudio.playSecretCutsceneAudio(isGold);
+    }
+
+    rngTimers.push(setTimeout(function () {
+      const fl = document.getElementById('rw-rng-flash');
+      const rev = document.getElementById('rw-rng-reveal');
+      if (fl) fl.classList.add('is-go');
+      if (rev) rev.classList.add('is-show');
+    }, 1850));
+
+    rngTimers.push(setTimeout(finish, 3450));
+  }
+
+  function presentCelebrationCard(ev, skipFanfare) {
+    ensureCelebrateDom();
     const wrap = document.getElementById('rw-celebrate-backdrop');
     const card = document.getElementById('rw-celebrate-card');
     card.className = 'rw-celebrate-card kind-' + (ev.kind || 'milestone');
@@ -798,8 +928,21 @@
 
     wrap.classList.remove('hidden');
     launchConfetti(ev.kind || 'milestone');
-    if (window.PortalFocusAudio && typeof window.PortalFocusAudio.playUnlockFanfare === 'function') {
+    if (!skipFanfare && window.PortalFocusAudio && typeof window.PortalFocusAudio.playUnlockFanfare === 'function') {
       window.PortalFocusAudio.playUnlockFanfare(ev.kind || 'milestone');
+    }
+  }
+
+  function showNextCelebration() {
+    if (celebrationActive || celebrationQueue.length === 0) return;
+    celebrationActive = true;
+    const ev = celebrationQueue.shift();
+    if (ev.cutscene || ev.kind === 'secret') {
+      playSolsRngCutscene(ev, function () {
+        presentCelebrationCard(ev, true);
+      });
+    } else {
+      presentCelebrationCard(ev, false);
     }
   }
 
@@ -836,6 +979,7 @@
     const is67 = secretId === 'sec_stor67';
     enqueueCelebration({
       kind: is67 ? 'aura67' : 'secret',
+      cutscene: true,
       kicker: is67 ? '⚡ EASTER EGG DO STOR 67!' : '🕵️ OH! TÍTULO SECRETO DESCOBERTO!',
       icon: is67 ? '✨' : '🔮',
       title: '"' + meta.label + '"',
@@ -1185,7 +1329,7 @@
       cel.bestRank = newRank;
       saveCelebratedState(cel);
       const rInfo = newRank === 1
-        ? { ic: '🥇', t: '1.º Lugar no Pódio!', loot: ['Moldura Ouro Campeão (animada)', 'Acesso Total a Temas Assinatura, Sons e Estúdio Custom v2', 'Títulos exclusivos do 1.º Lugar'], eq: { avatarFrame: 'gold', userTitle: 'top1' } }
+        ? { ic: '🥇', t: '1.º Lugar no Pódio!', loot: ['Moldura Ouro Campeão (animada)', 'Acesso Total a todos os 8 Temas Exclusivos, Sons e Estúdio Custom v2', 'Títulos exclusivos do 1.º Lugar'], eq: { avatarFrame: 'gold', userTitle: 'top1' } }
         : (newRank === 2
           ? { ic: '🥈', t: 'Subiste ao 2.º Lugar!', loot: ['Moldura Prata Pódio', 'Estúdio Custom Base + Temas até 80 pts', 'Título exclusivo Vice-Líder'], eq: { avatarFrame: 'silver', userTitle: 'top2' } }
           : { ic: '🥉', t: 'Entraste no Top 3 do Pódio!', loot: ['Moldura Bronze Pódio', 'Acesso antecipado a Temas e Sons até 35 pts', 'Título exclusivo 3.º Lugar'], eq: { avatarFrame: 'bronze', userTitle: 'top3' } });
@@ -1273,7 +1417,7 @@
     };
   }
 
-  /* ==================== 10. MODAL DE RECOMPENSAS v5.4.1 (ÍNDICE EXTERNO + STICKY PREVIEW) ==================== */
+  /* ==================== 10. MODAL DE RECOMPENSAS v5.4.2 (ÍNDICE EXTERNO + STICKY PREVIEW) ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -1297,8 +1441,13 @@
     nav.innerHTML =
       '<div class="rw-side-title">Índice</div>' +
       items.map(function (it, idx) {
-        return '<button type="button" class="rw-idx-btn' + (idx === 0 ? ' is-active' : '') + '" data-rw-jump="' + esc(it.id) + '">' +
-          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.label) + '</span>' +
+        const colStyle = it.color ? (' style="--idx-c:' + esc(it.color) + ';"') : '';
+        const glitchCls = it.glitch ? ' is-secret-glitch' : '';
+        return '<button type="button" class="rw-idx-btn' + (idx === 0 ? ' is-active' : '') + glitchCls + '" data-rw-jump="' + esc(it.id) + '"' + colStyle + '>' +
+          '<span class="rw-idx-left">' +
+            '<span class="rw-idx-dot" aria-hidden="true"></span>' +
+            '<span class="rw-idx-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.label) + '</span>' +
+          '</span>' +
           (it.count != null ? ('<span class="rw-idx-count">' + esc(it.count) + '</span>') : '') +
         '</button>';
       }).join('');
@@ -1416,30 +1565,58 @@
       const bScroll = document.getElementById('rw-body');
       const prevTop = bScroll ? bScroll.scrollTop : 0;
 
+      if (e.target.closest('#rw-unequip-theme')) {
+        writePrefsPatch({ rewardTheme: 'none' });
+        renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
+        return;
+      }
       const eqTheme = e.target.closest('[data-equip-theme]');
       if (eqTheme && !eqTheme.disabled) {
-        writePrefsPatch({ rewardTheme: eqTheme.getAttribute('data-equip-theme') });
+        const targetId = eqTheme.getAttribute('data-equip-theme');
+        const curT = readPrefs().rewardTheme || 'none';
+        const nextT = (targetId !== 'none' && curT === targetId) ? 'none' : targetId;
+        writePrefsPatch({ rewardTheme: nextT });
         renderRewardsModal();
         if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqFrame = e.target.closest('[data-equip-frame]');
       if (eqFrame && !eqFrame.disabled) {
-        writePrefsPatch({ avatarFrame: eqFrame.getAttribute('data-equip-frame') });
+        const targetF = eqFrame.getAttribute('data-equip-frame');
+        const curF = readPrefs().avatarFrame || 'none';
+        const nextF = (targetF !== 'none' && curF === targetF) ? 'none' : targetF;
+        writePrefsPatch({ avatarFrame: nextF });
         renderRewardsModal();
         if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqEffect = e.target.closest('[data-equip-effect]');
       if (eqEffect && !eqEffect.disabled) {
-        writePrefsPatch({ nameEffect: eqEffect.getAttribute('data-equip-effect') });
+        const targetE = eqEffect.getAttribute('data-equip-effect');
+        const curE = readPrefs().nameEffect || 'none';
+        const nextE = (targetE !== 'none' && curE === targetE) ? 'none' : targetE;
+        writePrefsPatch({ nameEffect: nextE });
         renderRewardsModal();
         if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       const eqTitle = e.target.closest('[data-equip-title]');
       if (eqTitle && !eqTitle.disabled) {
-        writePrefsPatch({ userTitle: eqTitle.getAttribute('data-equip-title') });
+        const targetTi = eqTitle.getAttribute('data-equip-title');
+        const curTi = readPrefs().userTitle || 'none';
+        const nextTi = (targetTi !== 'none' && curTi === targetTi) ? 'none' : targetTi;
+        writePrefsPatch({ userTitle: nextTi });
+        renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
+        return;
+      }
+      const prevAmb = e.target.closest('[data-preview-amb]');
+      if (prevAmb && window.PortalFocusAudio) {
+        const aid = prevAmb.getAttribute('data-preview-amb');
+        const playingSame = window.PortalFocusAudio.isPlaying() && window.PortalFocusAudio.getCurrentAmbient() === aid;
+        if (playingSame) window.PortalFocusAudio.stopAmbient();
+        else window.PortalFocusAudio.startAmbient(aid, Number(readPrefs().pomoVolume) || 0.35);
         renderRewardsModal();
         if (bScroll) bScroll.scrollTop = prevTop;
         return;
@@ -1472,6 +1649,8 @@
       }
       if (e.target.closest('#rw-stop-preview') && window.PortalFocusAudio) {
         window.PortalFocusAudio.stopAmbient();
+        renderRewardsModal();
+        if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
       if (e.target.closest('#rw-test-cel-ms')) {
@@ -1616,6 +1795,7 @@
           if (!newly) {
             enqueueCelebration({
               kind: 'aura67',
+              cutscene: true,
               kicker: '✨ STOR 67 APROVA!',
               icon: '✨',
               title: '"Empenhem-se e farmem muita aura!"',
@@ -1676,7 +1856,7 @@
         '<span class="rw-swatches">' + t.swatches.map(function (s) { return '<span class="rw-swatch" style="background:' + s + '"></span>'; }).join('') + '</span>' +
       '</div>' +
       '<div style="font-size:0.75rem;color:var(--text-muted);line-height:1.38;">' + esc(t.desc) + '</div>' +
-      '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-theme="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Aplicar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
+      '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-theme="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? (t.id === 'none' ? 'Ativo (Padrão) ✓' : 'Equipado ✓ · Desequipar') : (unlocked ? 'Aplicar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
     '</div>';
   }
 
@@ -1701,10 +1881,10 @@
       const totalSec = TITLES.filter(function (t) { return t.cat === 'secret'; }).length;
 
       renderSideIndex([
-        { id: 'rw-sec-status', label: 'Estado Atual', count: pts + ' pts' },
-        { id: 'rw-sec-track', label: 'Barra 0 → 100', count: pctBar + '%' },
-        { id: 'rw-sec-milestones', label: '7 Marcos', count: MILESTONES.filter(function (m) { return pts >= m.pts; }).length + '/7' },
-        { id: 'rw-sec-top3', label: 'Perks Top 3', count: '3' },
+        { id: 'rw-sec-status', label: 'Estado Atual', count: pts + ' pts', color: '#38bdf8' },
+        { id: 'rw-sec-track', label: 'Barra 0 → 100', count: pctBar + '%', color: '#10b981' },
+        { id: 'rw-sec-milestones', label: '7 Marcos', count: MILESTONES.filter(function (m) { return pts >= m.pts; }).length + '/7', color: '#a855f7' },
+        { id: 'rw-sec-top3', label: 'Perks Top 3', count: '3', color: '#f59e0b' },
       ]);
 
       body.innerHTML =
@@ -1747,12 +1927,12 @@
                   '<span>' + li.ic + '</span><span>' + esc(li.label) + '</span>' +
                 '</button>';
               }).join('');
-              return '<div class="rw-ms-card' + (ok ? ' is-unlocked' : '') + (isNext ? ' is-next' : '') + (m.aura67 ? ' is-aura67' : '') + '">' +
+              return '<div class="rw-ms-card' + (ok ? ' is-unlocked' : ' is-locked-ms') + (isNext ? ' is-next' : '') + (m.aura67 ? ' is-aura67' : '') + '" data-ms="' + m.pts + '">' +
                 '<div class="rw-ms-head">' +
                   '<div class="rw-ms-id">' +
                     '<span class="rw-ms-icon">' + m.icon + '</span>' +
                     '<div style="min-width:0;">' +
-                      '<div style="font-size:0.94rem;font-weight:820;line-height:1.15;">' + m.pts + ' pts</div>' +
+                      '<div class="rw-ms-pts-lbl">' + m.pts + ' pts</div>' +
                       '<div style="font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(m.label) + '</div>' +
                     '</div>' +
                   '</div>' +
@@ -1771,7 +1951,7 @@
             '<div class="rw-item-card' + (rank === 1 ? ' is-equipped' : '') + '">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥇 1.º Lugar · Campeão</strong>' + (rank === 1 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
               '<div class="rw-loot-chips">' +
-                '<span class="rw-loot-chip" data-lt="theme">💎 Todos os 13 Temas</span>' +
+                '<span class="rw-loot-chip" data-lt="theme">💎 Todos os 14 Temas</span>' +
                 '<span class="rw-loot-chip" data-lt="studio">🛠️ Estúdio Custom v2</span>' +
                 '<span class="rw-loot-chip" data-lt="frame">🥇 Moldura Ouro</span>' +
                 '<span class="rw-loot-chip" data-lt="title">🏷️ Exclusivos 1.º Lugar</span>' +
@@ -1807,17 +1987,20 @@
       const clsThemes = REWARD_THEMES.filter(function (t) { return t.group !== 'signature'; });
 
       renderSideIndex([
-        { id: 'rw-sec-themes-sig', label: 'Assinatura ★', count: sigThemes.length },
-        { id: 'rw-sec-themes-classic', label: 'Clássicos & Curados', count: clsThemes.length },
+        { id: 'rw-sec-themes-sig', label: 'Temas Exclusivos ★', count: sigThemes.length, color: '#a855f7' },
+        { id: 'rw-sec-themes-classic', label: 'Clássicos & Curados', count: clsThemes.length, color: '#38bdf8' },
       ]);
 
       body.innerHTML =
         '<div class="rw-status-banner">' +
-          '<div><strong>Temas Exclusivos (Hub + Ultimate Guia)</strong><div style="font-size:0.79rem;color:var(--text-secondary);">Temas Assinatura trazem grelhas CAD, textura carbono, néon retro, reflexos ouro e aurora prismática.</div></div>' +
-          '<button type="button" class="btn btn-primary btn-sm" data-rw-tab="studio">Abrir Estúdio Custom →</button>' +
+          '<div style="min-width:0;flex:1;"><strong>Temas Exclusivos (Hub + Ultimate Guia)</strong><div style="font-size:0.79rem;color:var(--text-secondary);">Os 8 Temas Exclusivos trazem fundos especiais (estrelas, grelha CAD, fibra carbono, néon retro, reflexo ouro e aurora).</div></div>' +
+          '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">' +
+            (curTheme !== 'none' ? '<button id="rw-unequip-theme" type="button" class="btn btn-outline btn-sm">↩ Desequipar tema atual</button>' : '') +
+            '<button type="button" class="btn btn-primary btn-sm" data-rw-tab="studio">Abrir Estúdio Custom →</button>' +
+          '</div>' +
         '</div>' +
         '<section id="rw-sec-themes-sig" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong>✨ Temas Assinatura · Criativos & Especiais</strong><span class="rw-sec-sub">Visuais únicos que se destacam de qualquer tema normal</span></div>' +
+          '<div class="rw-sec-heading"><strong>✨ Temas Exclusivos · Fundos & Visuais Especiais (8)</strong><span class="rw-sec-sub">Clica no botão do tema ativo para desequipar e voltar ao teu tema anterior</span></div>' +
           '<div class="rw-item-grid">' + sigThemes.map(function (t) { return renderThemeCardHtml(t, curTheme); }).join('') + '</div>' +
         '</section>' +
         '<section id="rw-sec-themes-classic" class="rw-sec-block">' +
@@ -1844,11 +2027,11 @@
       const secUnlockedCount = getSecretUnlocks().length;
 
       renderSideIndex([
-        { id: 'rw-sec-frames', label: 'Molduras', count: AVATAR_FRAMES.length },
-        { id: 'rw-sec-effects', label: 'Efeitos de Nome', count: NAME_EFFECTS.length },
-        { id: 'rw-sec-titles-ms', label: 'Títulos Marcos', count: msTitles.length },
-        { id: 'rw-sec-titles-pod', label: 'Títulos Pódio', count: podTitles.length },
-        { id: 'rw-sec-titles-sec', label: 'Títulos Secretos', count: secUnlockedCount + '/' + secTitles.length },
+        { id: 'rw-sec-frames', label: 'Molduras', count: AVATAR_FRAMES.length, color: '#10b981' },
+        { id: 'rw-sec-effects', label: 'Efeitos de Nome', count: NAME_EFFECTS.length, color: '#38bdf8' },
+        { id: 'rw-sec-titles-ms', label: 'Títulos Marcos', count: msTitles.length, color: '#6366f1' },
+        { id: 'rw-sec-titles-pod', label: 'Títulos Pódio', count: podTitles.length, color: '#f59e0b' },
+        { id: 'rw-sec-titles-sec', label: 'Títulos Secretos', count: secUnlockedCount + '/' + secTitles.length, color: '#d946ef', glitch: true },
       ]);
 
       const renderTitleCards = function (list) {
@@ -1863,7 +2046,7 @@
               '<span class="rw-title-badge' + catCls + '" title="' + esc(labelTxt) + '">' + esc(labelTxt) + '</span>' +
               (isSec ? ('<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.38rem;line-height:1.35;">' + esc(unlocked ? ('✓ ' + (t.hint || 'Desbloqueado!')) : ('Pista: ' + (t.hint || 'Descobre jogando no Hub.'))) + '</div>') : '') +
             '</div>' +
-            '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-title="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
+            '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-title="' + t.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? (t.id === 'none' ? 'Ativo ✓' : 'Equipado ✓ · Tirar') : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(t.unlock)))) + '</button>' +
           '</div>';
         }).join('');
       };
@@ -1897,7 +2080,7 @@
                   '<span class="rw-preview-avatar ' + f.cls + '" style="background:' + esc(av.bgCss) + ';">' + av.inner + '</span>' +
                   '<strong style="font-size:0.86rem;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(f.label) + '</strong>' +
                 '</div>' +
-                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipada ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-frame="' + f.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? (f.id === 'none' ? 'Ativa ✓' : 'Equipada ✓ · Tirar') : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(f.unlock)))) + '</button>' +
               '</div>';
             }).join('') +
           '</div>' +
@@ -1914,7 +2097,7 @@
                   '<strong class="' + ef.cls + '" style="font-size:0.98rem;display:inline-block;">' + esc(av.nameTxt) + '</strong>' +
                   '<div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.2rem;line-height:1.35;"><strong>' + esc(ef.label) + '</strong> — ' + esc(ef.desc) + '</div>' +
                 '</div>' +
-                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-effect="' + ef.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Equipado ✓' : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(ef.unlock)))) + '</button>' +
+                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-effect="' + ef.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? (ef.id === 'none' ? 'Ativo ✓' : 'Equipado ✓ · Tirar') : (unlocked ? 'Equipar' : ('🔒 ' + getRuleLabel(ef.unlock)))) + '</button>' +
               '</div>';
             }).join('') +
           '</div>' +
@@ -1931,7 +2114,7 @@
         '</section>' +
 
         '<section id="rw-sec-titles-sec" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong>Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">Conquistas ocultas automáticas</span></div>' +
+          '<div class="rw-sec-heading"><strong class="rw-secret-glitch-heading">✦ Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">Conquistas ocultas com cutscene cinematográfica</span></div>' +
           '<div class="rw-item-grid">' + renderTitleCards(secTitles) + '</div>' +
         '</section>';
       return;
@@ -1947,9 +2130,9 @@
       const ambs = fa ? fa.AMBIENTS : [];
 
       renderSideIndex([
-        { id: 'rw-sec-vol', label: 'Volume', count: curVol + '%' },
-        { id: 'rw-sec-bells', label: 'Sinos Fim de Bloco', count: bells.length },
-        { id: 'rw-sec-amb', label: 'Sons Ambiente', count: ambs.length },
+        { id: 'rw-sec-vol', label: 'Volume', count: curVol + '%', color: '#38bdf8' },
+        { id: 'rw-sec-bells', label: 'Sinos Fim de Bloco', count: bells.length, color: '#f59e0b' },
+        { id: 'rw-sec-amb', label: 'Sons Ambiente', count: ambs.length, color: '#ec4899' },
       ]);
 
       body.innerHTML =
@@ -1984,9 +2167,15 @@
             ambs.map(function (a) {
               const unlocked = isRuleUnlocked(a.unlock, a.id);
               const eq = curAmb === a.id;
+              const isLiveHere = Boolean(fa && fa.isPlaying() && fa.getCurrentAmbient() === a.id && a.id !== 'off');
               return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-                '<div><strong>' + esc(a.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(a.desc) + '</div></div>' +
-                '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-amb="' + a.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Selecionado ✓' : (unlocked ? 'Usar & Ouvir' : ('🔒 ' + getRuleLabel(a.unlock)))) + '</button>' +
+                '<div><strong>' + esc(a.label) + (isLiveHere ? ' <span style="font-size:0.7rem;color:#4ade80;">♪ A tocar</span>' : '') + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(a.desc) + '</div></div>' +
+                (a.id === 'off'
+                  ? '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-amb="off">' + (eq ? 'Selecionado ✓' : 'Silenciar') + '</button>'
+                  : '<div class="rw-btn-row">' +
+                      '<button type="button" class="btn btn-sm btn-outline" data-preview-amb="' + a.id + '">' + (isLiveHere ? '⏹ Parar' : '▶ Ouvir') + '</button>' +
+                      '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" style="flex:1;" data-equip-amb="' + a.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Selecionado ✓' : (unlocked ? 'Escolher' : ('🔒 ' + getRuleLabel(a.unlock)))) + '</button>' +
+                    '</div>') +
               '</div>';
             }).join('') +
           '</div>' +
@@ -2013,9 +2202,9 @@
     const ct = draftCustomTheme;
 
     renderSideIndex([
-      { id: 'rw-sec-studio-prev', label: 'Pré-visualização' },
-      { id: 'rw-sec-studio-presets', label: 'Presets Rápidos', count: '4' },
-      { id: 'rw-sec-studio-controls', label: 'Cores & Estilo', count: '4' },
+      { id: 'rw-sec-studio-prev', label: 'Pré-visualização', color: '#22d3ee' },
+      { id: 'rw-sec-studio-presets', label: 'Presets Rápidos', count: '4', color: '#a855f7' },
+      { id: 'rw-sec-studio-controls', label: 'Cores & Estilo', count: '4', color: '#f59e0b' },
     ]);
 
     body.innerHTML =

@@ -377,3 +377,11 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Adicionados 4 novos efeitos de nome (`Código Matrix`, `Glitch Cyber`, `Gelo Ártico`, `Prisma Lendário`) e 5 temas criativos Assinatura (`Synthwave 84`, `Sakura Midnight`, `Blueprint Arquiteto`, `Ouro Real · VIP`, `Prisma Holográfico`).
   - Títulos de medalha do Pódio (`🥉 Pódio · Achar ≠ Certeza` e `🥈 Vice-Líder · Duplamente Aprendido`) restringidos ao lugar exato (`exact_rank_3` / `exact_rank_2`).
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.4.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.1` e `?v=541`.
+
+### v5.4.2
+- **Recompensas · Cutscene Sol's RNG, 8 Temas Exclusivos & Polish (`assets/css/rewards.css`, `assets/js/rewards.js`, `assets/js/focus-audio.js`):**
+  - Cutscene estilo Sol's RNG em ecrã inteiro (fundo preto, estrela de 4 pontas a crescer/rodar com partículas, áudio Web Audio crescente, flash e revelação cinematográfica) ao desbloquear títulos secretos e no `Testar Secreto`.
+  - Corrigido o feixe de luz congelado nos cartões de celebração (agora animado em loop contínuo da esquerda para a direita com brilho respiratório).
+  - Marcos com cor subtil individual (`10..100 pts`) e estilo tracejado + opacidade reduzida quando bloqueados; índice lateral colorido por tópico com efeito glitch em `Títulos Secretos`.
+  - Secção renomeada para `Temas Exclusivos` com o 8.º tema (`Constelação Cósmica` com campo de estrelas e nebulosa), desequipar direto em temas/molduras/efeitos/títulos, botão `▶ Ouvir / ⏹ Parar` nos sons ambiente e fix definitivo das setas do scrollbar no Chrome Linux.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.4.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.4.2` e `?v=542`.
