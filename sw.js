@@ -1,12 +1,13 @@
-/* LTDIA Hub Service Worker (v5.0.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v5.1.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.0.0';
+const CACHE_NAME = 'ltdia-hub-v5.1.0';
 const CORE_SHELL = [
   './',
   './index.html',
   './simulador.html',
   './material.html',
+  './guia.html',
   './manifest.webmanifest',
   './assets/fonts/inter-var.woff2',
   './assets/css/tokens.css?v=4',
@@ -21,7 +22,8 @@ const CORE_SHELL = [
   './assets/js/podium.js',
   './assets/js/community.js?v=4163',
   './assets/js/app.js?v=500',
-  './assets/js/version.js?v=500',
+  './assets/js/guide-planner.js?v=510',
+  './assets/js/version.js?v=510',
   './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',

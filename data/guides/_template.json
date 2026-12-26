@@ -1,0 +1,97 @@
+{
+  "guideId": "_template",
+  "courseId": "aed",
+  "section": "exame",
+  "title": "Modelo — Ultimate Guia Genérico (Pomodoro 50/10)",
+  "examDate": "2027-06-15",
+  "vesperaRule": "review_only",
+  "pomodoroDefaults": {
+    "focusMin": 50,
+    "shortBreakMin": 10,
+    "longBreakMin": 20,
+    "blocksBeforeLongBreak": 3,
+    "maxStepsPerBlock": 3
+  },
+  "phases": [
+    {
+      "id": "f1",
+      "num": 1,
+      "shortTitle": "Fundamentos",
+      "title": "Revisão Base e Conceitos"
+    },
+    {
+      "id": "f2",
+      "num": 2,
+      "shortTitle": "Prática",
+      "title": "Exercícios e Exames Anteriores"
+    },
+    {
+      "id": "f3",
+      "num": 3,
+      "shortTitle": "Véspera",
+      "title": "Revisão Leve (Zero Matéria Nova)"
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "phase": "f1",
+      "cat": "slides",
+      "title": "Rever slides essenciais do módulo 1",
+      "desc": "Leitura focada nos teoremas, definições e exemplos resolvidos.",
+      "estMinutes": 40,
+      "splittable": false,
+      "isVespera": false,
+      "subs": [
+        {
+          "id": "1_a",
+          "text": "Ler resumo e fórmulas base"
+        },
+        {
+          "id": "1_b",
+          "text": "Anotar dúvidas para tirar no chat"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "phase": "f2",
+      "cat": "ficha",
+      "title": "Resolver ficha prática à mão",
+      "desc": "Fazer sem consulta e registar erros recorrentes.",
+      "estMinutes": 75,
+      "splittable": true,
+      "isVespera": false,
+      "subs": [
+        {
+          "id": "2_a",
+          "text": "Exercícios 1 a 3"
+        },
+        {
+          "id": "2_b",
+          "text": "Exercícios 4 a 6 e correção"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "phase": "f3",
+      "cat": "vespera",
+      "title": "Véspera: rever apenas folha de erros e fórmulas-chave",
+      "desc": "Consolidação calma antes da prova. Zero matéria nova.",
+      "estMinutes": 45,
+      "splittable": false,
+      "isVespera": true,
+      "subs": [
+        {
+          "id": "3_a",
+          "text": "Rever erros acumulados"
+        },
+        {
+          "id": "3_b",
+          "text": "Confirmar calculadora, hora e sala"
+        }
+      ]
+    }
+  ]
+}

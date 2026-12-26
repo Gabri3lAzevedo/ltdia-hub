@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Guia de Estudo · LTDIA Hub</title>
+  <meta name="theme-color" content="#090b13">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('portal_prefs');
+        var p = raw ? JSON.parse(raw) : null;
+        var theme = (p && p.theme) || (localStorage.getItem('moodle_sim_dark_mode') === 'false' ? 'light' : 'dark');
+        var isDark = theme !== 'light' && theme !== 'sepia' && theme !== 'mint';
+        var root = document.documentElement;
+        root.classList.toggle('dark-mode', isDark);
+        root.setAttribute('data-theme', theme);
+        if (p && p.accent && p.accent !== 'blue') root.setAttribute('data-accent', p.accent);
+      } catch (e) {
+        document.documentElement.classList.add('dark-mode');
+      }
+    })();
+  </script>
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=4">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans, 'Inter', system-ui, -apple-system, sans-serif);
+      background: var(--bg-base, #080a12);
+      color: var(--text-primary, #f1f5f9);
+      min-height: 100dvh;
+    }
+    .g-topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: color-mix(in srgb, var(--bg-surface, #141826) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.08));
+    }
+    .g-topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .g-title { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .g-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.48rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+      border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+      background: var(--bg-surface-alt, #1b2135); color: var(--text-primary, #f1f5f9);
+      cursor: pointer; text-decoration: none;
+    }
+    .g-btn:hover { border-color: var(--accent, #2563eb); }
+    .g-btn-primary { background: var(--accent, #2563eb); color: var(--on-accent, #ffffff); border-color: transparent; }
+    .g-btn-sm { padding: 0.34rem 0.65rem; font-size: 0.78rem; }
+    .g-wrap { max-width: 1180px; margin: 0 auto; padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr); gap: 1.15rem; }
+    @media (max-width: 920px) { .g-wrap { grid-template-columns: 1fr; } }
+    .g-card {
+      background: var(--bg-surface, #141826);
+      border: 1px solid var(--border-color, rgba(255,255,255,0.09));
+      border-radius: 16px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    .g-kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
+    @media (max-width: 640px) { .g-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .g-kpi {
+      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.07));
+      border-radius: 12px; padding: 0.7rem 0.8rem;
+    }
+    .g-kpi-label { font-size: 0.72rem; color: var(--text-muted, #94a3b8); display: block; }
+    .g-kpi-val { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .g-pomo-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      padding: 0.9rem 1rem; border-radius: 14px;
+      background: color-mix(in srgb, var(--accent, #2563eb) 10%, var(--bg-surface-alt, #1b2135));
+      border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 35%, var(--border-color, rgba(255,255,255,0.1)));
+    }
+    .g-pomo-clock { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .g-pomo-phase { font-size: 0.78rem; color: var(--text-secondary, #cbd5e1); }
+    .g-alert {
+      padding: 0.75rem 0.9rem; border-radius: 12px; font-size: 0.84rem;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--text-primary);
+    }
+    .g-step-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .g-badge {
+      display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 600;
+      padding: 0.22rem 0.6rem; border-radius: 999px;
+      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+    }
+    .g-sub-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .g-sub-item {
+      display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.75rem;
+      border-radius: 10px; background: var(--bg-surface-alt, #1b2135);
+      border: 1px solid var(--border-color, rgba(255,255,255,0.07)); cursor: pointer;
+    }
+    .g-sub-item input { margin-top: 0.18rem; accent-color: var(--accent, #2563eb); }
+    .g-sub-item.is-done span { text-decoration: line-through; opacity: 0.65; }
+    .g-day-group { display: flex; flex-direction: column; gap: 0.45rem; }
+    .g-day-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary, #cbd5e1); margin: 0.3rem 0 0; }
+    .g-block {
+      padding: 0.65rem 0.75rem; border-radius: 11px;
+      background: var(--bg-surface-alt, #1b2135); border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+      display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .g-block-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted, #94a3b8); font-variant-numeric: tabular-nums; }
+    .g-block-step { font-size: 0.82rem; display: flex; justify-content: space-between; gap: 0.5rem; cursor: pointer; }
+    .g-block-step:hover { color: var(--accent-text, #60a5fa); }
+    .g-modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(4, 6, 14, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .g-modal-bg.hidden, .hidden { display: none !important; }
+    .g-modal {
+      width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
+      background: var(--bg-surface, #141826); border: 1px solid var(--border-strong, rgba(255,255,255,0.16));
+      border-radius: 16px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .g-sched-row { display: grid; grid-template-columns: 78px 1fr 1fr; gap: 0.5rem; align-items: center; }
+    .g-input {
+      width: 100%; padding: 0.42rem 0.55rem; border-radius: 8px; font-size: 0.84rem;
+      background: var(--bg-base, #080a12); color: var(--text-primary, #f1f5f9);
+      border: 1px solid var(--border-color, rgba(255,255,255,0.14));
+    }
+    .g-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .g-board-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  </style>
+</head>
+<body>
+  <header class="g-topbar">
+    <div class="g-topbar-left">
+      <a class="g-btn g-btn-sm" href="index.html">← Hub</a>
+      <h1 id="g-title" class="g-title">Ultimate Guia de Estudo</h1>
+    </div>
+    <div class="g-actions">
+      <button id="g-btn-sched" type="button" class="g-btn g-btn-sm">Horários de Estudo</button>
+      <span id="g-sync-badge" class="g-badge">Local</span>
+    </div>
+  </header>
+
+  <main id="g-main" class="g-wrap">
+    <section class="g-card">
+      <div class="g-kpi-row">
+        <div class="g-kpi"><span class="g-kpi-label">Progresso</span><strong id="kpi-pct" class="g-kpi-val">0%</strong></div>
+        <div class="g-kpi"><span class="g-kpi-label">Restante previsto</span><strong id="kpi-rem" class="g-kpi-val">—</strong></div>
+        <div class="g-kpi"><span class="g-kpi-label">Ritmo (EWMA)</span><strong id="kpi-pace" class="g-kpi-val">1.00×</strong></div>
+        <div class="g-kpi"><span class="g-kpi-label">Fim estimado</span><strong id="kpi-end" class="g-kpi-val">—</strong></div>
+      </div>
+
+      <div class="g-pomo-box">
+        <div>
+          <div id="pomo-phase" class="g-pomo-phase">Bloco Pomodoro · 50 min foco</div>
+          <div id="pomo-clock" class="g-pomo-clock">50:00</div>
+        </div>
+        <div class="g-actions">
+          <button id="pomo-toggle" type="button" class="g-btn g-btn-primary">Iniciar bloco</button>
+          <button id="pomo-reset" type="button" class="g-btn g-btn-sm">Repor</button>
+        </div>
+      </div>
+
+      <div id="g-deficit-alert" class="g-alert hidden"></div>
+
+      <div id="g-step-card">
+        <div class="g-step-head">
+          <span id="step-phase-badge" class="g-badge">Fase 1</span>
+          <span id="step-time-badge" class="g-badge">~30 min</span>
+        </div>
+        <h2 id="step-title" style="margin:0.55rem 0 0.35rem;font-size:1.18rem;">A carregar guia...</h2>
+        <p id="step-desc" style="margin:0 0 0.75rem;color:var(--text-secondary,#cbd5e1);font-size:0.88rem;"></p>
+        <div id="step-subs" class="g-sub-list"></div>
+      </div>
+
+      <div class="g-nav-row">
+        <button id="btn-prev" type="button" class="g-btn">← Passo anterior</button>
+        <span id="step-counter" class="g-badge">Passo 1 / 1</span>
+        <button id="btn-next" type="button" class="g-btn g-btn-primary">Concluir & Avançar →</button>
+      </div>
+    </section>
+
+    <aside class="g-card">
+      <div class="g-step-head">
+        <h2 style="margin:0;font-size:1rem;">Plano Multi-Dia (50/10)</h2>
+        <span id="plan-blocks-count" class="g-badge">0 blocos</span>
+      </div>
+      <div id="plan-list" style="display:flex;flex-direction:column;gap:0.65rem;max-height:54dvh;overflow-y:auto;"></div>
+      <hr style="border:0;border-top:1px solid var(--border-color,rgba(255,255,255,0.08));width:100%;">
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.45rem;">Pista da Turma</div>
+        <div id="board-list" class="g-board-list"><span class="g-badge">Sem registos ainda</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="sched-modal" class="g-modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="sched-title">
+    <div class="g-modal">
+      <div class="g-step-head">
+        <h2 id="sched-title" style="margin:0;font-size:1.05rem;">Horários de Estudo & Pomodoro</h2>
+        <button id="sched-close" type="button" class="g-btn g-btn-sm">✕</button>
+      </div>
+      <div class="g-sched-row">
+        <span>Foco / Pausa</span>
+        <input id="cfg-focus" type="number" min="15" max="90" class="g-input" value="50" title="Foco (min)">
+        <input id="cfg-break" type="number" min="5" max="30" class="g-input" value="10" title="Pausa curta (min)">
+      </div>
+      <div id="sched-days" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+      <div class="g-nav-row" style="justify-content:flex-end;">
+        <button id="sched-cancel" type="button" class="g-btn g-btn-sm">Cancelar</button>
+        <button id="sched-save" type="button" class="g-btn g-btn-primary g-btn-sm">Guardar & Recalcular</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/supabase-client.js?v=4163"></script>
+  <script src="assets/js/guide-planner.js?v=510"></script>
+  <script src="assets/js/version.js?v=510"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DAY_META = [
+        { key: 'mon', label: 'Segunda' },
+        { key: 'tue', label: 'Terça' },
+        { key: 'wed', label: 'Quarta' },
+        { key: 'thu', label: 'Quinta' },
+        { key: 'fri', label: 'Sexta' },
+        { key: 'sat', label: 'Sábado' },
+        { key: 'sun', label: 'Domingo' },
+      ];
+
+      let guide = null;
+      let userId = null;
+      let state = {
+        doneSteps: {},
+        doneSubs: {},
+        stepTelemetry: {},
+        scheduleConfig: null,
+        updatedAt: 0,
+      };
+      let currentStepIdx = 0;
+      let stepStartedAt = Date.now();
+      let pomo = { running: false, mode: 'focus', secLeft: 50 * 60, blocksDone: 0, timer: null };
+
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function storageKey() {
+        return 'ltdia_guide_' + (guide ? guide.guideId : 'default');
+      }
+
+      function saveLocal() {
+        state.updatedAt = Date.now();
+        try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (e) {}
+      }
+
+      async function saveCloud() {
+        saveLocal();
+        const badge = document.getElementById('g-sync-badge');
+        if (!userId || !window.PortalDB || !window.PortalDB.client || !guide) return;
+        const total = guide.steps.length || 1;
+        const completed = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const pct = Math.round((completed / total) * 100);
+        try {
+          await window.PortalDB.client.from('study_guide_progress').upsert({
+            guide_id: guide.guideId,
+            user_id: userId,
+            current_step: (guide.steps[currentStepIdx] && guide.steps[currentStepIdx].id) || 1,
+            completed_steps: completed,
+            total_steps: total,
+            pct: pct,
+            state: state,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'guide_id,user_id' });
+          if (badge) badge.textContent = 'Sincronizado ✓';
+          loadBoard();
+        } catch (e) {
+          if (badge) badge.textContent = 'Offline';
+        }
+      }
+
+      async function loadBoard() {
+        if (!window.PortalDB || !window.PortalDB.client || !guide) return;
+        const host = document.getElementById('board-list');
+        try {
+          const res = await window.PortalDB.client.rpc('get_study_guide_board', { p_guide_id: guide.guideId });
+          if (res && Array.isArray(res.data) && res.data.length) {
+            host.innerHTML = res.data.map(function (r) {
+              return '<span class="g-badge">' + esc(r.display_name || 'Colega') + ' · ' + (Number(r.pct) || 0) + '%</span>';
+            }).join('');
+          }
+        } catch (e) {}
+      }
+
+      function formatDurMin(mins) {
+        const m = Math.max(0, Math.round(mins));
+        const h = Math.floor(m / 60);
+        const r = m % 60;
+        return h > 0 ? (h + 'h' + (r > 0 ? String(r).padStart(2, '0') + 'm' : '')) : (r + ' min');
+      }
+
+      function renderClock() {
+        const mm = Math.floor(pomo.secLeft / 60);
+        const ss = pomo.secLeft % 60;
+        document.getElementById('pomo-clock').textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+        document.getElementById('pomo-phase').textContent = pomo.mode === 'focus'
+          ? ('Bloco Pomodoro · ' + (state.scheduleConfig.focusMin || 50) + ' min foco')
+          : ('Pausa · ' + (pomo.mode === 'long' ? (state.scheduleConfig.longBreakMin || 20) : (state.scheduleConfig.shortBreakMin || 10)) + ' min');
+        document.getElementById('pomo-toggle').textContent = pomo.running ? 'Pausar' : 'Iniciar bloco';
+      }
+
+      function tickPomo() {
+        if (pomo.secLeft > 0) {
+          pomo.secLeft -= 1;
+          renderClock();
+          return;
+        }
+        clearInterval(pomo.timer);
+        pomo.timer = null;
+        pomo.running = false;
+        const cfg = state.scheduleConfig;
+        if (pomo.mode === 'focus') {
+          pomo.blocksDone += 1;
+          const isLong = (pomo.blocksDone % (cfg.blocksBeforeLongBreak || 3)) === 0;
+          pomo.mode = isLong ? 'long' : 'short';
+          pomo.secLeft = (isLong ? (cfg.longBreakMin || 20) : (cfg.shortBreakMin || 10)) * 60;
+        } else {
+          pomo.mode = 'focus';
+          pomo.secLeft = (cfg.focusMin || 50) * 60;
+        }
+        renderClock();
+      }
+
+      function renderAll() {
+        if (!guide || !guide.steps.length) return;
+        const plan = window.GuidePlanner.buildStudyPlan(guide, state, new Date());
+        const total = guide.steps.length;
+        const doneCount = guide.steps.filter(function (s) { return Boolean(state.doneSteps[String(s.id)]); }).length;
+        const pct = Math.round((doneCount / total) * 100);
+
+        document.getElementById('kpi-pct').textContent = pct + '% (' + doneCount + '/' + total + ')';
+        document.getElementById('kpi-rem').textContent = formatDurMin(plan.totalRemainingMin);
+        document.getElementById('kpi-pace').textContent = plan.pace.globalFactor.toFixed(2) + '×';
+        document.getElementById('kpi-end').textContent = plan.estimatedFinishDate || 'Concluído';
+
+        const alertEl = document.getElementById('g-deficit-alert');
+        if (plan.deficitMin > 0) {
+          alertEl.textContent = 'Atenção: faltam cerca de ' + formatDurMin(plan.deficitMin) + ' nos teus horários antes do exame (' + guide.examDate + '). Ajusta "Horários de Estudo" para caber tudo.';
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.classList.add('hidden');
+        }
+
+        const step = guide.steps[currentStepIdx];
+        const phaseObj = (guide.phases || []).find(function (p) { return p.id === step.phase; });
+        document.getElementById('step-phase-badge').textContent = phaseObj ? ('Fase ' + phaseObj.num + ' · ' + (phaseObj.shortTitle || phaseObj.title)) : 'Passo';
+        document.getElementById('step-time-badge').textContent = '~' + plan.pace.predictStepMinutes(step) + ' min';
+        document.getElementById('step-title').textContent = 'Passo ' + step.id + ' — ' + step.title;
+        document.getElementById('step-desc').textContent = step.desc || '';
+        document.getElementById('step-counter').textContent = 'Passo ' + (currentStepIdx + 1) + ' / ' + total;
+        document.getElementById('btn-prev').disabled = currentStepIdx <= 0;
+
+        const subsHost = document.getElementById('step-subs');
+        const subs = Array.isArray(step.subs) ? step.subs : [];
+        subsHost.innerHTML = subs.map(function (sub) {
+          const checked = Boolean(state.doneSubs[String(sub.id)]);
+          return '<label class="g-sub-item' + (checked ? ' is-done' : '') + '">' +
+            '<input type="checkbox" data-sub-id="' + esc(sub.id) + '"' + (checked ? ' checked' : '') + '>' +
+            '<span>' + esc(sub.text) + '</span>' +
+          '</label>';
+        }).join('');
+
+        const usedBlocks = plan.blocks.filter(function (b) { return b.assigned.length > 0; });
+        document.getElementById('plan-blocks-count').textContent = usedBlocks.length + ' blocos';
+        const byDate = {};
+        usedBlocks.forEach(function (b) {
+          if (!byDate[b.date]) byDate[b.date] = [];
+          byDate[b.date].push(b);
+        });
+        const planHost = document.getElementById('plan-list');
+        const dates = Object.keys(byDate);
+        if (!dates.length) {
+          planHost.innerHTML = '<div class="g-badge">Sem blocos agendados (tudo concluído ou sem horários livres).</div>';
+        } else {
+          planHost.innerHTML = dates.map(function (d) {
+            return '<div class="g-day-group"><div class="g-day-title">' + esc(d) + '</div>' +
+              byDate[d].map(function (b) {
+                return '<div class="g-block"><div class="g-block-head"><span>' + esc(b.startLabel + '–' + b.endLabel) + '</span><span>' + (b.isVespera ? 'Véspera' : 'Foco 50m') + '</span></div>' +
+                  b.assigned.map(function (a) {
+                    return '<div class="g-block-step" data-jump-step="' + esc(a.stepId) + '"><span>P' + esc(a.stepId) + ': ' + esc(a.title) + (a.partLabel ? ' (' + esc(a.partLabel) + ')' : '') + '</span><span>' + a.allocatedMin + 'm</span></div>';
+                  }).join('') +
+                '</div>';
+              }).join('') +
+            '</div>';
+          }).join('');
+        }
+        renderClock();
+      }
+
+      function openScheduleModal() {
+        const cfg = state.scheduleConfig;
+        document.getElementById('cfg-focus').value = cfg.focusMin || 50;
+        document.getElementById('cfg-break').value = cfg.shortBreakMin || 10;
+        const host = document.getElementById('sched-days');
+        host.innerHTML = DAY_META.map(function (d) {
+          const slot = (cfg.weeklySlots[d.key] && cfg.weeklySlots[d.key][0]) || { start: '', end: '' };
+          return '<div class="g-sched-row"><span>' + d.label + '</span>' +
+            '<input type="time" class="g-input" data-day-start="' + d.key + '" value="' + esc(slot.start) + '">' +
+            '<input type="time" class="g-input" data-day-end="' + d.key + '" value="' + esc(slot.end) + '">' +
+          '</div>';
+        }).join('');
+        document.getElementById('sched-modal').classList.remove('hidden');
+      }
+
+      function bindUI() {
+        document.getElementById('step-subs').addEventListener('change', function (e) {
+          const cb = e.target.closest('input[data-sub-id]');
+          if (!cb) return;
+          const sid = cb.getAttribute('data-sub-id');
+          if (cb.checked) state.doneSubs[sid] = true;
+          else delete state.doneSubs[sid];
+          saveCloud();
+          renderAll();
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', function () {
+          if (currentStepIdx > 0) { currentStepIdx -= 1; stepStartedAt = Date.now(); renderAll(); }
+        });
+
+        document.getElementById('btn-next').addEventListener('click', function () {
+          const step = guide.steps[currentStepIdx];
+          if (!step) return;
+          const elapsedSec = Math.max(120, Math.round((Date.now() - stepStartedAt) / 1000));
+          state.doneSteps[String(step.id)] = true;
+          state.stepTelemetry[String(step.id)] = {
+            estMin: Number(step.estMinutes) || 25,
+            actualSec: elapsedSec,
+            cat: step.cat || 'geral',
+            completedAt: Date.now(),
+          };
+          if (currentStepIdx < guide.steps.length - 1) currentStepIdx += 1;
+          stepStartedAt = Date.now();
+          saveCloud();
+          renderAll();
+        });
+
+        document.getElementById('plan-list').addEventListener('click', function (e) {
+          const row = e.target.closest('[data-jump-step]');
+          if (!row) return;
+          const targetId = row.getAttribute('data-jump-step');
+          const idx = guide.steps.findIndex(function (s) { return String(s.id) === String(targetId); });
+          if (idx >= 0) { currentStepIdx = idx; stepStartedAt = Date.now(); renderAll(); }
+        });
+
+        document.getElementById('pomo-toggle').addEventListener('click', function () {
+          if (pomo.running) {
+            clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
+          } else {
+            pomo.running = true;
+            pomo.timer = setInterval(tickPomo, 1000);
+          }
+          renderClock();
+        });
+
+        document.getElementById('pomo-reset').addEventListener('click', function () {
+          clearInterval(pomo.timer); pomo.timer = null; pomo.running = false;
+          pomo.mode = 'focus';
+          pomo.secLeft = (state.scheduleConfig.focusMin || 50) * 60;
+          renderClock();
+        });
+
+        document.getElementById('g-btn-sched').addEventListener('click', openScheduleModal);
+        document.getElementById('sched-close').addEventListener('click', function () { document.getElementById('sched-modal').classList.add('hidden'); });
+        document.getElementById('sched-cancel').addEventListener('click', function () { document.getElementById('sched-modal').classList.add('hidden'); });
+        document.getElementById('sched-save').addEventListener('click', function () {
+          const cfg = state.scheduleConfig;
+          cfg.focusMin = Math.max(15, Number(document.getElementById('cfg-focus').value) || 50);
+          cfg.shortBreakMin = Math.max(5, Number(document.getElementById('cfg-break').value) || 10);
+          DAY_META.forEach(function (d) {
+            const st = document.querySelector('[data-day-start="' + d.key + '"]').value;
+            const en = document.querySelector('[data-day-end="' + d.key + '"]').value;
+            cfg.weeklySlots[d.key] = (st && en && en > st) ? [{ start: st, end: en }] : [];
+          });
+          if (!pomo.running && pomo.mode === 'focus') pomo.secLeft = cfg.focusMin * 60;
+          document.getElementById('sched-modal').classList.add('hidden');
+          saveCloud();
+          renderAll();
+        });
+      }
+
+      async function boot() {
+        const params = new URLSearchParams(window.location.search);
+        const guideId = (params.get('guide') || '_template').replace(/[^a-zA-Z0-9._-]/g, '');
+        try {
+          const res = await fetch('data/guides/' + encodeURIComponent(guideId) + '.json', { cache: 'no-cache' });
+          if (!res.ok) throw new Error('Guia "' + guideId + '" não encontrado.');
+          guide = await res.json();
+        } catch (err) {
+          document.getElementById('step-title').textContent = 'Erro ao carregar guia';
+          document.getElementById('step-desc').textContent = err.message;
+          return;
+        }
+
+        document.title = (guide.title || 'Ultimate Guia') + ' · LTDIA Hub';
+        document.getElementById('g-title').textContent = guide.title || 'Ultimate Guia';
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
+          if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+        } catch (e) {}
+
+        if (!state.scheduleConfig) {
+          state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+        }
+        pomo.secLeft = (state.scheduleConfig.focusMin || 50) * 60;
+
+        try {
+          if (window.PortalDB && window.PortalDB.client) {
+            const auth = await window.PortalDB.client.auth.getUser();
+            userId = auth && auth.data && auth.data.user ? auth.data.user.id : null;
+            if (userId) {
+              const rowRes = await window.PortalDB.client
+                .from('study_guide_progress')
+                .select('state, updated_at')
+                .eq('guide_id', guide.guideId)
+                .eq('user_id', userId)
+                .maybeSingle();
+              if (rowRes && rowRes.data && rowRes.data.state) {
+                const cloudTs = Number(rowRes.data.state.updatedAt || 0);
+                if (cloudTs > (Number(state.updatedAt) || 0)) {
+                  state = Object.assign(state, rowRes.data.state);
+                  if (!state.scheduleConfig) state.scheduleConfig = window.GuidePlanner.cloneDefaultSchedule(guide.pomodoroDefaults);
+                }
+              }
+              document.getElementById('g-sync-badge').textContent = 'Sincronizado ✓';
+              loadBoard();
+            }
+          }
+        } catch (e) {}
+
+        const firstPending = guide.steps.findIndex(function (s) { return !state.doneSteps[String(s.id)]; });
+        currentStepIdx = firstPending >= 0 ? firstPending : 0;
+        bindUI();
+        renderAll();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
