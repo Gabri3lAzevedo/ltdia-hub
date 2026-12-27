@@ -1,53 +1,91 @@
-# Especificação Portátil — Ultimate Guia de Estudo v2 (LTDIA Hub)
+# Especificação Portátil — Ultimate Guia de Estudo v2.1 (LTDIA Hub)
 
-> **Para que serve este ficheiro:** envia este documento a qualquer IA (Gemini, Claude, ChatGPT, etc.) juntamente com os materiais de uma cadeira (links de vídeos, lista de PDFs/resumos no Hub, fichas, quizzes, exames anteriores e data da avaliação). A IA deve devolver **exclusivamente** um ficheiro JSON válido para guardar em `data/guides/<guide_id>.json`.
-
----
-
-## 1. Regras Obrigatórias para a IA
-
-1. **Output puro:** devolve **apenas** o bloco JSON válido (UTF-8, sem comentários `//`, sem vírgulas finais) — **nunca** geres HTML, CSS nem JavaScript. O motor `guia.html` do LTDIA Hub renderiza toda a interface automaticamente.
-2. **Regra dos Blocos Inteiros 50-10:**
-   - O motor agenda **apenas blocos inteiros de 50 minutos de foco + 10 minutos de pausa** (pausa longa de 20 min a cada 3 blocos).
-   - **Dimensionamento:** cada passo normal (`cat` diferente de `"exame"`) deve ter `estMinutes` entre **15 e 50 minutos** (alvo ideal: **40–50 min** para corresponder a 1 passo = 1 bloco, ou pares de ~20–25 min que o motor junta automaticamente num bloco de 50 min).
-   - **Vídeos (`cat: "video"`):** máximo **30 a 35 minutos de vídeo puro** por passo, deixando 15–20 min para pausas e apontamentos (totalizando ~45–50 min). Se houver mais vídeo, divide em 2 passos.
-   - **Fichas longas (`cat: "ficha"` / `"pratica"`):** nunca cries um único passo de 120 min. Parte em passos atómicos de 45–50 min (ex.: `"Ficha 1 (Parte A: Ex. 1–3)"` e `"Ficha 1 (Parte B: Ex. 4–6)"`).
-   - **Exames cronometrados (`cat: "exame"`):** se o exame demorar mais de 50 min, divide preferencialmente em dois passos consecutivos de 45–50 min (`"Resolver Exame X sem consulta"` + `"Corrigir Exame X linha a linha e registar na Folha de Erros"`) ou marca `estMinutes: 90` com `splittable: true`.
-3. **Sobras de janela (`quickReviews`):** quando o aluno tem uma janela como `09:30–11:00` (90 min), o motor cria 1 bloco inteiro `09:30–10:20` + 10 min pausa e usa o array `"quickReviews"` para sugerir revisões leves nos 30 min restantes (ex.: reler resumo, rever Folha de Erros). Inclui sempre **4 a 6 sugestões** específicas da cadeira.
-4. **Ordem Pedagógica Sequencial:** organiza fases e passos na ordem ótima para dominar aquela cadeira específica (ex.: Intuição/Vídeos → Conceitos/Slides → Prática/Ficha → Quiz/Simulador → Exame → Véspera). Cada passo exige concluir todos os itens de `"subs"` para desbloquear o passo seguinte.
-5. **Véspera Obrigatória (`isVespera: true`):** o último passo do guia é sempre reservado ao dia anterior à prova com a regra `"ZERO matéria nova"` (revisão da Folha de Erros, Resumo-Chave e piores quizzes).
-6. **Identidade Visual Automática:** basta definir `"courseId"` com o ID exato da cadeira em `data/courses.json` (`"prog"`, `"fad"`, `"mat"`, `"tot"`, `"aptt"`, `"aed"`, `"cma"`, `"ea"`, `"ia"`, `"pgp"`). O motor herda automaticamente as cores (`cor` / `corClaro`), contraste WCAG e brilho de fundo da cadeira.
-7. **Ficheiros do LTDIA Hub:** em `pdfs`, `solutions` e `consulta`, usa o nome de ficheiro ou título exato existente no Hub para abrir diretamente no Drawer interno (e no modo lado a lado 50/50 quando houver `pdfs` + `solutions` no mesmo passo).
-8. **IDs Estáveis:** usa `"id"` numérico sequencial nos passos (`1, 2, 3...`) e `"<stepId>_<slug>"` nos sub-itens (`"1_v1"`, `"2_s1"`, `"3_ex1"`). Nunca reutilizes nem renumeres IDs ao atualizar um guia já publicado.
-9. **Idioma:** Português de Portugal (PT-PT) claro, direto e conciso.
+> **Para que serve este ficheiro:** envia este documento a qualquer IA (Gemini, Claude, ChatGPT, etc.) juntamente com os materiais de uma cadeira para produzir o pacote completo de estudo (**3 HTMLs autónomos + 1 JSON mestre**) ou diretamente o ficheiro JSON em `data/guides/<guide_id>.json`.
 
 ---
 
-## 2. Tipos de Passo Suportados (`cat`)
+## 1. Arquitetura Oficial (3 HTMLs Autónomos + 1 JSON Mestre)
+
+Para evitar dezenas de ficheiros soltos no LTDIA Hub, cada Ultimate Guia completo assenta em **até 3 HTMLs autónomos** ligados a **1 ficheiro JSON** renderizado automaticamente por `guia.html`:
+
+| Artefacto | Onde vive no Hub | Convenções Obrigatórias |
+| :--- | :--- | :--- |
+| **Resumo Completo** | `Resumos` (`<CADEIRA>_Resumo_Completo.html`) | Secções `<section class="module-section" data-module="mX" id="mX">`, barra sticky de pills por módulo, `scroll-margin-top` em `.module-section`, deep link `?mod=mX`, `Apêndice` transversal e `.note-box` transparente caso falte algum dado nos slides |
+| **Simulador Moodle/SEB** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Simulador_Moodle.html`) | `let totalPerguntas` (nunca `const`), `limparEstadoTentativa()` sem reload destrutivo, suporte a `mc`/`vf`/`match`, Global estratificado, Treino de Erros, deep link `?mode=mX\|global\|erros`, botão `"Copiar resumo para o Guia"`, opções MC equilibradas (rácio `<= 1.6×` face aos distratores) |
+| **Fichas de Treino** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Fichas_Treino.html`) | Consolidação ativa sem repetir o Simulador (tabelas, V/F justificados, mini-casos/código, desenvolvimento com rubrica interativa), `stopTimer()` ao mudar de ficha, `data-open-label` nos botões anti-spoiler, deep link `?ficha=mX\|global\|desenv` |
+| **Guia v2 JSON** | `data/guides/<guide_id>.json` + `data/guides/index.json` | Schema v2 puro (UTF-8, sem comentários `//`, sem vírgulas finais) |
+
+### Workflow Híbrido em 2 Fases (Poupança de 60–70% de Tokens)
+
+1. **Preparação:** converter qualquer `.pptx` para `.pdf` (evita falhas de extração e abre direto no Drawer do Hub) e confirmar data real (`AAAA-MM-DD`), duração, pesos e formato da prova (Moodle/SEB vs. papel).
+2. **Fase 1 (Produção dos HTMLs):**
+   - Correr um script Python (`pypdf`/`pdfplumber`) para extrair texto limpo de todos os PDFs para `_extracted/*.txt` uma única vez.
+   - Gerar primeiro o **Resumo Completo HTML** cruzando os `.txt` por lotes.
+   - Gerar **Simulador** e **Fichas** a partir do Resumo HTML consolidado. **Exceção obrigatória:** em cadeiras quantitativas ou de programação (`MAT`, `PROG`, `F.A.D`, `AED`, `CMA`, `EA`, `IA`), ler também os `.txt` de exercícios resolvidos e exames anteriores em `_extracted/` para não perder *edge cases* nem cálculos intermédios.
+3. **Auditoria Automática (`scripts/auditar_guia.py`):** validar os HTMLs + JSON antes de publicar.
+4. **Fase 2 (JSON Mestre + Deploy):** gerar `data/guides/<guide_id>.json` e registar em `data/guides/index.json` com os títulos/IDs exatos já carregados no Hub.
+
+---
+
+## 2. Adaptação por Perfil de Cadeira
+
+| Perfil | Cadeiras | O Que Manter | O Que Adaptar |
+| :--- | :--- | :--- | :--- |
+| **Teórica / Analítica** | `TOT`, `PGP` | 0 vídeos, Resumo sem KaTeX (0 dependências externas), Simulador (`mc` + `vf` + `match`), Fichas com mini-casos e desenvolvimento | Ajustar número de módulos e peso objetiva vs. pergunta aberta ao teste real |
+| **Matemática / Estatística** | `MAT`, `CMA`, `EA`, `F.A.D` | Estrutura modular, auditoria automática, script de deploy | Manter KaTeX no Resumo; usar `cat: "video"` (`<= 35 min` puros/bloco); usar `pdfs` + `solutions` para vista 50/50 anti-spoiler no Hub |
+| **Programação / Algoritmos** | `PROG`, `AED`, `IA` | Simulador com blocos `<pre class="code-block">`, Resumo modular | Incluir blocos `cat: "pratica"` (código e *edge cases*, `45–50 min`) e provas anteriores com `cat: "exame"` (`isExam: true`) |
+
+---
+
+## 3. Regras Obrigatórias para o JSON (`schemaVersion: 2`)
+
+1. **Output puro:** devolver **apenas** JSON válido (UTF-8, sem comentários `//`, sem vírgulas finais) — nunca gerar HTML/CSS/JS dentro do JSON.
+2. **Terminologia limpa:** usar sempre **"Bloco"** no texto visível ao aluno (nunca escrever `"passo"`).
+3. **Regra dos Blocos Inteiros 50-10 (`pomodoroDefaults`):**
+   - O motor agenda blocos inteiros de **50 min foco + 10 min pausa** (pausa longa de 20 min a cada 3 blocos) com `maxStepsPerBlock: 2`.
+   - **Padrão modular comprovado (2 blocos Pomodoro por módulo):**
+     - **1.º Bloco (50 min = 2 atividades agrupadas automaticamente):** `cat: "slides"` (`25 min`, Slides T/TP + secção do Resumo em `consulta`) + `cat: "quiz"` (`25 min`, `simId` + `quizKey` + deep link `?mode=mX`).
+     - **2.º Bloco (45–50 min = 1 atividade):** `cat: "ficha"` ou `cat: "pratica"` (`45–50 min`, ficha interativa `?ficha=mX` ou enunciado + solução 50/50).
+   - **Limites de duração (`estMinutes`):** atividades normais entre **15 e 50 min** (`<= 35 min` de vídeo puro em `cat: "video"`). Provas longas (`cat: "exame"`) devem ser divididas em dois blocos de `45–50 min` (resolver + corrigir) ou usar `splittable: true`.
+4. **Sobras de janela (`quickReviews`):** incluir **4 a 6 sugestões** concretas da cadeira para sobras de 15–30 min.
+5. **Véspera Obrigatória (`isVespera: true`):** o último bloco tem sempre `cat: "vespera"`, `isVespera: true`, `showQuizSummary: true` e a regra `"ZERO matéria nova"`.
+6. **Identidade Visual & Recompensas (`LTDIA Hub v5.5.8+`):**
+   - Definir `"courseId"` com o ID exato em `data/courses.json` (`"prog"`, `"fad"`, `"mat"`, `"tot"`, `"aptt"`, `"aed"`, `"cma"`, `"ea"`, `"ia"`, `"pgp"`).
+   - Nunca usar `"template"` ou `"_template"` num guia real — a RPC `get_completed_study_guides_summary` atribui **+5 pontos no Pódio** apenas a guias oficiais concluídos a 100%.
+   - Em `data/<cadeira>.json`, garantir `"suportaDarkMode": true`, `"numPerguntas"` real (> 0 no Simulador) e **`storageKey` separado** para Fichas de Treino (nunca apontar `storageKey` das fichas para um objeto de rascunhos, pois o Hub espera um array de tentativas).
+   - Garantir contraste legível (`>= 4.5:1`) em Modo Escuro, Modo Claro e tema `"Papel Sebenta"`, bem como layout sem overflow horizontal em `390×844`.
+7. **Ficheiros do Hub e IDs Estáveis:** em `pdfs`, `solutions` e `consulta`, usar o título ou nome de ficheiro exato existente no Hub. Usar `"id"` sequencial (`1, 2, 3...`) em `steps[]`, `"<id>_<slug>"` único em `subs[]` e `quizKey` únicos. Nunca renumerar IDs após publicação.
+8. **Idioma:** Português de Portugal (PT-PT) direto e rigoroso.
+
+---
+
+## 4. Categorias de Bloco Suportadas (`cat`)
 
 | `cat` | Uso recomendado | Campos específicos |
 | :--- | :--- | :--- |
-| `"video"` | Vídeos do YouTube vistos 1 a 1 com notas de foco | `videos[]` (`id` YouTube 11 chars, `subId`, `title`, `channel`, `dur`, `note`) |
-| `"slides"` | Leitura de slides, sebentas, notebooks ou resumos HTML | `pdfs[]`, `consulta[]` (opcional, colapsável) |
-| `"ficha"` | Resolução de fichas à mão com solução anti-spoiler + vista 50/50 | `pdfs[]`, `solutions[]`, `alert` (armadilhas/gralhas) |
+| `"video"` | Vídeos do YouTube vistos 1 a 1 com notas de foco (`<= 35m` puros) | `videos[]` (`id` YouTube 11 chars, `subId`, `title`, `channel`, `dur`, `note`) |
+| `"slides"` | Leitura de slides, sebentas ou resumos HTML (`25m` em par com quiz, ou `40–45m` sozinho) | `pdfs[]`, `consulta[]` (opcional, colapsável) |
+| `"ficha"` | Fichas interativas (`?ficha=mX`) ou PDFs com solução anti-spoiler + vista 50/50 | `pdfs[]`, `solutions[]`, `links[]`, `simId`, `alert` |
 | `"pratica"` | Código, laboratórios, algoritmos (`AED`, `IA`, `PROG`, `F.A.D`) | `pdfs[]`, `links[]`, `solutions[]` (opcional) |
-| `"quiz"` | Quizzes externos (Moodle, portal do professor) ou simuladores do Hub | `links[]`, `simId` (opcional, ID do simulador no Hub), `quizKey`, `quizPlaceholder` |
-| `"exame"` | Simulação de exame anterior sem consulta + correção | `isExam: true`, `pdfs[]`, `solutions[]`, `alert` |
-| `"vespera"` | Revisão final no dia anterior à prova (sem matéria nova) | `isVespera: true`, `showQuizSummary: true` (opcional) |
+| `"quiz"` | Simulador Moodle do Hub (`?mode=mX`) ou quiz externo | `links[]`, `simId`, `quizKey`, `quizPlaceholder` |
+| `"exame"` | Simulação cronometrada fiel à prova + correção | `isExam: true`, `pdfs[]`, `solutions[]`, `links[]`, `simId`, `alert` |
+| `"vespera"` | Revisão final no dia anterior à prova (`ZERO matéria nova`) | `isVespera: true`, `showQuizSummary: true` |
 
 ---
 
-## 3. Schema JSON Completo (Exemplo Mínimo Válido)
+## 5. Schema JSON de Referência
+
+Usa `data/guides/template.json` como modelo vivo completo (7 blocos cobrindo todas as categorias `cat`, `simId`, `quizKey`, `pdfs`, `solutions`, `consulta`, `links` com deep-link e `isVespera: true`). Estrutura de topo obrigatória:
 
 ```json
 {
   "schemaVersion": 2,
-  "guideId": "aed_teste1_2027_v1",
-  "courseId": "aed",
-  "section": "testes",
-  "title": "Ultimate Guia — Teste 1 de AED",
-  "subtitle": "Complexidade, Recursividade, Pilhas, Filas e Listas Ligadas",
-  "examDate": "2027-04-12",
+  "guideId": "<cadeira>_<prova>_2027_v1",
+  "courseId": "<cadeira>",
+  "section": "testes | exame",
+  "title": "Ultimate Guia de Estudo — <SIGLA> (<N> Blocos)",
+  "subtitle": "Resumo dos temas cobertos",
+  "examDate": "AAAA-MM-DD",
   "vesperaRule": "review_only",
   "pomodoroDefaults": {
     "focusMin": 50,
@@ -56,245 +94,59 @@
     "blocksBeforeLongBreak": 3,
     "maxStepsPerBlock": 2
   },
-  "quickReviews": [
-    "Reler o resumo completo da fase atual (revisão leve)",
-    "Rever os itens pendentes na Folha de Erros",
-    "Refazer 10 perguntas rápidas de Big-O no simulador",
-    "Escrever de memória as complexidades de Array vs. Lista Ligada"
-  ],
+  "quickReviews": ["4 a 6 sugestões para sobras de 15-30 min"],
   "referenceSheetTitle": "Resumo-Chave",
-  "referenceSheet": [
-    {
-      "title": "Ordens de Complexidade (Big-O)",
-      "items": [
-        "O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n)",
-        "Pesquisa binária em array ordenado: O(log n) tempo, O(1) espaço iterativo",
-        "list.pop(0) em Python é O(n) — usar collections.deque.popleft() para O(1)"
-      ]
-    },
-    {
-      "title": "Checklist de Edge Cases em AED",
-      "items": [
-        "Estrutura vazia (n = 0) e unitária (n = 1)",
-        "Elementos duplicados e remoção da cabeça/cauda em listas ligadas",
-        "Caso base e convergência em funções recursivas"
-      ]
-    }
-  ],
-  "phases": [
-    {
-      "id": "f1",
-      "num": 1,
-      "shortTitle": "Complexidade",
-      "title": "Análise Assintótica e Recursividade"
-    },
-    {
-      "id": "f2",
-      "num": 2,
-      "shortTitle": "Estruturas Lineares",
-      "title": "Pilhas, Filas e Listas Ligadas"
-    },
-    {
-      "id": "f3",
-      "num": 3,
-      "shortTitle": "Simulação & Véspera",
-      "title": "Exame Anterior e Consolidação Final"
-    }
-  ],
-  "steps": [
-    {
-      "id": 1,
-      "phase": "f1",
-      "cat": "video",
-      "badge": "Vídeos · 28 min",
-      "shortLabel": "Vídeos Big-O (28m)",
-      "title": "Ver os 2 vídeos base de Notação Big-O",
-      "desc": "Assiste por ordem e tira notas rápidas dos casos de ciclos aninhados e divisão por 2.",
-      "alert": "Atenção: despreza constantes multiplicativas e termos de menor ordem.",
-      "estMinutes": 45,
-      "splittable": false,
-      "videos": [
-        {
-          "id": "c9wynYH2-qI",
-          "subId": "1_v1",
-          "title": "Introdução prática a Big-O",
-          "channel": "Canal Exemplo",
-          "dur": "14m10s",
-          "note": "Diferença entre melhor caso, caso médio e pior caso."
-        },
-        {
-          "id": "_wVyExgeVcU",
-          "subId": "1_v2",
-          "title": "Recorrências e Complexidade de Recursão",
-          "channel": "Canal Exemplo",
-          "dur": "13m50s",
-          "note": "Árvore de recursão e custo da call stack."
-        }
-      ],
-      "subs": [
-        { "id": "1_v1", "text": "Vídeo 1: Introdução prática a Big-O (14m10s)" },
-        { "id": "1_v2", "text": "Vídeo 2: Recorrências e Recursão (13m50s)" }
-      ]
-    },
-    {
-      "id": 2,
-      "phase": "f1",
-      "cat": "slides",
-      "badge": "Slides · 40 min",
-      "shortLabel": "Slides 1 e 2",
-      "title": "Rever Slides 1 e 2 de Complexidade",
-      "desc": "Focar nas definições formais de O, Omega e Theta e nas tabelas de operações.",
-      "estMinutes": 40,
-      "splittable": false,
-      "pdfs": [
-        { "file": "AED_Slides_01_Complexidade.pdf", "label": "Slides 1 — Complexidade", "hint": "AED → PowerPoint" },
-        { "file": "AED_Slides_02_Recursividade.pdf", "label": "Slides 2 — Recursividade", "hint": "AED → PowerPoint" }
-      ],
-      "consulta": [
-        { "file": "AED_Resumo_BigO.html", "label": "Resumo HTML — Tabela Big-O (consulta)", "hint": "AED → Resumos" }
-      ],
-      "subs": [
-        { "id": "2_s1", "text": "Rever Slides 1 e anotar regras de somatório" },
-        { "id": "2_s2", "text": "Rever Slides 2 (traço de pilha recursiva)" }
-      ]
-    },
-    {
-      "id": 3,
-      "phase": "f2",
-      "cat": "ficha",
-      "badge": "Ficha · 50 min",
-      "shortLabel": "Ficha 1 (Ex. 1–4)",
-      "title": "Resolver Ex. 1 a 4 da Ficha de Listas Ligadas",
-      "desc": "Desenhar os ponteiros em papel antes de abrir a solução.",
-      "alert": "Não saltar o caso de remoção do primeiro nó (atualizar head).",
-      "estMinutes": 50,
-      "splittable": false,
-      "pdfs": [
-        { "file": "AED_Ficha_Listas.pdf", "label": "Ficha: Listas Ligadas (Ex. 1–4)", "hint": "AED → Testes de Treino" }
-      ],
-      "solutions": [
-        { "file": "AED_Ficha_Listas_Solucao.pdf", "label": "Solução: Listas Ligadas", "hint": "AED → Testes de Treino" }
-      ],
-      "subs": [
-        { "id": "3_ex12", "text": "Resolver Ex. 1 e 2 à mão" },
-        { "id": "3_ex34", "text": "Resolver Ex. 3 e 4 e comparar com a solução" }
-      ]
-    },
-    {
-      "id": 4,
-      "phase": "f2",
-      "cat": "pratica",
-      "badge": "Código · 50 min",
-      "shortLabel": "Implementar Pilha/Fila",
-      "title": "Implementar Pilha e Fila em Python com testes de edge cases",
-      "desc": "Garantir O(1) em push/pop/enqueue/dequeue e testar estrutura vazia e unitária.",
-      "estMinutes": 50,
-      "splittable": false,
-      "links": [
-        { "label": "Abrir enunciado no Moodle", "url": "https://moodle26.iscte-iul.pt/" }
-      ],
-      "subs": [
-        { "id": "4_stack", "text": "Implementar Stack e validar parênteses balanceados" },
-        { "id": "4_queue", "text": "Implementar Queue O(1) sem list.pop(0)" }
-      ]
-    },
-    {
-      "id": 5,
-      "phase": "f2",
-      "cat": "quiz",
-      "badge": "Quiz · 30 min",
-      "shortLabel": "Simulador AED",
-      "title": "Fazer simulador de Complexidade e Estruturas Lineares",
-      "desc": "Apontar abaixo a pontuação e os tópicos onde hesitaste.",
-      "estMinutes": 30,
-      "splittable": false,
-      "quizKey": "q_aed_t1",
-      "quizPlaceholder": "Ex.: 8/10 — confundi complexidade de inserção no meio",
-      "links": [
-        { "label": "Abrir Quiz de Revisão", "url": "https://moodle26.iscte-iul.pt/" }
-      ],
-      "subs": [
-        { "id": "5_q1", "text": "Completar tentativa cronometrada e registar nota" }
-      ]
-    },
-    {
-      "id": 6,
-      "phase": "f3",
-      "cat": "exame",
-      "badge": "Exame · 50 min",
-      "shortLabel": "Teste 2025/26 (Resolver)",
-      "title": "Resolver Teste 1 de 2025/26 sem consulta",
-      "desc": "Cronometrar 50 minutos sem abrir apontamentos. No bloco seguinte fazes a correção.",
-      "estMinutes": 50,
-      "splittable": false,
-      "isExam": true,
-      "pdfs": [
-        { "file": "AED_2025_26_Teste1.pdf", "label": "Teste 1 2025/26 (Enunciado)", "hint": "AED → Exame Final" }
-      ],
-      "solutions": [
-        { "file": "AED_2025_26_Teste1_Solucao.pdf", "label": "Resolução Oficial Teste 1 2025/26", "hint": "AED → Exame Final" }
-      ],
-      "subs": [
-        { "id": "6_solve", "text": "Resolver o teste completo sem consulta" },
-        { "id": "6_err", "text": "Corrigir pela resolução e registar falhas na Folha de Erros" }
-      ]
-    },
-    {
-      "id": 7,
-      "phase": "f3",
-      "cat": "vespera",
-      "badge": "Véspera · 45 min",
-      "shortLabel": "Revisão Véspera",
-      "title": "Véspera: rever apenas Folha de Erros e Resumo-Chave",
-      "desc": "Consolidação leve antes da avaliação. Nada de matéria nova.",
-      "alert": "Regra de ouro na véspera: ZERO matéria nova.",
-      "estMinutes": 45,
-      "splittable": false,
-      "isVespera": true,
-      "showQuizSummary": true,
-      "subs": [
-        { "id": "7_err", "text": "Rever todos os itens pendentes na Folha de Erros" },
-        { "id": "7_ref", "text": "Reler o Resumo-Chave e os pontos fracos dos quizzes" }
-      ]
-    }
-  ]
+  "referenceSheet": [{ "title": "Secção", "items": ["Regra / Fórmula"] }],
+  "phases": [{ "id": "f1", "num": 1, "shortTitle": "Curto", "title": "Título da Fase" }],
+  "steps": []
 }
 ```
 
 ---
 
-## 4. Prompt Pronto a Colar Noutra IA
+## 6. Prompt Pronto a Colar Noutra IA (Fase 2 — JSON do Guia)
 
 ```text
-Anexo "ULTIMATE_GUIA_SPEC.md" com as regras exatas do motor Ultimate Guia v2 do LTDIA Hub.
-Quero criar o guia JSON para a cadeira [SIGLA / courseId], avaliação "[NOME DA PROVA]" marcada para [YYYY-MM-DD].
+Anexo "docs/ULTIMATE_GUIA_SPEC.md" e "data/guides/template.json" com as regras exatas do Ultimate Guia v2.1 do LTDIA Hub.
+Quero gerar o guia JSON para a cadeira [SIGLA / courseId], avaliação "[NOME DA PROVA]" marcada para [AAAA-MM-DD].
 
-Materiais disponíveis (usa exatamente estes nomes/links):
-- Vídeos YouTube: [...]
-- Slides / Resumos no Hub: [...]
-- Fichas e Soluções no Hub: [...]
-- Quizzes / Simuladores: [...]
-- Exames anteriores: [...]
-- Armadilhas / notas do professor: [...]
+Materiais já carregados no LTDIA Hub (usa exatamente estes nomes, IDs e links):
+- Slides / PowerPoints (PDF): [...]
+- Resumo Completo HTML (consulta): [...]
+- Simulador Moodle (simId + caminho HTML): [...]
+- Fichas de Treino (simId + caminho HTML / PDFs + soluções): [...]
+- Vídeos YouTube (opcional; omitir se a cadeira for sem vídeos): [...]
+- Armadilhas / critérios do professor: [...]
 
 Regras críticas:
-1. Devolve APENAS o JSON válido pronto a guardar em data/guides/<guide_id>.json.
-2. Organiza as fases e passos na ordem pedagógica mais eficaz para aprender esta matéria.
-3. Mantém todos os passos <= 50 min (vídeos <= 35 min puros; parte fichas longas em passos de 45-50 min) para encaixar em blocos inteiros 50-10.
-4. Preenche "quickReviews" (4-6 sugestões para sobras de 15-30 min) e "referenceSheet" (resumo/fórmulas essenciais).
-5. Inclui sempre o último passo como véspera ("isVespera": true, zero matéria nova).
+1. Devolve APENAS o JSON válido para data/guides/<guide_id>.json (ou um script Python gerador descarregável se o ficheiro for longo).
+2. Usa sempre "Bloco" (zero ocorrências da palavra "passo").
+3. Empacota em blocos Pomodoro 50-10 (maxStepsPerBlock: 2): pares slides (25m) + quiz (25m com simId, quizKey e deep link ?mode=mX), seguidos de ficha/pratica (45-50m).
+4. Inclui quickReviews (4-6 sugestões), referenceSheet e último bloco com cat: "vespera", isVespera: true, showQuizSummary: true ("ZERO matéria nova").
 ```
 
 ---
 
-## 5. Como Publicar um Novo Guia no LTDIA Hub (Fish)
+## 7. Validação e Deploy Blindado (Fish)
 
-1. Guardar o JSON em `data/guides/<guide_id>.json`.
-2. Registar o guia em `data/guides/index.json` (aparece logo no painel de Moderação → Guias).
-3. *(Opcional)* Adicionar `"guideId": "<guide_id>"` ao evento respetivo em `data/timeline.json` para ativar o popup automático no Hub e na cadeira.
-4. Validar e publicar:
+1. Registar o guia no topo de `data/guides/index.json` (com `status: "ativo"` e `totalBlocks`).
+2. *(Opcional)* Ligar `"guideId": "<guide_id>"` ao evento respetivo em `data/timeline.json` para ativar o popup automático no Hub.
+3. Validar com o auditor local e publicar (só apaga o script temporário **depois** de `pub-sim` terminar com sucesso):
 
 ```fish
 cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
-python3 -m json.tool data/guides/<guide_id>.json >/dev/null && pub-sim "feat(guia): adicionar Ultimate Guia <guide_id>"
+set GUIDE_ID "<guide_id>"
+python3 scripts/auditar_guia.py "data/guides/$GUIDE_ID.json" \
+  && python3 -m json.tool data/guides/index.json >/dev/null \
+  && pub-sim "feat(guia): adicionar Ultimate Guia ($GUIDE_ID)"
+```
+
+Para auditar também os 3 HTMLs e o `data/<cadeira>.json` antes do deploy:
+
+```fish
+python3 scripts/auditar_guia.py "data/guides/$GUIDE_ID.json" \
+  --resumo "caminho/Resumo_Completo.html" \
+  --simulador "simuladores/<cadeira>/<prova>/Simulador_Moodle.html" \
+  --fichas "simuladores/<cadeira>/<prova>/Fichas_Treino.html" \
+  --course-json "data/<cadeira>.json"
 ```

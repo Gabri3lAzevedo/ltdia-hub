@@ -124,8 +124,8 @@
       ],
       "consulta": [
         {
-          "file": "AED_Resumo_BigO.html",
-          "label": "Resumo HTML — Tabela Big-O (consulta)",
+          "file": "AED_Resumo_Completo.html",
+          "label": "Resumo Completo HTML — Módulo 1 (consulta)",
           "hint": "AED → Resumos"
         }
       ],
@@ -214,11 +214,11 @@
       "estMinutes": 30,
       "splittable": false,
       "quizKey": "q_aed_t1",
-      "quizPlaceholder": "Ex.: 8/10 — confundi complexidade de inserção no meio",
+      "quizPlaceholder": "Ex.: M1: 16,5/20 — rever complexidade de inserção no meio",
       "links": [
         {
-          "label": "Abrir Quiz de Revisão",
-          "url": "https://moodle26.iscte-iul.pt/"
+          "label": "Abrir Simulador — Módulo 1 (15 Q)",
+          "url": "simuladores/aed/teste1/AED_Simulador_Moodle.html?mode=m1"
         }
       ],
       "subs": [
@@ -226,7 +226,8 @@
           "id": "5_q1",
           "text": "Completar tentativa cronometrada e registar nota"
         }
-      ]
+      ],
+      "simId": "aed-teste1-aed-simulador-moodle"
     },
     {
       "id": 6,
