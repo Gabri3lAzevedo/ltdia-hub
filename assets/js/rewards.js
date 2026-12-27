@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.7 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.8 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -50,7 +50,7 @@
     }
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.7 ==================== */
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.8 ==================== */
 
   const MILESTONES = [
     {
@@ -2242,7 +2242,7 @@
       const hubName = document.querySelector('#hub-user-name');
       if (hubName) {
         const hubBadge = document.createElement('span');
-        hubBadge.className = 'rw-title-badge rw-live-title-slot is-compact' + catCls;
+        hubBadge.className = 'rw-title-badge rw-live-title-slot rw-hub-title-slot is-compact' + catCls;
         hubBadge.textContent = icon + titleObj.label;
         hubBadge.style.marginLeft = '0.35rem';
         hubBadge.style.marginTop = '0';
@@ -2529,7 +2529,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.7 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.8 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');

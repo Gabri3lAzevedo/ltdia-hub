@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.5.7 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.5.8 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -486,7 +486,7 @@ html[data-custom-glow="on"] body::after {
 .podium-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .podium-top-bar .podium-rules-bar { flex: 1; min-width: 240px; }
 
-/* ==================== MODAL RECOMPENSAS v5.5.7 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
+/* ==================== MODAL RECOMPENSAS v5.5.8 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
 .rw-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1229,7 +1229,7 @@ html[data-custom-glow="on"] body::after {
 @media (max-width: 1120px) { .pomo-sound-pop { top: auto; bottom: 66px; right: 12px; transform: none; } }
 
 
-/* ==================== v5.5.7 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
+/* ==================== v5.5.8 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
 /* Camada ambiental leve (Sakura pétalas / Estrelas cadentes / Partículas Aura 67) */
 .rw-theme-fx-layer {
   position: fixed;
@@ -1883,7 +1883,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.7 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
+/* ==================== v5.5.8 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
 
 /* 1. Sidebar: nunca cortar nem transbordar títulos compridos; remover utilitários duplicados e Instalar App */
 .sidebar-data-actions,
@@ -2058,7 +2058,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.7 · GLOW TÍTULOS PÓDIO, FIXES VISUAIS & CUTSCENE SECRETA v3 ==================== */
+/* ==================== v5.5.8 · GLOW TÍTULOS PÓDIO, FIXES VISUAIS & CUTSCENE SECRETA v3 ==================== */
 
 /* 1. Títulos Pódio: animação de Glow Dourado + Shimmer (equivalente ao glitch dos Secretos) */
 @keyframes rwPodiumGlowText {
@@ -2361,7 +2361,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.7 · SELETOR / COLEÇÃO DE CUTSCENES (MOD VS ALUNO SEM SPOILERS) ==================== */
+/* ==================== v5.5.8 · SELETOR / COLEÇÃO DE CUTSCENES (MOD VS ALUNO SEM SPOILERS) ==================== */
 .rw-cs-picker {
   position: relative;
   display: inline-flex;
@@ -2506,7 +2506,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.7 · FIXES DA AUDITORIA QA (CHAT FAB OVERLAP & GRELHA 4+4 DE PERFIS) ==================== */
+/* ==================== v5.5.8 · FIXES DA AUDITORIA QA (CHAT FAB OVERLAP & GRELHA 4+4 DE PERFIS) ==================== */
 
 /* 1. Espaço inferior nas páginas de cadeira para o botão flutuante "Chat" nunca tapar a última linha */
 .main-content {
@@ -2522,7 +2522,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.7 · CONTRASTE MODO CLARO / SEBENTA (WCAG >= 4.8:1) & FIXES MOBILE (390px) ==================== */
+/* ==================== v5.5.8 · CONTRASTE MODO CLARO / SEBENTA (WCAG >= 4.8:1) & FIXES MOBILE (390px) ==================== */
 
 .rw-live-sub {
   font-size: 0.73rem;
@@ -2690,5 +2690,47 @@ html:not(.dark-mode) .rw-live-card-preview[class*="rw-banner-"] .rw-mini-tag {
     font-size: 0.56rem !important;
     padding: 0.05rem 0.34rem !important;
     align-self: center;
+  }
+}
+
+
+/* ==================== v5.5.8 · FIX DEFINITIVO HUB TOPBAR MOBILE (390px · SELETORES POR ID + :has) ==================== */
+@media (max-width: 680px) {
+  #hub-screen :has(> #hub-podium-btn),
+  #hub-screen :has(> #hub-user-name),
+  #hub-screen :has(> #hub-logout-btn) {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box !important;
+  }
+  #hub-user-name + .rw-live-title-slot,
+  .rw-hub-title-slot {
+    max-width: 118px;
+  }
+}
+
+@media (max-width: 540px) {
+  #hub-user-name + .rw-live-title-slot,
+  .rw-hub-title-slot {
+    display: none !important;
+  }
+  #hub-screen :has(> #hub-user-name),
+  #hub-screen :has(> #hub-logout-btn) {
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0.35rem !important;
+  }
+  #hub-user-name {
+    min-width: 0 !important;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #hub-edit-profile-btn,
+  #hub-logout-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }

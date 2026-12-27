@@ -442,3 +442,8 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Overrides completos WCAG (`>= 4.8:1` a `8.6:1`) em `html:not(.dark-mode)` para todas as 9 `.rw-rarity-pill`, os 6 `.rw-loot-chip[data-lt=...]`, badges `.is-podium`/`.is-secret`, cabeçalhos, estados de marco, seletor de cutscenes e `.rw-live-sub`.
   - Fixes Mobile (`390×844`): wrap da topbar do Hub (elimina overflow de `Trocar perfil`), empilhamento da barra de estado + dropdown `.rw-cs-menu` a `100%` sem corte à esquerda em `★ Recompensas`, e contenção de `.podium-slot .rw-title-badge` sem corte bilateral.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.7`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.7` e `?v=557`.
+
+### v5.5.8
+- **Fix definitivo da Hub topbar em Mobile 390px (`assets/css/rewards.css`, `assets/js/rewards.js`):**
+  - Adicionada classe `.rw-hub-title-slot` ao badge de título do Hub e aplicadas regras mobile sobre os IDs reais do DOM (`#hub-screen :has(> #hub-user-name)`, `#hub-screen :has(> #hub-logout-btn)` e `#hub-user-name + .rw-live-title-slot`), eliminando o overflow do botão `Trocar perfil` em `390×844`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.8`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.8` e `?v=558`.
