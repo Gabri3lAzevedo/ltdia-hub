@@ -423,3 +423,10 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Substituído o seletor aberto de teste por um menu colorido por raridade (`.rw-cs-picker`): alunos não-moderadores veem as cutscenes ainda por descobrir como `???` com a respetiva cor e pontos/tipo (`10 pts`, `67 pts`, `Secreto`) bloqueadas, revelando o nome e permitindo rever apenas após desbloquear.
   - Moderadores (`role === 'admin'`) mantêm o modo `🎬 Testar Cutscenes (MOD)` com acesso livre a todas as cutscenes.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.4`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.4` e `?v=554`.
+
+### v5.5.5
+- **Polimento pós-auditoria QA (`assets/js/podium.js`, `assets/css/rewards.css`):**
+  - Cache de fallback imediato em `fetchCompletedGuidesSummary()` quando a RPC ainda não existe, evitando repetições HTTP 404.
+  - `padding-bottom: 88px` em `.main-content` para o botão flutuante `Chat` nunca tapar ações da última linha nas cadeiras.
+  - Grelha `#profiles-grid` equilibrada (`max-width: 720px`) em desktop para dispor os perfis em 4+4 no ecrã `Quem está a estudar?`.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.5`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.5` e `?v=555`.

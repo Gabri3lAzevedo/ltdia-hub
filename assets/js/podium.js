@@ -23,8 +23,8 @@
     try {
       const { data, error } = await window.PortalDB.client.rpc('get_completed_study_guides_summary');
       if (error) {
-        if (/function .* does not exist|could not find|schema cache/i.test(error.message || '')) {
-          return [];
+        if (/function .* does not exist|could not find|schema cache|404/i.test(error.message || '') || Number(error.status) === 404) {
+          _cachedCompletedGuides = [];
         }
         return [];
       }
