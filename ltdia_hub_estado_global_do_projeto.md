@@ -417,3 +417,9 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Ao trocar de conta ou terminar sessão (`SIGNED_OUT`), os cosméticos locais da conta anterior são limpos sem sobrescrever a cloud (`skipCloud: true`), hidratando os cosméticos reais da nova conta a partir do Supabase.
   - Cálculo automático em segundo plano do Pódio real logo no login (`refreshRewardsStandingNow` em `app.js`), sincronizando os pontos e o lugar da conta ativa sem depender de abrir o modal do Pódio.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.3` e `?v=553`.
+
+### v5.5.4
+- **Coleção de Cutscenes sem Spoilers (`assets/js/rewards.js`, `assets/css/rewards.css`):**
+  - Substituído o seletor aberto de teste por um menu colorido por raridade (`.rw-cs-picker`): alunos não-moderadores veem as cutscenes ainda por descobrir como `???` com a respetiva cor e pontos/tipo (`10 pts`, `67 pts`, `Secreto`) bloqueadas, revelando o nome e permitindo rever apenas após desbloquear.
+  - Moderadores (`role === 'admin'`) mantêm o modo `🎬 Testar Cutscenes (MOD)` com acesso livre a todas as cutscenes.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.4`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.4` e `?v=554`.

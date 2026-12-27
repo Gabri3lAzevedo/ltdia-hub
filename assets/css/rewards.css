@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.5.2 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.5.4 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -486,7 +486,7 @@ html[data-custom-glow="on"] body::after {
 .podium-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .podium-top-bar .podium-rules-bar { flex: 1; min-width: 240px; }
 
-/* ==================== MODAL RECOMPENSAS v5.5.2 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
+/* ==================== MODAL RECOMPENSAS v5.5.4 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
 .rw-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1229,7 +1229,7 @@ html[data-custom-glow="on"] body::after {
 @media (max-width: 1120px) { .pomo-sound-pop { top: auto; bottom: 66px; right: 12px; transform: none; } }
 
 
-/* ==================== v5.5.2 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
+/* ==================== v5.5.4 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
 /* Camada ambiental leve (Sakura pétalas / Estrelas cadentes / Partículas Aura 67) */
 .rw-theme-fx-layer {
   position: fixed;
@@ -1883,7 +1883,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.2 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
+/* ==================== v5.5.4 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
 
 /* 1. Sidebar: nunca cortar nem transbordar títulos compridos; remover utilitários duplicados e Instalar App */
 .sidebar-data-actions,
@@ -2058,7 +2058,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.2 · GLOW TÍTULOS PÓDIO, FIXES VISUAIS & CUTSCENE SECRETA v3 ==================== */
+/* ==================== v5.5.4 · GLOW TÍTULOS PÓDIO, FIXES VISUAIS & CUTSCENE SECRETA v3 ==================== */
 
 /* 1. Títulos Pódio: animação de Glow Dourado + Shimmer (equivalente ao glitch dos Secretos) */
 @keyframes rwPodiumGlowText {
@@ -2358,4 +2358,149 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
   .rw-sec-oct-outer, .rw-sec-oct-inner, .rw-sec-diamond, .rw-sec-emblem {
     animation: none !important;
   }
+}
+
+
+/* ==================== v5.5.4 · SELETOR / COLEÇÃO DE CUTSCENES (MOD VS ALUNO SEM SPOILERS) ==================== */
+.rw-cs-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.rw-cs-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent, #22d3ee) 48%, var(--border-strong, #414d70));
+  background: color-mix(in srgb, var(--accent, #22d3ee) 14%, var(--bg-surface, #131724));
+  color: var(--text-primary, #f3f5fc);
+  font-size: 0.77rem;
+  font-weight: 760;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+.rw-cs-trigger:hover {
+  background: color-mix(in srgb, var(--accent, #22d3ee) 24%, var(--bg-surface, #131724));
+  border-color: var(--accent, #22d3ee);
+}
+.rw-cs-count-pill {
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 820;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--accent-text, #67e8f9);
+}
+.rw-cs-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(330px, 86vw);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0.45rem;
+  border-radius: 14px;
+  background: var(--bg-surface, #131724);
+  border: 1px solid var(--border-strong, #414d70);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.rw-cs-menu.hidden { display: none !important; }
+.rw-cs-menu-head {
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #8f98b8);
+  padding: 0.2rem 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--border-color, #283047);
+  margin-bottom: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rw-cs-opt {
+  --cs-c: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.44rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cs-c) 34%, var(--border-color, #283047));
+  border-left: 3px solid var(--cs-c);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cs-c) 12%, var(--bg-base, #080a12)) 0%, var(--bg-base, #080a12) 72%);
+  color: var(--text-primary, #f3f5fc);
+  font-size: 0.76rem;
+  font-weight: 680;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.rw-cs-opt:hover:not(:disabled) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cs-c) 24%, var(--bg-base, #080a12)) 0%, var(--bg-hover, #1a2033) 80%);
+  border-color: color-mix(in srgb, var(--cs-c) 65%, #ffffff);
+  transform: translateX(2px);
+}
+.rw-cs-opt.is-locked {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: color-mix(in srgb, var(--cs-c) 76%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cs-c) 8%, var(--bg-base, #080a12)) 0%, var(--bg-base, #080a12) 70%);
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+.rw-cs-opt-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+.rw-cs-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--cs-c);
+  box-shadow: 0 0 8px var(--cs-c);
+  flex-shrink: 0;
+}
+.rw-cs-tag {
+  font-size: 0.66rem;
+  font-weight: 820;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cs-c) 18%, transparent);
+  color: color-mix(in srgb, var(--cs-c) 78%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--cs-c) 45%, transparent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rw-cs-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.rw-cs-opt.is-locked .rw-cs-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--cs-c) 68%, var(--text-muted, #8f98b8));
+}
+.rw-cs-play {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--cs-c) 80%, #ffffff);
+  flex-shrink: 0;
 }

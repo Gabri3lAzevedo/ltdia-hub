@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.3 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.4 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -50,7 +50,7 @@
     }
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.3 ==================== */
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.4 ==================== */
 
   const MILESTONES = [
     {
@@ -637,6 +637,37 @@
   }
 
   function hasFullCustomStudio() { return isRuleUnlocked('m100_or_top1'); }
+
+  function isAdminUser() {
+    return Boolean(currentProfileObj && String(currentProfileObj.role || '').toLowerCase() === 'admin');
+  }
+
+  function getCutsceneEntries() {
+    const pts = Number(standing.points) || 0;
+    const rank = Number(standing.rank) || null;
+    const cel = getCelebratedState();
+    const secs = getSecretUnlocks();
+    const hasNormalSecret = secs.some(function (id) { return id !== 'sec_stor67'; });
+    const has67Secret = secs.includes('sec_stor67');
+    const isMod = isAdminUser();
+
+    const list = [
+      { id: 'm10', tag: '10 pts', name: 'Caloiro em Sintra', color: '#10b981', rarity: 'common', unlocked: pts >= 10 },
+      { id: 'm20', tag: '20 pts', name: 'Pioneiro LTDIA', color: '#06b6d4', rarity: 'uncommon', unlocked: pts >= 20 },
+      { id: 'm35', tag: '35 pts', name: 'Veterano do Hub', color: '#6366f1', rarity: 'rare', unlocked: pts >= 35 },
+      { id: 'm50', tag: '50 pts', name: 'Especialista', color: '#d946ef', rarity: 'epic', unlocked: pts >= 50 },
+      { id: 'm67', tag: '67 pts', name: 'Aura do Stor 67', color: '#f59e0b', rarity: 'mythic', unlocked: pts >= 67 },
+      { id: 'm80', tag: '80 pts', name: 'Mestre da Turma', color: '#f97316', rarity: 'legendary', unlocked: pts >= 80 },
+      { id: 'm100', tag: '100 pts', name: 'Lenda LTDIA', color: '#a855f7', rarity: 'transcendent', unlocked: pts >= 100 },
+      { id: 'champion', tag: '1.º Lugar', name: 'Novo Campeão', color: '#fbbf24', rarity: 'podium', unlocked: rank === 1 || Number(cel.bestRank) === 1 },
+      { id: 'perfect20', tag: '20/20', name: 'Perfeito 20/20', color: '#34d399', rarity: 'common', unlocked: Array.isArray(cel.perfectSims) && cel.perfectSims.length > 0 },
+      { id: 'secret', tag: 'Secreto', name: 'Conquista Secreta', color: '#e879f9', rarity: 'secret', unlocked: hasNormalSecret },
+    ];
+    if (isMod || has67Secret) {
+      list.push({ id: 'aura67', tag: 'Secreto 67', name: 'Easter Egg Stor 67', color: '#fbbf24', rarity: 'secret', unlocked: has67Secret });
+    }
+    return list;
+  }
 
   /* ==================== 5. COSMÉTICOS PÚBLICOS (SUPABASE + CACHE) ==================== */
 
@@ -1794,6 +1825,7 @@
   function replayMilestoneCutscene(pts) {
     const m = MILESTONES.find(function (x) { return x.pts === Number(pts); });
     if (!m) return;
+    if (!isAdminUser() && (Number(standing.points) || 0) < m.pts) return;
     enqueueCelebration({
       kind: m.aura67 ? 'aura67' : 'milestone',
       cutscene: true,
@@ -1813,6 +1845,7 @@
   function replaySecretCutscene(secretId) {
     const meta = TITLES.find(function (t) { return t.id === secretId && t.cat === 'secret'; });
     if (!meta) return;
+    if (!isAdminUser() && !hasSecret(secretId)) return;
     const is67 = secretId === 'sec_stor67';
     enqueueCelebration({
       kind: is67 ? 'aura67' : 'secret',
@@ -2496,7 +2529,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.3 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.4 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -2775,15 +2808,30 @@
         if (bScroll) bScroll.scrollTop = prevTop;
         return;
       }
-      if (e.target.closest('#rw-run-test-cutscene')) {
-        const sel = document.getElementById('rw-test-tier-select');
-        const tier = sel ? sel.value : 'm67';
+      const csTrig = e.target.closest('#rw-cs-trigger');
+      if (csTrig) {
+        const menu = document.getElementById('rw-cs-menu');
+        if (menu) {
+          playUiSound('tab');
+          menu.classList.toggle('hidden');
+        }
+        return;
+      }
+      const csOpt = e.target.closest('[data-cs-play]');
+      if (csOpt && !csOpt.disabled) {
+        const tier = csOpt.getAttribute('data-cs-play');
+        const menu = document.getElementById('rw-cs-menu');
+        if (menu) menu.classList.add('hidden');
+        const isMod = isAdminUser();
+        const entry = getCutsceneEntries().find(function (x) { return x.id === tier; });
+        if (!entry || (!isMod && !entry.unlocked)) return;
+
         if (tier.startsWith('m')) {
           replayMilestoneCutscene(Number(tier.slice(1)));
         } else if (tier === 'champion') {
           enqueueCelebration({
             kind: 'podium', cutscene: true, cutsceneTier: 'champion', rarity: 'podium',
-            kicker: '🏆 TESTE · NOVO CAMPEÃO!', icon: '🥇', title: '1.º Lugar no Pódio!',
+            kicker: isMod ? '🏆 TESTE · NOVO CAMPEÃO!' : '▶ REVER · NOVO CAMPEÃO!', icon: '🥇', title: '1.º Lugar no Pódio!',
             subtitle: 'Cutscene exclusiva ao assumir a liderança da turma!',
             loot: ['Moldura Ouro Campeão', 'Personalização no Chat', 'Acesso Total aos 8 Temas Exclusivos'],
             howto: 'Equipa em ★ Recompensas → Perfil & Estilo.', defaultTab: 'profile', quickEquip: null,
@@ -2796,7 +2844,7 @@
         } else if (tier === 'aura67') {
           enqueueCelebration({
             kind: 'aura67', cutscene: true, cutsceneTier: 'aura67', rarity: 'secret',
-            kicker: '⚡ TESTE · EASTER EGG DO STOR 67!', icon: '✨',
+            kicker: isMod ? '⚡ TESTE · EASTER EGG DO STOR 67!' : '▶ REVER · EASTER EGG DO STOR 67!', icon: '✨',
             title: '"Discípulo do Stor 67"',
             subtitle: 'Stor 67: "Empenhem-se e farmem muita aura!"',
             loot: ['Título Secreto Permanente: Discípulo do Stor 67'],
@@ -2804,17 +2852,28 @@
             defaultTab: 'profile', quickEquip: null,
           });
         } else {
-          enqueueCelebration({
-            kind: 'secret', cutscene: true, cutsceneTier: 'secret', rarity: 'secret',
-            kicker: '🕵️ TESTE · OH! TÍTULO SECRETO DESCOBERTO!', icon: '🔮',
-            title: '"200 km/h na IC19"',
-            subtitle: 'Fenda dimensional quebrada — descobriste uma conquista secreta!',
-            loot: ['Título Secreto Permanente (visível no Pódio e no Chat)'],
-            howto: 'Equipa em ★ Recompensas → Perfil & Estilo → Títulos Secretos.',
-            defaultTab: 'profile', quickEquip: null,
-          });
+          const mySecs = getSecretUnlocks().filter(function (id) { return id !== 'sec_stor67'; });
+          const firstSecObj = mySecs.length ? TITLES.find(function (t) { return t.id === mySecs[0]; }) : null;
+          if (firstSecObj && !isMod) {
+            replaySecretCutscene(firstSecObj.id);
+          } else {
+            enqueueCelebration({
+              kind: 'secret', cutscene: true, cutsceneTier: 'secret', rarity: 'secret',
+              kicker: isMod ? '🕵️ TESTE · OH! TÍTULO SECRETO DESCOBERTO!' : '▶ REVER · CONQUISTA SECRETA!', icon: '🔮',
+              title: firstSecObj ? ('"' + firstSecObj.label + '"') : '"200 km/h na IC19"',
+              subtitle: 'Fenda dimensional quebrada — descobriste uma conquista secreta!',
+              loot: ['Título Secreto Permanente (visível no Pódio e no Chat)'],
+              howto: 'Equipa em ★ Recompensas → Perfil & Estilo → Títulos Secretos.',
+              defaultTab: 'profile', quickEquip: null,
+            });
+          }
         }
         return;
+      }
+      // Fechar menu de cutscenes se clicou fora dentro do modal
+      if (!e.target.closest('.rw-cs-picker')) {
+        const openMenu = document.getElementById('rw-cs-menu');
+        if (openMenu && !openMenu.classList.contains('hidden')) openMenu.classList.add('hidden');
       }
 
       const bgPreset = e.target.closest('[data-ct-bg]');
@@ -3007,22 +3066,37 @@
               '<strong style="font-size:1.05rem;">' + esc(rankTxt) + '</strong>' +
               '<div style="font-size:0.82rem;color:var(--text-secondary,#c9d0e4);margin-top:0.18rem;">Tens <strong>' + pts + ' pontos</strong> lifetime no Pódio · <strong>' + secCount + '/' + totalSec + '</strong> títulos secretos' + (nextMs ? (' · faltam <strong>' + (nextMs.pts - pts) + ' pts</strong> para "' + esc(nextMs.label) + '" (' + nextMs.pts + ' pts)') : ' · todos os 7 marcos permanentes desbloqueados!') + '</div>' +
             '</div>' +
-            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;flex-shrink:0;">' +
-              '<select id="rw-test-tier-select" class="control-input" style="width:auto;padding:0.28rem 0.55rem;font-size:0.75rem;height:32px;">' +
-                '<option value="m10">10 pts · Comum</option>' +
-                '<option value="m20">20 pts · Incomum</option>' +
-                '<option value="m35">35 pts · Raro</option>' +
-                '<option value="m50">50 pts · Épico</option>' +
-                '<option value="m67" selected>67 pts · Mítico (Fake-out!)</option>' +
-                '<option value="m80">80 pts · Lendário (Luzes F1)</option>' +
-                '<option value="m100">100 pts · Transcendente (Eclipse)</option>' +
-                '<option value="champion">🥇 1.º Lugar (Campeão)</option>' +
-                '<option value="perfect20">⚡ Perfeito 20/20</option>' +
-                '<option value="secret">🔮 Título Secreto (Épico v3!)</option>' +
-                '<option value="aura67">✨ Easter Egg Stor 67 (Secreto)</option>' +
-              '</select>' +
-              '<button id="rw-run-test-cutscene" type="button" class="btn btn-primary btn-sm">🎬 Testar Cutscene</button>' +
-            '</div>' +
+            (function () {
+              const isMod = isAdminUser();
+              const entries = getCutsceneEntries();
+              const unlockedCnt = entries.filter(function (x) { return x.unlocked; }).length;
+              const optsHtml = entries.map(function (c) {
+                const canPlay = isMod || c.unlocked;
+                const displayName = canPlay ? c.name : '???';
+                return '<button type="button" class="rw-cs-opt' + (!canPlay ? ' is-locked' : '') + '" style="--cs-c:' + esc(c.color) + ';" data-cs-play="' + esc(c.id) + '"' + (!canPlay ? ' disabled' : '') + '>' +
+                  '<span class="rw-cs-opt-left">' +
+                    '<span class="rw-cs-dot" aria-hidden="true"></span>' +
+                    '<span class="rw-cs-tag">' + esc(c.tag) + '</span>' +
+                    '<span class="rw-cs-name">' + esc(displayName) + '</span>' +
+                  '</span>' +
+                  '<span class="rw-cs-play">' + (canPlay ? '▶' : '🔒') + '</span>' +
+                '</button>';
+              }).join('');
+              return '<div class="rw-cs-picker">' +
+                '<button id="rw-cs-trigger" type="button" class="rw-cs-trigger" title="' + (isMod ? 'Testar qualquer cutscene (Modo MOD)' : 'Cutscenes descobertas (sem spoilers)') + '">' +
+                  '<span>' + (isMod ? '🎬 Testar Cutscenes' : '🎬 Cutscenes') + '</span>' +
+                  '<span class="rw-cs-count-pill">' + (isMod ? ('MOD · ' + entries.length) : (unlockedCnt + '/' + entries.length)) + '</span>' +
+                  '<span aria-hidden="true">▾</span>' +
+                '</button>' +
+                '<div id="rw-cs-menu" class="rw-cs-menu hidden">' +
+                  '<div class="rw-cs-menu-head">' +
+                    '<span>' + (isMod ? 'Modo Moderador · Acesso Total' : 'Coleção de Cutscenes') + '</span>' +
+                    '<span>' + (isMod ? 'Clica p/ testar' : (unlockedCnt + '/' + entries.length + ' descobertas')) + '</span>' +
+                  '</div>' +
+                  optsHtml +
+                '</div>' +
+              '</div>';
+            })() +
           '</div>' +
         '</section>' +
 
