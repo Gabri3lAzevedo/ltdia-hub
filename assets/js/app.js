@@ -660,14 +660,15 @@
       exame: '🎓 Exame',
       powerpoint: '📊 PPT',
     };
-    const tagLbl = tagMap[it.action_type] || '✨ Pulso';
+    const isS2Launch = it.context_label === 'season2_launch_v57';
+    const tagLbl = isS2Launch ? '🚀 Temporada 2' : (tagMap[it.action_type] || '✨ Pulso');
     const emojis = ['🔥', '👑', '💀', '👍'];
     const reactsHtml = emojis.map(function (em) {
       const list = allReacts.filter(function (r) { return Number(r.feed_id) === Number(it.id) && r.emoji === em; });
       const mine = list.some(function (r) { return r.user_id === myUid; });
       return `<button type="button" class="pulse-react-btn${mine ? ' is-mine' : ''}" data-pulse-feed="${escapeHtml(it.id)}" data-pulse-emoji="${em}" title="Reagir com ${em}"><span>${em}</span>${list.length > 0 ? `<span>${list.length}</span>` : ''}</button>`;
     }).join('');
-    const authorPrefix = it.author_name && !String(it.summary || '').toLowerCase().startsWith(String(it.author_name).toLowerCase())
+    const authorPrefix = !isS2Launch && it.author_name && !String(it.summary || '').toLowerCase().startsWith(String(it.author_name).toLowerCase())
       ? `<strong>${escapeHtml(it.author_name)}</strong> `
       : '';
     bar.innerHTML =

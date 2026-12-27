@@ -775,11 +775,14 @@
   }
 
   function getPulseSnapshot() {
-    const cutoff = Date.now() - 48 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+    const cutoff = nowMs - 48 * 60 * 60 * 1000;
+    const launchCutoff = nowMs - 14 * 24 * 60 * 60 * 1000;
     const priorityTypes = new Set(['perfeito', 'guia', 'marco', 'coop', 'ideia', 'aviso', 'resumos', 'testes', 'exame', 'powerpoint']);
     const items = (Array.isArray(state.feed) ? state.feed : []).filter(function (it) {
       if (!it || !priorityTypes.has(it.action_type)) return false;
       const ts = it.created_at ? Date.parse(it.created_at) : 0;
+      if (it.context_label === 'season2_launch_v57') return ts >= launchCutoff;
       return ts >= cutoff;
     }).slice(0, 6);
     return {
