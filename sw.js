@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v5.5.5 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v5.5.6 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.5.5';
+const CACHE_NAME = 'ltdia-hub-v5.5.6';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -16,7 +16,7 @@ const CORE_SHELL = [
   './assets/js/pwa.js',
   './assets/js/utils.js',
   './assets/js/prefs.js?v=534',
-  './assets/js/supabase-client.js?v=4163',
+  './assets/js/supabase-client.js?v=556',
   './assets/js/sync.js',
   './assets/js/publisher.js?v=4170',
   './assets/js/materials.js?v=4161',
@@ -26,7 +26,7 @@ const CORE_SHELL = [
   './assets/js/community.js?v=551',
   './assets/js/app.js?v=553',
   './assets/js/guide-planner.js?v=531',
-  './assets/js/version.js?v=555',
+  './assets/js/version.js?v=556',
   './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',

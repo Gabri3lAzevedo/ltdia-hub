@@ -430,3 +430,9 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - `padding-bottom: 88px` em `.main-content` para o botão flutuante `Chat` nunca tapar ações da última linha nas cadeiras.
   - Grelha `#profiles-grid` equilibrada (`max-width: 720px`) em desktop para dispor os perfis em 4+4 no ecrã `Quem está a estudar?`.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.5`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.5` e `?v=555`.
+
+### v5.5.6
+- **Logout local ao trocar de perfil (`assets/js/supabase-client.js`):**
+  - Atualizado `.auth.signOut()` para `.auth.signOut({ scope: 'local' })`, eliminando o HTTP 403 em `/auth/v1/logout?scope=global` e preservando sessões ativas noutros dispositivos.
+- **Supabase RPC (Fase 24):** confirmada execução de `supabase/sql/fase24_guia_podio_v53.sql` (`get_completed_study_guides_summary`), zerando os 404 no arranque.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.6`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.6` e `?v=556`.
