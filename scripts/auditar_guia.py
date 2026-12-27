@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """
-LTDIA Hub — Auditor Automático de Ultimate Guias v2.1 (Zero Dependências Externas)
+LTDIA Hub — Auditor Automático de Ultimate Guias v2.2 (Zero Dependências Externas)
 
 Valida antes de publicar:
   1. JSON do Guia (`data/guides/<guide_id>.json`):
-     - schemaVersion === 2, campos obrigatórios, zero ocorrências de "passo", categorias `cat` válidas,
-       IDs sequenciais `1..N`, `subs[].id` únicos, `quizKey` únicos, `estMinutes` dentro de 15..50,
-       duração de vídeos <= 35m puros, último bloco `isVespera: true` + `showQuizSummary: true`,
-       simulação de empacotamento Pomodoro 50-10 e verificação opcional contra `data/guides/index.json` e `data/courses.json`.
+     - schemaVersion === 2, campos obrigatórios, zero ocorrências de "passo(s)" nos campos de texto visível,
+       categorias `cat` válidas, IDs sequenciais `1..N`, `subs[].id` únicos, `quizKey` únicos,
+       `estMinutes` dentro de 15..50, duração de vídeos <= 35m puros, `pdfs`/`solutions`/`consulta` bem formados,
+       verificação de existência em disco para `links[].url` relativos, último bloco `isVespera: true` + `showQuizSummary: true`,
+       simulação de empacotamento Pomodoro 50-10 e cruzamento com `data/guides/index.json` e `data/courses.json`.
   2. Opcionalmente, os 3 artefactos HTML e `data/<cadeira>.json`:
-     - `--resumo`: `<section class="module-section"`, `scroll-margin-top`, `?mod=` e sintaxe JS via `node --check`.
-     - `--simulador`: `let totalPerguntas`, `limparEstadoTentativa`, `?mode=`, equilíbrio de comprimento nas opções MC
-       (aviso > 1.6x, erro > 1.9x), equilíbrio V/F e sintaxe JS via `node --check`.
-     - `--fichas`: `stopTimer()` ao trocar de ficha, `data-open-label`, `?ficha=` e sintaxe JS via `node --check`.
-     - `--course-json`: `numPerguntas > 0`, `suportaDarkMode: true` e `storageKey` das fichas separado do array de tentativas.
+     - `--resumo`: `<section class="module-section"`, regra CSS real de `scroll-margin-top` associada a `.module-section`,
+       deep link `?mod=` e sintaxe JS via `node --check`.
+     - `--simulador`: `let totalPerguntas`, `limparEstadoTentativa`, `?mode=`, parser estrutural de objetos JS
+       (suporta chaves com/sem aspas, qualquer ordem, PT/EN, opções string ou objeto) para equilíbrio de comprimento MC
+       (aviso > 1.6×, erro > 1.9×), equilíbrio V/F (aviso > 65%, erro > 80% com >= 8 perguntas) e sintaxe JS via `node --check`.
+     - `--fichas`: definição + invocação real de `stopTimer()` ao mudar de ficha, `data-open-label`, `?ficha=` e sintaxe JS via `node --check`.
+     - `--course-json`: `numPerguntas > 0`, `suportaDarkMode: true`, `storageKey` das fichas separado do estado interno
+       e integridade de todos os `simId` referenciados no Guia.
 
 Uso:
   python3 scripts/auditar_guia.py data/guides/<guide_id>.json
@@ -30,8 +34,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 VALID_CATS = {"video", "slides", "ficha", "pratica", "quiz", "exame", "vespera"}
+MC_OPT_KEYS = {"opcoes", "options", "opts", "alternativas", "choices", "respostas", "itens"}
+MC_ANS_KEYS = {"correta", "correct", "resposta", "answer", "ans", "certa", "correctindex", "indicecorreto", "gabarito", "index"}
+TYPE_KEYS = {"tipo", "type", "kind", "formato"}
+OBJ_TEXT_KEYS = {"texto", "text", "label", "opcao", "option", "enunciado"}
+OBJ_OK_KEYS = {"correta", "correct", "ok", "iscorrect", "certa"}
 
 
 def parse_dur_minutes(dur_str: str) -> float:
@@ -71,18 +81,22 @@ def simulate_pomodoro_blocks(steps: list[dict], pomo_cfg: dict) -> int:
     return blocks
 
 
-def check_inline_js(html_path: Path, errors: list[str], warnings: list[str]) -> None:
-    if not shutil.which("node"):
-        warnings.append(f"[{html_path.name}] 'node' não encontrado — validação sintática dos <script> ignorada.")
-        return
-    raw = html_path.read_text(encoding="utf-8")
-    scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", raw, re.I)
+def extract_inline_scripts(raw_html: str) -> list[str]:
+    return [
+        code for code in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", raw_html, re.I)
+        if code.strip()
+    ]
+
+
+def check_inline_js(html_path: Path, raw_html: str, errors: list[str], warnings: list[str]) -> list[str]:
+    scripts = extract_inline_scripts(raw_html)
     if not scripts:
         warnings.append(f"[{html_path.name}] Nenhum <script> inline encontrado.")
-        return
+        return []
+    if not shutil.which("node"):
+        warnings.append(f"[{html_path.name}] 'node' não encontrado — validação sintática dos <script> ignorada.")
+        return scripts
     for idx, code in enumerate(scripts, 1):
-        if not code.strip():
-            continue
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
             tf.write(code)
             tmp_path = Path(tf.name)
@@ -93,6 +107,242 @@ def check_inline_js(html_path: Path, errors: list[str], warnings: list[str]) -> 
                 errors.append(f"[{html_path.name}] Erro de sintaxe JS no <script> #{idx}: {' | '.join(err_msg)}")
         finally:
             tmp_path.unlink(missing_ok=True)
+    return scripts
+
+
+def strip_js_comments(src: str) -> str:
+    out: list[str] = []
+    i, n = 0, len(src)
+    in_str: str | None = None
+    esc = False
+    while i < n:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+        if in_str:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            i += 2
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and nxt == "*":
+            i += 2
+            while i + 1 < n and not (src[i] == "*" and src[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _skip_ws(s: str, i: int) -> int:
+    n = len(s)
+    while i < n and s[i].isspace():
+        i += 1
+    return i
+
+
+def _read_js_string(s: str, i: int) -> tuple[str, int]:
+    quote = s[i]
+    i += 1
+    buf: list[str] = []
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = s[i + 1]
+            escapes = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", "'": "'", '"': '"', "`": "`"}
+            buf.append(escapes.get(nxt, nxt))
+            i += 2
+            continue
+        if ch == quote:
+            return "".join(buf), i + 1
+        buf.append(ch)
+        i += 1
+    return "".join(buf), i
+
+
+def _find_matching(s: str, i: int, open_ch: str, close_ch: str) -> int:
+    depth = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch in ("'", '"', "`"):
+            _, i = _read_js_string(s, i)
+            continue
+        if ch == open_ch:
+            depth += 1
+        elif ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _parse_js_value(s: str, i: int) -> tuple[object, int]:
+    i = _skip_ws(s, i)
+    n = len(s)
+    if i >= n:
+        return None, i
+    ch = s[i]
+    if ch in ("'", '"', "`"):
+        return _read_js_string(s, i)
+    if ch == "[":
+        end = _find_matching(s, i, "[", "]")
+        if end < 0:
+            return None, n
+        arr: list[object] = []
+        j = _skip_ws(s, i + 1)
+        while j < end:
+            val, j = _parse_js_value(s, j)
+            arr.append(val)
+            j = _skip_ws(s, j)
+            if j < end and s[j] == ",":
+                j = _skip_ws(s, j + 1)
+            else:
+                break
+        return arr, end + 1
+    if ch == "{":
+        end = _find_matching(s, i, "{", "}")
+        if end < 0:
+            return None, n
+        obj = _parse_js_object(s[i + 1:end])
+        return obj, end + 1
+    # Primitive token up to comma or closing brace/bracket
+    start = i
+    depth_p = 0
+    while i < n:
+        c = s[i]
+        if c in ("'", '"', "`"):
+            _, i = _read_js_string(s, i)
+            continue
+        if c == "(":
+            depth_p += 1
+        elif c == ")":
+            depth_p = max(0, depth_p - 1)
+        elif depth_p == 0 and c in (",", "}", "]"):
+            break
+        i += 1
+    tok = s[start:i].strip()
+    if tok == "true":
+        return True, i
+    if tok == "false":
+        return False, i
+    if tok in ("null", "undefined"):
+        return None, i
+    if re.match(r"^-?\d+$", tok):
+        return int(tok), i
+    if re.match(r"^-?\d+\.\d+$", tok):
+        return float(tok), i
+    return tok, i
+
+
+def _parse_js_object(body: str) -> dict[str, object] | None:
+    res: dict[str, object] = {}
+    i, n = 0, len(body)
+    while i < n:
+        i = _skip_ws(body, i)
+        if i >= n:
+            break
+        if body[i] in ("'", '"'):
+            key, i = _read_js_string(body, i)
+        else:
+            m = re.match(r"[A-Za-z_$][A-Za-z0-9_$]*", body[i:])
+            if not m:
+                return None
+            key = m.group(0)
+            i += len(key)
+        i = _skip_ws(body, i)
+        if i >= n or body[i] != ":":
+            return None
+        val, i = _parse_js_value(body, i + 1)
+        res[key.lower()] = val
+        i = _skip_ws(body, i)
+        if i < n and body[i] == ",":
+            i += 1
+    return res if res else None
+
+
+def extract_js_question_objects(scripts: list[str]) -> list[dict[str, object]]:
+    """Extrai todos os literais de objeto JS que se pareçam com perguntas (MC ou V/F)."""
+    found: list[dict[str, object]] = []
+    for raw_code in scripts:
+        code = strip_js_comments(raw_code)
+        i, n = 0, len(code)
+        while i < n:
+            ch = code[i]
+            if ch in ("'", '"', "`"):
+                _, i = _read_js_string(code, i)
+                continue
+            if ch == "{":
+                end = _find_matching(code, i, "{", "}")
+                if end > i and (end - i) < 12000:
+                    snippet = code[i + 1:end]
+                    if re.search(r"""(?:['"]?(?:opcoes|options|opts|alternativas|choices|respostas|correta|correct|resposta|answer|ans|certa|tipo|type)['"]?)\s*:""", snippet, re.I):
+                        obj = _parse_js_object(snippet)
+                        if isinstance(obj, dict):
+                            has_opts = any(k in obj and isinstance(obj[k], list) for k in MC_OPT_KEYS)
+                            has_ans = any(k in obj for k in MC_ANS_KEYS)
+                            has_type = any(k in obj for k in TYPE_KEYS)
+                            if has_opts or (has_ans and has_type):
+                                found.append(obj)
+                                i = end + 1
+                                continue
+            i += 1
+    return found
+
+
+def collect_visible_strings_from_guide(data: dict) -> list[str]:
+    texts: list[str] = []
+    for k in ("title", "subtitle", "referenceSheetTitle"):
+        if isinstance(data.get(k), str):
+            texts.append(data[k])
+    for qr in data.get("quickReviews") or []:
+        if isinstance(qr, str):
+            texts.append(qr)
+    for sec in data.get("referenceSheet") or []:
+        if isinstance(sec, dict):
+            if isinstance(sec.get("title"), str):
+                texts.append(sec["title"])
+            for it in sec.get("items") or []:
+                if isinstance(it, str):
+                    texts.append(it)
+    for ph in data.get("phases") or []:
+        if isinstance(ph, dict):
+            for k in ("title", "shortTitle"):
+                if isinstance(ph.get(k), str):
+                    texts.append(ph[k])
+    for st in data.get("steps") or []:
+        if not isinstance(st, dict):
+            continue
+        for k in ("title", "desc", "alert", "badge", "shortLabel", "quizPlaceholder"):
+            if isinstance(st.get(k), str):
+                texts.append(st[k])
+        for sub in st.get("subs") or []:
+            if isinstance(sub, dict) and isinstance(sub.get("text"), str):
+                texts.append(sub["text"])
+        for vid in st.get("videos") or []:
+            if isinstance(vid, dict):
+                for k in ("title", "note"):
+                    if isinstance(vid.get(k), str):
+                        texts.append(vid[k])
+        for grp in ("pdfs", "solutions", "consulta", "links"):
+            for item in st.get(grp) or []:
+                if isinstance(item, dict) and isinstance(item.get("label"), str):
+                    texts.append(item["label"])
+    return texts
 
 
 def audit_guide_json(guide_path: Path, repo_root: Path | None, errors: list[str], warnings: list[str], infos: list[str]) -> dict | None:
@@ -118,10 +368,11 @@ def audit_guide_json(guide_path: Path, repo_root: Path | None, errors: list[str]
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(data.get("examDate") or "")):
         errors.append(f"[JSON] examDate inválido (esperado AAAA-MM-DD): {data.get('examDate')!r}.")
 
-    # Verificar zero ocorrências de "passo" no texto visível
-    passo_hits = re.findall(r"\bpassos?\b", raw_text, re.I)
+    # Verificar zero ocorrências de "passo(s)" apenas nos campos de texto visível ao aluno
+    visible_blob = "\n".join(collect_visible_strings_from_guide(data))
+    passo_hits = re.findall(r"\bpassos?\b", visible_blob, re.I)
     if passo_hits:
-        errors.append(f"[JSON] Encontrada(s) {len(passo_hits)} ocorrência(s) da palavra 'passo(s)' — substituir por 'Bloco(s)'.")
+        errors.append(f"[JSON] Encontrada(s) {len(passo_hits)} ocorrência(s) de 'passo(s)' em texto visível — substituir por 'Bloco(s)'.")
 
     qr = data.get("quickReviews") or []
     if not (4 <= len(qr) <= 8):
@@ -154,6 +405,21 @@ def audit_guide_json(guide_path: Path, repo_root: Path | None, errors: list[str]
             total_v = sum(parse_dur_minutes(v.get("dur", "")) for v in vids)
             if total_v > 35.5:
                 warnings.append(f"[JSON] Bloco {sid}: soma dos vídeos = {total_v:.1f} min (> 35 min recomendados num bloco 50-10).")
+
+        for grp in ("pdfs", "solutions", "consulta"):
+            for ref in st.get(grp) or []:
+                if not isinstance(ref, dict) or not str(ref.get("file") or "").strip() or not str(ref.get("label") or "").strip():
+                    errors.append(f"[JSON] Bloco {sid}: entrada incompleta em '{grp}' (exige 'file' e 'label').")
+
+        for lk in st.get("links") or []:
+            if not isinstance(lk, dict) or not str(lk.get("url") or "").strip() or not str(lk.get("label") or "").strip():
+                errors.append(f"[JSON] Bloco {sid}: entrada incompleta em 'links' (exige 'label' e 'url').")
+                continue
+            url = str(lk["url"]).strip()
+            if repo_root and not re.match(r"^(?:https?:|mailto:|#)", url, re.I):
+                rel_clean = urlsplit(url).path.lstrip("/")
+                if rel_clean and not (repo_root / rel_clean).is_file():
+                    errors.append(f"[JSON] Bloco {sid}: link relativo aponta para ficheiro inexistente no repo: '{rel_clean}'.")
 
         qk = st.get("quizKey")
         if qk:
@@ -217,21 +483,119 @@ def audit_guide_json(guide_path: Path, repo_root: Path | None, errors: list[str]
 
 def audit_resumo_html(path: Path, errors: list[str], warnings: list[str], infos: list[str]) -> None:
     raw = path.read_text(encoding="utf-8")
-    check_inline_js(path, errors, warnings)
+    check_inline_js(path, raw, errors, warnings)
     sections = re.findall(r'<section[^>]+class="[^"]*\bmodule-section\b[^"]*"', raw, re.I)
     if not sections:
         errors.append(f"[{path.name}] Faltam secções `<section class=\"module-section\" data-module=\"mX\">`.")
-    if not re.search(r"\.module-section[^{]*\{[^}]*scroll-margin-top|scroll-margin-top[^{]*\.module-section", raw, re.S):
-        if "scroll-margin-top" not in raw or ".module-section" not in raw:
-            errors.append(f"[{path.name}] Falta `scroll-margin-top` aplicado a `.module-section` (barra sticky tapa âncoras).")
+
+    # Verificar rigorosamente nos blocos <style> se uma regra que inclua `.module-section` declara `scroll-margin-top`
+    style_blocks = re.findall(r"<style[^>]*>([\s\S]*?)</style>", raw, re.I)
+    has_module_scroll_margin = False
+    for css in style_blocks:
+        css_clean = re.sub(r"/\*[\s\S]*?\*/", "", css)
+        for sel, decl in re.findall(r"([^{}@]+)\{([^{}]+)\}", css_clean):
+            if re.search(r"\.module-section\b", sel) and re.search(r"\bscroll-margin-top\s*:", decl, re.I):
+                has_module_scroll_margin = True
+                break
+        if has_module_scroll_margin:
+            break
+    if not has_module_scroll_margin:
+        errors.append(f"[{path.name}] Falta `scroll-margin-top` numa regra CSS aplicada a `.module-section` (barra sticky tapa âncoras).")
+
     if "mod" not in raw or "URLSearchParams" not in raw:
         warnings.append(f"[{path.name}] Deep link `?mod=mX` não detetado via URLSearchParams.")
     infos.append(f"[Resumo] {path.name}: {len(raw)/1024:.1f} KB, {len(sections)} secções `.module-section`.")
 
 
+def _extract_mc_options_and_correct(obj: dict[str, object]) -> tuple[list[str], int] | None:
+    opts_raw = None
+    for k in MC_OPT_KEYS:
+        if k in obj and isinstance(obj[k], list):
+            opts_raw = obj[k]
+            break
+    if not opts_raw or len(opts_raw) < 3:
+        return None
+
+    # Caso 1: lista de objetos { texto/text: "...", correta/correct: true }
+    if all(isinstance(x, dict) for x in opts_raw):
+        texts: list[str] = []
+        corr_idx = -1
+        for idx, item in enumerate(opts_raw):
+            txt = ""
+            for tk in OBJ_TEXT_KEYS:
+                if tk in item and isinstance(item[tk], str):
+                    txt = item[tk].strip()
+                    break
+            texts.append(txt)
+            for ok in OBJ_OK_KEYS:
+                if item.get(ok) is True:
+                    corr_idx = idx
+        if corr_idx >= 0 and all(texts):
+            return texts, corr_idx
+        return None
+
+    # Caso 2: lista de strings + campo resposta/correta
+    if not all(isinstance(x, str) for x in opts_raw):
+        return None
+    texts = [str(x).strip() for x in opts_raw]
+    ans_val = None
+    for ak in MC_ANS_KEYS:
+        if ak in obj and obj[ak] is not None:
+            ans_val = obj[ak]
+            break
+    if ans_val is None or isinstance(ans_val, bool):
+        return None
+
+    if isinstance(ans_val, int):
+        if 0 <= ans_val < len(texts):
+            return texts, ans_val
+        return None
+    if isinstance(ans_val, str):
+        a = ans_val.strip()
+        if len(a) == 1 and a.upper() in "ABCDE":
+            idx = ord(a.upper()) - ord("A")
+            if 0 <= idx < len(texts):
+                return texts, idx
+        if a.isdigit():
+            idx = int(a)
+            if 0 <= idx < len(texts):
+                return texts, idx
+        for idx, t in enumerate(texts):
+            if t == a:
+                return texts, idx
+    return None
+
+
+def _extract_vf_answer(obj: dict[str, object]) -> bool | None:
+    qtype = ""
+    for tk in TYPE_KEYS:
+        if tk in obj and isinstance(obj[tk], str):
+            qtype = obj[tk].strip().lower()
+            break
+    is_vf_type = qtype in ("vf", "v/f", "tf", "t/f", "bool", "boolean", "verdadeiro_falso")
+
+    ans_val = None
+    for ak in MC_ANS_KEYS:
+        if ak in obj and obj[ak] is not None:
+            ans_val = obj[ak]
+            break
+
+    if isinstance(ans_val, bool):
+        return ans_val
+    if is_vf_type and isinstance(ans_val, str):
+        low = ans_val.strip().lower()
+        if low in ("v", "true", "verdadeiro", "t"):
+            return True
+        if low in ("f", "false", "falso"):
+            return False
+    if is_vf_type and isinstance(ans_val, int) and ans_val in (0, 1):
+        return ans_val == 0
+    return None
+
+
 def audit_simulador_html(path: Path, errors: list[str], warnings: list[str], infos: list[str]) -> None:
     raw = path.read_text(encoding="utf-8")
-    check_inline_js(path, errors, warnings)
+    scripts = check_inline_js(path, raw, errors, warnings)
     if re.search(r"\bconst\s+totalPerguntas\b", raw):
         errors.append(f"[{path.name}] `const totalPerguntas` detetado — deve ser `let totalPerguntas` para permitir reiniciar sem reload.")
     if "limparEstadoTentativa" not in raw:
@@ -239,19 +603,20 @@ def audit_simulador_html(path: Path, errors: list[str], warnings: list[str], inf
     if "URLSearchParams" not in raw or "mode" not in raw:
         warnings.append(f"[{path.name}] Deep link `?mode=mX|global|erros` não detetado.")
 
-    # Heurística de viés de comprimento em perguntas MC declaradas como objetos JS
-    mc_blocks = re.findall(
-        r"opcoes\s*:\s*\[([\s\S]*?)\]\s*,\s*(?:correta|resposta)\s*:\s*(\d+)",
-        raw,
-    )
+    objs = extract_js_question_objects(scripts)
+    mc_count = 0
     warn_bias = 0
     err_bias = 0
-    for opts_raw, corr_str in mc_blocks:
-        opts = [m.group(2) for m in re.finditer(r"""(['"])((?:\\.|(?!\1).)*)\1""", opts_raw)]
-        corr_idx = int(corr_str)
-        if len(opts) >= 3 and 0 <= corr_idx < len(opts):
-            c_len = len(opts[corr_idx].strip())
-            others = [len(o.strip()) for i, o in enumerate(opts) if i != corr_idx]
+    vf_true = 0
+    vf_false = 0
+
+    for obj in objs:
+        mc = _extract_mc_options_and_correct(obj)
+        if mc is not None:
+            mc_count += 1
+            opts, corr_idx = mc
+            c_len = len(opts[corr_idx])
+            others = [len(o) for i, o in enumerate(opts) if i != corr_idx]
             avg_other = sum(others) / max(1, len(others))
             if avg_other > 0:
                 ratio = c_len / avg_other
@@ -259,19 +624,52 @@ def audit_simulador_html(path: Path, errors: list[str], warnings: list[str], inf
                     err_bias += 1
                 elif ratio > 1.6:
                     warn_bias += 1
+            continue
+
+        vf = _extract_vf_answer(obj)
+        if vf is True:
+            vf_true += 1
+        elif vf is False:
+            vf_false += 1
+
+    if mc_count == 0:
+        warnings.append(f"[{path.name}] Nenhuma pergunta MC reconhecida pelo parser estrutural — verificar esquema do banco de perguntas.")
     if err_bias:
         errors.append(f"[{path.name}] Viés grave de comprimento em {err_bias} pergunta(s) MC (opção correta > 1.9× distratores).")
     elif warn_bias:
         warnings.append(f"[{path.name}] Viés moderado de comprimento em {warn_bias} pergunta(s) MC (opção correta > 1.6× distratores).")
 
-    infos.append(f"[Simulador] {path.name}: {len(raw)/1024:.1f} KB, {len(mc_blocks)} perguntas MC analisadas p/ equilíbrio.")
+    vf_total = vf_true + vf_false
+    if vf_total >= 8:
+        max_share = max(vf_true, vf_false) / vf_total
+        if max_share > 0.80:
+            errors.append(f"[{path.name}] Desequilíbrio grave V/F ({vf_true} V vs. {vf_false} F · {max_share*100:.0f}%).")
+        elif max_share > 0.65:
+            warnings.append(f"[{path.name}] Desequilíbrio moderado V/F ({vf_true} V vs. {vf_false} F · {max_share*100:.0f}%).")
+
+    infos.append(
+        f"[Simulador] {path.name}: {len(raw)/1024:.1f} KB, {mc_count} MC analisadas "
+        f"(>1.6×: {warn_bias}, >1.9×: {err_bias}), {vf_total} V/F ({vf_true}V/{vf_false}F)."
+    )
 
 
 def audit_fichas_html(path: Path, errors: list[str], warnings: list[str], infos: list[str]) -> None:
     raw = path.read_text(encoding="utf-8")
-    check_inline_js(path, errors, warnings)
-    if "stopTimer" not in raw:
-        errors.append(f"[{path.name}] `stopTimer()` não encontrado — risco de temporizador órfão ao mudar de ficha.")
+    scripts = check_inline_js(path, raw, errors, warnings)
+    js_blob = strip_js_comments("\n".join(scripts))
+
+    stop_calls = re.findall(r"\bstopTimer\s*\(", js_blob)
+    if len(stop_calls) < 2:
+        errors.append(f"[{path.name}] `stopTimer()` não definido ou não invocado — risco de temporizador órfão ao mudar de ficha.")
+    else:
+        # Confirmar chamada de stopTimer dentro da rotina de troca de ficha se existir showFicha/selectFicha/switchFicha
+        m_fn = re.search(r"function\s+(?:show|select|switch|open)Ficha\s*\([^)]*\)\s*\{", js_blob)
+        if m_fn:
+            open_idx = js_blob.find("{", m_fn.start())
+            close_idx = _find_matching(js_blob, open_idx, "{", "}")
+            if close_idx > open_idx and "stopTimer(" not in js_blob[open_idx:close_idx]:
+                errors.append(f"[{path.name}] Rotina de troca de ficha detetada sem chamada a `stopTimer()` (risco de alerta em fundo).")
+
     if "data-open-label" not in raw:
         warnings.append(f"[{path.name}] `data-open-label` não encontrado nos toggles anti-spoiler (risco de apagar rótulos específicos).")
     if "URLSearchParams" not in raw or "ficha" not in raw:
@@ -281,13 +679,19 @@ def audit_fichas_html(path: Path, errors: list[str], warnings: list[str], infos:
 
 def audit_course_json(path: Path, guide_data: dict | None, errors: list[str], warnings: list[str], infos: list[str]) -> None:
     try:
-        items = json.loads(path.read_text(encoding="utf-8"))
+        parsed = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         errors.append(f"[{path.name}] JSON inválido: {exc}")
         return
-    if not isinstance(items, list):
-        errors.append(f"[{path.name}] Esperada uma lista JSON de simuladores.")
+
+    if isinstance(parsed, list):
+        items = parsed
+    elif isinstance(parsed, dict) and isinstance(parsed.get("simuladores"), list):
+        items = parsed["simuladores"]
+    else:
+        errors.append(f"[{path.name}] Esperada lista JSON (ou objeto com 'simuladores[]').")
         return
+
     sim_ids = {it.get("id") for it in items if isinstance(it, dict) and it.get("id")}
     for it in items:
         if not isinstance(it, dict):
@@ -314,7 +718,7 @@ def audit_course_json(path: Path, guide_data: dict | None, errors: list[str], wa
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Auditor automático de Ultimate Guias v2.1 do LTDIA Hub.")
+    ap = argparse.ArgumentParser(description="Auditor automático de Ultimate Guias v2.2 do LTDIA Hub.")
     ap.add_argument("guide_json", type=Path, help="Caminho para data/guides/<guide_id>.json")
     ap.add_argument("--resumo", type=Path, default=None, help="HTML do Resumo Completo (opcional)")
     ap.add_argument("--simulador", type=Path, default=None, help="HTML do Simulador Moodle (opcional)")
@@ -326,7 +730,8 @@ def main() -> int:
     warnings: list[str] = []
     infos: list[str] = []
 
-    repo_root = args.guide_json.resolve().parent.parent.parent if args.guide_json.resolve().parent.name == "guides" else Path.cwd()
+    gp_res = args.guide_json.resolve()
+    repo_root = gp_res.parent.parent.parent if gp_res.parent.name == "guides" and gp_res.parent.parent.name == "data" else Path.cwd()
     guide_data = audit_guide_json(args.guide_json, repo_root, errors, warnings, infos)
 
     if args.resumo:

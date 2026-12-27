@@ -217,8 +217,8 @@
       "quizPlaceholder": "Ex.: M1: 16,5/20 — rever complexidade de inserção no meio",
       "links": [
         {
-          "label": "Abrir Simulador — Módulo 1 (15 Q)",
-          "url": "simuladores/aed/teste1/AED_Simulador_Moodle.html?mode=m1"
+          "label": "Abrir Quiz de Revisão",
+          "url": "https://moodle26.iscte-iul.pt/"
         }
       ],
       "subs": [
@@ -226,8 +226,7 @@
           "id": "5_q1",
           "text": "Completar tentativa cronometrada e registar nota"
         }
-      ],
-      "simId": "aed-teste1-aed-simulador-moodle"
+      ]
     },
     {
       "id": 6,

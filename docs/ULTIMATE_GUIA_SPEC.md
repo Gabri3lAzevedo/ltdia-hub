@@ -1,4 +1,4 @@
-# Especificação Portátil — Ultimate Guia de Estudo v2.1 (LTDIA Hub)
+# Especificação Portátil — Ultimate Guia de Estudo v2.2 (LTDIA Hub)
 
 > **Para que serve este ficheiro:** envia este documento a qualquer IA (Gemini, Claude, ChatGPT, etc.) juntamente com os materiais de uma cadeira para produzir o pacote completo de estudo (**3 HTMLs autónomos + 1 JSON mestre**) ou diretamente o ficheiro JSON em `data/guides/<guide_id>.json`.
 
@@ -10,9 +10,9 @@ Para evitar dezenas de ficheiros soltos no LTDIA Hub, cada Ultimate Guia complet
 
 | Artefacto | Onde vive no Hub | Convenções Obrigatórias |
 | :--- | :--- | :--- |
-| **Resumo Completo** | `Resumos` (`<CADEIRA>_Resumo_Completo.html`) | Secções `<section class="module-section" data-module="mX" id="mX">`, barra sticky de pills por módulo, `scroll-margin-top` em `.module-section`, deep link `?mod=mX`, `Apêndice` transversal e `.note-box` transparente caso falte algum dado nos slides |
-| **Simulador Moodle/SEB** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Simulador_Moodle.html`) | `let totalPerguntas` (nunca `const`), `limparEstadoTentativa()` sem reload destrutivo, suporte a `mc`/`vf`/`match`, Global estratificado, Treino de Erros, deep link `?mode=mX\|global\|erros`, botão `"Copiar resumo para o Guia"`, opções MC equilibradas (rácio `<= 1.6×` face aos distratores) |
-| **Fichas de Treino** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Fichas_Treino.html`) | Consolidação ativa sem repetir o Simulador (tabelas, V/F justificados, mini-casos/código, desenvolvimento com rubrica interativa), `stopTimer()` ao mudar de ficha, `data-open-label` nos botões anti-spoiler, deep link `?ficha=mX\|global\|desenv` |
+| **Resumo Completo** | `Resumos` (`<CADEIRA>_Resumo_Completo.html`) | Secções `<section class="module-section" data-module="mX" id="mX">`, barra sticky de pills por módulo, `scroll-margin-top` em `.module-section`, deep link `?mod=mX` (para acesso direto; nota: no Drawer `consulta[]` de `guia.html` o iframe abre `material.html?id=<id>&embed=1` sem propagar `?mod=`, usando o módulo ativo em `localStorage`), `Apêndice` transversal e `.note-box` transparente caso falte algum dado nos slides |
+| **Simulador Moodle/SEB** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Simulador_Moodle.html`) | `let totalPerguntas` (nunca `const`), `limparEstadoTentativa()` sem reload destrutivo, suporte a `mc`/`vf`/`match`, Global estratificado, Treino de Erros, deep link `?mode=mX\|global\|erros`, botão `"Copiar resumo para o Guia"`, opções MC equilibradas (rácio `<= 1.6×` face aos distratores) e equilíbrio V/F |
+| **Fichas de Treino** | `Testes de Treino` (`simuladores/<cadeira>/<prova>/<CADEIRA>_Fichas_Treino.html`) | Consolidação ativa sem repetir o Simulador (tabelas, V/F justificados, mini-casos/código, desenvolvimento com rubrica interativa), `stopTimer()` chamado ao mudar de ficha, `data-open-label` nos botões anti-spoiler, deep link `?ficha=mX\|global\|desenv` |
 | **Guia v2 JSON** | `data/guides/<guide_id>.json` + `data/guides/index.json` | Schema v2 puro (UTF-8, sem comentários `//`, sem vírgulas finais) |
 
 ### Workflow Híbrido em 2 Fases (Poupança de 60–70% de Tokens)
@@ -75,7 +75,9 @@ Para evitar dezenas de ficheiros soltos no LTDIA Hub, cada Ultimate Guia complet
 
 ## 5. Schema JSON de Referência
 
-Usa `data/guides/template.json` como modelo vivo completo (7 blocos cobrindo todas as categorias `cat`, `simId`, `quizKey`, `pdfs`, `solutions`, `consulta`, `links` com deep-link e `isVespera: true`). Estrutura de topo obrigatória:
+Usa `data/guides/template.json` como modelo vivo de demonstração 1:1 das **7 categorias `cat`** (mantém links seguros em produção para nunca dar 404). Em guias reais com simulador local no Hub, usa o padrão de pares `25m + 25m` (`slides` + `quiz`) com `simId` e deep link (`"url": "simuladores/<cadeira>/<prova>/<CADEIRA>_Simulador_Moodle.html?mode=m1"`).
+
+Estrutura de topo obrigatória:
 
 ```json
 {
@@ -107,7 +109,7 @@ Usa `data/guides/template.json` como modelo vivo completo (7 blocos cobrindo tod
 ## 6. Prompt Pronto a Colar Noutra IA (Fase 2 — JSON do Guia)
 
 ```text
-Anexo "docs/ULTIMATE_GUIA_SPEC.md" e "data/guides/template.json" com as regras exatas do Ultimate Guia v2.1 do LTDIA Hub.
+Anexo "docs/ULTIMATE_GUIA_SPEC.md" e "data/guides/template.json" com as regras exatas do Ultimate Guia v2.2 do LTDIA Hub.
 Quero gerar o guia JSON para a cadeira [SIGLA / courseId], avaliação "[NOME DA PROVA]" marcada para [AAAA-MM-DD].
 
 Materiais já carregados no LTDIA Hub (usa exatamente estes nomes, IDs e links):
@@ -131,19 +133,27 @@ Regras críticas:
 
 1. Registar o guia no topo de `data/guides/index.json` (com `status: "ativo"` e `totalBlocks`).
 2. *(Opcional)* Ligar `"guideId": "<guide_id>"` ao evento respetivo em `data/timeline.json` para ativar o popup automático no Hub.
-3. Validar com o auditor local e publicar (só apaga o script temporário **depois** de `pub-sim` terminar com sucesso):
+3. **Quando o guia vem num script Python gerador em `~/Downloads`** (só apaga o script temporário **depois** de o auditor e o `pub-sim` passarem com código `0`):
+
+```fish
+set GUIDE_ID "<guide_id>"
+set f (find ~/Downloads -maxdepth 1 -type f -name "*.py" -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)
+if test -n "$f"; and grep -q "$GUIDE_ID" "$f"
+    cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
+    and python3 "$f"
+    and python3 scripts/auditar_guia.py "data/guides/$GUIDE_ID.json"
+    and python3 -m json.tool data/guides/index.json >/dev/null
+    and pub-sim "feat(guia): adicionar Ultimate Guia ($GUIDE_ID)"
+    and rm "$f"
+else
+    echo "ERRO: ficheiro mais recente em ~/Downloads não corresponde ao guia $GUIDE_ID!"
+end
+```
+
+4. **Auditoria completa (JSON + 3 HTMLs + `data/<cadeira>.json`) antes do deploy:**
 
 ```fish
 cd "/home/gabriel/OneDrive/!Iscte Sintra/zExtra e Projetos (uni)/LTDIA Hub"
-set GUIDE_ID "<guide_id>"
-python3 scripts/auditar_guia.py "data/guides/$GUIDE_ID.json" \
-  && python3 -m json.tool data/guides/index.json >/dev/null \
-  && pub-sim "feat(guia): adicionar Ultimate Guia ($GUIDE_ID)"
-```
-
-Para auditar também os 3 HTMLs e o `data/<cadeira>.json` antes do deploy:
-
-```fish
 python3 scripts/auditar_guia.py "data/guides/$GUIDE_ID.json" \
   --resumo "caminho/Resumo_Completo.html" \
   --simulador "simuladores/<cadeira>/<prova>/Simulador_Moodle.html" \
