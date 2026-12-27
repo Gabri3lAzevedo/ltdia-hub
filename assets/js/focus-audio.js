@@ -1,4 +1,4 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.5.1 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.5.2 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
@@ -217,68 +217,105 @@
     const ac = getCtx();
     if (!ac) return;
     const now = ac.currentTime;
-    const v = 0.30;
+    const v = 0.31;
     try {
-      const sub = ac.createOscillator();
-      const subG = ac.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(52, now);
-      sub.frequency.exponentialRampToValueAtTime(118, now + 1.82);
-      subG.gain.setValueAtTime(0.001, now);
-      subG.gain.linearRampToValueAtTime(v * 0.62, now + 0.5);
-      subG.gain.linearRampToValueAtTime(v * 0.85, now + 1.78);
-      subG.gain.exponentialRampToValueAtTime(0.0008, now + 2.05);
-      sub.connect(subG);
-      subG.connect(ac.destination);
-      sub.start(now);
-      sub.stop(now + 2.1);
-
-      const pulseTimes = [0.22, 0.78, 1.32];
-      const pulseFreqs = isGold ? [523.25, 659.25, 783.99] : [440.0, 587.33, 739.99];
-      pulseTimes.forEach(function (pt, idx) {
+      const tone = function (f, t0, dur, type, amp, fEnd, filterFreq, detuneCents) {
         const o = ac.createOscillator();
         const g = ac.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(pulseFreqs[idx], now + pt);
-        o.frequency.exponentialRampToValueAtTime(pulseFreqs[idx] * 1.03, now + pt + 0.42);
-        g.gain.setValueAtTime(0.0008, now + pt);
-        g.gain.exponentialRampToValueAtTime(v * (0.28 + idx * 0.14), now + pt + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0006, now + pt + 0.52);
-        o.connect(g);
+        o.type = type || 'triangle';
+        o.frequency.setValueAtTime(f, now + t0);
+        if (fEnd) o.frequency.exponentialRampToValueAtTime(fEnd, now + t0 + dur);
+        if (detuneCents) o.detune.setValueAtTime(detuneCents, now + t0);
+        g.gain.setValueAtTime(0.0008, now + t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.002, v * (amp || 0.45)), now + t0 + Math.min(0.045, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0005, now + t0 + dur);
+        if (filterFreq) {
+          const flt = ac.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(filterFreq, now + t0);
+          o.connect(flt);
+          flt.connect(g);
+        } else {
+          o.connect(g);
+        }
         g.connect(ac.destination);
-        o.start(now + pt);
-        o.stop(now + pt + 0.55);
+        o.start(now + t0);
+        o.stop(now + t0 + dur + 0.06);
+      };
+
+      const noiseSweep = function (t0, dur, fStart, fEnd, amp, qVal) {
+        const src = ac.createBufferSource();
+        src.buffer = createNoiseBuffer(ac, 'pink');
+        const flt = ac.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.Q.value = qVal || 1.6;
+        flt.frequency.setValueAtTime(fStart, now + t0);
+        flt.frequency.exponentialRampToValueAtTime(fEnd, now + t0 + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.001, now + t0);
+        g.gain.linearRampToValueAtTime(v * amp, now + t0 + dur * 0.72);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + t0 + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(ac.destination);
+        src.start(now + t0);
+        src.stop(now + t0 + dur + 0.06);
+      };
+
+      // ATO 1 (0.00s - 1.85s): Fenda Dimensional — Sub drone profundo + Sonar etéreo com eco + Crepitação arcana
+      tone(38, 0.0, 3.25, 'sine', 0.82, 128);
+      tone(76, 0.05, 3.20, 'triangle', 0.30, 192, 520);
+      noiseSweep(0.10, 1.75, 180, 1200, 0.34, 2.2);
+
+      const sonarFreqs = isGold ? [587.33, 739.99, 880.0] : [493.88, 622.25, 739.99];
+      [0.18, 0.76, 1.34].forEach(function (st, idx) {
+        const f = sonarFreqs[idx];
+        tone(f, st, 0.65, 'sine', 0.34 + idx * 0.06);
+        tone(f * 1.5, st + 0.04, 0.50, 'triangle', 0.16);
+        // Eco subtil
+        tone(f, st + 0.22, 0.45, 'sine', 0.14);
       });
 
-      const boom = ac.createOscillator();
-      const boomG = ac.createGain();
-      boom.type = 'sine';
-      boom.frequency.setValueAtTime(140, now + 1.85);
-      boom.frequency.exponentialRampToValueAtTime(36, now + 2.55);
-      boomG.gain.setValueAtTime(0.001, now + 1.85);
-      boomG.gain.exponentialRampToValueAtTime(v * 0.95, now + 1.88);
-      boomG.gain.exponentialRampToValueAtTime(0.0006, now + 2.75);
-      boom.connect(boomG);
-      boomG.connect(ac.destination);
-      boom.start(now + 1.85);
-      boom.stop(now + 2.8);
+      // ATO 2 (1.85s - 3.30s): 3 Quebras de Selo Cristalinas + Riser de Tensão -> Silêncio 0.25s (3.30s - 3.55s)
+      const crackTimes = [1.90, 2.45, 2.95];
+      const crackNotes = isGold ? [523.25, 659.25, 987.77] : [440.0, 587.33, 880.0];
+      crackTimes.forEach(function (ct, idx) {
+        // Impacto grave
+        tone(105 + idx * 18, ct, 0.38, 'sine', 0.88, 30);
+        // Estilhaço cristalino agudo (FM feel)
+        tone(crackNotes[idx], ct, 0.48, 'triangle', 0.42);
+        tone(crackNotes[idx] * 2.02, ct + 0.015, 0.38, 'sine', 0.28);
+        tone(crackNotes[idx] * 3.01, ct + 0.03, 0.24, 'sine', 0.16);
+      });
+      // Riser rápido até ao corte de silêncio em 3.30s
+      noiseSweep(2.55, 0.74, 420, 4200, 0.56, 1.2);
+      tone(160, 2.95, 0.35, 'sawtooth', 0.30, 620, 2200);
 
-      const chord = isGold
-        ? [261.63, 392.0, 493.88, 587.33, 783.99, 1046.5]
-        : [293.66, 440.0, 554.37, 659.25, 880.0, 1174.66];
-      chord.forEach(function (f, i) {
-        const t0 = now + 1.86 + i * 0.03;
-        const o = ac.createOscillator();
-        const g = ac.createGain();
-        o.type = i % 2 === 0 ? 'triangle' : 'sine';
-        o.frequency.setValueAtTime(f, t0);
-        g.gain.setValueAtTime(0.0008, t0);
-        g.gain.exponentialRampToValueAtTime(v * 0.34, t0 + 0.05);
-        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.85);
-        o.connect(g);
-        g.connect(ac.destination);
-        o.start(t0);
-        o.stop(t0 + 1.9);
+      // ATO 3 (3.55s - 6.85s): EXPLOSÃO SUPER-RARA + CORO ESPACIAL 12 VOZES + CASCATA DE HARPA CRISTALINA
+      // Sub-drop massivo + onda de ar
+      tone(215, 3.55, 1.65, 'sine', 1.0, 26);
+      tone(110, 3.55, 1.40, 'triangle', 0.55, 34, 420);
+      noiseSweep(3.55, 1.45, 3600, 180, 0.58, 0.9);
+
+      // Coro sintético espacial (acorde maior 9ª / 7ªM com vozes ligeiramente desafinadas para amplitude)
+      const choir = isGold
+        ? [130.81, 196.0, 261.63, 329.63, 392.0, 493.88, 587.33, 659.25, 783.99, 1046.5, 1174.66, 1567.98]
+        : [146.83, 220.0, 293.66, 369.99, 440.0, 554.37, 659.25, 739.99, 880.0, 1108.73, 1318.5, 1760.0];
+      choir.forEach(function (f, i) {
+        const t0 = 3.57 + i * 0.032;
+        const detune = (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 3);
+        const type = i % 3 === 0 ? 'sawtooth' : (i % 2 === 0 ? 'triangle' : 'sine');
+        tone(f, t0, 3.15, type, 0.27, null, type === 'sawtooth' ? 1950 : null, detune);
+      });
+
+      // Cascata cristalina de harpa a brilhar durante a leitura do Título Secreto (4.15s - 5.95s)
+      const harp = isGold
+        ? [783.99, 987.77, 1174.66, 1318.5, 1567.98, 1975.53, 2349.32]
+        : [880.0, 1108.73, 1318.5, 1479.98, 1760.0, 2217.46, 2637.02];
+      harp.forEach(function (f, i) {
+        const ht = 4.18 + i * 0.19;
+        tone(f, ht, 0.95, 'sine', 0.24);
+        tone(f * 0.5, ht + 0.02, 0.85, 'triangle', 0.12);
       });
     } catch (e) {}
   }

@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.1 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.2 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -30,7 +30,26 @@
     return '<span class="rw-rarity-pill ' + r.cls + '">' + esc(r.label) + '</span>';
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.1 ==================== */
+  function unlockToRarity(rule) {
+    switch (rule) {
+      case 'free':
+      case 'm10_or_top3': return 'common';
+      case 'm20_or_top3': return 'uncommon';
+      case 'm35_or_top3': return 'rare';
+      case 'm50_or_top2': return 'epic';
+      case 'm67_or_top2':
+      case 'm67_or_top1': return 'mythic';
+      case 'm80_or_top2':
+      case 'm80_or_top1': return 'legendary';
+      case 'm100_or_top2':
+      case 'm100_or_top1':
+      case 'm100_only': return 'transcendent';
+      case 'secret': return 'secret';
+      default: return 'podium';
+    }
+  }
+
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.2 ==================== */
 
   const MILESTONES = [
     {
@@ -1051,6 +1070,334 @@
     }
   }
 
+  function playEpicSecretCutscene(ov, ev, isGold, finish) {
+    const tier = isGold ? 'aura67' : 'secret';
+    ov.className = 'rw-rng-overlay tier-' + tier + (isGold ? ' is-gold' : '');
+    ov.style.removeProperty('--rng-c');
+    ov.style.removeProperty('--rng-c2');
+
+    const kickerTxt = ev.cutsceneKicker || (isGold ? '✦ EASTER EGG LENDÁRIO · STOR 67 ✦' : '✦ CONQUISTA SECRETA DESBLOQUEADA ✦');
+    ov.innerHTML =
+      '<canvas id="rw-rng-canvas" class="rw-rng-canvas"></canvas>' +
+      '<div id="rw-sec-godrays" class="rw-sec-godrays"></div>' +
+      '<div id="rw-sec-slash" class="rw-sec-slash"></div>' +
+      '<div class="rw-rng-stage">' +
+        '<div id="rw-sec-seal" class="rw-sec-seal-wrap">' +
+          '<div class="rw-sec-oct-outer"></div>' +
+          '<div class="rw-sec-oct-inner"></div>' +
+          '<div class="rw-sec-diamond"></div>' +
+          '<div class="rw-sec-emblem">' + (isGold ? '67' : '✦') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="rw-sec-status" class="rw-sec-status">A DETETAR ANOMALIA...</div>' +
+      '<div id="rw-rng-flash" class="rw-rng-flash"></div>' +
+      '<div id="rw-rng-reveal" class="rw-rng-reveal">' +
+        '<div class="rw-rng-reveal-kicker">' + esc(kickerTxt) + '</div>' +
+        '<div class="rw-rng-reveal-title">' + esc(ev.title || 'SECRETO DESCOBERTO') + '</div>' +
+        '<div class="rw-rng-reveal-sub">' + esc(ev.subtitle || '') + '</div>' +
+      '</div>' +
+      '<button id="rw-rng-skip" type="button" class="rw-rng-skip">Saltar ⏭</button>';
+
+    ov.onclick = function (e) {
+      if (e.target.closest('#rw-rng-skip')) finish();
+    };
+
+    // Áudio cinematográfico 3 Atos (6.8s)
+    if (window.PortalFocusAudio && typeof window.PortalFocusAudio.playSecretCutsceneAudio === 'function') {
+      window.PortalFocusAudio.playSecretCutsceneAudio(isGold);
+    }
+
+    // Motor Canvas 60fps dedicado: Runas em espiral + Raios elétricos + Estilhaços + Explosão Supernova!
+    const cv = document.getElementById('rw-rng-canvas');
+    if (cv) {
+      const c2 = cv.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      c2.scale(dpr, dpr);
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+
+      const pal = isGold
+        ? ['#fbbf24', '#fde047', '#38bdf8', '#f59e0b', '#ffffff']
+        : ['#e879f9', '#c084fc', '#38bdf8', '#f472b6', '#ffffff'];
+      const runeChars = isGold
+        ? ['6', '7', '✦', '◈', '⟐', '⚡', '★']
+        : ['✦', '◈', '⟐', '⬡', 'Ω', '§', '❖', '?'];
+
+      let phase = 1; // 1 = vortex+runes, 2 = cracks+lightning, 3 = collapse, 4 = burst+slowmo
+      const dust = [];
+      for (let i = 0; i < 130; i++) {
+        dust.push({
+          ang: Math.random() * Math.PI * 2,
+          dist: 50 + Math.random() * maxR,
+          spd: 2.2 + Math.random() * 5.2,
+          sz: 1.2 + Math.random() * 2.5,
+          col: pal[i % pal.length],
+        });
+      }
+      const runes = [];
+      for (let i = 0; i < 24; i++) {
+        runes.push({
+          ang: (i / 24) * Math.PI * 2 + Math.random() * 0.3,
+          dist: 120 + Math.random() * (maxR * 0.85),
+          spd: 1.5 + Math.random() * 2.6,
+          ch: runeChars[i % runeChars.length],
+          sz: 13 + Math.random() * 14,
+          col: pal[i % pal.length],
+        });
+      }
+      const shards = [];
+      const rings = [];
+
+      function spawnShockwave(intensity) {
+        rings.push({ r: 24, max: maxR * (0.45 + intensity * 0.25), alpha: 0.95, lw: 3 + intensity * 2, col: pal[intensity % pal.length] });
+        const nShards = 18 + intensity * 12;
+        for (let i = 0; i < nShards; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 6 + Math.random() * (9 + intensity * 4);
+          shards.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            sz: 4 + Math.random() * 7,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.3,
+            alpha: 1,
+            col: pal[i % pal.length],
+            drag: 0.96,
+          });
+        }
+      }
+
+      function spawnGrandBurst() {
+        rings.push({ r: 16, max: maxR * 1.25, alpha: 1, lw: 8, col: '#ffffff' });
+        rings.push({ r: 10, max: maxR * 1.1, alpha: 0.9, lw: 5, col: pal[0] });
+        for (let i = 0; i < 180; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 4 + Math.random() * 22;
+          shards.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            sz: 2.2 + Math.random() * 6.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            alpha: 1,
+            col: pal[i % pal.length],
+            drag: 0.955,
+            isStreak: i % 3 === 0,
+          });
+        }
+      }
+
+      function drawLightningBolt(angle, length, col) {
+        c2.save();
+        c2.strokeStyle = col;
+        c2.lineWidth = 1.6;
+        c2.shadowColor = col;
+        c2.shadowBlur = 14;
+        c2.beginPath();
+        let px = cx + Math.cos(angle) * 42;
+        let py = cy + Math.sin(angle) * 42;
+        c2.moveTo(px, py);
+        const steps = 7;
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          const jitter = (Math.random() - 0.5) * 34;
+          const nx = cx + Math.cos(angle) * (42 + length * t) - Math.sin(angle) * jitter;
+          const ny = cy + Math.sin(angle) * (42 + length * t) + Math.cos(angle) * jitter;
+          c2.lineTo(nx, ny);
+        }
+        c2.stroke();
+        c2.restore();
+      }
+
+      let frameTick = 0;
+      function tickSecretCanvas() {
+        frameTick++;
+        c2.clearRect(0, 0, w, h);
+
+        if (phase <= 3) {
+          const spin = phase === 3 ? 0.085 : (phase === 2 ? 0.042 : 0.022);
+          const pullMul = phase === 3 ? 3.2 : (phase === 2 ? 1.65 : 1.0);
+          for (let i = 0; i < dust.length; i++) {
+            const d = dust[i];
+            d.dist -= d.spd * pullMul;
+            d.ang += spin;
+            if (d.dist < 12) {
+              d.dist = maxR * (0.65 + Math.random() * 0.35);
+              d.ang = Math.random() * Math.PI * 2;
+            }
+            const x = cx + Math.cos(d.ang) * d.dist;
+            const y = cy + Math.sin(d.ang) * d.dist;
+            c2.globalAlpha = Math.min(1, d.dist / 150) * 0.9;
+            c2.fillStyle = d.col;
+            c2.beginPath();
+            c2.arc(x, y, d.sz, 0, Math.PI * 2);
+            c2.fill();
+          }
+
+          // Runas arcanas a rodar para o selo
+          c2.textAlign = 'center';
+          c2.textBaseline = 'middle';
+          for (let i = 0; i < runes.length; i++) {
+            const r = runes[i];
+            r.dist -= r.spd * pullMul;
+            r.ang -= spin * 0.72;
+            if (r.dist < 28) {
+              r.dist = maxR * (0.68 + Math.random() * 0.32);
+              r.ang = Math.random() * Math.PI * 2;
+            }
+            const x = cx + Math.cos(r.ang) * r.dist;
+            const y = cy + Math.sin(r.ang) * r.dist;
+            c2.globalAlpha = Math.min(0.82, r.dist / 220);
+            c2.fillStyle = r.col;
+            c2.font = '700 ' + Math.round(r.sz) + 'px ui-monospace, monospace';
+            c2.fillText(r.ch, x, y);
+          }
+
+          // Raios elétricos dimensionais intermitentes
+          const boltChance = phase === 2 ? 0.45 : (phase === 3 ? 0.75 : 0.16);
+          if (Math.random() < boltChance) {
+            const bolts = phase === 2 ? 2 : (phase === 3 ? 3 : 1);
+            for (let b = 0; b < bolts; b++) {
+              c2.globalAlpha = 0.75;
+              drawLightningBolt(Math.random() * Math.PI * 2, 160 + Math.random() * (maxR * 0.55), pal[(frameTick + b) % pal.length]);
+            }
+          }
+        }
+
+        // Ondas de choque expansivas
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += (rg.max - rg.r) * 0.14 + 7;
+          rg.alpha -= 0.028;
+          if (rg.alpha <= 0) { rings.splice(i, 1); continue; }
+          c2.save();
+          c2.globalAlpha = rg.alpha;
+          c2.strokeStyle = rg.col;
+          c2.lineWidth = rg.lw;
+          c2.shadowColor = rg.col;
+          c2.shadowBlur = 18;
+          c2.beginPath();
+          c2.arc(cx, cy, rg.r, 0, Math.PI * 2);
+          c2.stroke();
+          c2.restore();
+        }
+
+        // Estilhaços cristalinos & partículas da explosão final (câmara lenta)
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= s.drag;
+          s.vy *= s.drag;
+          s.rot += s.vrot;
+          s.alpha -= (phase === 4 ? 0.0055 : 0.018);
+          if (s.alpha <= 0) { shards.splice(i, 1); continue; }
+          c2.save();
+          c2.globalAlpha = Math.max(0, s.alpha);
+          c2.translate(s.x, s.y);
+          c2.rotate(s.rot);
+          c2.fillStyle = s.col;
+          if (s.isStreak) {
+            c2.fillRect(-s.sz * 1.8, -1.2, s.sz * 3.6, 2.4);
+          } else {
+            // Losango cristalino
+            c2.beginPath();
+            c2.moveTo(0, -s.sz);
+            c2.lineTo(s.sz * 0.65, 0);
+            c2.lineTo(0, s.sz);
+            c2.lineTo(-s.sz * 0.65, 0);
+            c2.closePath();
+            c2.fill();
+          }
+          c2.restore();
+        }
+
+        c2.globalAlpha = 1;
+        rngRaf = requestAnimationFrame(tickSecretCanvas);
+      }
+      rngRaf = requestAnimationFrame(tickSecretCanvas);
+
+      // Coreografia temporal sincronizada com o Áudio 3 Atos
+      const statusEl = function () { return document.getElementById('rw-sec-status'); };
+      const sealEl = function () { return document.getElementById('rw-sec-seal'); };
+
+      rngTimers.push(setTimeout(function () {
+        const st = statusEl();
+        if (st) st.textContent = isGold ? 'ASSINATURA 0x67 DETETADA...' : 'ARQUIVO CLASSIFICADO ENCONTRADO';
+      }, 950));
+
+      // Impacto 1 (1.90s)
+      rngTimers.push(setTimeout(function () {
+        phase = 2;
+        spawnShockwave(1);
+        const s = sealEl();
+        if (s) s.classList.add('is-crack-1');
+        const st = statusEl();
+        if (st) st.textContent = 'A QUEBRAR SELO · [ 1 / 3 ]';
+        ov.classList.remove('is-micro-shake'); void ov.offsetWidth; ov.classList.add('is-micro-shake');
+      }, 1900));
+
+      // Impacto 2 (2.45s)
+      rngTimers.push(setTimeout(function () {
+        spawnShockwave(2);
+        const s = sealEl();
+        if (s) s.classList.add('is-crack-2');
+        const st = statusEl();
+        if (st) st.textContent = 'A QUEBRAR SELO · [ 2 / 3 ]';
+        ov.classList.remove('is-micro-shake'); void ov.offsetWidth; ov.classList.add('is-micro-shake');
+      }, 2450));
+
+      // Impacto 3 (2.95s) + Slash dimensional
+      rngTimers.push(setTimeout(function () {
+        spawnShockwave(3);
+        const s = sealEl();
+        if (s) s.classList.add('is-crack-3');
+        const sl = document.getElementById('rw-sec-slash');
+        if (sl) sl.classList.add('is-go');
+        const st = statusEl();
+        if (st) st.textContent = 'SELO ROMPIDO · RUPTURA DIMENSIONAL!';
+        ov.classList.remove('is-micro-shake'); void ov.offsetWidth; ov.classList.add('is-micro-shake');
+      }, 2950));
+
+      // Implosão para o ponto de silêncio (3.28s)
+      rngTimers.push(setTimeout(function () {
+        phase = 3;
+        const s = sealEl();
+        if (s) s.classList.add('is-implode');
+      }, 3280));
+
+      // ATO 3: EXPLOSÃO SUPER-RARA + REVELAÇÃO DO TÍTULO SECRETO (3.55s -> 6.85s = 3.3s de leitura!)
+      rngTimers.push(setTimeout(function () {
+        phase = 4;
+        spawnGrandBurst();
+        const s = sealEl();
+        if (s) s.classList.add('is-gone');
+        const st = statusEl();
+        if (st) st.classList.add('is-hide');
+        const gr = document.getElementById('rw-sec-godrays');
+        if (gr) gr.classList.add('is-go');
+        const fl = document.getElementById('rw-rng-flash');
+        if (fl) fl.classList.add('is-go');
+        const rev = document.getElementById('rw-rng-reveal');
+        if (rev) rev.classList.add('is-show');
+        ov.classList.remove('is-micro-shake', 'is-heavy-shake');
+        void ov.offsetWidth;
+        ov.classList.add('is-heavy-shake');
+      }, 3550));
+
+      rngTimers.push(setTimeout(finish, 6850));
+    } else {
+      rngTimers.push(setTimeout(finish, 2400));
+    }
+  }
+
   function playCinematicCutscene(ev, onComplete) {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) { onComplete(); return; }
@@ -1065,6 +1412,17 @@
 
     stopRngCutscene();
     const tier = ev.cutsceneTier || (ev.kind === 'aura67' ? 'aura67' : 'secret');
+    if (tier === 'secret' || tier === 'aura67') {
+      let finishedSec = false;
+      const finishSec = function () {
+        if (finishedSec) return;
+        finishedSec = true;
+        stopRngCutscene();
+        onComplete();
+      };
+      playEpicSecretCutscene(ov, ev, tier === 'aura67', finishSec);
+      return;
+    }
 
     // Tempos progressivos v2: build-up diferenciado + 2.2s a 3.2s de leitura confortável do título!
     const cfgMap = {
@@ -2016,7 +2374,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.1 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.2 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -2041,8 +2399,8 @@
       '<div class="rw-side-title">Índice</div>' +
       items.map(function (it, idx) {
         const colStyle = it.color ? (' style="--idx-c:' + esc(it.color) + ';"') : '';
-        const glitchCls = it.glitch ? ' is-secret-glitch' : '';
-        return '<button type="button" class="rw-idx-btn' + (idx === 0 ? ' is-active' : '') + glitchCls + '" data-rw-jump="' + esc(it.id) + '"' + colStyle + '>' +
+        const fxCls = it.glitch ? ' is-secret-glitch' : (it.podiumGlow ? ' is-podium-glow' : '');
+        return '<button type="button" class="rw-idx-btn' + (idx === 0 ? ' is-active' : '') + fxCls + '" data-rw-jump="' + esc(it.id) + '"' + colStyle + '>' +
           '<span class="rw-idx-left">' +
             '<span class="rw-idx-dot" aria-hidden="true"></span>' +
             '<span class="rw-idx-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.label) + '</span>' +
@@ -2313,12 +2671,22 @@
             kind: 'milestone', cutscene: true, cutsceneOnly: true, cutsceneTier: 'perfect20',
             title: 'PERFEITO · 20 / 20!', subtitle: '100% de precisão num simulador — impecável!',
           });
+        } else if (tier === 'aura67') {
+          enqueueCelebration({
+            kind: 'aura67', cutscene: true, cutsceneTier: 'aura67', rarity: 'secret',
+            kicker: '⚡ TESTE · EASTER EGG DO STOR 67!', icon: '✨',
+            title: '"Discípulo do Stor 67"',
+            subtitle: 'Stor 67: "Empenhem-se e farmem muita aura!"',
+            loot: ['Título Secreto Permanente: Discípulo do Stor 67'],
+            howto: 'Equipa em ★ Recompensas → Perfil & Estilo → Títulos Secretos.',
+            defaultTab: 'profile', quickEquip: null,
+          });
         } else {
           enqueueCelebration({
             kind: 'secret', cutscene: true, cutsceneTier: 'secret', rarity: 'secret',
             kicker: '🕵️ TESTE · OH! TÍTULO SECRETO DESCOBERTO!', icon: '🔮',
             title: '"200 km/h na IC19"',
-            subtitle: 'Pré-visualização da cutscene Sol\'s RNG ao descobrir um segredo!',
+            subtitle: 'Fenda dimensional quebrada — descobriste uma conquista secreta!',
             loot: ['Título Secreto Permanente (visível no Pódio e no Chat)'],
             howto: 'Equipa em ★ Recompensas → Perfil & Estilo → Títulos Secretos.',
             defaultTab: 'profile', quickEquip: null,
@@ -2528,7 +2896,8 @@
                 '<option value="m100">100 pts · Transcendente (Eclipse)</option>' +
                 '<option value="champion">🥇 1.º Lugar (Campeão)</option>' +
                 '<option value="perfect20">⚡ Perfeito 20/20</option>' +
-                '<option value="secret">🔮 Título Secreto</option>' +
+                '<option value="secret">🔮 Título Secreto (Épico v3!)</option>' +
+                '<option value="aura67">✨ Easter Egg Stor 67 (Secreto)</option>' +
               '</select>' +
               '<button id="rw-run-test-cutscene" type="button" class="btn btn-primary btn-sm">🎬 Testar Cutscene</button>' +
             '</div>' +
@@ -2672,7 +3041,7 @@
         { id: 'rw-sec-banners', label: 'Banners Perfil', count: PROFILE_BANNERS.length, color: '#a855f7' },
         { id: 'rw-sec-chat', label: 'Chat (Top 3)', count: CHAT_ACCENTS.length, color: '#22d3ee' },
         { id: 'rw-sec-titles-ms', label: 'Títulos Marcos', count: msTitles.length, color: '#6366f1' },
-        { id: 'rw-sec-titles-pod', label: 'Títulos Pódio', count: podTitles.length, color: '#f59e0b' },
+        { id: 'rw-sec-titles-pod', label: 'Títulos Pódio', count: podTitles.length, color: '#fbbf24', podiumGlow: true },
         { id: 'rw-sec-titles-sec', label: 'Títulos Secretos', count: secUnlockedCount + '/' + secTitles.length, color: '#d946ef', glitch: true },
       ]);
 
@@ -2683,7 +3052,8 @@
           const eq = curTitle === t.id;
           const catCls = isSec ? ' is-secret' : (t.cat === 'podium' ? ' is-podium' : '');
           const labelTxt = isSec && !unlocked ? '🔒 Título Secreto (???)' : ((isSec ? '✦ ' : '') + t.label);
-          return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (isSec && unlocked ? ' is-secret-unlocked' : '') + (!unlocked ? ' is-locked' : '') + '">' +
+          const isPod = t.cat === 'podium';
+          return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (isSec && unlocked ? ' is-secret-unlocked' : '') + (isPod && unlocked ? ' is-podium-unlocked' : '') + (!unlocked ? ' is-locked' : '') + '">' +
             '<div style="min-width:0;display:flex;flex-direction:column;gap:0.32rem;">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">' +
                 rarityPillHtml(t.rarity) +
@@ -2801,7 +3171,7 @@
         '</section>' +
 
         '<section id="rw-sec-titles-pod" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong>Títulos Dinâmicos do Pódio (Top 3 / Top 2 / Top 1)</strong><span class="rw-sec-sub">Medalhas exclusivas do teu lugar exato</span></div>' +
+          '<div class="rw-sec-heading"><strong class="rw-podium-glow-heading">🏆 Títulos Dinâmicos do Pódio (Top 3 / Top 2 / Top 1)</strong><span class="rw-sec-sub">Os títulos mais raros · Brilho dourado animado em todo o Hub</span></div>' +
           '<div class="rw-item-grid">' + renderTitleCards(podTitles) + '</div>' +
         '</section>' +
 
@@ -2858,7 +3228,7 @@
               const unlocked = isRuleUnlocked(b.unlock, b.id);
               const eq = curBell === b.id;
               return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-                '<div><strong>' + esc(b.label) + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(b.desc) + '</div></div>' +
+                '<div><div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>' + esc(b.label) + '</strong>' + rarityPillHtml(unlockToRarity(b.unlock)) + '</div><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">' + esc(b.desc) + '</div></div>' +
                 '<div class="rw-btn-row">' +
                   '<button type="button" class="btn btn-sm btn-outline" data-test-bell="' + b.id + '">Ouvir</button>' +
                   '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" style="flex:1;" data-equip-bell="' + b.id + '"' + (!unlocked ? ' disabled' : '') + '>' + (eq ? 'Ativo ✓' : (unlocked ? 'Escolher' : ('🔒 ' + getRuleLabel(b.unlock)))) + '</button>' +
@@ -2875,7 +3245,7 @@
               const eq = curAmb === a.id;
               const isLiveHere = Boolean(fa && fa.isPlaying() && fa.getCurrentAmbient() === a.id && a.id !== 'off');
               return '<div class="rw-item-card' + (eq ? ' is-equipped' : '') + (!unlocked ? ' is-locked' : '') + '">' +
-                '<div><strong>' + esc(a.label) + (isLiveHere ? ' <span style="font-size:0.7rem;color:#4ade80;">♪ A tocar</span>' : '') + '</strong><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">' + esc(a.desc) + '</div></div>' +
+                '<div><div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>' + esc(a.label) + (isLiveHere ? ' <span style="font-size:0.7rem;color:#4ade80;">♪ A tocar</span>' : '') + '</strong>' + rarityPillHtml(unlockToRarity(a.unlock)) + '</div><div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">' + esc(a.desc) + '</div></div>' +
                 (a.id === 'off'
                   ? '<button type="button" class="btn btn-sm ' + (eq ? 'btn-primary' : 'btn-outline') + '" data-equip-amb="off">' + (eq ? 'Selecionado ✓' : 'Silenciar') + '</button>'
                   : '<div class="rw-btn-row">' +

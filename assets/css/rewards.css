@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.5.1 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.5.2 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -486,7 +486,7 @@ html[data-custom-glow="on"] body::after {
 .podium-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .podium-top-bar .podium-rules-bar { flex: 1; min-width: 240px; }
 
-/* ==================== MODAL RECOMPENSAS v5.5.1 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
+/* ==================== MODAL RECOMPENSAS v5.5.2 (ÍNDICE EXTERNO COLORIDO + GLITCH SECRETOS) ==================== */
 .rw-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1229,7 +1229,7 @@ html[data-custom-glow="on"] body::after {
 @media (max-width: 1120px) { .pomo-sound-pop { top: auto; bottom: 66px; right: 12px; transform: none; } }
 
 
-/* ==================== v5.5.1 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
+/* ==================== v5.5.2 · MELHORIAS CARACTERÍSTICAS DOS 8 TEMAS EXCLUSIVOS ==================== */
 /* Camada ambiental leve (Sakura pétalas / Estrelas cadentes / Partículas Aura 67) */
 .rw-theme-fx-layer {
   position: fixed;
@@ -1883,7 +1883,7 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
 }
 
 
-/* ==================== v5.5.1 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
+/* ==================== v5.5.2 · SIDEBAR FIXES, CHAT TITLE ROW, FLEX NO ECRÃ DE PERFIS & CUTSCENES v2 ==================== */
 
 /* 1. Sidebar: nunca cortar nem transbordar títulos compridos; remover utilitários duplicados e Instalar App */
 .sidebar-data-actions,
@@ -2055,4 +2055,307 @@ html[data-reward-theme="holo_prism"] .course-tile-box:hover::after {
   -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, transparent 64%);
   pointer-events: none;
   animation: rwRngGodRaysSpin 4.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+/* ==================== v5.5.2 · GLOW TÍTULOS PÓDIO, FIXES VISUAIS & CUTSCENE SECRETA v3 ==================== */
+
+/* 1. Títulos Pódio: animação de Glow Dourado + Shimmer (equivalente ao glitch dos Secretos) */
+@keyframes rwPodiumGlowText {
+  0%, 100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.92));
+  }
+}
+@keyframes rwPodiumBadgeAura {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.28), inset 0 0 6px rgba(253, 224, 71, 0.12);
+    border-color: rgba(251, 191, 36, 0.54);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.62), inset 0 0 10px rgba(253, 224, 71, 0.24);
+    border-color: rgba(253, 224, 71, 0.88);
+  }
+}
+@keyframes rwPodiumSheen {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  12% { opacity: 0.75; }
+  42% { transform: translateX(260%) skewX(-24deg); opacity: 0.75; }
+  48%, 100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+
+.rw-idx-btn.is-podium-glow .rw-idx-label {
+  display: inline-block;
+  background: linear-gradient(90deg, #fbbf24, #fef08a, #f59e0b, #fde047, #fbbf24);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  font-weight: 800;
+  animation: rwPodiumGlowText 3.0s ease-in-out infinite;
+}
+.rw-idx-btn.is-podium-glow .rw-idx-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 11px rgba(251, 191, 36, 0.95), 0 0 20px rgba(245, 158, 11, 0.55);
+}
+.rw-podium-glow-heading {
+  display: inline-block;
+  background: linear-gradient(90deg, #f59e0b, #fef08a, #fbbf24, #fde68a, #f59e0b);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: rwPodiumGlowText 3.2s ease-in-out infinite;
+}
+
+.rw-title-badge.is-podium {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.10));
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.58);
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+  animation: rwPodiumBadgeAura 2.8s ease-in-out infinite;
+}
+.rw-title-badge.is-podium::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: -40%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(254, 249, 195, 0.55), transparent);
+  pointer-events: none;
+  animation: rwPodiumSheen 3.8s ease-in-out infinite;
+}
+
+.rw-item-card.is-podium-unlocked {
+  border-color: rgba(251, 191, 36, 0.52);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.13), var(--bg-base, #080a12) 68%);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.10);
+}
+
+/* 2. Fixes Visuais das Capturas */
+/* 2a. Marco 100 pts (Transcendente) ocupa linha inteira sem deixar 2/3 vazio */
+@media (min-width: 720px) {
+  .rw-ms-card[data-ms="100"] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 2b. Sidebar: contenção rigorosa de títulos compridos para nunca tocar na borda */
+.sidebar-profile,
+.sidebar-profile > *,
+.sidebar-user-card,
+.sidebar-user-card > *,
+.sidebar-user-meta {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.sidebar .rw-live-title-slot {
+  max-width: calc(100% - 4px) !important;
+  box-sizing: border-box;
+}
+
+/* 2c. Chat: margem extra para o glow das molduras nunca ser cortado na borda direita */
+#dock-chat-messages,
+.chat-messages {
+  padding-left: 12px !important;
+  padding-right: 14px !important;
+}
+.chat-msg .profile-avatar-box[class*="rw-frame-"] {
+  margin: 3px;
+}
+
+/* 2d. Sticky preview em Perfil & Estilo: scrim suave para legibilidade sobre qualquer banner */
+.rw-live-card-preview[class*="rw-banner-"] {
+  box-shadow: inset 0 0 0 999px rgba(6, 9, 18, 0.34), 0 10px 28px rgba(0, 0, 0, 0.54);
+}
+.rw-live-card-preview .rw-mini-tag {
+  background: rgba(8, 10, 18, 0.78);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* 2e. Color pickers do Estúdio Custom bem visíveis mesmo quando a cor é #000000 */
+#rw-ct-bg-picker,
+#rw-ct-accent-picker {
+  border: 2px solid var(--border-strong, #414d70) !important;
+  border-radius: 9px;
+  padding: 2px;
+  background: var(--bg-surface, #131724) !important;
+}
+
+/* 3. CUTSCENE SECRETA v3 (RIFT DIMENSIONAL · QUEBRA DE SELO · A MAIS ÉPICA DE TODAS) */
+@keyframes rwSecSealSpinCW {
+  0% { transform: rotate(0deg) scale(0.45); opacity: 0; }
+  14% { opacity: 1; }
+  100% { transform: rotate(360deg) scale(1.12); opacity: 1; }
+}
+@keyframes rwSecSealSpinCCW {
+  0% { transform: rotate(45deg) scale(0.35); opacity: 0; }
+  16% { opacity: 0.92; }
+  100% { transform: rotate(-315deg) scale(1.18); opacity: 0.95; }
+}
+@keyframes rwSecCorePulse {
+  0%, 100% { transform: scale(0.92); filter: drop-shadow(0 0 20px var(--rng-c)) drop-shadow(0 0 42px var(--rng-c2)); }
+  50% { transform: scale(1.18); filter: drop-shadow(0 0 38px #ffffff) drop-shadow(0 0 70px var(--rng-c)); }
+}
+@keyframes rwSecSlashTear {
+  0% { transform: rotate(-22deg) scaleX(0); opacity: 0; height: 3px; }
+  25% { transform: rotate(-22deg) scaleX(1.15); opacity: 1; height: 14px; }
+  60% { transform: rotate(-22deg) scaleX(1.25); opacity: 0.95; height: 44px; }
+  100% { transform: rotate(-22deg) scaleX(1.3); opacity: 0; height: 120px; }
+}
+@keyframes rwSecGodRays {
+  0% { transform: rotate(0deg) scale(0.35); opacity: 0; }
+  22% { opacity: 0.85; }
+  100% { transform: rotate(190deg) scale(1.65); opacity: 0.25; }
+}
+@keyframes rwMicroShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-6px, 3px); }
+  50% { transform: translate(6px, -4px); }
+  75% { transform: translate(-4px, -2px); }
+}
+@keyframes rwHeavyShake {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translate(-11px, 6px); }
+  24% { transform: translate(11px, -7px); }
+  36% { transform: translate(-9px, -5px); }
+  48% { transform: translate(9px, 6px); }
+  62% { transform: translate(-6px, 4px); }
+  78% { transform: translate(4px, -3px); }
+}
+
+.rw-rng-overlay.is-micro-shake { animation: rwMicroShake 0.24s ease-out; }
+.rw-rng-overlay.is-heavy-shake { animation: rwHeavyShake 0.56s ease-out; }
+
+.rw-rng-overlay.tier-secret {
+  --rng-c: #d946ef;
+  --rng-c2: #38bdf8;
+  background: radial-gradient(circle at 50% 50%, #140624 0%, #05020a 58%, #000000 100%);
+}
+.rw-rng-overlay.tier-aura67 {
+  --rng-c: #fbbf24;
+  --rng-c2: #38bdf8;
+  background: radial-gradient(circle at 50% 50%, #1f1303 0%, #07050a 58%, #000000 100%);
+}
+
+.rw-sec-seal-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.22s ease;
+}
+.rw-sec-seal-wrap.is-crack-1 { transform: scale(1.12); filter: brightness(1.3); }
+.rw-sec-seal-wrap.is-crack-2 { transform: scale(1.26); filter: brightness(1.65) saturate(1.4); }
+.rw-sec-seal-wrap.is-crack-3 { transform: scale(1.42); filter: brightness(2.1) saturate(1.6); }
+.rw-sec-seal-wrap.is-implode { transform: scale(0.08) rotate(180deg); filter: brightness(3.2); opacity: 0.9; }
+.rw-sec-seal-wrap.is-gone { transform: scale(4.5); opacity: 0; }
+
+.rw-sec-oct-outer {
+  position: absolute;
+  width: 224px;
+  height: 224px;
+  border: 2.5px solid color-mix(in srgb, var(--rng-c) 82%, #ffffff);
+  border-radius: 26px;
+  box-shadow: 0 0 28px var(--rng-c), inset 0 0 24px color-mix(in srgb, var(--rng-c) 40%, transparent);
+  animation: rwSecSealSpinCW 3.6s linear infinite;
+}
+.rw-sec-oct-inner {
+  position: absolute;
+  width: 172px;
+  height: 172px;
+  border: 2px dashed color-mix(in srgb, var(--rng-c2) 86%, #ffffff);
+  border-radius: 50%;
+  box-shadow: 0 0 22px var(--rng-c2);
+  animation: rwSecSealSpinCCW 2.9s linear infinite;
+}
+.rw-sec-diamond {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  border: 2px solid #ffffff;
+  transform: rotate(45deg);
+  box-shadow: 0 0 24px #ffffff, 0 0 46px var(--rng-c);
+  animation: rwSecSealSpinCW 2.2s linear infinite;
+}
+.rw-sec-emblem {
+  position: relative;
+  font-size: 2.8rem;
+  color: #ffffff;
+  text-shadow: 0 0 22px #ffffff, 0 0 44px var(--rng-c), 0 0 75px var(--rng-c2);
+  animation: rwSecCorePulse 1.1s ease-in-out infinite;
+}
+
+.rw-sec-slash {
+  position: absolute;
+  left: -15vw;
+  right: -15vw;
+  top: 50%;
+  height: 6px;
+  background: linear-gradient(90deg, transparent 0%, var(--rng-c2) 20%, #ffffff 50%, var(--rng-c) 80%, transparent 100%);
+  box-shadow: 0 0 30px #ffffff, 0 0 65px var(--rng-c), 0 0 110px var(--rng-c2);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.rw-sec-slash.is-go {
+  animation: rwSecSlashTear 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rw-sec-godrays {
+  position: absolute;
+  width: 145vmax;
+  height: 145vmax;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--rng-c) 30%, transparent) 0deg 8deg,
+    transparent 8deg 22deg,
+    color-mix(in srgb, var(--rng-c2) 26%, transparent) 22deg 30deg,
+    transparent 30deg 46deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 8%, transparent 64%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 8%, transparent 64%);
+}
+.rw-sec-godrays.is-go {
+  animation: rwSecGodRays 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rw-sec-status {
+  position: absolute;
+  bottom: 14%;
+  padding: 0.34rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rng-c) 56%, rgba(255, 255, 255, 0.25));
+  background: rgba(8, 6, 18, 0.78);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.75rem, 1.8vw, 0.96rem);
+  font-weight: 820;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rng-c) 68%, #ffffff);
+  text-shadow: 0 0 14px var(--rng-c);
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.rw-sec-status.is-hide { opacity: 0; transform: translateY(10px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-idx-btn.is-podium-glow .rw-idx-label,
+  .rw-podium-glow-heading,
+  .rw-title-badge.is-podium,
+  .rw-title-badge.is-podium::after,
+  .rw-sec-oct-outer, .rw-sec-oct-inner, .rw-sec-diamond, .rw-sec-emblem {
+    animation: none !important;
+  }
 }

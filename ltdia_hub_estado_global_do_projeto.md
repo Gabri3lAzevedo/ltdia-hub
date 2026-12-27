@@ -403,3 +403,10 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - **Fix Moderação:** excluídos registos de guias legados (ex: `Ultimate Guia MAT 0/23`) da Média Global, Tentativas, Por Simulador e Atividade Recente.
   - **Cutscenes Progressivas v2:** identidades visuais distintas por marco (faróis CP, sol Synthwave, buraco negro Supernova, glitch longo no 67, 5 luzes + bandeira F1 + motor V10 nos 80 pts, Eclipse em 3 atos com god rays e coro nos 100 pts) e 2.2s–3.2s de leitura confortável do título.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.1`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.1` e `?v=551`.
+
+### v5.5.2
+- **Glow Títulos Pódio, Cutscene Secreta Épica v3 & Polimento Visual (`focus-audio.js`, `rewards.css`, `rewards.js`):**
+  - **Glow Dourado Títulos Pódio:** animação radiante + brilho metálico no índice lateral, cabeçalho da secção, cartões desbloqueados e badges `.is-podium` em todo o Hub.
+  - **Cutscene Secreta v3 (3 Atos · 6.85s):** fenda dimensional com runas arcanas em espiral, raios elétricos procedurais, 3 quebras de selo com estilhaços cristalinos, slash diagonal, pausa silenciosa de 0.25s, explosão de 180 fragmentos em câmara lenta, god rays e banda sonora Web Audio com coro espacial de 12 vozes e cascata de harpa.
+  - **Fixes Visuais:** cartão do marco 100 pts em largura total (`grid-column: 1 / -1`), raridades na aba `Sons`, contenção de títulos na Sidebar, proteção contra corte do glow das molduras no Chat, scrim de contraste no sticky preview e bordas visíveis nos seletores de cor do Estúdio Custom.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.2` e `?v=552`.
