@@ -1,12 +1,13 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.2 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.3 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
-  const STANDING_CACHE_KEY = 'ltdia_rewards_standing_v2';
-  const SECRETS_KEY = 'ltdia_rewards_secrets_v1';
-  const CELEBRATED_KEY = 'ltdia_rewards_celebrated_v1';
-  const STATS_KEY = 'ltdia_rewards_secret_stats_v1';
-  const STREAK_KEY = 'ltdia_rewards_daily_streak_v1';
+  const LAST_USER_KEY = 'ltdia_rewards_last_uid_v1';
+  const STANDING_PREFIX = 'ltdia_rewards_standing_v3_';
+  const SECRETS_PREFIX = 'ltdia_rewards_secrets_v2_';
+  const CELEBRATED_PREFIX = 'ltdia_rewards_celebrated_v2_';
+  const STATS_PREFIX = 'ltdia_rewards_stats_v2_';
+  const STREAK_PREFIX = 'ltdia_rewards_streak_v2_';
   const TIMELINE_CACHE_KEY = 'ltdia_timeline_cache_v1';
   const PUBLIC_COSMETICS_CACHE_KEY = 'ltdia_public_cosmetics_cache_v1';
 
@@ -49,7 +50,7 @@
     }
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.2 ==================== */
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.3 ==================== */
 
   const MILESTONES = [
     {
@@ -420,8 +421,24 @@
   let celebrateMounted = false;
   let inspectMounted = false;
   let _internalPrefsApply = false;
+  let _authListenerBound = false;
+  let _standingRefreshHook = null;
   let currentUserId = null;
   let currentProfileObj = null;
+
+  function activeScopeUid() {
+    if (currentUserId) return String(currentUserId).toLowerCase();
+    try {
+      const last = localStorage.getItem(LAST_USER_KEY);
+      if (last) return String(last).toLowerCase();
+    } catch (e) {}
+    return 'anon';
+  }
+  function standingKeyFor(uid) { return STANDING_PREFIX + (uid || activeScopeUid()); }
+  function secretsKeyFor(uid) { return SECRETS_PREFIX + (uid || activeScopeUid()); }
+  function celebratedKeyFor(uid) { return CELEBRATED_PREFIX + (uid || activeScopeUid()); }
+  function statsKeyFor(uid) { return STATS_PREFIX + (uid || activeScopeUid()); }
+  function streakKeyFor(uid) { return STREAK_PREFIX + (uid || activeScopeUid()); }
   let knownPublicProfiles = [];
   let latestBoardCache = null;
   let draftCustomTheme = null;
@@ -440,10 +457,18 @@
   let rngRaf = null;
   let rngTimers = [];
 
-  try {
-    const cached = JSON.parse(localStorage.getItem(STANDING_CACHE_KEY) || 'null');
-    if (cached && typeof cached === 'object') standing = Object.assign(standing, cached);
-  } catch (e) {}
+  function loadStandingForScope(uid) {
+    const fresh = { rank: null, points: 0, updatedAt: 0 };
+    try {
+      const cached = JSON.parse(localStorage.getItem(standingKeyFor(uid)) || 'null');
+      if (cached && typeof cached === 'object' && (!cached.userId || String(cached.userId).toLowerCase() === String(uid || activeScopeUid()).toLowerCase())) {
+        return Object.assign(fresh, cached);
+      }
+    } catch (e) {}
+    return fresh;
+  }
+
+  standing = loadStandingForScope(activeScopeUid());
 
   try {
     const cachedCos = JSON.parse(localStorage.getItem(PUBLIC_COSMETICS_CACHE_KEY) || 'null');
@@ -486,19 +511,19 @@
   }
 
   function getSecretUnlocks() {
-    const arr = readJsonLS(SECRETS_KEY, []);
+    const arr = readJsonLS(secretsKeyFor(), []);
     return Array.isArray(arr) ? arr : [];
   }
 
   function hasSecret(id) { return getSecretUnlocks().includes(id); }
 
   function getCelebratedState() {
-    const st = readJsonLS(CELEBRATED_KEY, null);
+    const st = readJsonLS(celebratedKeyFor(), null);
     if (st && typeof st === 'object') return st;
     return { seeded: false, maxMilestone: 0, bestRank: 999, secrets: [], perfectSims: [] };
   }
 
-  function saveCelebratedState(st) { writeJsonLS(CELEBRATED_KEY, st); }
+  function saveCelebratedState(st) { writeJsonLS(celebratedKeyFor(), st); }
 
   function readPrefs() {
     if (window.PortalPrefs && typeof window.PortalPrefs.loadPrefs === 'function') {
@@ -519,14 +544,15 @@
     }
   }
 
-  function writePrefsPatch(patch) {
+  function writePrefsPatch(patch, opts) {
+    const skipCloud = Boolean(opts && opts.skipCloud);
     let next;
     if (window.PortalPrefs && typeof window.PortalPrefs.updatePrefs === 'function') {
       _internalPrefsApply = true;
       try {
         next = window.PortalPrefs.updatePrefs(patch);
         applyActiveRewards(next);
-        syncPrefsToCloudIfAvailable(next);
+        if (!skipCloud) syncPrefsToCloudIfAvailable(next);
       } finally {
         _internalPrefsApply = false;
       }
@@ -536,6 +562,7 @@
       applyActiveRewards(next);
     }
     if (
+      !skipCloud &&
       patch &&
       (Object.prototype.hasOwnProperty.call(patch, 'avatarFrame') ||
         Object.prototype.hasOwnProperty.call(patch, 'userTitle') ||
@@ -666,14 +693,39 @@
           publicCosmeticsLoaded = true;
           writeJsonLS(PUBLIC_COSMETICS_CACHE_KEY, res.data);
           if (currentUserId) {
-            const mine = publicCosmeticsMap.get('uid:' + String(currentUserId).toLowerCase());
-            if (mine && Array.isArray(mine.secret_unlocks) && mine.secret_unlocks.length) {
+            const uidLow = String(currentUserId).toLowerCase();
+            const mine = publicCosmeticsMap.get('uid:' + uidLow);
+            if (mine) {
+              const cloudSecs = Array.isArray(mine.secret_unlocks) ? mine.secret_unlocks : [];
               const localSecs = getSecretUnlocks();
-              const merged = Array.from(new Set(localSecs.concat(mine.secret_unlocks)));
-              if (merged.length > localSecs.length) writeJsonLS(SECRETS_KEY, merged);
+              const merged = Array.from(new Set(localSecs.concat(cloudSecs)));
+              writeJsonLS(secretsKeyFor(uidLow), merged);
+
+              // Sincronizar cosméticos públicos do perfil ativo a partir da cloud (sem vazar entre contas!)
+              const curP = readPrefs();
+              const hydratePatch = {};
+              let needHydrate = false;
+              const pairs = [
+                ['avatarFrame', mine.avatar_frame || 'none'],
+                ['userTitle', mine.user_title || 'none'],
+                ['nameEffect', mine.name_effect || 'none'],
+                ['profileBanner', mine.profile_banner || 'none'],
+                ['chatAccent', mine.chat_accent || 'none'],
+              ];
+              pairs.forEach(function (pr) {
+                if ((curP[pr[0]] || 'none') !== pr[1]) {
+                  hydratePatch[pr[0]] = pr[1];
+                  needHydrate = true;
+                }
+              });
+              if (needHydrate) {
+                writePrefsPatch(hydratePatch, { skipCloud: true });
+              } else {
+                applyActiveRewards(curP);
+              }
             }
+            try { window.dispatchEvent(new CustomEvent('ltdia:cosmetics-updated')); } catch (e) {}
           }
-          updateLocalSelfInPublicMap(readPrefs());
         }
       } catch (e) {
       } finally {
@@ -1790,7 +1842,7 @@
     if (list.includes(secretId)) return false;
 
     list.push(secretId);
-    writeJsonLS(SECRETS_KEY, list);
+    writeJsonLS(secretsKeyFor(), list);
 
     const cel = getCelebratedState();
     if (!Array.isArray(cel.secrets)) cel.secrets = [];
@@ -1843,12 +1895,12 @@
       const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       const y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
       const yesterday = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
-      const st = readJsonLS(STREAK_KEY, { lastDay: '', count: 0 });
+      const st = readJsonLS(streakKeyFor(), { lastDay: '', count: 0 });
       if (st.lastDay === today) return;
       if (st.lastDay === yesterday) st.count = (Number(st.count) || 0) + 1;
       else st.count = 1;
       st.lastDay = today;
-      writeJsonLS(STREAK_KEY, st);
+      writeJsonLS(streakKeyFor(), st);
       if (st.count >= 5) {
         unlockSecret('sec_fielhub', 'Abriste o LTDIA Hub em ' + st.count + ' dias seguidos!');
       }
@@ -1856,9 +1908,9 @@
   }
 
   function trackChatMessage() {
-    const stats = readJsonLS(STATS_KEY, { simCounts: {}, fadSims: [], progQs: 0, chatMsgs: 0 });
+    const stats = readJsonLS(statsKeyFor(), { simCounts: {}, fadSims: [], progQs: 0, chatMsgs: 0 });
     stats.chatMsgs = (Number(stats.chatMsgs) || 0) + 1;
-    writeJsonLS(STATS_KEY, stats);
+    writeJsonLS(statsKeyFor(), stats);
     if (stats.chatMsgs >= 25) {
       unlockSecret('sec_conversa', 'Enviaste ' + stats.chatMsgs + ' mensagens no Chat da Turma!');
     }
@@ -1900,7 +1952,7 @@
   function trackSimulatorAttempt(info) {
     if (!info || typeof info !== 'object') return;
     checkNightOwlSecret();
-    const stats = readJsonLS(STATS_KEY, { simCounts: {}, fadSims: [], progQs: 0, chatMsgs: 0 });
+    const stats = readJsonLS(statsKeyFor(), { simCounts: {}, fadSims: [], progQs: 0, chatMsgs: 0 });
     const sid = String(info.simId || info.storageKey || 'sim');
     const course = String(info.courseId || '').toLowerCase();
     const pct = Number(info.pct);
@@ -1910,7 +1962,7 @@
     stats.simCounts[sid] = (Number(stats.simCounts[sid]) || 0) + 1;
     if (course === 'fad' && !stats.fadSims.includes(sid)) stats.fadSims.push(sid);
     if (course === 'prog' && totalQ > 0) stats.progQs = (Number(stats.progQs) || 0) + totalQ;
-    writeJsonLS(STATS_KEY, stats);
+    writeJsonLS(statsKeyFor(), stats);
 
     // Cutscene rápida "PERFEITO · 20/20" na 1.ª vez que tira 100% num simulador (>= 10 perguntas)
     if (Number.isFinite(pct) && pct >= 100 && totalQ >= 10) {
@@ -2313,32 +2365,102 @@
     const idx = board.overall.findIndex(function (r) {
       return (myName && r.key === myName) || (myUser && normKey(r.username) === myUser);
     });
+    const uidLow = currentUserId ? String(currentUserId).toLowerCase() : activeScopeUid();
     if (idx >= 0) {
       const row = board.overall[idx];
       standing = {
+        userId: uidLow,
         rank: row.totalPoints > 0 ? (idx + 1) : null,
         points: Number(row.totalPoints) || 0,
         updatedAt: Date.now(),
       };
     } else {
-      standing = { rank: null, points: 0, updatedAt: Date.now() };
+      standing = { userId: uidLow, rank: null, points: 0, updatedAt: Date.now() };
     }
-    writeJsonLS(STANDING_CACHE_KEY, standing);
+    writeJsonLS(standingKeyFor(uidLow), standing);
     reconcileEquippedPrefs();
     updateLocalSelfInPublicMap(readPrefs());
     checkMilestoneAndPodiumCelebrations(standing.points, standing.rank);
+    const modalEl = document.getElementById('rewards-studio-modal');
+    if (modalEl && !modalEl.classList.contains('hidden')) renderRewardsModal();
     return standing;
   }
 
-  function initForUser(user, profile, publicProfilesList) {
-    if (user && user.id) currentUserId = user.id;
-    if (profile) currentProfileObj = profile;
+  function resetOnSignOut() {
+    currentUserId = null;
+    currentProfileObj = null;
+    standing = { rank: null, points: 0, updatedAt: 0 };
+    draftCustomTheme = null;
+    sessionCoursesVisited = new Set();
+    celebrationQueue.length = 0;
+    celebrationActive = false;
+    stopRngCutscene();
+    document.querySelectorAll('.rw-live-title-slot').forEach(function (n) { n.remove(); });
+  }
+
+  function bindAuthSignOutOnce() {
+    if (_authListenerBound) return;
+    if (window.PortalDB && window.PortalDB.client && window.PortalDB.client.auth && typeof window.PortalDB.client.auth.onAuthStateChange === 'function') {
+      _authListenerBound = true;
+      try {
+        window.PortalDB.client.auth.onAuthStateChange(function (ev) {
+          if (ev === 'SIGNED_OUT') resetOnSignOut();
+        });
+      } catch (e) {}
+    }
+  }
+
+  function initForUser(user, profile, publicProfilesList, opts) {
+    bindAuthSignOutOnce();
+    const newUid = (user && user.id) ? String(user.id).toLowerCase() : ((profile && profile.id) ? String(profile.id).toLowerCase() : null);
+    let prevStoredUid = null;
+    try { prevStoredUid = localStorage.getItem(LAST_USER_KEY); } catch (e) {}
+    const switchedAccount = Boolean(newUid && ((currentUserId && String(currentUserId).toLowerCase() !== newUid) || (prevStoredUid && prevStoredUid.toLowerCase() !== newUid)));
+
+    currentUserId = newUid;
+    currentProfileObj = profile || null;
     if (Array.isArray(publicProfilesList)) knownPublicProfiles = publicProfilesList;
-    updateLocalSelfInPublicMap(readPrefs());
-    fetchPublicCosmetics(true);
-    applyActiveRewards(readPrefs());
+    if (opts && typeof opts.refreshStanding === 'function') _standingRefreshHook = opts.refreshStanding;
+
+    if (newUid) {
+      try { localStorage.setItem(LAST_USER_KEY, newUid); } catch (e) {}
+    }
+
+    // Carregar APENAS os pontos pertencentes a este user_id (zero vazamento da conta anterior!)
+    standing = loadStandingForScope(newUid);
+    if (switchedAccount) {
+      sessionCoursesVisited = new Set();
+      draftCustomTheme = null;
+      celebrationQueue.length = 0;
+      celebrationActive = false;
+      // Limpar cosméticos locais da conta anterior sem gravar na cloud antes de hidratar os reais desta conta
+      writePrefsPatch({
+        rewardTheme: 'none',
+        avatarFrame: 'none',
+        userTitle: 'none',
+        nameEffect: 'none',
+        profileBanner: 'none',
+        chatAccent: 'none',
+        pomoSound: 'soft',
+        pomoAmbient: 'off',
+      }, { skipCloud: true });
+    } else {
+      applyActiveRewards(readPrefs());
+    }
+
+    // Hidratar os cosméticos + secretos reais desta conta a partir do Supabase
+    fetchPublicCosmetics(true).then(function () {
+      if (standing.updatedAt > 0) reconcileEquippedPrefs();
+      else applyActiveRewards(readPrefs());
+    });
+
+    // Se ainda temos hook de cálculo do Pódio, atualizar pontos reais em segundo plano imediatamente
+    if (typeof _standingRefreshHook === 'function') {
+      try { _standingRefreshHook(); } catch (e) {}
+    }
+
     trackDailyStreak();
-    setTimeout(checkTimeOfDaySecrets, 1200);
+    setTimeout(checkTimeOfDaySecrets, 1400);
   }
 
   /* ==================== 11. CÓDIGOS DE TEMA CUSTOM ==================== */
@@ -2374,7 +2496,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.2 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.3 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -3373,6 +3495,9 @@
     ensureModalDom();
     renderRewardsModal();
     document.getElementById('rewards-studio-modal').classList.remove('hidden');
+    if (typeof _standingRefreshHook === 'function' && (!standing.updatedAt || (Date.now() - standing.updatedAt) > 20000)) {
+      try { _standingRefreshHook(); } catch (e) {}
+    }
   }
 
   function hookPortalPrefs() {
@@ -3425,6 +3550,7 @@
   }
 
   function init() {
+    try { localStorage.removeItem('ltdia_rewards_standing_v2'); } catch (e) {}
     hookPortalPrefs();
     applyActiveRewards(readPrefs());
     if (document.readyState === 'loading') {

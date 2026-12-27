@@ -1263,7 +1263,49 @@
     state.admin.loaded = false;
     renderUserIdentity();
     if (window.PortalRewards && typeof window.PortalRewards.initForUser === 'function') {
-      window.PortalRewards.initForUser(state.user, state.profile, state.publicProfiles);
+      const refreshRewardsStandingNow = async function () {
+        if (!window.PortalPodium || !state.user || !state.profile) return;
+        const expectedUid = state.user.id;
+        try {
+          const [profiles, ideas, freshMats, completedGuides] = await Promise.all([
+            window.PortalDB.getPublicProfiles().catch(function () { return state.publicProfiles || []; }),
+            window.PortalPodium.fetchFeatureIdeas().catch(function () { return state.featureIdeas || []; }),
+            window.PortalMaterials ? window.PortalMaterials.fetchAllMaterials().catch(function () { return state.materials || []; }) : Promise.resolve(state.materials || []),
+            typeof window.PortalPodium.fetchCompletedGuidesSummary === 'function'
+              ? window.PortalPodium.fetchCompletedGuidesSummary(false).catch(function () { return []; })
+              : Promise.resolve([]),
+          ]);
+          if (!state.user || state.user.id !== expectedUid || !state.profile) return;
+          if (Array.isArray(profiles) && profiles.length) state.publicProfiles = profiles;
+          if (Array.isArray(freshMats)) state.materials = freshMats;
+          state.featureIdeas = Array.isArray(ideas) ? ideas : [];
+
+          const allMats = Array.isArray(state.materials) ? state.materials : [];
+          const testPdfAsSims = allMats
+            .filter(function (m) { return m.section === 'testes' || m.section === 'exame'; })
+            .map(function (m) {
+              return {
+                id: m.id,
+                titulo: m.titulo,
+                autor: m.author_name || '',
+                authorId: m.uploaded_by || null,
+                courseId: m.course_id,
+              };
+            });
+          const board = window.PortalPodium.computeLeaderboard({
+            materials: allMats.filter(function (m) { return m.section === 'powerpoint' || m.section === 'resumos'; }),
+            simulators: (state.simulators || []).concat(testPdfAsSims),
+            ideas: state.featureIdeas,
+            publicProfiles: state.publicProfiles,
+            completedGuides: completedGuides,
+          });
+          if (!state.user || state.user.id !== expectedUid) return;
+          window.PortalRewards.syncFromLeaderboard(board, state.profile, state.publicProfiles);
+        } catch (e) {}
+      };
+      window.PortalRewards.initForUser(state.user, state.profile, state.publicProfiles, {
+        refreshStanding: refreshRewardsStandingNow,
+      });
     }
 
     // Se veio de um link direto partilhado (WhatsApp/Chat) antes de fazer login, voltar logo para lá

@@ -410,3 +410,10 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - **Cutscene Secreta v3 (3 Atos · 6.85s):** fenda dimensional com runas arcanas em espiral, raios elétricos procedurais, 3 quebras de selo com estilhaços cristalinos, slash diagonal, pausa silenciosa de 0.25s, explosão de 180 fragmentos em câmara lenta, god rays e banda sonora Web Audio com coro espacial de 12 vozes e cascata de harpa.
   - **Fixes Visuais:** cartão do marco 100 pts em largura total (`grid-column: 1 / -1`), raridades na aba `Sons`, contenção de títulos na Sidebar, proteção contra corte do glow das molduras no Chat, scrim de contraste no sticky preview e bordas visíveis nos seletores de cor do Estúdio Custom.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.2`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.2` e `?v=552`.
+
+### v5.5.3
+- **Isolamento de Recompensas por Conta (`assets/js/rewards.js`, `assets/js/app.js`):**
+  - Todas as chaves locais de Recompensas (`standing`, `secrets`, `celebrated`, `stats`, `streak`) isoladas por `user_id` (`*_v3_<uid>` / `*_v2_<uid>`), eliminando vazamento de pontos, secretos e cosméticos ao trocar de perfil no mesmo browser.
+  - Ao trocar de conta ou terminar sessão (`SIGNED_OUT`), os cosméticos locais da conta anterior são limpos sem sobrescrever a cloud (`skipCloud: true`), hidratando os cosméticos reais da nova conta a partir do Supabase.
+  - Cálculo automático em segundo plano do Pódio real logo no login (`refreshRewardsStandingNow` em `app.js`), sincronizando os pontos e o lugar da conta ativa sem depender de abrir o modal do Pódio.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.3`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.3` e `?v=553`.
