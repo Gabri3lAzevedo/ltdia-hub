@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.4 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.5.7 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -50,7 +50,7 @@
     }
   }
 
-  /* ==================== 2. CATÁLOGO OFICIAL v5.5.4 ==================== */
+  /* ==================== 2. CATÁLOGO OFICIAL v5.5.7 ==================== */
 
   const MILESTONES = [
     {
@@ -2529,7 +2529,7 @@
     };
   }
 
-  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.4 ==================== */
+  /* ==================== 12. MODAL DE RECOMPENSAS v5.5.7 ==================== */
 
   function getUserAvatarSnippet() {
     const srcAv = document.querySelector('#sidebar-user-avatar, #hub-user-avatar');
@@ -3272,7 +3272,7 @@
                 '<strong class="' + efObj.cls + '" style="font-size:1.02rem;">' + esc(av.nameTxt) + '</strong>' +
                 (tiObj.id !== 'none' ? ('<span class="rw-title-badge' + tiCatCls + '">' + (tiObj.cat === 'secret' ? '✦ ' : '') + esc(tiObj.label) + '</span>') : '') +
               '</div>' +
-              '<span style="font-size:0.73rem;color:rgba(241,245,249,0.78);">Pré-visualização pública fixa · Pódio, Chat & Cartão de Inspeção</span>' +
+              '<span class="rw-live-sub">Pré-visualização pública fixa · Pódio, Chat & Cartão de Inspeção</span>' +
             '</div>' +
           '</div>' +
           '<div class="rw-live-meta-pills">' +

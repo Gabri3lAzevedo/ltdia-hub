@@ -436,3 +436,9 @@ pub-sim "chore(v4.16.1): mensagem do commit"
   - Atualizado `.auth.signOut()` para `.auth.signOut({ scope: 'local' })`, eliminando o HTTP 403 em `/auth/v1/logout?scope=global` e preservando sessões ativas noutros dispositivos.
 - **Supabase RPC (Fase 24):** confirmada execução de `supabase/sql/fase24_guia_podio_v53.sql` (`get_completed_study_guides_summary`), zerando os 404 no arranque.
 - **Versão e cache:** atualizado `assets/js/version.js` para `5.5.6`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.6` e `?v=556`.
+
+### v5.5.7
+- **Contraste Modo Claro / Papel Sebenta & Fixes Mobile 390×844 (`assets/css/rewards.css`, `assets/js/rewards.js`):**
+  - Overrides completos WCAG (`>= 4.8:1` a `8.6:1`) em `html:not(.dark-mode)` para todas as 9 `.rw-rarity-pill`, os 6 `.rw-loot-chip[data-lt=...]`, badges `.is-podium`/`.is-secret`, cabeçalhos, estados de marco, seletor de cutscenes e `.rw-live-sub`.
+  - Fixes Mobile (`390×844`): wrap da topbar do Hub (elimina overflow de `Trocar perfil`), empilhamento da barra de estado + dropdown `.rw-cs-menu` a `100%` sem corte à esquerda em `★ Recompensas`, e contenção de `.podium-slot .rw-title-badge` sem corte bilateral.
+- **Versão e cache:** atualizado `assets/js/version.js` para `5.5.7`, `CACHE_NAME` em `sw.js` para `ltdia-hub-v5.5.7` e `?v=557`.
