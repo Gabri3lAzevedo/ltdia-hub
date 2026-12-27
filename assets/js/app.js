@@ -166,6 +166,7 @@
     hubSectionPicker: document.getElementById('hub-section-picker'),
     hubSemSub: document.getElementById('hub-sem-sub'),
     hubPresencePill: document.getElementById('hub-presence-pill'),
+    hubPulseBar: document.getElementById('hub-pulse-bar'),
     hubSemPrev: document.getElementById('hub-sem-prev'),
     hubSemNext: document.getElementById('hub-sem-next'),
     coursesGrid: document.getElementById('courses-grid'),
@@ -596,6 +597,7 @@
       exame: 'Exame',
       simulador: 'Simulador',
       material: 'Material',
+      guia: 'Ultimate Guia',
       hub: 'Hub',
       admin: 'Moderação',
     };
@@ -624,6 +626,82 @@
       }
       return Object.assign({}, u, { course_sigla: sigla });
     });
+  }
+
+  let hubPulseIdx = 0;
+
+  function renderHubPulseBar() {
+    const bar = els.hubPulseBar;
+    if (!bar) return;
+    if (state.screen !== 'hub' || state.hubSelectedCourseId || !state.user || !window.PortalCommunity || typeof window.PortalCommunity.getPulseSnapshot !== 'function') {
+      bar.classList.add('hidden');
+      return;
+    }
+    const snap = window.PortalCommunity.getPulseSnapshot();
+    const items = (snap && Array.isArray(snap.items)) ? snap.items : [];
+    if (items.length === 0) {
+      bar.classList.add('hidden');
+      return;
+    }
+    if (hubPulseIdx >= items.length) hubPulseIdx = 0;
+    if (hubPulseIdx < 0) hubPulseIdx = items.length - 1;
+    const it = items[hubPulseIdx];
+    const allReacts = (snap && Array.isArray(snap.reactions)) ? snap.reactions : [];
+    const myUid = state.user.id;
+    const tagMap = {
+      perfeito: '🎯 20/20',
+      guia: '🏆 Guia 100%',
+      marco: '⚡ Marco',
+      coop: '🤝 Co-op',
+      ideia: '💡 Ideia',
+      aviso: '📢 Aviso',
+      resumos: '📝 Resumo',
+      testes: '✅ Teste',
+      exame: '🎓 Exame',
+      powerpoint: '📊 PPT',
+    };
+    const tagLbl = tagMap[it.action_type] || '✨ Pulso';
+    const emojis = ['🔥', '👑', '💀', '👍'];
+    const reactsHtml = emojis.map(function (em) {
+      const list = allReacts.filter(function (r) { return Number(r.feed_id) === Number(it.id) && r.emoji === em; });
+      const mine = list.some(function (r) { return r.user_id === myUid; });
+      return `<button type="button" class="pulse-react-btn${mine ? ' is-mine' : ''}" data-pulse-feed="${escapeHtml(it.id)}" data-pulse-emoji="${em}" title="Reagir com ${em}"><span>${em}</span>${list.length > 0 ? `<span>${list.length}</span>` : ''}</button>`;
+    }).join('');
+    const authorPrefix = it.author_name && !String(it.summary || '').toLowerCase().startsWith(String(it.author_name).toLowerCase())
+      ? `<strong>${escapeHtml(it.author_name)}</strong> `
+      : '';
+    bar.innerHTML =
+      `<div class="hub-pulse-left">` +
+        `<span class="hub-pulse-tag">${tagLbl}</span>` +
+        `<span class="hub-pulse-text" title="${escapeHtml((it.author_name ? it.author_name + ' ' : '') + (it.summary || ''))}">${authorPrefix}${escapeHtml(it.summary || '')}</span>` +
+        `<span class="hub-pulse-time">${escapeHtml(formatRelativeActivityPt(it.created_at))}</span>` +
+      `</div>` +
+      `<div class="hub-pulse-right">` +
+        `<div style="display:inline-flex;align-items:center;gap:0.25rem;">${reactsHtml}</div>` +
+        (items.length > 1
+          ? `<div style="display:inline-flex;align-items:center;gap:0.2rem;margin-left:0.2rem;"><button type="button" class="pulse-nav-btn" data-pulse-nav="-1" aria-label="Evento anterior">‹</button><button type="button" class="pulse-nav-btn" data-pulse-nav="1" aria-label="Evento seguinte">›</button></div>`
+          : '') +
+      `</div>`;
+    bar.classList.remove('hidden');
+
+    if (!bar._pulseBound) {
+      bar._pulseBound = true;
+      bar.addEventListener('click', function (e) {
+        const nav = e.target.closest('[data-pulse-nav]');
+        if (nav) {
+          hubPulseIdx += Number(nav.getAttribute('data-pulse-nav')) || 0;
+          renderHubPulseBar();
+          return;
+        }
+        const rb = e.target.closest('[data-pulse-emoji]');
+        if (rb && window.PortalCommunity && typeof window.PortalCommunity.toggleFeedReaction === 'function') {
+          if (window.PortalRewards && typeof window.PortalRewards.playUiSound === 'function') {
+            window.PortalRewards.playUiSound('tab');
+          }
+          window.PortalCommunity.toggleFeedReaction(rb.getAttribute('data-pulse-feed'), rb.getAttribute('data-pulse-emoji'));
+        }
+      });
+    }
   }
 
   function renderHubPresencePill() {
@@ -1237,6 +1315,9 @@
         publicProfiles: state.publicProfiles,
         showToast,
         onUnreadChange: updateNotifBadges,
+        onPulseChange: function () {
+          renderHubPulseBar();
+        },
         onNavigateCourse: function (courseId, section) {
           openCourse(courseId, section || null);
         },
@@ -1599,7 +1680,14 @@
     }
     setTimeout(function () {
       if (state.screen === 'hub' && !state.hubSelectedCourseId) {
-        maybeShowGuidePromoPopup({ source: 'hub' });
+    const showedS2 = window.PortalSeasonWelcome && typeof window.PortalSeasonWelcome.maybeShow === 'function'
+      ? window.PortalSeasonWelcome.maybeShow(state.user, state.profile)
+      : false;
+    if (showedS2) {
+      guidePromoHandledThisLoad = true;
+    } else {
+      maybeShowGuidePromoPopup({ source: 'hub' });
+    }
       }
     }, 260);
   }
@@ -1866,6 +1954,7 @@
     if (pickedCourse && els.hubSectionPicker) {
       if (els.hubHeadingWrap) els.hubHeadingWrap.classList.add('hidden');
       if (els.hubCoursesStage) els.hubCoursesStage.classList.add('hidden');
+      if (els.hubPulseBar) els.hubPulseBar.classList.add('hidden');
       if (els.hubTimeline) els.hubTimeline.classList.add('hidden');
       els.hubSectionPicker.classList.remove('hidden');
       renderHubSectionPicker(pickedCourse);
@@ -1976,6 +2065,7 @@
 
     els.coursesGrid.innerHTML = html;
     renderHubPresencePill();
+    renderHubPulseBar();
     if (isSem2) {
       const sem2Ids = new Set(visibleCourses.map(function (c) { return c.id; }));
       const hasSem2Timeline = Array.isArray(state.timeline) && state.timeline.some(function (ev) {

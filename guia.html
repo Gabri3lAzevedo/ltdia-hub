@@ -24,7 +24,7 @@
   </script>
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tokens.css?v=4">
-  <link rel="stylesheet" href="assets/css/rewards.css?v=560">
+  <link rel="stylesheet" href="assets/css/rewards.css?v=570">
   <style>
     :root {
       color-scheme: light;
@@ -202,6 +202,24 @@
       border: 1px solid color-mix(in srgb, var(--course-accent) 30%, transparent);
     }
     .step-counter-pct { color: var(--muted); font-weight: 600; font-size: 0.79rem; }
+    .coop-pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.16rem 0.62rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 760;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      white-space: nowrap;
+      animation: softFadeUp 0.22s var(--ease) both;
+    }
+    html:not(.dark-mode) .coop-pill {
+      background: rgba(2, 132, 199, 0.12); color: #075985;
+      border-color: rgba(2, 132, 199, 0.42);
+    }
+    .coop-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #22d3ee; box-shadow: 0 0 8px #38bdf8; flex-shrink: 0;
+    }
+
     .corner-tools { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
 
     /* Pista da Turma */
@@ -827,7 +845,7 @@
   <header class="hub-bar">
     <div class="hub-bar-left">
       <a id="back-link" class="btn btn-xs" href="index.html">← Voltar</a>
-      <span id="ver-pill" class="hub-ver-pill">v5.6.0</span>
+      <span id="ver-pill" class="hub-ver-pill">v5.7.0</span>
       <span id="bar-title" class="hub-bar-title">Ultimate Guia de Estudo</span>
     </div>
     <div class="hub-bar-right">
@@ -899,6 +917,7 @@
         <div class="step-counter">
           <span id="step-pill" class="step-counter-pill">Bloco 1 / 1</span>
           <span id="pct-label" class="step-counter-pct">0% concluído</span>
+          <span id="coop-pill" class="coop-pill hidden" aria-live="polite"></span>
         </div>
         <div class="corner-tools">
           <button id="btn-plan" type="button" class="btn btn-xs">Plano 50/10</button>
@@ -1091,11 +1110,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js?v=560"></script>
-  <script src="assets/js/supabase-client.js?v=556"></script>
-  <script src="assets/js/focus-audio.js?v=560"></script>
-  <script src="assets/js/rewards.js?v=560"></script>
+  <script src="assets/js/supabase-client.js?v=570"></script>
+  <script src="assets/js/focus-audio.js?v=570"></script>
+  <script src="assets/js/rewards.js?v=570"></script>
   <script src="assets/js/guide-planner.js?v=531"></script>
-  <script src="assets/js/version.js?v=560"></script>
+  <script src="assets/js/version.js?v=570"></script>
   <script>
     (function () {
       'use strict';
@@ -3250,11 +3269,27 @@
                   p_guide_id: guide.guideId,
                   p_step_id: step.id,
                   p_elapsed_sec: realElapsedSec,
+                  p_course_id: guide.courseId || null,
                 }).then(function (res) {
                   const d = res && res.data;
                   if (!d) return;
                   if (d.credited) {
-                    showToast('Bloco ' + step.id + ' concluído · +1 pt no Pódio ✓');
+                    if (d.is_coop) {
+                      showToast('⚡ Bloco ' + step.id + ' em Sala de Estudo · +1,5 pts no Pódio ✓');
+                      if (window.PortalDB && typeof window.PortalDB.logPulseEvent === 'function') {
+                        const siglaP = (courseMeta && courseMeta.sigla) || String(guide.courseId || '').toUpperCase();
+                        window.PortalDB.logPulseEvent({
+                          actionType: 'coop',
+                          summary: 'estudou em Sala de Estudo Co-op (+1,5 pts/bloco) em ' + siglaP + '!',
+                          courseId: guide.courseId || null,
+                          courseSigla: siglaP,
+                          section: 'guia',
+                          contextLabel: 'coop_' + guide.guideId,
+                        });
+                      }
+                    } else {
+                      showToast('Bloco ' + step.id + ' concluído · +1 pt no Pódio ✓');
+                    }
                   } else if (d.reason === 'too_fast') {
                     showToast('Bloco ' + step.id + ' concluído ✓ (estuda ≥ 3 min no bloco para ganhar +1 pt)');
                   } else if (d.reason === 'cooldown') {
@@ -3302,6 +3337,17 @@
               pomo.secLeft = pomo.totalSec;
               wakePomoDock(false);
               playGentleBell();
+              if (guide && guide.guideId && guide.guideId !== 'template' && guide.guideId !== '_template' && window.PortalDB && typeof window.PortalDB.logPulseEvent === 'function') {
+                const siglaDone = (courseMeta && courseMeta.sigla) || String(guide.courseId || '').toUpperCase();
+                window.PortalDB.logPulseEvent({
+                  actionType: 'guia',
+                  summary: 'concluiu 100% do ' + (guide.title || 'Ultimate Guia') + ' (' + siglaDone + ')!',
+                  courseId: guide.courseId || null,
+                  courseSigla: siglaDone,
+                  section: guide.section || 'exame',
+                  contextLabel: 'guide100_' + guide.guideId,
+                });
+              }
               setTimeout(openCompletionModal, 180);
             }
 
@@ -3473,6 +3519,171 @@
         });
       }
 
+      let guidePresenceCh = null;
+      let guidePresenceTimer = null;
+      let guideHideTimer = null;
+      let guideAway = false;
+      let guideLastAct = Date.now();
+      let guideLastDbPing = 0;
+
+      function updateCoopPillFromUsers(list) {
+        const pill = document.getElementById('coop-pill');
+        if (!pill || !guide || !userId) return;
+        const myLow = String(userId).toLowerCase();
+        const cid = String(guide.courseId || '').toLowerCase();
+        const gid = String(guide.guideId || '');
+        const nowMs = Date.now();
+        const peers = (Array.isArray(list) ? list : []).filter(function (u) {
+          if (!u || !u.user_id || String(u.user_id).toLowerCase() === myLow) return false;
+          const ts = Number(u.updated_at) || (u.last_seen_at ? Date.parse(u.last_seen_at) : 0);
+          if (ts > 0 && (nowMs - ts) > 90000) return false;
+          const sameGuide = u.guide_id === gid || u.last_guide_id === gid;
+          const sameCourse = cid && (String(u.course_id || u.last_course_id || '').toLowerCase() === cid);
+          return sameGuide || sameCourse;
+        });
+        if (peers.length === 0) {
+          pill.classList.add('hidden');
+          return;
+        }
+        const names = peers.slice(0, 2).map(function (u) { return u.name || u.display_name || 'Colega'; }).join(', ');
+        const extra = peers.length > 2 ? (' +' + (peers.length - 2)) : '';
+        pill.innerHTML = '<span class="coop-dot" aria-hidden="true"></span><span>⚡ Sala de Estudo · +0,5 pt/bloco (' + esc(names + extra) + ')</span>';
+        pill.title = 'Co-op ativo com ' + peers.map(function (u) { return u.name || u.display_name || 'Colega'; }).join(', ') + ' — cada bloco concluído vale 1,5 pts!';
+        pill.classList.remove('hidden');
+      }
+
+      function startGuidePresenceAndCoop() {
+        if (!userId || !guide || !window.PortalDB || !window.PortalDB.client || navigator.onLine === false) return;
+        const sigla = (courseMeta && courseMeta.sigla) || String(guide.courseId || '').toUpperCase();
+        const pingNow = function () {
+          if (typeof window.PortalDB.pingPresence === 'function') {
+            guideLastDbPing = Date.now();
+            window.PortalDB.pingPresence({
+              courseId: guide.courseId || null,
+              section: 'guia',
+              guideId: guide.guideId || null,
+            });
+          }
+        };
+        const pollDbCoop = async function () {
+          if (typeof window.PortalDB.getRecentPresence !== 'function') return;
+          try {
+            const rows = await window.PortalDB.getRecentPresence(1);
+            updateCoopPillFromUsers(rows);
+          } catch (e) {}
+        };
+        const extractRtUsers = function (ch) {
+          if (!ch || typeof ch.presenceState !== 'function') return [];
+          const raw = ch.presenceState() || {};
+          const out = [];
+          Object.keys(raw).forEach(function (k) {
+            const arr = Array.isArray(raw[k]) ? raw[k] : [];
+            if (arr.length) out.push(arr[arr.length - 1]);
+          });
+          return out;
+        };
+        const trackNow = function () {
+          if (!guidePresenceCh || guideAway || document.hidden) return;
+          guidePresenceCh.track({
+            user_id: userId,
+            name: userDisplayName || 'Estudante',
+            screen: 'guia',
+            course_id: guide.courseId || null,
+            course_sigla: sigla,
+            section: 'guia',
+            guide_id: guide.guideId || null,
+            updated_at: Date.now(),
+          }).catch(function () {});
+        };
+        const goOffline = function () {
+          guideAway = true;
+          try { if (guidePresenceCh && typeof guidePresenceCh.untrack === 'function') guidePresenceCh.untrack(); } catch (e) {}
+          if (typeof window.PortalDB.leavePresence === 'function') window.PortalDB.leavePresence();
+        };
+        const markAct = function () {
+          const now = Date.now();
+          if ((now - guideLastAct) < 5000 && !guideAway) return;
+          guideLastAct = now;
+          if (guideAway && !document.hidden && navigator.onLine !== false) {
+            guideAway = false;
+            trackNow();
+            pingNow();
+          }
+        };
+
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (evName) {
+          window.addEventListener(evName, markAct, { passive: true });
+        });
+
+        guideAway = Boolean(document.hidden);
+        if (!guideAway) pingNow();
+        pollDbCoop();
+
+        try {
+          guidePresenceCh = window.PortalDB.client.channel('ltdia-presence-live', {
+            config: { presence: { key: userId } },
+          });
+          guidePresenceCh
+            .on('presence', { event: 'sync' }, function () {
+              updateCoopPillFromUsers(extractRtUsers(guidePresenceCh));
+            })
+            .subscribe(function (status) {
+              if (status === 'SUBSCRIBED' && !guideAway && !document.hidden) {
+                trackNow();
+                updateCoopPillFromUsers(extractRtUsers(guidePresenceCh));
+              }
+            });
+        } catch (e) {}
+
+        guidePresenceTimer = setInterval(function () {
+          if (navigator.onLine === false) return;
+          const now = Date.now();
+          // Enquanto o Pomodoro está a correr, renova atividade automaticamente (estudo real ativo!)
+          if (pomo.running) guideLastAct = now;
+          if (guidePresenceCh && guidePresenceCh.state === 'joined') {
+            updateCoopPillFromUsers(extractRtUsers(guidePresenceCh));
+          } else {
+            pollDbCoop();
+          }
+          if (document.hidden) return;
+          if (!pomo.running && (now - guideLastAct) >= 3 * 60 * 1000) {
+            if (!guideAway) goOffline();
+            return;
+          }
+          guideAway = false;
+          trackNow();
+          if ((now - guideLastDbPing) >= 45000) pingNow();
+        }, 30000);
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            if (pomo.running) return;
+            if (guideHideTimer) clearTimeout(guideHideTimer);
+            guideHideTimer = setTimeout(function () {
+              guideHideTimer = null;
+              if (document.hidden && !pomo.running) goOffline();
+            }, 15000);
+            return;
+          }
+          if (guideHideTimer) { clearTimeout(guideHideTimer); guideHideTimer = null; }
+          guideLastAct = Date.now();
+          guideAway = false;
+          if (navigator.onLine !== false) {
+            trackNow();
+            pingNow();
+          }
+        });
+
+        const leaveAll = function () {
+          if (guideHideTimer) { clearTimeout(guideHideTimer); guideHideTimer = null; }
+          if (guidePresenceTimer) { clearInterval(guidePresenceTimer); guidePresenceTimer = null; }
+          goOffline();
+          try { if (guidePresenceCh) window.PortalDB.client.removeChannel(guidePresenceCh); } catch (e) {}
+        };
+        window.addEventListener('pagehide', leaveAll);
+        window.addEventListener('beforeunload', leaveAll);
+      }
+
       async function boot() {
         const verEl = document.getElementById('ver-pill');
         if (verEl && window.PORTAL_VERSION) verEl.textContent = 'v' + window.PORTAL_VERSION;
@@ -3551,6 +3762,7 @@
               const pill = document.getElementById('sync-pill');
               if (pill) { pill.textContent = 'Guardado na nuvem ✓'; pill.classList.remove('is-local'); }
               loadBoard();
+              startGuidePresenceAndCoop();
             }
           }
         } catch (e) {}

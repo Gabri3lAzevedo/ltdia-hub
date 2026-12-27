@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.6.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.7.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -92,13 +92,13 @@
       pts: 15, tier: 'm15', rarity: 'common', label: 'Caloiro em Sintra', icon: '🌱',
       loot: [
         'Moldura Anel Esmeralda (animada)',
-        'Sino Tibetano FM',
+        'Ondas em Sintra (Praia Grande)',
         'Chuva em Sintra',
         'Títulos "Carbonara com Cebola" e "Já Consegui Ver..."',
       ],
       lootItems: [
         { lt: 'frame', ic: '🖼️', label: 'Anel Esmeralda', tab: 'profile', sec: 'rw-sec-frames' },
-        { lt: 'audio', ic: '🔔', label: 'Sino Tibetano FM', tab: 'audio', sec: 'rw-sec-bells' },
+        { lt: 'audio', ic: '🔔', label: 'Ondas em Sintra (Praia Grande)', tab: 'audio', sec: 'rw-sec-bells' },
         { lt: 'audio', ic: '🌧️', label: 'Chuva em Sintra', tab: 'audio', sec: 'rw-sec-amb' },
         { lt: 'title', ic: '🏷️', label: 'Carbonara com Cebola', tab: 'profile', sec: 'rw-sec-titles-ms' },
         { lt: 'title', ic: '🏷️', label: 'Já Consegui Ver...', tab: 'profile', sec: 'rw-sec-titles-ms' },
@@ -111,6 +111,7 @@
       pts: 25, tier: 'm25', rarity: 'uncommon', label: 'Pioneiro LTDIA', icon: '🚆',
       loot: [
         'Tema Catppuccin Mocha',
+        'Moldura Radar Orbital HUD (animada)',
         'Banner Público "Constelação Cósmica"',
         'Efeito de Nome "Código Matrix"',
         'Som "Comboio da CP (Lo-Fi)" + Sino Acorde Piano',
@@ -118,6 +119,7 @@
       ],
       lootItems: [
         { lt: 'theme', ic: '🎨', label: 'Catppuccin Mocha', tab: 'themes', sec: 'rw-sec-themes-classic' },
+        { lt: 'frame', ic: '🛸', label: 'Moldura Radar Orbital', tab: 'profile', sec: 'rw-sec-frames' },
         { lt: 'frame', ic: '🌌', label: 'Banner: Constelação', tab: 'profile', sec: 'rw-sec-banners' },
         { lt: 'effect', ic: '✨', label: 'Nome: Código Matrix', tab: 'profile', sec: 'rw-sec-effects' },
         { lt: 'audio', ic: '🚆', label: 'Comboio da CP', tab: 'audio', sec: 'rw-sec-amb' },
@@ -367,12 +369,14 @@
     { id: 'crimson', label: 'Faixa F1 Rubi', cls: 'rw-chat-accent-crimson', desc: 'Linha lateral vermelho racing', rarity: 'podium', unlock: 'top3_only' },
     { id: 'violet', label: 'Faixa Violeta', cls: 'rw-chat-accent-violet', desc: 'Linha lateral violeta cósmico', rarity: 'podium', unlock: 'top3_only' },
     { id: 'prism', label: 'Faixa Prisma', cls: 'rw-chat-accent-prism', desc: 'Realce iridescente ciano/violeta', rarity: 'podium', unlock: 'top3_only' },
+    { id: 'hud', label: 'Cantos HUD', cls: 'rw-chat-accent-hud', desc: 'Cantos técnicos discretos nos 4 vértices', rarity: 'podium', unlock: 'top3_only' },
   ];
 
   const AVATAR_FRAMES = [
     { id: 'none', label: 'Sem moldura', cls: '', rarity: 'common', unlock: 'free' },
     { id: 'spark', label: 'Faísca Ciano', cls: 'rw-frame-spark', rarity: 'spark', unlock: 'm5_or_top3' },
     { id: 'emerald', label: 'Anel Esmeralda', cls: 'rw-frame-emerald', rarity: 'common', unlock: 'm15_or_top3' },
+    { id: 'orbital', label: 'Radar Orbital HUD', cls: 'rw-frame-orbital', rarity: 'uncommon', unlock: 'm25_or_top3' },
     { id: 'pcb', label: 'Circuito PCB', cls: 'rw-frame-pcb', rarity: 'rare', unlock: 'm40_or_top3' },
     { id: 'cosmic', label: 'Aura Cósmica', cls: 'rw-frame-cosmic', rarity: 'epic', unlock: 'm55_or_top2' },
     { id: 'aura67', label: 'Aura 67', cls: 'rw-frame-aura67', rarity: 'mythic', unlock: 'm67_or_top1' },
@@ -2070,6 +2074,16 @@
       if (!cel.perfectSims.includes(sid)) {
         cel.perfectSims.push(sid);
         saveCelebratedState(cel);
+        if (window.PortalDB && typeof window.PortalDB.logPulseEvent === 'function') {
+          window.PortalDB.logPulseEvent({
+            actionType: 'perfeito',
+            summary: 'tirou 20/20 (' + totalQ + '/' + totalQ + ') num simulador' + (course ? (' de ' + course.toUpperCase()) : '') + '!',
+            courseId: course || null,
+            courseSigla: course ? course.toUpperCase() : null,
+            section: 'testes',
+            contextLabel: 'p20_' + sid,
+          });
+        }
         enqueueCelebration({
           kind: 'milestone',
           cutscene: true,
@@ -2381,7 +2395,7 @@
 
     if (window.PortalFocusAudio) {
       const bell = window.PortalFocusAudio.BELLS.find(function (b) { return b.id === (prefs.pomoSound || 'soft'); });
-      if (bell && !isRuleUnlocked(bell.unlock, bell.id)) { patch.pomoSound = 'soft'; changed = true; }
+      if (prefs.pomoSound === 'tibetan' || !bell || !isRuleUnlocked(bell.unlock, bell.id)) { if ((prefs.pomoSound || 'soft') !== 'soft') { patch.pomoSound = 'soft'; changed = true; } }
       const amb = window.PortalFocusAudio.AMBIENTS.find(function (a) { return a.id === (prefs.pomoAmbient || 'off'); });
       if (amb && !isRuleUnlocked(amb.unlock, amb.id)) { patch.pomoAmbient = 'off'; changed = true; }
     }
@@ -2412,6 +2426,13 @@
       cel.maxMilestone = highestPts;
       saveCelebratedState(cel);
       newlyUnlocked.forEach(function (m) {
+        if (window.PortalDB && typeof window.PortalDB.logPulseEvent === 'function') {
+          window.PortalDB.logPulseEvent({
+            actionType: 'marco',
+            summary: 'atingiu o marco "' + m.label + '" (' + m.pts + ' pts)!',
+            contextLabel: 'ms_' + m.pts,
+          });
+        }
         enqueueCelebration({
           kind: m.aura67 ? 'aura67' : 'milestone',
           cutscene: true,
@@ -2683,7 +2704,7 @@
               '<h2 id="rw-modal-title" style="margin:0;font-size:1.18rem;font-weight:800;">Recompensas da Turma & Estúdio de Tema</h2>' +
               '<div style="font-size:0.8rem;color:var(--text-muted,#8f98b8);margin-top:0.15rem;">Sistema de Raridade · Banners Públicos · Cutscenes Sol\'s RNG · Marcos 5 · 15 · 25 · 40 · 55 · 67 · 105 · 150 pts.</div>' +
             '</div>' +
-            '<button id="rw-close" type="button" class="btn btn-outline btn-sm">Fechar ✕</button>' +
+            '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;"><button id="rw-open-s2-tour" type="button" class="btn btn-outline btn-sm" title="Ver guia rápido da Temporada 2">✨ Novidades T2</button><button id="rw-close" type="button" class="btn btn-outline btn-sm">Fechar ✕</button></div>' +
           '</div>' +
           '<div id="rw-tabs" class="rw-tabs">' +
             '<button type="button" class="rw-tab is-active" data-rw-tab="progress">Progresso</button>' +
@@ -2704,6 +2725,11 @@
       if (e.target === div || e.target.classList.contains('rw-modal-shell') || e.target.closest('#rw-close')) {
         div.classList.add('hidden');
         if (window.PortalFocusAudio) window.PortalFocusAudio.stopAmbient();
+        return;
+      }
+      if (e.target.closest('#rw-open-s2-tour')) {
+        div.classList.add('hidden');
+        if (window.PortalSeasonWelcome) window.PortalSeasonWelcome.open(true, { id: currentUserId }, currentProfileObj);
         return;
       }
       const jumpBtn = e.target.closest('[data-rw-jump]');
@@ -3220,32 +3246,32 @@
         '</section>' +
 
         '<section id="rw-sec-top3" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong>Perks Dinâmicos do Top 3</strong><span class="rw-sec-sub">Ativos enquanto mantiveres o teu lugar no Pódio</span></div>' +
+          '<div class="rw-sec-heading"><strong>Perks Dinâmicos do Top 3</strong><span class="rw-sec-sub">A tracejado enquanto inativos — acendem quando ocupas o lugar no Pódio</span></div>' +
           '<div class="rw-item-grid is-podium-grid">' +
-            '<div class="rw-item-card' + (rank === 1 ? ' is-equipped' : '') + '">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥇 1.º Lugar · Campeão</strong>' + (rank === 1 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+            '<div class="rw-item-card rw-top3-card is-rank-1 ' + (rank === 1 ? 'is-active-rank' : 'is-locked-rank') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥇 1.º Lugar · Campeão</strong>' + (rank === 1 ? '<span class="rw-ms-status is-ok">✓ O teu lugar</span>' : '<span class="rw-ms-status">🔒 1.º Lugar</span>') + '</div>' +
               '<div class="rw-loot-chips">' +
-                '<span class="rw-loot-chip" data-lt="theme">💎 Todos os 14 Temas</span>' +
+                '<span class="rw-loot-chip" data-lt="theme">💎 Todos os 16 Temas</span>' +
                 '<span class="rw-loot-chip" data-lt="studio">🛠️ Estúdio Custom v2</span>' +
-                '<span class="rw-loot-chip" data-lt="effect">💬 Faixa no Chat</span>' +
+                '<span class="rw-loot-chip" data-lt="effect">💬 Estilo no Chat</span>' +
                 '<span class="rw-loot-chip" data-lt="frame">🥇 Moldura Ouro</span>' +
               '</div>' +
             '</div>' +
-            '<div class="rw-item-card' + (rank === 2 ? ' is-equipped' : '') + '">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥈 2.º Lugar · Vice-Líder</strong>' + (rank === 2 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+            '<div class="rw-item-card rw-top3-card is-rank-2 ' + (rank === 2 ? 'is-active-rank' : 'is-locked-rank') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥈 2.º Lugar · Vice-Líder</strong>' + (rank === 2 ? '<span class="rw-ms-status is-ok">✓ O teu lugar</span>' : '<span class="rw-ms-status">🔒 2.º Lugar</span>') + '</div>' +
               '<div class="rw-loot-chips">' +
-                '<span class="rw-loot-chip" data-lt="theme">🎨 Temas até 80 pts</span>' +
+                '<span class="rw-loot-chip" data-lt="theme">🎨 Temas até 105 pts</span>' +
                 '<span class="rw-loot-chip" data-lt="studio">🛠️ Estúdio Base</span>' +
-                '<span class="rw-loot-chip" data-lt="effect">💬 Faixa no Chat</span>' +
+                '<span class="rw-loot-chip" data-lt="effect">💬 Estilo no Chat</span>' +
                 '<span class="rw-loot-chip" data-lt="frame">🥈 Moldura Prata</span>' +
               '</div>' +
             '</div>' +
-            '<div class="rw-item-card' + (rank === 3 ? ' is-equipped' : '') + '">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥉 3.º Lugar · Pódio</strong>' + (rank === 3 ? '<span class="rw-ms-status is-ok">O teu lugar</span>' : '') + '</div>' +
+            '<div class="rw-item-card rw-top3-card is-rank-3 ' + (rank === 3 ? 'is-active-rank' : 'is-locked-rank') + '">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;"><strong>🥉 3.º Lugar · Pódio</strong>' + (rank === 3 ? '<span class="rw-ms-status is-ok">✓ O teu lugar</span>' : '<span class="rw-ms-status">🔒 3.º Lugar</span>') + '</div>' +
               '<div class="rw-loot-chips">' +
                 '<span class="rw-loot-chip" data-lt="theme">🌆 Synthwave & Mocha</span>' +
                 '<span class="rw-loot-chip" data-lt="audio">🚆 Comboio da CP</span>' +
-                '<span class="rw-loot-chip" data-lt="effect">💬 Faixa no Chat</span>' +
+                '<span class="rw-loot-chip" data-lt="effect">💬 Estilo no Chat</span>' +
                 '<span class="rw-loot-chip" data-lt="frame">🥉 Moldura Bronze</span>' +
               '</div>' +
             '</div>' +

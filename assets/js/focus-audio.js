@@ -1,10 +1,9 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.6.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.7.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
   const BELLS = [
     { id: 'soft', label: 'Sino Suave', desc: 'Tom puro 528 Hz (padrão)', unlock: 'free' },
-    { id: 'tibetan', label: 'Sino Tibetano FM', desc: 'Ressonância metálica rica com harmónicos', unlock: 'm15_or_top3' },
     { id: 'piano', label: 'Acorde Piano', desc: 'Arpejo caloroso de piano elétrico (Dó Maj7)', unlock: 'm25_or_top3' },
     { id: 'zen', label: 'Acorde Zen', desc: 'Tríade calma de 3 notas em fade suave', unlock: 'm55_or_top2' },
     { id: 'classic', label: 'Campainha Clássica', desc: 'Toque duplo brilhante estilo biblioteca', unlock: 'm105_or_top1' },
@@ -13,6 +12,7 @@
   const AMBIENTS = [
     { id: 'off', label: 'Sem som ambiente', desc: 'Silêncio total durante o foco', unlock: 'free' },
     { id: 'rain', label: 'Chuva em Sintra', desc: 'Ruído rosa filtrado de chuva constante', unlock: 'm15_or_top3' },
+    { id: 'ocean', label: 'Ondas em Sintra (Praia Grande)', desc: 'Ondulação lenta do Atlântico com espuma suave', unlock: 'm15_or_top3' },
     { id: 'cp_train', label: 'Comboio da CP (Lo-Fi)', desc: 'Ritmo grave suave de carruagem na Linha de Sintra', unlock: 'm25_or_top3' },
     { id: 'cafe', label: 'Café Ambiente', desc: 'Ruído castanho quente e acolhedor', unlock: 'm40_or_top3' },
     { id: 'binaural14', label: 'Binaural 14 Hz (Foco)', desc: 'Ondas Beta suaves (usar auscultadores)', unlock: 'm40_or_top3' },
@@ -675,6 +675,41 @@
         filter.connect(master);
         src.start();
         nodes.push(src, filter);
+      } else if (id === 'ocean') {
+        const src = ac.createBufferSource();
+        src.buffer = createNoiseBuffer(ac, 'pink');
+        src.loop = true;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 540;
+        filter.Q.value = 0.65;
+
+        const waveGain = ac.createGain();
+        waveGain.gain.value = 0.68;
+
+        const lfo = ac.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.13;
+
+        const lfoFreqDepth = ac.createGain();
+        lfoFreqDepth.gain.value = 340;
+
+        const lfoAmpDepth = ac.createGain();
+        lfoAmpDepth.gain.value = 0.26;
+
+        lfo.connect(lfoFreqDepth);
+        lfoFreqDepth.connect(filter.frequency);
+        lfo.connect(lfoAmpDepth);
+        lfoAmpDepth.connect(waveGain.gain);
+
+        src.connect(filter);
+        filter.connect(waveGain);
+        waveGain.connect(master);
+
+        src.start();
+        lfo.start();
+        nodes.push(src, filter, waveGain, lfo, lfoFreqDepth, lfoAmpDepth);
       } else if (id === 'cp_train') {
         // Comboio da CP Lo-Fi: ruído de carruagem grave + ritmo suave "ta-dam ... ta-dam" nos carris
         const src = ac.createBufferSource();

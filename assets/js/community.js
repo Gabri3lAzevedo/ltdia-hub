@@ -247,6 +247,10 @@
       case 'exame': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-exam"></use></svg>', label: 'Exame', badgeCls: 'badge-tipo-exame' };
       case 'ideia': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg>', label: 'Ideia', badgeCls: 'badge-tipo-exame' };
       case 'aviso': return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-megaphone"></use></svg>', label: 'Aviso', badgeCls: 'badge-mod' };
+      case 'perfeito': return { icon: '🎯', label: '20/20', badgeCls: 'badge-tipo-pratica' };
+      case 'guia': return { icon: '🏆', label: 'Guia 100%', badgeCls: 'badge-tipo-exame' };
+      case 'marco': return { icon: '⚡', label: 'Marco', badgeCls: 'badge-tipo-oficial' };
+      case 'coop': return { icon: '🤝', label: 'Sala Co-op', badgeCls: 'badge-tipo-pratica' };
       default: return { icon: '<svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>', label: 'Novidade', badgeCls: 'badge-tipo-oficial' };
     }
   }
@@ -457,6 +461,8 @@
     state.lastMsgId = maxM;
   }
 
+  let supportsFeedReactionsTable = true;
+
   async function fetchAll() {
     if (!window.PortalDB) return;
     const client = window.PortalDB.client;
@@ -538,6 +544,20 @@
     if (reactRes && !reactRes.error && Array.isArray(reactRes.data)) {
       state.reactions = reactRes.data;
     }
+    if (supportsFeedReactionsTable && Array.isArray(state.feed) && state.feed.length > 0) {
+      const fIds = state.feed.slice(0, 25).map(function (f) { return f.id; }).filter(Boolean);
+      if (fIds.length > 0) {
+        try {
+          const fr = await client.from('feed_reactions').select('feed_id, user_id, emoji').in('feed_id', fIds);
+          if (fr.error && /feed_reactions|does not exist|schema cache/i.test(fr.error.message || '')) {
+            supportsFeedReactionsTable = false;
+          } else if (!fr.error && Array.isArray(fr.data)) {
+            state.feedReactions = fr.data;
+          }
+        } catch (e) {}
+      }
+    }
+    notifyPulseChange();
     updateMaxIds();
     recomputeUnread();
   }
@@ -748,6 +768,57 @@
     }
   }
 
+  function notifyPulseChange() {
+    if (state.ctx && typeof state.ctx.onPulseChange === 'function') {
+      try { state.ctx.onPulseChange(getPulseSnapshot()); } catch (e) {}
+    }
+  }
+
+  function getPulseSnapshot() {
+    const cutoff = Date.now() - 48 * 60 * 60 * 1000;
+    const priorityTypes = new Set(['perfeito', 'guia', 'marco', 'coop', 'ideia', 'aviso', 'resumos', 'testes', 'exame', 'powerpoint']);
+    const items = (Array.isArray(state.feed) ? state.feed : []).filter(function (it) {
+      if (!it || !priorityTypes.has(it.action_type)) return false;
+      const ts = it.created_at ? Date.parse(it.created_at) : 0;
+      return ts >= cutoff;
+    }).slice(0, 6);
+    return {
+      items: items,
+      reactions: Array.isArray(state.feedReactions) ? state.feedReactions.slice() : [],
+    };
+  }
+
+  async function toggleFeedReaction(feedId, emoji) {
+    if (!window.PortalDB || !state.ctx || !state.ctx.userId || !supportsFeedReactionsTable) return;
+    const uid = state.ctx.userId;
+    const fid = Number(feedId);
+    if (!fid) return;
+    if (!Array.isArray(state.feedReactions)) state.feedReactions = [];
+    const exists = state.feedReactions.some(function (r) {
+      return Number(r.feed_id) === fid && r.user_id === uid && r.emoji === emoji;
+    });
+    const client = window.PortalDB.client;
+    if (exists) {
+      state.feedReactions = state.feedReactions.filter(function (r) {
+        return !(Number(r.feed_id) === fid && r.user_id === uid && r.emoji === emoji);
+      });
+      notifyPulseChange();
+      const { error } = await client.from('feed_reactions').delete().eq('feed_id', fid).eq('user_id', uid).eq('emoji', emoji);
+      if (error) console.warn('Erro ao remover reação do pulso:', error.message);
+    } else {
+      state.feedReactions.push({ feed_id: fid, user_id: uid, emoji: emoji });
+      notifyPulseChange();
+      const { error } = await client.from('feed_reactions').upsert({ feed_id: fid, user_id: uid, emoji: emoji }, { onConflict: 'feed_id,user_id,emoji', ignoreDuplicates: true });
+      if (error) {
+        if (/feed_reactions|does not exist|schema cache/i.test(error.message || '')) supportsFeedReactionsTable = false;
+        state.feedReactions = state.feedReactions.filter(function (r) {
+          return !(Number(r.feed_id) === fid && r.user_id === uid && r.emoji === emoji);
+        });
+        notifyPulseChange();
+      }
+    }
+  }
+
   async function deleteChatMessage(id) {
     const { error } = await window.PortalDB.client
       .from('chat_messages')
@@ -905,6 +976,7 @@
           }
           recomputeUnread();
           if (state.notifOpen) renderNotifPopover();
+          notifyPulseChange();
         })
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'activity_feed' }, function (payload) {
           const oldId = payload && payload.old && payload.old.id;
@@ -912,6 +984,25 @@
           state.feed = state.feed.filter(function (x) { return x.id !== oldId; });
           recomputeUnread();
           if (state.notifOpen) renderNotifPopover();
+          notifyPulseChange();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'feed_reactions' }, function (payload) {
+          const row = payload && payload.new;
+          if (!row) return;
+          if (!Array.isArray(state.feedReactions)) state.feedReactions = [];
+          if (!state.feedReactions.some(function (r) { return Number(r.feed_id) === Number(row.feed_id) && r.user_id === row.user_id && r.emoji === row.emoji; })) {
+            state.feedReactions.push(row);
+            notifyPulseChange();
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'feed_reactions' }, function (payload) {
+          const oldR = payload && payload.old;
+          if (!oldR) return;
+          if (!Array.isArray(state.feedReactions)) state.feedReactions = [];
+          state.feedReactions = state.feedReactions.filter(function (r) {
+            return !(Number(r.feed_id) === Number(oldR.feed_id) && r.user_id === oldR.user_id && r.emoji === oldR.emoji);
+          });
+          notifyPulseChange();
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_reactions' }, function (payload) {
           const row = payload && payload.new;
@@ -946,7 +1037,7 @@
   const PRESENCE_DB_HEARTBEAT_MS = 45 * 1000;
   const PRESENCE_DB_THROTTLE_MS = 12 * 1000;
   const PRESENCE_HIDE_GRACE_MS = 15 * 1000;
-  const PRESENCE_IDLE_MS = 5 * 60 * 1000;
+  const PRESENCE_IDLE_MS = 3 * 60 * 1000;
 
   function formatPresenceSectionLabel(sec) {
     const map = {
@@ -956,6 +1047,7 @@
       exame: 'Exame',
       simulador: 'Simulador',
       material: 'Material',
+      guia: 'Ultimate Guia',
       hub: 'Hub',
     };
     return map[sec] || '';
@@ -1482,12 +1574,14 @@
 
     const filtered = state.feed.filter(function (it) {
       if (state.feedFilter === 'all') return true;
+      if (state.feedFilter === 'conquistas') return ['perfeito', 'guia', 'marco', 'coop'].includes(it.action_type);
       if (state.feedFilter === 'testes') return it.action_type === 'testes' || it.action_type === 'exame';
       return it.action_type === state.feedFilter;
     });
 
     const filters = [
       { id: 'all', label: 'Tudo' },
+      { id: 'conquistas', label: 'Conquistas' },
       { id: 'powerpoint', label: 'PPT' },
       { id: 'resumos', label: 'Resumos' },
       { id: 'testes', label: 'Testes + Exames' },
@@ -1536,7 +1630,8 @@
             ptsSuffix = ` (+${mPts ? mPts[1] : 3})`;
           } else if (["powerpoint", "resumos", "testes", "exame"].includes(it.action_type)) {
             const cnt = Math.max(1, parseInt(it.item_count, 10) || 1);
-            ptsSuffix = ` (+${cnt})`;
+            const ptsVal = it.action_type === "powerpoint" ? (cnt * 0.5) : cnt;
+            ptsSuffix = ` (+${String(ptsVal).replace(".", ",")})`;
           }
           const unread = isFeedItemUnread(it);
           const canOpen = Boolean(it.course_id && it.section);
@@ -2729,6 +2824,8 @@
     setChatMode,
     setActiveScreen,
     updatePresence,
+    getPulseSnapshot,
+    toggleFeedReaction,
     getOnlineUsers: function () { return state.onlineUsers.slice(); },
     attachRefToChat,
     logActivity,

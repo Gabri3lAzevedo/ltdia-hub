@@ -183,10 +183,19 @@
     if (!supportsPresenceRpc || navigator.onLine === false) return null;
     const o = opts || {};
     try {
-      const { data, error } = await client.rpc('ping_presence', {
+      let res = await client.rpc('ping_presence', {
         p_course_id: o.courseId || null,
         p_section: o.section || null,
+        p_count_visit: false,
+        p_guide_id: o.guideId || null,
       });
+      if (res.error && /function|argument|p_guide_id/i.test(res.error.message || '')) {
+        res = await client.rpc('ping_presence', {
+          p_course_id: o.courseId || null,
+          p_section: o.section || null,
+        });
+      }
+      const { data, error } = res;
       if (error) {
         if (/ping_presence|does not exist|schema cache|404/i.test(error.message || '')) {
           supportsPresenceRpc = false;
@@ -269,6 +278,31 @@
         body: JSON.stringify({ p_preserve_last_seen: preserveLastSeen }),
       }).catch(function () {});
     } catch (e) {}
+  }
+
+  let supportsPulseRpc = true;
+
+  async function logPulseEvent(opts) {
+    if (!supportsPulseRpc || navigator.onLine === false || !opts || !opts.actionType || !opts.summary) return null;
+    try {
+      const { data, error } = await client.rpc('log_pulse_event', {
+        p_action_type: opts.actionType,
+        p_summary: String(opts.summary).slice(0, 280),
+        p_course_id: opts.courseId || null,
+        p_course_sigla: opts.courseSigla || null,
+        p_section: opts.section || null,
+        p_context_label: opts.contextLabel || null,
+      });
+      if (error) {
+        if (/log_pulse_event|does not exist|schema cache|404/i.test(error.message || '')) {
+          supportsPulseRpc = false;
+        }
+        return null;
+      }
+      return data || null;
+    } catch (e) {
+      return null;
+    }
   }
 
   async function getRecentPresence(minutes) {
@@ -412,5 +446,6 @@
     pingPresence,
     leavePresence,
     getRecentPresence,
+    logPulseEvent,
   };
 })();

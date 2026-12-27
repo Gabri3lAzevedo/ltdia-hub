@@ -456,7 +456,7 @@
           <span class="podium-rule-chip">PPT: <strong>0,5 pt</strong></span>
           <span class="podium-rule-chip">Resumo / Sim. Criado: <strong>1 pt</strong></span>
           <span class="podium-rule-chip is-highlight podium-tip-trigger" tabindex="0" aria-describedby="podium-sim-tip">Simulador feito: <strong>até 5 pts</strong><span class="podium-tip-icon" aria-hidden="true">ⓘ</span><span id="podium-sim-tip" class="podium-tooltip" role="tooltip">Por cada simulador HTML: <strong>+1 pt</strong> na 1.ª positiva (≥50%), <strong>+0,25 pt</strong> nas 10 repetições seguintes (máx. 3/dia, intervalo 5m) e <strong>+1,5 pt</strong> no 1.º 20/20 (≥10 perg.). Teto: <strong>5 pts</strong>/simulador.</span></span>
-          <span class="podium-rule-chip is-highlight">Bloco Guia: <strong>1 pt</strong></span>
+          <span class="podium-rule-chip is-highlight">Bloco Guia: <strong>1 pt</strong> (<strong>1,5</strong> Co-op)</span>
           <span class="podium-rule-chip is-highlight">Guia 100%: <strong>+5 pts</strong></span>
           <span class="podium-rule-chip is-highlight podium-tip-trigger" tabindex="0" aria-describedby="podium-idea-tip">Ideia: <strong>3 pts</strong><span class="podium-tip-icon" aria-hidden="true">ⓘ</span><span id="podium-idea-tip" class="podium-tooltip" role="tooltip">Tens uma ideia de funcionalidade ou melhoria para o site? Diz ao Gabriel — se for adicionada ao LTDIA Hub, ganhas <strong>+3 pontos</strong>!</span></span>
         </div>

@@ -83,6 +83,7 @@
     showGrade20: true,
     showHubTimeline: true,
     showPresencePills: true,
+    showHubPulse: true,
 
     // Estudo & Navegação
     defaultOrder: 'desc',        // 'desc' (mais recente) | 'asc' (mais antigo)
@@ -237,6 +238,9 @@
 
     if (p.showPresencePills === false) root.setAttribute('data-hide-presence', 'true');
     else root.removeAttribute('data-hide-presence');
+
+    if (p.showHubPulse === false) root.setAttribute('data-hide-pulse', 'true');
+    else root.removeAttribute('data-hide-pulse');
 
     const darkStr = themeMeta.isDark ? 'true' : 'false';
     safeSet(DARK_KEY, darkStr);
@@ -435,6 +439,7 @@
           <div class="prefs-toggles">
             ${buildToggleRow('showHubTimeline', 'Barra de próximas avaliações', 'Exibe o calendário dos próximos testes e exames no ecrã inicial.', prefs.showHubTimeline !== false)}
             ${buildToggleRow('showPresencePills', 'Indicador de colegas online', 'Mostra a pílula com colegas ligados no Hub e dentro das cadeiras.', prefs.showPresencePills !== false)}
+            ${buildToggleRow('showHubPulse', 'Pulso da Turma no Hub', 'Mostra a barra discreta com conquistas recentes e reações de 1 clique.', prefs.showHubPulse !== false)}
           </div>
         </div>
       `;
@@ -551,6 +556,7 @@
         <div class="prefs-actions-row">
           ${typeof act.onClearMatSeen === 'function' ? `<button type="button" id="pref-clear-seen-btn" class="btn btn-outline btn-sm" ${seenCount === 0 ? 'disabled' : ''}>Limpar marcadores "Visto" (${seenCount})</button>` : ''}
           <button type="button" id="pref-clear-audio-pos-btn" class="btn btn-outline btn-sm">Repor posições dos áudios</button>
+          <button type="button" id="pref-season2-tour-btn" class="btn btn-outline btn-sm">✨ Rever Novidades Temporada 2</button>
           <button type="button" id="pref-reset-btn" class="btn btn-outline btn-sm">Repor definições padrão</button>
         </div>
       </div>
@@ -717,6 +723,12 @@
         if (typeof act.showToast === 'function') {
           act.showToast(cleared > 0 ? `Posições de ${cleared} ${cleared === 1 ? 'áudio repostas' : 'áudios repostas'} ✓` : 'Sem posições de áudio guardadas nesta sessão.');
         }
+        return;
+      }
+
+      if (e.target.closest('#pref-season2-tour-btn')) {
+        if (typeof act.onClose === 'function') act.onClose();
+        if (window.PortalSeasonWelcome) window.PortalSeasonWelcome.open(true);
         return;
       }
 

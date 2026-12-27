@@ -1,7 +1,7 @@
-/* LTDIA Hub Service Worker (v5.6.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
+/* LTDIA Hub Service Worker (v5.7.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.6.0';
+const CACHE_NAME = 'ltdia-hub-v5.7.0';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -11,22 +11,23 @@ const CORE_SHELL = [
   './manifest.webmanifest',
   './assets/fonts/inter-var.woff2',
   './assets/css/tokens.css?v=4',
-  './assets/css/style.css?v=535',
-  './assets/css/rewards.css?v=560',
+  './assets/css/style.css?v=570',
+  './assets/css/rewards.css?v=570',
   './assets/js/pwa.js',
   './assets/js/utils.js?v=560',
-  './assets/js/prefs.js?v=534',
-  './assets/js/supabase-client.js?v=556',
+  './assets/js/prefs.js?v=570',
+  './assets/js/supabase-client.js?v=570',
   './assets/js/sync.js',
   './assets/js/publisher.js?v=4170',
   './assets/js/materials.js?v=4161',
-  './assets/js/podium.js?v=560',
-  './assets/js/focus-audio.js?v=560',
-  './assets/js/rewards.js?v=560',
-  './assets/js/community.js?v=551',
-  './assets/js/app.js?v=560',
+  './assets/js/podium.js?v=570',
+  './assets/js/focus-audio.js?v=570',
+  './assets/js/rewards.js?v=570',
+  './assets/js/community.js?v=570',
+  './assets/js/season-welcome.js?v=570',
+  './assets/js/app.js?v=570',
   './assets/js/guide-planner.js?v=531',
-  './assets/js/version.js?v=560',
+  './assets/js/version.js?v=570',
   './assets/img/favicon.svg?v=2',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
