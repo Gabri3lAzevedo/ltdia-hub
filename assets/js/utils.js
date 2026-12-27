@@ -106,31 +106,64 @@
     }
   }
 
-  function countContributions(profile, { materials, simulators, ideas }) {
+  function roundPts(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return Math.round(n * 100) / 100;
+  }
+
+  function formatPts(v) {
+    const r = roundPts(v);
+    if (Number.isInteger(r)) return String(r);
+    return r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+  }
+
+  function countContributions(profile, { materials, simulators, ideas, pointsEpochMs, preV560SimIds, studySummary }) {
     const pKey = normName(profile && profile.display_name);
+    const uKey = normName(profile && profile.username);
     const pid = profile && profile.id;
     const matList = Array.isArray(materials) ? materials : [];
     const simList = Array.isArray(simulators) ? simulators : [];
     const ideaList = Array.isArray(ideas) ? ideas : [];
+    const epochMs = Number.isFinite(Number(pointsEpochMs)) ? Number(pointsEpochMs) : null;
+    const legacyIds = preV560SimIds instanceof Set ? preV560SimIds : null;
+
+    function afterEpoch(iso) {
+      if (epochMs === null) return true;
+      if (!iso) return false;
+      const t = Date.parse(iso);
+      return Number.isFinite(t) && t >= epochMs;
+    }
 
     const ppts = matList.filter(function (m) {
-      return m.section === 'powerpoint' && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
+      return m.section === 'powerpoint' && afterEpoch(m.created_at) && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
     });
     const resumos = matList.filter(function (m) {
-      return m.section === 'resumos' && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
+      return m.section === 'resumos' && afterEpoch(m.created_at) && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
     });
     const testMats = matList.filter(function (m) {
-      return (m.section === 'testes' || m.section === 'exame') && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
+      return (m.section === 'testes' || m.section === 'exame') && afterEpoch(m.created_at) && ((pid && m.uploaded_by === pid) || (pKey && normName(m.author_name) === pKey));
     });
     const sims = simList.filter(function (s) {
+      if (legacyIds && s && s.id && legacyIds.has(String(s.id))) return false;
       return (pid && s.authorId === pid) || (pKey && normName(s.autor) === pKey);
     });
     const userIdeas = ideaList.filter(function (it) {
-      return (pid && it.user_id === pid) || (pKey && normName(it.author_name) === pKey);
+      return afterEpoch(it.created_at) && ((pid && it.user_id === pid) || (pKey && normName(it.author_name) === pKey));
     });
-    const ideaPts = userIdeas.reduce(function (acc, it) {
+    const ideaPts = roundPts(userIdeas.reduce(function (acc, it) {
       return acc + (Number(it.points) || 3);
-    }, 0);
+    }, 0));
+
+    let studyPts = 0;
+    if (Array.isArray(studySummary) && studySummary.length > 0) {
+      const st = studySummary.find(function (r) {
+        return (pid && r.user_id === pid) || (pKey && normName(r.display_name) === pKey) || (uKey && normName(r.username) === uKey);
+      });
+      if (st) {
+        studyPts = roundPts((Number(st.sim_points) || 0) + (Number(st.guide_block_points) || 0) + (Number(st.guide_completion_points) || 0));
+      }
+    }
 
     return {
       ppts,
@@ -143,7 +176,8 @@
       simsCount: sims.length + testMats.length,
       ideasCount: userIdeas.length,
       ideaPts,
-      totalPts: ppts.length + resumos.length + sims.length + testMats.length + ideaPts,
+      studyPts,
+      totalPts: roundPts(ppts.length * 0.5 + resumos.length + sims.length + testMats.length + ideaPts + studyPts),
     };
   }
 
@@ -359,6 +393,8 @@
     isMobileViewport,
     formatDatePt,
     formatDateTimePt,
+    roundPts,
+    formatPts,
     countContributions,
     copyTextToClipboard,
     cleanTitle,

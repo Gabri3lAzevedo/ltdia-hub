@@ -1,19 +1,28 @@
-// assets/js/rewards.js — LTDIA Hub v5.5.8 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.6.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
   const LAST_USER_KEY = 'ltdia_rewards_last_uid_v1';
-  const STANDING_PREFIX = 'ltdia_rewards_standing_v3_';
-  const SECRETS_PREFIX = 'ltdia_rewards_secrets_v2_';
-  const CELEBRATED_PREFIX = 'ltdia_rewards_celebrated_v2_';
-  const STATS_PREFIX = 'ltdia_rewards_stats_v2_';
-  const STREAK_PREFIX = 'ltdia_rewards_streak_v2_';
+  const STANDING_PREFIX = 'ltdia_rewards_standing_v4_';
+  const UNLOCKS_PREFIX = 'ltdia_rw_unlocks_v3_';
+  const CELEBRATED_PREFIX = 'ltdia_rewards_celebrated_v3_';
+  const STATS_PREFIX = 'ltdia_rewards_stats_v3_';
+  const STREAK_PREFIX = 'ltdia_rewards_streak_v3_';
   const TIMELINE_CACHE_KEY = 'ltdia_timeline_cache_v1';
   const PUBLIC_COSMETICS_CACHE_KEY = 'ltdia_public_cosmetics_cache_v1';
 
   /* ==================== 1. SISTEMA DE RARIDADE UNIFICADO ==================== */
 
+  function formatPtsRw(v) {
+    if (window.PortalPodium && typeof window.PortalPodium.formatPts === 'function') {
+      return window.PortalPodium.formatPts(v);
+    }
+    const r = Math.round((Number(v) || 0) * 100) / 100;
+    return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+  }
+
   const RARITIES = {
+    spark: { label: 'Iniciação', cls: 'r-spark', color: '#38bdf8' },
     common: { label: 'Comum', cls: 'r-common', color: '#10b981' },
     uncommon: { label: 'Incomum', cls: 'r-uncommon', color: '#06b6d4' },
     rare: { label: 'Raro', cls: 'r-rare', color: '#6366f1' },
@@ -33,18 +42,28 @@
 
   function unlockToRarity(rule) {
     switch (rule) {
+      case 'm5_or_top3': return 'spark';
       case 'free':
-      case 'm10_or_top3': return 'common';
-      case 'm20_or_top3': return 'uncommon';
-      case 'm35_or_top3': return 'rare';
-      case 'm50_or_top2': return 'epic';
+      case 'm10_or_top3':
+      case 'm15_or_top3': return 'common';
+      case 'm20_or_top3':
+      case 'm25_or_top3': return 'uncommon';
+      case 'm35_or_top3':
+      case 'm40_or_top3': return 'rare';
+      case 'm50_or_top2':
+      case 'm55_or_top2': return 'epic';
       case 'm67_or_top2':
       case 'm67_or_top1': return 'mythic';
       case 'm80_or_top2':
-      case 'm80_or_top1': return 'legendary';
+      case 'm80_or_top1':
+      case 'm105_or_top2':
+      case 'm105_or_top1': return 'legendary';
       case 'm100_or_top2':
       case 'm100_or_top1':
-      case 'm100_only': return 'transcendent';
+      case 'm100_only':
+      case 'm150_or_top2':
+      case 'm150_or_top1':
+      case 'm150_only': return 'transcendent';
       case 'secret': return 'secret';
       default: return 'podium';
     }
@@ -54,7 +73,23 @@
 
   const MILESTONES = [
     {
-      pts: 10, tier: 'm10', rarity: 'common', label: 'Caloiro em Sintra', icon: '🌱',
+      pts: 5, tier: 'm5', rarity: 'spark', label: '1.ª Faísca', icon: '⚡',
+      loot: [
+        'Moldura Subtil "Faísca Ciano" (animada)',
+        'Título "1.ª Faísca · Em Jogo"',
+        'Acesso desbloqueado aos 17 Títulos Secretos!',
+      ],
+      lootItems: [
+        { lt: 'frame', ic: '⚡', label: 'Moldura Faísca Ciano', tab: 'profile', sec: 'rw-sec-frames' },
+        { lt: 'title', ic: '🏷️', label: '1.ª Faísca · Em Jogo', tab: 'profile', sec: 'rw-sec-titles-ms' },
+        { lt: 'effect', ic: '✦', label: 'Acesso aos 17 Secretos', tab: 'profile', sec: 'rw-sec-titles-sec' },
+      ],
+      howto: 'Bem-vindo ao jogo! Clica em "⚡ Equipar Novidades" ou abre ★ Recompensas → Perfil & Estilo para equipares a Moldura Faísca Ciano e começares a caçar os 17 Títulos Secretos.',
+      defaultTab: 'profile',
+      quickEquip: { avatarFrame: 'spark', userTitle: 'faisca' },
+    },
+    {
+      pts: 15, tier: 'm15', rarity: 'common', label: 'Caloiro em Sintra', icon: '🌱',
       loot: [
         'Moldura Anel Esmeralda (animada)',
         'Sino Tibetano FM',
@@ -73,7 +108,7 @@
       quickEquip: { avatarFrame: 'emerald', userTitle: 'carbonara' },
     },
     {
-      pts: 20, tier: 'm20', rarity: 'uncommon', label: 'Pioneiro LTDIA', icon: '🚆',
+      pts: 25, tier: 'm25', rarity: 'uncommon', label: 'Pioneiro LTDIA', icon: '🚆',
       loot: [
         'Tema Catppuccin Mocha',
         'Banner Público "Constelação Cósmica"',
@@ -94,7 +129,7 @@
       quickEquip: { nameEffect: 'matrix', userTitle: 'baziado', profileBanner: 'cosmic' },
     },
     {
-      pts: 35, tier: 'm35', rarity: 'rare', label: 'Veterano do Hub', icon: '⚡',
+      pts: 40, tier: 'm40', rarity: 'rare', label: 'Veterano do Hub', icon: '⚡',
       loot: [
         'Tema Exclusivo "Synthwave 84" + Tokyo Night',
         'Banner Público "Grelha Synthwave"',
@@ -115,7 +150,7 @@
       quickEquip: { avatarFrame: 'pcb', nameEffect: 'neon', userTitle: 'comprida', profileBanner: 'synthwave' },
     },
     {
-      pts: 50, tier: 'm50', rarity: 'epic', label: 'Especialista', icon: '🔥',
+      pts: 55, tier: 'm55', rarity: 'epic', label: 'Especialista', icon: '🔥',
       loot: [
         'Temas Exclusivos "Sakura Midnight" & "Constelação Cósmica" + Rosé Pine & Sebenta',
         'Banner Público "Planta CAD" + Moldura Aura Cósmica',
@@ -160,7 +195,7 @@
       quickEquip: { avatarFrame: 'aura67', nameEffect: 'aura67', userTitle: 'aura', profileBanner: 'aura67' },
     },
     {
-      pts: 80, tier: 'm80', rarity: 'legendary', label: 'Mestre da Turma', icon: '🏎️',
+      pts: 105, tier: 'm105', rarity: 'legendary', label: 'Mestre da Turma', icon: '🏎️',
       loot: [
         'Temas Exclusivos "Ouro Real · VIP" & "Cyberpunk F1" + Terminal Fósforo',
         'Banners Públicos "Carbono F1" & "Ouro Real VIP"',
@@ -180,11 +215,11 @@
       quickEquip: { avatarFrame: 'carbon', nameEffect: 'arctic', userTitle: 'cozidos', profileBanner: 'cyberf1' },
     },
     {
-      pts: 100, tier: 'm100', rarity: 'transcendent', label: 'Lenda LTDIA', icon: '👑',
+      pts: 150, tier: 'm150', rarity: 'transcendent', label: 'Lenda LTDIA', icon: '👑',
       loot: [
         'Tema Exclusivo "Prisma Holográfico" (foil interativo) + AMOLED Sintra',
         'Estúdio de Tema Custom v2 Completo (permanente)',
-        'Banner Público "Prisma Holográfico" + Moldura Fogo F1 · Lenda 100+',
+        'Banner Público "Prisma Holográfico" + Moldura Fogo F1 · Lenda 150+',
         'Efeitos de Nome "Chama Dourada" & "Prisma Lendário"',
         'Títulos "Almoço de Família VIP" e "Dono da Empresa"',
       ],
@@ -207,21 +242,21 @@
     {
       id: 'synthwave', group: 'signature', rarity: 'rare', tag: 'Horizonte 3D',
       label: 'Synthwave 84', desc: 'Violeta noite com horizonte 3D retro néon magenta e brilho ciano em hover',
-      isDark: true, swatches: ['#0d081d', '#ff2a85', '#00f0ff'], unlock: 'm35_or_top3',
+      isDark: true, swatches: ['#0d081d', '#ff2a85', '#00f0ff'], unlock: 'm40_or_top3',
       bannerBg: 'linear-gradient(135deg, #0d081d 0%, #241142 58%, #3c1046 100%)',
       bannerCard: '#160e2e', bannerAccent: '#ff2a85', bannerAccent2: '#00f0ff',
     },
     {
       id: 'sakura', group: 'signature', rarity: 'epic', tag: 'Pétalas',
       label: 'Sakura Midnight', desc: 'Tinta escura quente com pétalas de cerejeira translúcidas a cair no fundo',
-      isDark: true, swatches: ['#140d16', '#ff8fab', '#ffd166'], unlock: 'm50_or_top2',
+      isDark: true, swatches: ['#140d16', '#ff8fab', '#ffd166'], unlock: 'm55_or_top2',
       bannerBg: 'linear-gradient(135deg, #140d16 0%, #2b152a 60%, #3a1f28 100%)',
       bannerCard: '#1d1421', bannerAccent: '#ff8fab', bannerAccent2: '#ffd166',
     },
     {
       id: 'cosmic_starfield', group: 'signature', rarity: 'epic', tag: 'Estrelas',
       label: 'Constelação Cósmica', desc: 'Espaço estrelado com estrelas cadentes periódicas e nebulosa índigo-turquesa',
-      isDark: true, swatches: ['#04050e', '#818cf8', '#2dd4bf'], unlock: 'm50_or_top2',
+      isDark: true, swatches: ['#04050e', '#818cf8', '#2dd4bf'], unlock: 'm55_or_top2',
       bannerBg: 'radial-gradient(1.5px 1.5px at 18% 30%, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 52% 24%, #2dd4bf 50%, transparent 100%), radial-gradient(1.5px 1.5px at 80% 72%, #c7d2fe 50%, transparent 100%), radial-gradient(circle at 20% 20%, rgba(99,102,241,0.34), transparent 55%), radial-gradient(circle at 85% 85%, rgba(45,212,191,0.28), transparent 55%), #04050e',
       bannerCard: '#0b0e1f', bannerAccent: '#818cf8', bannerAccent2: '#2dd4bf',
     },
@@ -242,21 +277,21 @@
     {
       id: 'cyberf1', group: 'signature', rarity: 'legendary', tag: 'Telemetria F1',
       label: 'Cyberpunk F1', desc: 'Fibra de carbono diagonal, cantos chanfrados racing e faixa lateral vermelha',
-      isDark: true, swatches: ['#09090d', '#ef4444', '#fbbf24'], unlock: 'm80_or_top2',
+      isDark: true, swatches: ['#09090d', '#ef4444', '#fbbf24'], unlock: 'm105_or_top2',
       bannerBg: 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 7px), linear-gradient(135deg, #09090d, #260d14)',
       bannerCard: '#151520', bannerAccent: '#ef4444', bannerAccent2: '#fbbf24',
     },
     {
       id: 'obsidian_gold', group: 'signature', rarity: 'legendary', tag: 'Luxo VIP',
       label: 'Ouro Real · VIP', desc: 'Obsidiana profunda com reflexo metálico dourado diagonal ao passar o rato',
-      isDark: true, swatches: ['#050507', '#f59e0b', '#fde68a'], unlock: 'm80_or_top1',
+      isDark: true, swatches: ['#050507', '#f59e0b', '#fde68a'], unlock: 'm105_or_top1',
       bannerBg: 'linear-gradient(135deg, #050507 0%, #1d1609 55%, #30220b 100%)',
       bannerCard: '#0e0d11', bannerAccent: '#f59e0b', bannerAccent2: '#fde68a',
     },
     {
       id: 'holo_prism', group: 'signature', rarity: 'transcendent', tag: 'Foil Raro',
       label: 'Prisma Holográfico', desc: 'AMOLED com efeito carta holográfica que reage ao movimento do teu rato',
-      isDark: true, swatches: ['#03040a', '#a855f7', '#38bdf8'], unlock: 'm100_or_top1',
+      isDark: true, swatches: ['#03040a', '#a855f7', '#38bdf8'], unlock: 'm150_or_top1',
       bannerBg: 'linear-gradient(120deg, rgba(56,189,248,0.36), rgba(168,85,247,0.38), rgba(236,72,153,0.34)), #03040a',
       bannerCard: '#0b0d19', bannerAccent: '#a855f7', bannerAccent2: '#38bdf8',
     },
@@ -271,57 +306,57 @@
     {
       id: 'mocha', group: 'classic', rarity: 'uncommon', tag: 'Pastel',
       label: 'Catppuccin Mocha', desc: 'Pastéis suaves em fundo noite relaxante',
-      isDark: true, swatches: ['#1e1e2e', '#252538', '#cba6f7'], unlock: 'm20_or_top3',
+      isDark: true, swatches: ['#1e1e2e', '#252538', '#cba6f7'], unlock: 'm25_or_top3',
       bannerBg: 'linear-gradient(135deg, #1e1e2e, #2b2742)', bannerCard: '#252538', bannerAccent: '#cba6f7', bannerAccent2: '#f5c2e7',
     },
     {
       id: 'tokyo', group: 'classic', rarity: 'rare', tag: 'Estudo',
       label: 'Tokyo Night', desc: 'Azul néon equilibrado para longas sessões de código',
-      isDark: true, swatches: ['#1a1b26', '#212333', '#7aa2f7'], unlock: 'm35_or_top3',
+      isDark: true, swatches: ['#1a1b26', '#212333', '#7aa2f7'], unlock: 'm40_or_top3',
       bannerBg: 'linear-gradient(135deg, #1a1b26, #24283b)', bannerCard: '#212333', bannerAccent: '#7aa2f7', bannerAccent2: '#9ece6a',
     },
     {
       id: 'rosepine', group: 'classic', rarity: 'epic', tag: 'Quente',
       label: 'Rosé Pine', desc: 'Escuro elegante com tons quentes e suaves',
-      isDark: true, swatches: ['#191724', '#26233a', '#ebbcba'], unlock: 'm50_or_top2',
+      isDark: true, swatches: ['#191724', '#26233a', '#ebbcba'], unlock: 'm55_or_top2',
       bannerBg: 'linear-gradient(135deg, #191724, #2b2640)', bannerCard: '#1f1d2e', bannerAccent: '#ebbcba', bannerAccent2: '#f6c177',
     },
     {
       id: 'sebenta', group: 'classic', rarity: 'epic', tag: 'Claro',
       label: 'Papel Sebenta', desc: 'Tema claro quente estilo caderno de apontamentos',
-      isDark: false, swatches: ['#f2eadc', '#fbf7ef', '#9a3412'], unlock: 'm50_or_top2',
+      isDark: false, swatches: ['#f2eadc', '#fbf7ef', '#9a3412'], unlock: 'm55_or_top2',
       bannerBg: 'linear-gradient(135deg, #efe5d3, #fbf7ef)', bannerCard: '#ffffff', bannerAccent: '#9a3412', bannerAccent2: '#b45309',
     },
     {
       id: 'phosphor', group: 'classic', rarity: 'legendary', tag: 'CRT',
       label: 'Terminal Fósforo', desc: 'Preto CRT com scanlines subtis e verde técnico',
-      isDark: true, swatches: ['#040906', '#0a140d', '#22c55e'], unlock: 'm80_or_top2',
+      isDark: true, swatches: ['#040906', '#0a140d', '#22c55e'], unlock: 'm105_or_top2',
       bannerBg: 'repeating-linear-gradient(0deg, rgba(34,197,94,0.12) 0 1px, transparent 1px 4px), #040906',
       bannerCard: '#0a140d', bannerAccent: '#22c55e', bannerAccent2: '#4ade80',
     },
     {
       id: 'amoledsintra', group: 'classic', rarity: 'transcendent', tag: 'AMOLED',
       label: 'AMOLED Sintra', desc: 'Preto OLED puro com acento ciano e índigo limpo',
-      isDark: true, swatches: ['#000000', '#0a0c12', '#38bdf8'], unlock: 'm100_or_top1',
+      isDark: true, swatches: ['#000000', '#0a0c12', '#38bdf8'], unlock: 'm150_or_top1',
       bannerBg: 'linear-gradient(135deg, #000000, #0b1526)', bannerCard: '#0a0c12', bannerAccent: '#38bdf8', bannerAccent2: '#818cf8',
     },
     {
       id: 'custom', group: 'classic', rarity: 'transcendent', tag: 'Teu Tema',
       label: 'Tema Customizável', desc: 'Paleta pessoal criada no Estúdio Custom v2',
-      isDark: null, swatches: ['#000000', '#111827', '#22d3ee'], unlock: 'm100_or_top2',
+      isDark: null, swatches: ['#000000', '#111827', '#22d3ee'], unlock: 'm150_or_top2',
       bannerBg: 'linear-gradient(135deg, #000000, #111827, #0e3a52)', bannerCard: '#0e1420', bannerAccent: '#22d3ee', bannerAccent2: '#a855f7',
     },
   ];
 
   const PROFILE_BANNERS = [
     { id: 'none', label: 'Padrão Escuro', cls: 'rw-banner-none', rarity: 'common', unlock: 'free' },
-    { id: 'cosmic', label: 'Constelação Cósmica', cls: 'rw-banner-cosmic', rarity: 'uncommon', unlock: 'm20_or_top3' },
-    { id: 'synthwave', label: 'Grelha Synthwave', cls: 'rw-banner-synthwave', rarity: 'rare', unlock: 'm35_or_top3' },
-    { id: 'blueprint', label: 'Planta CAD ISCTE', cls: 'rw-banner-blueprint', rarity: 'epic', unlock: 'm50_or_top2' },
+    { id: 'cosmic', label: 'Constelação Cósmica', cls: 'rw-banner-cosmic', rarity: 'uncommon', unlock: 'm25_or_top3' },
+    { id: 'synthwave', label: 'Grelha Synthwave', cls: 'rw-banner-synthwave', rarity: 'rare', unlock: 'm40_or_top3' },
+    { id: 'blueprint', label: 'Planta CAD ISCTE', cls: 'rw-banner-blueprint', rarity: 'epic', unlock: 'm55_or_top2' },
     { id: 'aura67', label: 'Aura Stor 67', cls: 'rw-banner-aura67', rarity: 'mythic', unlock: 'm67_or_top1' },
-    { id: 'cyberf1', label: 'Carbono F1', cls: 'rw-banner-cyberf1', rarity: 'legendary', unlock: 'm80_or_top2' },
-    { id: 'goldvip', label: 'Ouro Real · VIP', cls: 'rw-banner-goldvip', rarity: 'legendary', unlock: 'm80_or_top1' },
-    { id: 'prism', label: 'Prisma Holográfico', cls: 'rw-banner-prism', rarity: 'transcendent', unlock: 'm100_or_top1' },
+    { id: 'cyberf1', label: 'Carbono F1', cls: 'rw-banner-cyberf1', rarity: 'legendary', unlock: 'm105_or_top2' },
+    { id: 'goldvip', label: 'Ouro Real · VIP', cls: 'rw-banner-goldvip', rarity: 'legendary', unlock: 'm105_or_top1' },
+    { id: 'prism', label: 'Prisma Holográfico', cls: 'rw-banner-prism', rarity: 'transcendent', unlock: 'm150_or_top1' },
   ];
 
   const CHAT_ACCENTS = [
@@ -336,44 +371,46 @@
 
   const AVATAR_FRAMES = [
     { id: 'none', label: 'Sem moldura', cls: '', rarity: 'common', unlock: 'free' },
-    { id: 'emerald', label: 'Anel Esmeralda', cls: 'rw-frame-emerald', rarity: 'common', unlock: 'm10_or_top3' },
-    { id: 'pcb', label: 'Circuito PCB', cls: 'rw-frame-pcb', rarity: 'rare', unlock: 'm35_or_top3' },
-    { id: 'cosmic', label: 'Aura Cósmica', cls: 'rw-frame-cosmic', rarity: 'epic', unlock: 'm50_or_top2' },
+    { id: 'spark', label: 'Faísca Ciano', cls: 'rw-frame-spark', rarity: 'spark', unlock: 'm5_or_top3' },
+    { id: 'emerald', label: 'Anel Esmeralda', cls: 'rw-frame-emerald', rarity: 'common', unlock: 'm15_or_top3' },
+    { id: 'pcb', label: 'Circuito PCB', cls: 'rw-frame-pcb', rarity: 'rare', unlock: 'm40_or_top3' },
+    { id: 'cosmic', label: 'Aura Cósmica', cls: 'rw-frame-cosmic', rarity: 'epic', unlock: 'm55_or_top2' },
     { id: 'aura67', label: 'Aura 67', cls: 'rw-frame-aura67', rarity: 'mythic', unlock: 'm67_or_top1' },
-    { id: 'carbon', label: 'Carbono & Neon', cls: 'rw-frame-carbon', rarity: 'legendary', unlock: 'm80_or_top2' },
+    { id: 'carbon', label: 'Carbono & Neon', cls: 'rw-frame-carbon', rarity: 'legendary', unlock: 'm105_or_top2' },
     { id: 'bronze', label: 'Bronze Pódio', cls: 'rw-frame-bronze', rarity: 'podium', unlock: 'exact_rank_3' },
     { id: 'silver', label: 'Prata Pódio', cls: 'rw-frame-silver', rarity: 'podium', unlock: 'exact_rank_2' },
     { id: 'gold', label: 'Ouro Campeão', cls: 'rw-frame-gold', rarity: 'podium', unlock: 'top1_only' },
-    { id: 'f1legend', label: 'Fogo F1 · Lenda 100+', cls: 'rw-frame-f1legend', rarity: 'transcendent', unlock: 'm100_or_top1' },
+    { id: 'f1legend', label: 'Fogo F1 · Lenda 150+', cls: 'rw-frame-f1legend', rarity: 'transcendent', unlock: 'm150_or_top1' },
   ];
 
   const NAME_EFFECTS = [
     { id: 'none', label: 'Padrão', cls: '', rarity: 'common', desc: 'Sem efeito especial no nome', unlock: 'free' },
-    { id: 'matrix', label: 'Código Matrix', cls: 'rw-name-matrix', rarity: 'uncommon', desc: 'Verde fósforo terminal animado (20 pts)', unlock: 'm20_or_top3' },
-    { id: 'neon', label: 'Brilho Neon', cls: 'rw-name-neon', rarity: 'rare', desc: 'Acento luminoso no teu nome (35 pts)', unlock: 'm35_or_top3' },
-    { id: 'glitch', label: 'Glitch Cyber', cls: 'rw-name-glitch', rarity: 'epic', desc: 'Pulso cromático ciano & magenta (50 pts)', unlock: 'm50_or_top2' },
+    { id: 'matrix', label: 'Código Matrix', cls: 'rw-name-matrix', rarity: 'uncommon', desc: 'Verde fósforo terminal animado (25 pts)', unlock: 'm25_or_top3' },
+    { id: 'neon', label: 'Brilho Neon', cls: 'rw-name-neon', rarity: 'rare', desc: 'Acento luminoso no teu nome (40 pts)', unlock: 'm40_or_top3' },
+    { id: 'glitch', label: 'Glitch Cyber', cls: 'rw-name-glitch', rarity: 'epic', desc: 'Pulso cromático ciano & magenta (55 pts)', unlock: 'm55_or_top2' },
     { id: 'aura67', label: 'Aura Infinita', cls: 'rw-name-aura67', rarity: 'mythic', desc: 'Gradiente dourado/ciano animado (67 pts)', unlock: 'm67_or_top1' },
-    { id: 'arctic', label: 'Gelo Ártico', cls: 'rw-name-arctic', rarity: 'legendary', desc: 'Brilho glacial prateado & índigo (80 pts)', unlock: 'm80_or_top2' },
-    { id: 'goldfire', label: 'Chama Dourada', cls: 'rw-name-goldfire', rarity: 'transcendent', desc: 'Gradiente chama ouro/rubi animado', unlock: 'm100_or_top1' },
-    { id: 'prism', label: 'Prisma Lendário', cls: 'rw-name-prism', rarity: 'transcendent', desc: 'Holográfico multicolorido fluido (Lenda)', unlock: 'm100_or_top1' },
+    { id: 'arctic', label: 'Gelo Ártico', cls: 'rw-name-arctic', rarity: 'legendary', desc: 'Brilho glacial prateado & índigo (105 pts)', unlock: 'm105_or_top2' },
+    { id: 'goldfire', label: 'Chama Dourada', cls: 'rw-name-goldfire', rarity: 'transcendent', desc: 'Gradiente chama ouro/rubi animado', unlock: 'm150_or_top1' },
+    { id: 'prism', label: 'Prisma Lendário', cls: 'rw-name-prism', rarity: 'transcendent', desc: 'Holográfico multicolorido fluido (Lenda)', unlock: 'm150_or_top1' },
   ];
 
   const TITLES = [
     { id: 'none', label: 'Sem título', cat: 'milestone', rarity: 'common', unlock: 'free' },
     { id: 'cp', label: 'Sobrevivente da CP', cat: 'milestone', rarity: 'common', unlock: 'free' },
+    { id: 'faisca', label: '1.ª Faísca · Em Jogo', cat: 'milestone', rarity: 'spark', unlock: 'm5_or_top3' },
 
     // Marcos permanentes exatos: 10 / 20 / 35 / 50 / 67 / 80 / 100
-    { id: 'carbonara', label: 'Carbonara com Cebola', cat: 'milestone', rarity: 'common', unlock: 'm10_or_top3' },
-    { id: 'verfalta', label: 'Já Consegui Ver, Agr Falta Perceber', cat: 'milestone', rarity: 'common', unlock: 'm10_or_top3' },
-    { id: 'baziado', label: 'Baziado · Quadro de Ninais', cat: 'milestone', rarity: 'uncommon', unlock: 'm20_or_top3' },
-    { id: 'comprida', label: 'A Certa é a Mais Comprida', cat: 'milestone', rarity: 'rare', unlock: 'm35_or_top3' },
-    { id: 'acordeicedo', label: 'Acordei Cedo p/ Atrasar c/ Calma - Stefano', cat: 'milestone', rarity: 'epic', unlock: 'm50_or_top2' },
-    { id: 'terminalerro', label: 'No Terminal Dá Erro', cat: 'milestone', rarity: 'epic', unlock: 'm50_or_top2' },
+    { id: 'carbonara', label: 'Carbonara com Cebola', cat: 'milestone', rarity: 'common', unlock: 'm15_or_top3' },
+    { id: 'verfalta', label: 'Já Consegui Ver, Agr Falta Perceber', cat: 'milestone', rarity: 'common', unlock: 'm15_or_top3' },
+    { id: 'baziado', label: 'Baziado · Quadro de Ninais', cat: 'milestone', rarity: 'uncommon', unlock: 'm25_or_top3' },
+    { id: 'comprida', label: 'A Certa é a Mais Comprida', cat: 'milestone', rarity: 'rare', unlock: 'm40_or_top3' },
+    { id: 'acordeicedo', label: 'Acordei Cedo p/ Atrasar c/ Calma - Stefano', cat: 'milestone', rarity: 'epic', unlock: 'm55_or_top2' },
+    { id: 'terminalerro', label: 'No Terminal Dá Erro', cat: 'milestone', rarity: 'epic', unlock: 'm55_or_top2' },
     { id: 'aura', label: 'Farmador de Aura', cat: 'milestone', rarity: 'mythic', unlock: 'm67_or_top1' },
     { id: 'semstor67', label: 'Ir p/ Lisboa Sem o Stor 67', cat: 'milestone', rarity: 'mythic', unlock: 'm67_or_top1' },
-    { id: 'cozidos', label: 'We Are Cozidos', cat: 'milestone', rarity: 'legendary', unlock: 'm80_or_top2' },
-    { id: 'almocovip', label: 'Almoço de Família VIP', cat: 'milestone', rarity: 'transcendent', unlock: 'm100_only' },
-    { id: 'donoempresa', label: 'Dono da Empresa', cat: 'milestone', rarity: 'transcendent', unlock: 'm100_only' },
+    { id: 'cozidos', label: 'We Are Cozidos', cat: 'milestone', rarity: 'legendary', unlock: 'm105_or_top2' },
+    { id: 'almocovip', label: 'Almoço de Família VIP', cat: 'milestone', rarity: 'transcendent', unlock: 'm150_only' },
+    { id: 'donoempresa', label: 'Dono da Empresa', cat: 'milestone', rarity: 'transcendent', unlock: 'm150_only' },
 
     // Títulos dinâmicos do Pódio
     { id: 'top3', label: '🥉 Pódio · Achar ≠ Certeza', cat: 'podium', rarity: 'podium', unlock: 'exact_rank_3' },
@@ -401,6 +438,8 @@
     { id: 'sec_vespera', label: 'Estudo de Véspera', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Conclui um simulador nas 24 horas antes de uma avaliação na Timeline.' },
     { id: 'sec_fielhub', label: 'Fiel ao Hub (agr qual hub)', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Abre o LTDIA Hub em 5 dias seguidos.' },
     { id: 'sec_cacador', label: 'Caçador de Segredos', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Desbloqueia 5 títulos secretos diferentes.' },
+    { id: 'sec_humblebrag', label: 'Humblebrag do 18', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Tira ≥ 90% (18/20 ou mais) logo na 1.ª tentativa de um simulador (≥ 10 perguntas).' },
+    { id: 'sec_onepiece', label: 'O One Piece Existe', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Conclui finalmente um Ultimate Guia ou simulador começado há mais de 3 dias.' },
     { id: 'sec_stor67', label: 'Discípulo do Stor 67', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: '??? (Pista: o número lendário do prof enquanto tens este menu aberto...)' },
   ];
 
@@ -435,7 +474,7 @@
     return 'anon';
   }
   function standingKeyFor(uid) { return STANDING_PREFIX + (uid || activeScopeUid()); }
-  function secretsKeyFor(uid) { return SECRETS_PREFIX + (uid || activeScopeUid()); }
+  function secretsKeyFor(uid) { return UNLOCKS_PREFIX + (uid || activeScopeUid()); }
   function celebratedKeyFor(uid) { return CELEBRATED_PREFIX + (uid || activeScopeUid()); }
   function statsKeyFor(uid) { return STATS_PREFIX + (uid || activeScopeUid()); }
   function streakKeyFor(uid) { return STREAK_PREFIX + (uid || activeScopeUid()); }
@@ -520,7 +559,7 @@
   function getCelebratedState() {
     const st = readJsonLS(celebratedKeyFor(), null);
     if (st && typeof st === 'object') return st;
-    return { seeded: false, maxMilestone: 0, bestRank: 999, secrets: [], perfectSims: [] };
+    return { seeded: true, maxMilestone: 0, bestRank: 999, secrets: [], perfectSims: [] };
   }
 
   function saveCelebratedState(st) { writeJsonLS(celebratedKeyFor(), st); }
@@ -592,22 +631,32 @@
     switch (rule) {
       case 'free': return true;
       case 'secret': return Boolean(itemId && hasSecret(itemId));
-      case 'm10_or_top3': return pts >= 10 || (rank >= 1 && rank <= 3);
-      case 'm20_or_top3': return pts >= 20 || (rank >= 1 && rank <= 3);
-      case 'm35_or_top3': return pts >= 35 || (rank >= 1 && rank <= 3);
-      case 'm50_or_top2': return pts >= 50 || (rank >= 1 && rank <= 2);
+      case 'm5_or_top3': return pts >= 5 || (rank >= 1 && rank <= 3);
+      case 'm10_or_top3':
+      case 'm15_or_top3': return pts >= 15 || (rank >= 1 && rank <= 3);
+      case 'm20_or_top3':
+      case 'm25_or_top3': return pts >= 25 || (rank >= 1 && rank <= 3);
+      case 'm35_or_top3':
+      case 'm40_or_top3': return pts >= 40 || (rank >= 1 && rank <= 3);
+      case 'm50_or_top2':
+      case 'm55_or_top2': return pts >= 55 || (rank >= 1 && rank <= 2);
       case 'm67_or_top2': return pts >= 67 || (rank >= 1 && rank <= 2);
       case 'm67_or_top1': return pts >= 67 || rank === 1;
-      case 'm80_or_top2': return pts >= 80 || (rank >= 1 && rank <= 2);
-      case 'm80_or_top1': return pts >= 80 || rank === 1;
-      case 'm100_or_top2': return pts >= 100 || (rank >= 1 && rank <= 2);
-      case 'm100_or_top1': return pts >= 100 || rank === 1;
+      case 'm80_or_top2':
+      case 'm105_or_top2': return pts >= 105 || (rank >= 1 && rank <= 2);
+      case 'm80_or_top1':
+      case 'm105_or_top1': return pts >= 105 || rank === 1;
+      case 'm100_or_top2':
+      case 'm150_or_top2': return pts >= 150 || (rank >= 1 && rank <= 2);
+      case 'm100_or_top1':
+      case 'm150_or_top1': return pts >= 150 || rank === 1;
       case 'exact_rank_3': return rank === 3;
       case 'exact_rank_2': return rank === 2;
       case 'top3_only': return rank >= 1 && rank <= 3;
       case 'top2_only': return rank >= 1 && rank <= 2;
       case 'top1_only': return rank === 1;
-      case 'm100_only': return pts >= 100;
+      case 'm100_only':
+      case 'm150_only': return pts >= 150;
       default: return false;
     }
   }
@@ -616,27 +665,37 @@
     switch (rule) {
       case 'free': return 'Livre';
       case 'secret': return 'Título Secreto';
-      case 'm10_or_top3': return '10 pts ou Top 3';
-      case 'm20_or_top3': return '20 pts ou Top 3';
-      case 'm35_or_top3': return '35 pts ou Top 3';
-      case 'm50_or_top2': return '50 pts ou Top 2';
+      case 'm5_or_top3': return '5 pts (1.ª Faísca)';
+      case 'm10_or_top3':
+      case 'm15_or_top3': return '15 pts ou Top 3';
+      case 'm20_or_top3':
+      case 'm25_or_top3': return '25 pts ou Top 3';
+      case 'm35_or_top3':
+      case 'm40_or_top3': return '40 pts ou Top 3';
+      case 'm50_or_top2':
+      case 'm55_or_top2': return '55 pts ou Top 2';
       case 'm67_or_top2': return '67 pts ou Top 2';
       case 'm67_or_top1': return '67 pts ou 1.º Lugar';
-      case 'm80_or_top2': return '80 pts ou Top 2';
-      case 'm80_or_top1': return '80 pts ou 1.º Lugar';
-      case 'm100_or_top2': return '100 pts ou Top 2';
-      case 'm100_or_top1': return '100 pts ou 1.º Lugar';
+      case 'm80_or_top2':
+      case 'm105_or_top2': return '105 pts ou Top 2';
+      case 'm80_or_top1':
+      case 'm105_or_top1': return '105 pts ou 1.º Lugar';
+      case 'm100_or_top2':
+      case 'm150_or_top2': return '150 pts ou Top 2';
+      case 'm100_or_top1':
+      case 'm150_or_top1': return '150 pts ou 1.º Lugar';
       case 'exact_rank_3': return 'Exclusivo 3.º Lugar';
       case 'exact_rank_2': return 'Exclusivo 2.º Lugar';
       case 'top3_only': return 'Exclusivo Top 3';
       case 'top2_only': return 'Ativo no Top 2';
       case 'top1_only': return 'Exclusivo 1.º Lugar';
-      case 'm100_only': return '100 pts (permanente)';
+      case 'm100_only':
+      case 'm150_only': return '150 pts (permanente)';
       default: return 'Bloqueado';
     }
   }
 
-  function hasFullCustomStudio() { return isRuleUnlocked('m100_or_top1'); }
+  function hasFullCustomStudio() { return isRuleUnlocked('m150_or_top1'); }
 
   function isAdminUser() {
     return Boolean(currentProfileObj && String(currentProfileObj.role || '').toLowerCase() === 'admin');
@@ -652,13 +711,14 @@
     const isMod = isAdminUser();
 
     const list = [
-      { id: 'm10', tag: '10 pts', name: 'Caloiro em Sintra', color: '#10b981', rarity: 'common', unlocked: pts >= 10 },
-      { id: 'm20', tag: '20 pts', name: 'Pioneiro LTDIA', color: '#06b6d4', rarity: 'uncommon', unlocked: pts >= 20 },
-      { id: 'm35', tag: '35 pts', name: 'Veterano do Hub', color: '#6366f1', rarity: 'rare', unlocked: pts >= 35 },
-      { id: 'm50', tag: '50 pts', name: 'Especialista', color: '#d946ef', rarity: 'epic', unlocked: pts >= 50 },
+      { id: 'm5', tag: '5 pts', name: '1.ª Faísca', color: '#38bdf8', rarity: 'spark', unlocked: pts >= 5 },
+      { id: 'm15', tag: '15 pts', name: 'Caloiro em Sintra', color: '#10b981', rarity: 'common', unlocked: pts >= 15 },
+      { id: 'm25', tag: '25 pts', name: 'Pioneiro LTDIA', color: '#06b6d4', rarity: 'uncommon', unlocked: pts >= 25 },
+      { id: 'm40', tag: '40 pts', name: 'Veterano do Hub', color: '#6366f1', rarity: 'rare', unlocked: pts >= 40 },
+      { id: 'm55', tag: '55 pts', name: 'Especialista', color: '#d946ef', rarity: 'epic', unlocked: pts >= 55 },
       { id: 'm67', tag: '67 pts', name: 'Aura do Stor 67', color: '#f59e0b', rarity: 'mythic', unlocked: pts >= 67 },
-      { id: 'm80', tag: '80 pts', name: 'Mestre da Turma', color: '#f97316', rarity: 'legendary', unlocked: pts >= 80 },
-      { id: 'm100', tag: '100 pts', name: 'Lenda LTDIA', color: '#a855f7', rarity: 'transcendent', unlocked: pts >= 100 },
+      { id: 'm105', tag: '105 pts', name: 'Mestre da Turma', color: '#f97316', rarity: 'legendary', unlocked: pts >= 105 },
+      { id: 'm150', tag: '150 pts', name: 'Lenda LTDIA', color: '#a855f7', rarity: 'transcendent', unlocked: pts >= 150 },
       { id: 'champion', tag: '1.º Lugar', name: 'Novo Campeão', color: '#fbbf24', rarity: 'podium', unlocked: rank === 1 || Number(cel.bestRank) === 1 },
       { id: 'perfect20', tag: '20/20', name: 'Perfeito 20/20', color: '#34d399', rarity: 'common', unlocked: Array.isArray(cel.perfectSims) && cel.perfectSims.length > 0 },
       { id: 'secret', tag: 'Secreto', name: 'Conquista Secreta', color: '#e879f9', rarity: 'secret', unlocked: hasNormalSecret },
@@ -964,7 +1024,7 @@
     const msHtml = pts == null
       ? '<span style="font-size:0.75rem;color:var(--text-muted);">Abre o Pódio uma vez para sincronizar os pontos da turma.</span>'
       : (unlockedMs.length === 0
-        ? '<span style="font-size:0.75rem;color:var(--text-muted);">Ainda a caminho do 1.º marco (10 pts).</span>'
+        ? '<span style="font-size:0.75rem;color:var(--text-muted);">Ainda a caminho da 1.ª Faísca (5 pts).</span>'
         : '<div class="rw-loot-chips">' + unlockedMs.map(function (m) {
             return '<span class="rw-loot-chip" style="cursor:default;"><span>' + m.icon + '</span><span>' + m.pts + ' pts · ' + esc(m.label) + '</span></span>';
           }).join('') + '</div>');
@@ -1004,9 +1064,9 @@
           (titleHtml ? ('<div>' + titleHtml + '</div>') : '') +
         '</div>' +
         '<div class="rw-inspect-stats">' +
-          '<div class="rw-inspect-stat"><strong>' + (pts != null ? pts : '—') + '</strong><span>Pontos</span></div>' +
+          '<div class="rw-inspect-stat"><strong>' + (pts != null ? formatPtsRw(pts) : '—') + '</strong><span>Pontos</span></div>' +
           '<div class="rw-inspect-stat"><strong>' + esc(rankLabel) + '</strong><span>Lugar</span></div>' +
-          '<div class="rw-inspect-stat"><strong>' + (pts != null ? (unlockedMs.length + '/7') : '—') + '</strong><span>Marcos</span></div>' +
+          '<div class="rw-inspect-stat"><strong>' + (pts != null ? (unlockedMs.length + '/8') : '—') + '</strong><span>Marcos</span></div>' +
           '<div class="rw-inspect-stat"><strong style="color:#e879f9;">' + secCount + '/' + totalSecrets + '</strong><span>Secretos</span></div>' +
         '</div>' +
         '<div class="rw-inspect-section">' +
@@ -1509,13 +1569,14 @@
 
     // Tempos progressivos v2: build-up diferenciado + 2.2s a 3.2s de leitura confortável do título!
     const cfgMap = {
-      m10: { flashAt: 920, endAt: 3250, count: 44, shake: false, kicker: '✦ COMUM · MARCO 10 PTS ✦' },
-      m20: { flashAt: 1560, endAt: 4150, count: 65, shake: false, kicker: '✦ INCOMUM · EXPRESSO DA CP · 20 PTS ✦' },
-      m35: { flashAt: 2020, endAt: 4750, count: 82, shake: false, kicker: '✦ RARO · HORIZONTE SYNTHWAVE · 35 PTS ✦' },
-      m50: { flashAt: 2580, endAt: 5450, count: 115, shake: true, kicker: '✦ ÉPICO · SUPERNOVA · 50 PTS ✦' },
+      m5: { flashAt: 720, endAt: 2650, count: 40, shake: false, kicker: '⚡ INICIAÇÃO · 1.ª FAÍSCA · 5 PTS ⚡' },
+      m15: { flashAt: 920, endAt: 3250, count: 44, shake: false, kicker: '✦ COMUM · MARCO 15 PTS ✦' },
+      m25: { flashAt: 1560, endAt: 4150, count: 65, shake: false, kicker: '✦ INCOMUM · EXPRESSO DA CP · 25 PTS ✦' },
+      m40: { flashAt: 2020, endAt: 4750, count: 82, shake: false, kicker: '✦ RARO · HORIZONTE SYNTHWAVE · 40 PTS ✦' },
+      m55: { flashAt: 2580, endAt: 5450, count: 115, shake: true, kicker: '✦ ÉPICO · SUPERNOVA · 55 PTS ✦' },
       m67: { flashAt: 2880, endAt: 6450, count: 135, shake: true, kicker: '✦ MÍTICO · AURA DO STOR 67 ✦' },
-      m80: { flashAt: 3450, endAt: 6750, count: 145, shake: true, kicker: '✦ LENDÁRIO · LIGHTS OUT F1 · 80 PTS ✦' },
-      m100: { flashAt: 4180, endAt: 7950, count: 185, shake: true, kicker: '✦ TRANSCENDENTE · ECLIPSE LENDA 100 PTS ✦' },
+      m105: { flashAt: 3450, endAt: 6750, count: 145, shake: true, kicker: '✦ LENDÁRIO · LIGHTS OUT F1 · 105 PTS ✦' },
+      m150: { flashAt: 4180, endAt: 7950, count: 185, shake: true, kicker: '✦ TRANSCENDENTE · ECLIPSE LENDA 150 PTS ✦' },
       champion: { flashAt: 1180, endAt: 3750, count: 95, shake: true, kicker: '👑 NOVO CAMPEÃO · 1.º LUGAR 👑' },
       perfect20: { flashAt: 760, endAt: 2950, count: 80, shake: false, kicker: '⚡ PERFEITO · 20 / 20 ⚡' },
       aura67: { flashAt: 1850, endAt: 4350, count: 105, shake: true, kicker: '✦ EASTER EGG LENDÁRIO ✦' },
@@ -1525,21 +1586,21 @@
     const isGold = tier === 'aura67' || tier === 'm67' || tier === 'champion';
 
     let extraBg = '';
-    if (tier === 'm20' || tier === 'm80') {
+    if (tier === 'm25' || tier === 'm105') {
       extraBg += '<div class="rw-rng-speed-wrap">';
       for (let s = 0; s < 14; s++) {
         extraBg += '<div class="rw-rng-speedline" style="top:' + (5 + s * 7) + '%;animation-delay:' + (s * 0.065).toFixed(2) + 's;"></div>';
       }
       extraBg += '</div>';
     }
-    if (tier === 'm35') {
+    if (tier === 'm40') {
       extraBg += '<div class="rw-rng-grid-floor"></div>';
     }
     if (tier === 'm67') {
       extraBg += '<div id="rw-rng-67-ghost" class="rw-rng-67-ghost">67</div>';
       extraBg += '<div id="rw-rng-glitch-code" class="rw-rng-glitch-code">ERR://AURA_OVERFLOW · 0x67 · OVERRIDE</div>';
     }
-    if (tier === 'm80') {
+    if (tier === 'm105') {
       extraBg += '<div id="rw-rng-f1-checkers" class="rw-rng-f1-checkers"></div>';
       extraBg += '<div id="rw-rng-f1-gantry" class="rw-rng-f1-gantry">' +
         '<span class="rw-rng-f1-light" data-f1="1"></span>' +
@@ -1549,30 +1610,30 @@
         '<span class="rw-rng-f1-light" data-f1="5"></span>' +
       '</div>';
     }
-    if (tier === 'm100') {
+    if (tier === 'm150') {
       extraBg += '<div class="rw-rng-godrays"></div>';
     }
 
     let stageInner = '';
     if (tier === 'champion') {
       stageInner = '<div class="rw-rng-crown">👑</div><div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div>';
-    } else if (tier === 'm20') {
+    } else if (tier === 'm25') {
       // Comboio da CP: faróis gémeos a aproximar-se no túnel
       stageInner =
         '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div>' +
         '<div class="rw-rng-train-lights"><span class="rw-rng-train-lamp"></span><span class="rw-rng-train-lamp"></span></div>';
-    } else if (tier === 'm35') {
+    } else if (tier === 'm40') {
       // Synthwave 84: sol retro partido + anéis giroscópicos
       stageInner =
         '<div class="rw-rng-gyro-a"></div><div class="rw-rng-gyro-b"></div>' +
         '<div class="rw-rng-synth-sun"></div>';
-    } else if (tier === 'm50') {
+    } else if (tier === 'm55') {
       // Supernova: buraco negro que colapsa e explode
       stageInner =
         '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div><div class="rw-rng-ring r3"></div>' +
         '<div class="rw-rng-gyro-a"></div>' +
         '<div class="rw-rng-blackhole"></div>';
-    } else if (tier === 'm100') {
+    } else if (tier === 'm150') {
       // Eclipse Transcendente em 3 Atos
       stageInner =
         '<div class="rw-rng-ring r1"></div><div class="rw-rng-ring r2"></div><div class="rw-rng-ring r3"></div>' +
@@ -1580,11 +1641,11 @@
         '<div class="rw-rng-eclipse" style="animation-duration:4.25s;"></div>';
     } else {
       // Estrela Sol's RNG (m10, m67 fakeout, m80 F1, perfect20, secret, aura67)
-      const need8pt = tier === 'm67' || tier === 'm80';
+      const need8pt = tier === 'm67' || tier === 'm105';
       const needGyro = tier === 'm67';
       stageInner =
         '<div class="rw-rng-ring r1"></div>' +
-        (tier !== 'm10' ? '<div class="rw-rng-ring r2"></div>' : '') +
+        (tier !== 'm15' && tier !== 'm5' ? '<div class="rw-rng-ring r2"></div>' : '') +
         (need8pt || tier === 'secret' || tier === 'aura67' ? '<div class="rw-rng-ring r3"></div>' : '') +
         (needGyro ? '<div class="rw-rng-gyro-a"></div><div class="rw-rng-gyro-b"></div>' : '') +
         '<div class="rw-rng-star-wrap" style="animation-duration:' + ((cfg.flashAt + 220) / 1000).toFixed(2) + 's;">' +
@@ -1596,7 +1657,8 @@
         '</div>';
     }
 
-    ov.className = 'rw-rng-overlay tier-' + tier + (isGold ? ' is-gold' : '');
+    const cssTierMap = { m15: 'm10', m25: 'm20', m40: 'm35', m55: 'm50', m105: 'm80', m150: 'm100' };
+    ov.className = 'rw-rng-overlay tier-' + (cssTierMap[tier] || tier) + (isGold ? ' is-gold' : '');
     if (tier === 'm67') {
       // Arranca disfarçado de marco Comum ciano (fake-out!)
       ov.style.setProperty('--rng-c', '#06b6d4');
@@ -1643,26 +1705,27 @@
       const cy = h / 2;
       const maxR = Math.hypot(cx, cy);
       const colorSets = {
-        m10: ['#10b981', '#34d399', '#a7f3d0', '#ffffff'],
-        m20: ['#06b6d4', '#38bdf8', '#bae6fd', '#ffffff'],
-        m35: ['#6366f1', '#ff2a85', '#00f0ff', '#fde047'],
-        m50: ['#d946ef', '#a855f7', '#f472b6', '#ffffff'],
+        m5: ['#38bdf8', '#22d3ee', '#bae6fd', '#ffffff'],
+        m15: ['#10b981', '#34d399', '#a7f3d0', '#ffffff'],
+        m25: ['#06b6d4', '#38bdf8', '#bae6fd', '#ffffff'],
+        m40: ['#6366f1', '#ff2a85', '#00f0ff', '#fde047'],
+        m55: ['#d946ef', '#a855f7', '#f472b6', '#ffffff'],
         m67: ['#fbbf24', '#38bdf8', '#fde047', '#ffffff'],
-        m80: ['#ef4444', '#f97316', '#fbbf24', '#ffffff'],
-        m100: ['#38bdf8', '#a855f7', '#ec4899', '#fbbf24', '#34d399', '#ffffff'],
+        m105: ['#ef4444', '#f97316', '#fbbf24', '#ffffff'],
+        m150: ['#38bdf8', '#a855f7', '#ec4899', '#fbbf24', '#34d399', '#ffffff'],
         champion: ['#fbbf24', '#fde047', '#f97316', '#ffffff'],
         perfect20: ['#10b981', '#fde047', '#ffffff'],
         aura67: ['#fbbf24', '#38bdf8', '#ffffff'],
         secret: ['#c084fc', '#38bdf8', '#f0abfc', '#ffffff'],
       };
       const pal = colorSets[tier] || colorSets.secret;
-      const spiralSpin = (tier === 'm50' || tier === 'm100') ? 0.036 : (tier === 'm67' ? 0.018 : 0.009);
+      const spiralSpin = (tier === 'm55' || tier === 'm150') ? 0.036 : (tier === 'm67' ? 0.018 : 0.009);
       const dots = [];
       for (let i = 0; i < cfg.count; i++) {
         dots.push({
           ang: Math.random() * Math.PI * 2,
           dist: 55 + Math.random() * maxR,
-          speed: 2.4 + Math.random() * (tier === 'm100' ? 8.2 : 5.6),
+          speed: 2.4 + Math.random() * (tier === 'm150' ? 8.2 : 5.6),
           size: 1.3 + Math.random() * 2.8,
           col: pal[i % pal.length],
         });
@@ -1720,7 +1783,7 @@
     }
 
     // Coreografia especial 5 luzes F1 + pausa de partida + bandeira axadrezada (Marco 80)
-    if (tier === 'm80') {
+    if (tier === 'm105') {
       [250, 780, 1310, 1840, 2370].forEach(function (ms, idx) {
         rngTimers.push(setTimeout(function () {
           const l = ov.querySelector('[data-f1="' + (idx + 1) + '"]');
@@ -1867,8 +1930,8 @@
   /* ==================== 8. MOTOR DE TÍTULOS SECRETOS (15 SECRETOS) ==================== */
 
   function unlockSecret(secretId, reasonText) {
-    // Títulos Secretos só podem ser desbloqueados a partir dos 10 pontos no Pódio
-    if ((Number(standing.points) || 0) < 10) return false;
+    // Títulos Secretos desbloqueiam a partir da 1.ª Faísca (5 pontos no Pódio)
+    if ((Number(standing.points) || 0) < 5) return false;
     const meta = TITLES.find(function (t) { return t.id === secretId && t.cat === 'secret'; });
     if (!meta) return false;
     const list = getSecretUnlocks();
@@ -1964,10 +2027,13 @@
     }
   }
 
-  function trackGuide100(guideId) {
+  function trackGuide100(guideId, meta) {
     checkNightOwlSecret();
     if (guideId && guideId !== 'template' && guideId !== '_template') {
       unlockSecret('sec_maratonista', 'Concluíste um Ultimate Guia a 100% (+5 pts no Pódio)!');
+      if (meta && Number(meta.spanHours) >= 72) {
+        unlockSecret('sec_onepiece', 'Concluíste finalmente um Ultimate Guia começado há mais de 3 dias — o One Piece existe!');
+      }
     }
   }
 
@@ -2016,6 +2082,12 @@
     }
 
     if (Number.isFinite(pct) && pct >= 100 && totalQ >= 15) unlockSecret('sec_teve20', 'Tiraste 100% (20/20) num simulador com ' + totalQ + ' perguntas!');
+    if (Boolean(info.isFirstAttempt) && Number.isFinite(pct) && pct >= 90 && totalQ >= 10) {
+      unlockSecret('sec_humblebrag', 'Juravas que ia correr mal e sacaste ' + Math.round(pct) + '% logo na 1.ª tentativa!');
+    }
+    if (Number(info.firstAttemptAgeHours) >= 72 && Number.isFinite(pct) && pct >= 50) {
+      unlockSecret('sec_onepiece', 'Voltaste para fechar um simulador começado há mais de 3 dias — o One Piece existe!');
+    }
     if (Number.isFinite(pct) && pct >= 90 && durationSec > 0 && durationSec <= 180) unlockSecret('sec_ic19', 'Fechaste um simulador com ' + Math.round(pct) + '% em menos de 3 minutos!');
     if (stats.simCounts[sid] >= 4) unlockSecret('sec_confirmei4', 'Concluíste o mesmo simulador 4 vezes — confirmado e reconfirmado!');
     if (stats.fadSims.length >= 3) unlockSecret('sec_anomalias', 'Concluíste ' + stats.fadSims.length + ' simuladores diferentes de F.A.D!');
@@ -2348,7 +2420,7 @@
           kicker: m.aura67 ? '✨ MARCO MÍTICO 67 PTS!' : ('🎉 YES! MARCO ' + m.pts + ' PTS DESBLOQUEADO!'),
           icon: m.icon || '🏆',
           title: 'Marco "' + m.label + '" (' + m.pts + ' pts)',
-          subtitle: 'Chegaste aos ' + newPts + ' pontos permanentes no Pódio — estes perks ficam contigo PARA SEMPRE!',
+          subtitle: 'Chegaste aos ' + formatPtsRw(newPts) + ' pontos no Pódio — estes perks ficam contigo PARA SEMPRE!',
           loot: m.loot,
           howto: m.howto,
           defaultTab: m.defaultTab || 'profile',
@@ -2365,8 +2437,8 @@
       const rInfo = newRank === 1
         ? { ic: '🥇', t: '1.º Lugar no Pódio!', tier: 'champion', loot: ['Moldura Ouro Campeão (animada)', 'Acesso Total a todos os 8 Temas Exclusivos, Sons e Estúdio Custom v2', 'Personalização Subtil no Chat + Títulos exclusivos do 1.º Lugar'], eq: { avatarFrame: 'gold', userTitle: 'top1', chatAccent: 'gold' } }
         : (newRank === 2
-          ? { ic: '🥈', t: 'Subiste ao 2.º Lugar!', tier: null, loot: ['Moldura Prata Pódio', 'Estúdio Custom Base + Temas até 80 pts', 'Personalização Subtil no Chat + Título exclusivo Vice-Líder'], eq: { avatarFrame: 'silver', userTitle: 'top2', chatAccent: 'cyan' } }
-          : { ic: '🥉', t: 'Entraste no Top 3 do Pódio!', tier: null, loot: ['Moldura Bronze Pódio', 'Acesso antecipado a Temas e Sons até 35 pts', 'Personalização Subtil no Chat + Título exclusivo 3.º Lugar'], eq: { avatarFrame: 'bronze', userTitle: 'top3', chatAccent: 'emerald' } });
+          ? { ic: '🥈', t: 'Subiste ao 2.º Lugar!', tier: null, loot: ['Moldura Prata Pódio', 'Estúdio Custom Base + Temas até 105 pts', 'Personalização Subtil no Chat + Título exclusivo Vice-Líder'], eq: { avatarFrame: 'silver', userTitle: 'top2', chatAccent: 'cyan' } }
+          : { ic: '🥉', t: 'Entraste no Top 3 do Pódio!', tier: null, loot: ['Moldura Bronze Pódio', 'Acesso antecipado a Temas e Sons até 40 pts', 'Personalização Subtil no Chat + Título exclusivo 3.º Lugar'], eq: { avatarFrame: 'bronze', userTitle: 'top3', chatAccent: 'emerald' } });
       enqueueCelebration({
         kind: 'podium',
         cutscene: Boolean(rInfo.tier),
@@ -2609,7 +2681,7 @@
           '<div class="rw-head">' +
             '<div>' +
               '<h2 id="rw-modal-title" style="margin:0;font-size:1.18rem;font-weight:800;">Recompensas da Turma & Estúdio de Tema</h2>' +
-              '<div style="font-size:0.8rem;color:var(--text-muted,#8f98b8);margin-top:0.15rem;">Sistema de Raridade · Banners Públicos · Cutscenes Sol\'s RNG · Marcos 10 / 20 / 35 / 50 / 67 / 80 / 100 pts.</div>' +
+              '<div style="font-size:0.8rem;color:var(--text-muted,#8f98b8);margin-top:0.15rem;">Sistema de Raridade · Banners Públicos · Cutscenes Sol\'s RNG · Marcos 5 · 15 · 25 · 40 · 55 · 67 · 105 · 150 pts.</div>' +
             '</div>' +
             '<button id="rw-close" type="button" class="btn btn-outline btn-sm">Fechar ✕</button>' +
           '</div>' +
@@ -2971,7 +3043,7 @@
         keyBuffer67 = (keyBuffer67 + e.key).slice(-2);
         if (keyBuffer67 === '67') {
           keyBuffer67 = '';
-          if ((Number(standing.points) || 0) < 10) return;
+          if ((Number(standing.points) || 0) < 5) return;
           const newly = unlockSecret('sec_stor67', 'Stor 67: "Empenhem-se e farmem muita aura!" — desbloqueaste o Easter Egg secreto!');
           if (!newly) {
             enqueueCelebration({
@@ -3048,14 +3120,14 @@
     /* ==================== ABA 1: PROGRESSO ==================== */
     if (activeModalTab === 'progress') {
       const nextMs = MILESTONES.find(function (m) { return pts < m.pts; });
-      const pctBar = Math.min(100, Math.round((pts / 100) * 100));
+      const pctBar = Math.min(100, Math.round((pts / 150) * 100));
       const secCount = getSecretUnlocks().length;
       const totalSec = TITLES.filter(function (t) { return t.cat === 'secret'; }).length;
 
       renderSideIndex([
-        { id: 'rw-sec-status', label: 'Estado Atual', count: pts + ' pts', color: '#38bdf8' },
-        { id: 'rw-sec-track', label: 'Barra 0 → 100', count: pctBar + '%', color: '#10b981' },
-        { id: 'rw-sec-milestones', label: '7 Marcos', count: MILESTONES.filter(function (m) { return pts >= m.pts; }).length + '/7', color: '#a855f7' },
+        { id: 'rw-sec-status', label: 'Estado Atual', count: formatPtsRw(pts) + ' pts', color: '#38bdf8' },
+        { id: 'rw-sec-track', label: 'Barra 0 → 150', count: pctBar + '%', color: '#10b981' },
+        { id: 'rw-sec-milestones', label: '8 Marcos', count: MILESTONES.filter(function (m) { return pts >= m.pts; }).length + '/8', color: '#a855f7' },
         { id: 'rw-sec-top3', label: 'Perks Top 3', count: '3', color: '#f59e0b' },
       ]);
 
@@ -3064,7 +3136,7 @@
           '<div class="rw-status-banner">' +
             '<div style="min-width:0;flex:1;">' +
               '<strong style="font-size:1.05rem;">' + esc(rankTxt) + '</strong>' +
-              '<div style="font-size:0.82rem;color:var(--text-secondary,#c9d0e4);margin-top:0.18rem;">Tens <strong>' + pts + ' pontos</strong> lifetime no Pódio · <strong>' + secCount + '/' + totalSec + '</strong> títulos secretos' + (nextMs ? (' · faltam <strong>' + (nextMs.pts - pts) + ' pts</strong> para "' + esc(nextMs.label) + '" (' + nextMs.pts + ' pts)') : ' · todos os 7 marcos permanentes desbloqueados!') + '</div>' +
+              '<div style="font-size:0.82rem;color:var(--text-secondary,#c9d0e4);margin-top:0.18rem;">Tens <strong>' + formatPtsRw(pts) + ' pontos</strong> na Temporada 2 · <strong>' + secCount + '/' + totalSec + '</strong> títulos secretos' + (nextMs ? (' · faltam <strong>' + formatPtsRw(nextMs.pts - pts) + ' pts</strong> para "' + esc(nextMs.label) + '" (' + nextMs.pts + ' pts)') : ' · todos os 8 marcos permanentes desbloqueados!') + '</div>' +
             '</div>' +
             (function () {
               const isMod = isAdminUser();
@@ -3103,12 +3175,12 @@
         '<section id="rw-sec-track" class="rw-sec-block">' +
           '<div class="rw-track-bar-wrap">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;">' +
-              '<strong>Caminho dos 7 Marcos Permanentes (0 → 100 pts)</strong>' +
-              '<span><strong>' + pts + ' / 100 pts</strong> (' + pctBar + '%)</span>' +
+              '<strong>Caminho dos 8 Marcos Permanentes (0 → 150 pts)</strong>' +
+              '<span><strong>' + formatPtsRw(pts) + ' / 150 pts</strong> (' + pctBar + '%)</span>' +
             '</div>' +
             '<div class="rw-progress-rail"><div class="rw-progress-fill" style="width:' + pctBar + '%;"></div></div>' +
             '<div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums;">' +
-              '<span>0</span><span>10 🌱</span><span>20 🚆</span><span>35 ⚡</span><span>50 🔥</span><span style="color:#fbbf24;font-weight:800;">67 ✨</span><span>80 🏎️</span><span>100 👑</span>' +
+              '<span>0</span><span style="color:#38bdf8;font-weight:750;">5 ⚡</span><span>15 🌱</span><span>25 🚆</span><span>40 ⚡</span><span>55 🔥</span><span style="color:#fbbf24;font-weight:800;">67 ✨</span><span>105 🏎️</span><span>150 👑</span>' +
             '</div>' +
           '</div>' +
         '</section>' +
@@ -3137,7 +3209,7 @@
                   '</div>' +
                   '<div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0;">' +
                     (ok ? ('<button type="button" class="rw-replay-btn" data-replay-ms="' + m.pts + '" title="Rever cutscene deste marco">▶ Rever</button>') : '') +
-                    '<span class="rw-ms-status ' + (ok ? 'is-ok' : (isNext ? 'is-next' : '')) + '">' + (ok ? '✓ Ativo' : (isNext ? ('Faltam ' + diff + ' pts') : ('🔒 ' + m.pts + ' pts'))) + '</span>' +
+                    '<span class="rw-ms-status ' + (ok ? 'is-ok' : (isNext ? 'is-next' : '')) + '">' + (ok ? '✓ Ativo' : (isNext ? ('Faltam ' + formatPtsRw(diff) + ' pts') : ('🔒 ' + m.pts + ' pts'))) + '</span>' +
                   '</div>' +
                 '</div>' +
                 (!ok ? ('<div class="rw-progress-rail" style="height:5px;"><div class="rw-progress-fill" style="width:' + localPct + '%;"></div></div>') : '') +
@@ -3362,7 +3434,7 @@
         '</section>' +
 
         '<section id="rw-sec-titles-ms" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong>Títulos de Marcos Permanentes (0 → 100 pts)</strong><span class="rw-sec-sub">Desbloqueados para sempre</span></div>' +
+          '<div class="rw-sec-heading"><strong>Títulos de Marcos Permanentes (0 → 150 pts)</strong><span class="rw-sec-sub">Desbloqueados para sempre</span></div>' +
           '<div class="rw-item-grid">' + renderTitleCards(msTitles) + '</div>' +
         '</section>' +
 
@@ -3372,8 +3444,8 @@
         '</section>' +
 
         '<section id="rw-sec-titles-sec" class="rw-sec-block">' +
-          '<div class="rw-sec-heading"><strong class="rw-secret-glitch-heading">✦ Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">' + (pts < 10 ? ('🔒 Desbloqueia o acesso aos secretos aos 10 pontos (faltam ' + (10 - pts) + ' pts)') : 'Conquistas ocultas com cutscene cinematográfica · Requer 10+ pts') + '</span></div>' +
-          (pts < 10 ? '<div class="rw-status-banner" style="padding:0.65rem 0.9rem;font-size:0.78rem;"><span>🔒 <strong>Títulos Secretos bloqueados:</strong> precisas de atingir o 1.º marco (<strong>10 pontos</strong> no Pódio) para começares a desbloquear conquistas secretas.</span></div>' : '') +
+          '<div class="rw-sec-heading"><strong class="rw-secret-glitch-heading">✦ Títulos Secretos (' + secUnlockedCount + '/' + secTitles.length + ' descobertos)</strong><span class="rw-sec-sub">' + (pts < 5 ? ('🔒 Desbloqueia o acesso aos secretos na 1.ª Faísca aos 5 pontos (faltam ' + formatPtsRw(5 - pts) + ' pts)') : 'Conquistas ocultas com cutscene cinematográfica · Requer 5+ pts') + '</span></div>' +
+          (pts < 5 ? '<div class="rw-status-banner" style="padding:0.65rem 0.9rem;font-size:0.78rem;"><span>🔒 <strong>Títulos Secretos bloqueados:</strong> atinge a <strong>1.ª Faísca (5 pontos)</strong> para começares a desbloquear os 17 títulos secretos.</span></div>' : '') +
           '<div class="rw-item-grid">' + renderTitleCards(secTitles) + '</div>' +
         '</section>';
       return;
@@ -3456,14 +3528,14 @@
     }
 
     /* ==================== ABA 5: ESTÚDIO CUSTOM v2 ==================== */
-    const canBase = isRuleUnlocked('m100_or_top2');
+    const canBase = isRuleUnlocked('m150_or_top2');
     const canFull = hasFullCustomStudio();
     if (!canBase) {
       renderSideIndex([]);
       body.innerHTML =
         '<div class="rw-status-banner">' +
           '<div><strong>🔒 Estúdio de Tema Custom v2 bloqueado</strong>' +
-          '<div style="font-size:0.8rem;color:var(--text-secondary);">Desbloqueia no <strong>2.º Lugar</strong> (Modo Base), no <strong>1.º Lugar</strong> (Modo Completo) ou para sempre ao atingir <strong>100 pontos</strong> no Pódio.</div></div>' +
+          '<div style="font-size:0.8rem;color:var(--text-secondary);">Desbloqueia no <strong>2.º Lugar</strong> (Modo Base), no <strong>1.º Lugar</strong> (Modo Completo) ou para sempre ao atingir <strong>150 pontos</strong> no Pódio.</div></div>' +
         '</div>';
       return;
     }
@@ -3624,7 +3696,15 @@
   }
 
   function init() {
-    try { localStorage.removeItem('ltdia_rewards_standing_v2'); } catch (e) {}
+    try {
+      localStorage.removeItem('ltdia_rewards_standing_v2');
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('ltdia_rewards_standing_v3_') || k.startsWith('ltdia_rewards_celebrated_v2_') || k.startsWith('ltdia_rewards_secrets_v2_') || k.startsWith('ltdia_rewards_stats_v2_') || k.startsWith('ltdia_rewards_streak_v2_'))) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {}
     hookPortalPrefs();
     applyActiveRewards(readPrefs());
     if (document.readyState === 'loading') {

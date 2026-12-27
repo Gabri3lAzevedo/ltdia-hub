@@ -786,15 +786,20 @@
     els.podiumModalBody.innerHTML = '<div class="empty-state"><p>A calcular o pódio da turma...</p></div>';
     els.podiumModal.classList.remove('hidden');
 
+    let studySummary = [];
     try {
-      const [profiles, ideas, freshMats] = await Promise.all([
+      const [profiles, ideas, freshMats, studyRows] = await Promise.all([
         window.PortalDB.getPublicProfiles().catch(function () { return state.publicProfiles || []; }),
         window.PortalPodium.fetchFeatureIdeas().catch(function () { return state.featureIdeas || []; }),
         window.PortalMaterials ? window.PortalMaterials.fetchAllMaterials().catch(function () { return state.materials; }) : Promise.resolve(state.materials),
+        typeof window.PortalPodium.fetchStudyPointsSummary === 'function'
+          ? window.PortalPodium.fetchStudyPointsSummary(true).catch(function () { return []; })
+          : Promise.resolve([]),
       ]);
       if (Array.isArray(profiles)) state.publicProfiles = profiles;
       if (Array.isArray(freshMats)) state.materials = freshMats;
       state.featureIdeas = Array.isArray(ideas) ? ideas : [];
+      studySummary = Array.isArray(studyRows) ? studyRows : [];
     } catch (e) {}
 
     const testPdfAsSims = state.materials
@@ -806,6 +811,8 @@
           autor: m.author_name || '',
           authorId: m.uploaded_by || null,
           courseId: m.course_id,
+          created_at: m.created_at || null,
+          _isMaterialPdf: true,
         };
       });
 
@@ -815,6 +822,7 @@
       ideas: state.featureIdeas,
       publicProfiles: state.publicProfiles,
       currentProfile: state.profile,
+      studySummary: studySummary,
     });
   }
 
@@ -1267,12 +1275,15 @@
         if (!window.PortalPodium || !state.user || !state.profile) return;
         const expectedUid = state.user.id;
         try {
-          const [profiles, ideas, freshMats, completedGuides] = await Promise.all([
+          const [profiles, ideas, freshMats, completedGuides, studySummary] = await Promise.all([
             window.PortalDB.getPublicProfiles().catch(function () { return state.publicProfiles || []; }),
             window.PortalPodium.fetchFeatureIdeas().catch(function () { return state.featureIdeas || []; }),
             window.PortalMaterials ? window.PortalMaterials.fetchAllMaterials().catch(function () { return state.materials || []; }) : Promise.resolve(state.materials || []),
             typeof window.PortalPodium.fetchCompletedGuidesSummary === 'function'
               ? window.PortalPodium.fetchCompletedGuidesSummary(false).catch(function () { return []; })
+              : Promise.resolve([]),
+            typeof window.PortalPodium.fetchStudyPointsSummary === 'function'
+              ? window.PortalPodium.fetchStudyPointsSummary(false).catch(function () { return []; })
               : Promise.resolve([]),
           ]);
           if (!state.user || state.user.id !== expectedUid || !state.profile) return;
@@ -1290,6 +1301,8 @@
                 autor: m.author_name || '',
                 authorId: m.uploaded_by || null,
                 courseId: m.course_id,
+                created_at: m.created_at || null,
+                _isMaterialPdf: true,
               };
             });
           const board = window.PortalPodium.computeLeaderboard({
@@ -1298,6 +1311,7 @@
             ideas: state.featureIdeas,
             publicProfiles: state.publicProfiles,
             completedGuides: completedGuides,
+            studySummary: studySummary,
           });
           if (!state.user || state.user.id !== expectedUid) return;
           window.PortalRewards.syncFromLeaderboard(board, state.profile, state.publicProfiles);
@@ -4444,6 +4458,9 @@
       materials: state.materials,
       simulators: state.simulators,
       ideas: state.featureIdeas,
+      pointsEpochMs: window.PortalPodium && typeof window.PortalPodium.getCachedPointsEpochMs === 'function' ? window.PortalPodium.getCachedPointsEpochMs() : null,
+      preV560SimIds: window.PortalPodium && window.PortalPodium.PRE_V560_SIM_IDS ? window.PortalPodium.PRE_V560_SIM_IDS : null,
+      studySummary: window.PortalPodium && typeof window.PortalPodium.getCachedStudySummary === 'function' ? window.PortalPodium.getCachedStudySummary() : [],
     });
     const pPpts = cStats.pptsCount;
     const pRes = cStats.resumosCount;
@@ -4459,7 +4476,8 @@
           <span class="podium-rule-chip">Resumos: <strong>${pRes}</strong></span>
           <span class="podium-rule-chip">Testes + Exames: <strong>${pSims}</strong></span>
           <span class="podium-rule-chip">Ideias: <strong>${pIdeas.length} (+${pIdeaPts})</strong></span>
-          <span class="podium-rule-chip is-highlight">Pódio: <strong>${pTotalPts} pts</strong></span>
+          <span class="podium-rule-chip">Estudo: <strong>${U.formatPts ? U.formatPts(cStats.studyPts || 0) : (cStats.studyPts || 0)} pts</strong></span>
+          <span class="podium-rule-chip is-highlight">Pódio: <strong>${U.formatPts ? U.formatPts(pTotalPts) : pTotalPts} pts</strong></span>
         </div>
         <div class="student-detail-actions">
           <button type="button" class="btn btn-outline btn-xs" data-award-idea-user="${escapeHtml(p.id)}">${uiIcon('bulb')}<span>+3 pts (Ideia)</span></button>

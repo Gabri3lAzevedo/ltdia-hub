@@ -1,22 +1,22 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.5.2 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.6.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
   const BELLS = [
     { id: 'soft', label: 'Sino Suave', desc: 'Tom puro 528 Hz (padrão)', unlock: 'free' },
-    { id: 'tibetan', label: 'Sino Tibetano FM', desc: 'Ressonância metálica rica com harmónicos', unlock: 'm10_or_top3' },
-    { id: 'piano', label: 'Acorde Piano', desc: 'Arpejo caloroso de piano elétrico (Dó Maj7)', unlock: 'm20_or_top3' },
-    { id: 'zen', label: 'Acorde Zen', desc: 'Tríade calma de 3 notas em fade suave', unlock: 'm50_or_top2' },
-    { id: 'classic', label: 'Campainha Clássica', desc: 'Toque duplo brilhante estilo biblioteca', unlock: 'm80_or_top1' },
+    { id: 'tibetan', label: 'Sino Tibetano FM', desc: 'Ressonância metálica rica com harmónicos', unlock: 'm15_or_top3' },
+    { id: 'piano', label: 'Acorde Piano', desc: 'Arpejo caloroso de piano elétrico (Dó Maj7)', unlock: 'm25_or_top3' },
+    { id: 'zen', label: 'Acorde Zen', desc: 'Tríade calma de 3 notas em fade suave', unlock: 'm55_or_top2' },
+    { id: 'classic', label: 'Campainha Clássica', desc: 'Toque duplo brilhante estilo biblioteca', unlock: 'm105_or_top1' },
   ];
 
   const AMBIENTS = [
     { id: 'off', label: 'Sem som ambiente', desc: 'Silêncio total durante o foco', unlock: 'free' },
-    { id: 'rain', label: 'Chuva em Sintra', desc: 'Ruído rosa filtrado de chuva constante', unlock: 'm10_or_top3' },
-    { id: 'cp_train', label: 'Comboio da CP (Lo-Fi)', desc: 'Ritmo grave suave de carruagem na Linha de Sintra', unlock: 'm20_or_top3' },
-    { id: 'cafe', label: 'Café Ambiente', desc: 'Ruído castanho quente e acolhedor', unlock: 'm35_or_top3' },
-    { id: 'binaural14', label: 'Binaural 14 Hz (Foco)', desc: 'Ondas Beta suaves (usar auscultadores)', unlock: 'm35_or_top3' },
-    { id: 'fireplace', label: 'Lareira / Fogueira', desc: 'Calor grave contínuo com estalos subtis de lenha', unlock: 'm50_or_top2' },
+    { id: 'rain', label: 'Chuva em Sintra', desc: 'Ruído rosa filtrado de chuva constante', unlock: 'm15_or_top3' },
+    { id: 'cp_train', label: 'Comboio da CP (Lo-Fi)', desc: 'Ritmo grave suave de carruagem na Linha de Sintra', unlock: 'm25_or_top3' },
+    { id: 'cafe', label: 'Café Ambiente', desc: 'Ruído castanho quente e acolhedor', unlock: 'm40_or_top3' },
+    { id: 'binaural14', label: 'Binaural 14 Hz (Foco)', desc: 'Ondas Beta suaves (usar auscultadores)', unlock: 'm40_or_top3' },
+    { id: 'fireplace', label: 'Lareira / Fogueira', desc: 'Calor grave contínuo com estalos subtis de lenha', unlock: 'm55_or_top2' },
     { id: 'binaural40', label: 'Binaural 40 Hz (Gamma)', desc: 'Concentração profunda (auscultadores)', unlock: 'm67_or_top2' },
   ];
 
@@ -369,7 +369,17 @@
         src.stop(now + t0 + dur + 0.06);
       };
 
-      if (tier === 'm10') {
+      if (tier === 'm5') {
+        // 5 pts · 1.ª Faísca: centelha elétrica ciano rápida e satisfatória
+        tone(587.33, 0.06, 0.28, 'triangle', 0.44);
+        tone(880.0, 0.22, 0.34, 'sine', 0.48);
+        tone(1174.66, 0.42, 0.48, 'triangle', 0.50);
+        tone(1567.98, 0.72, 0.95, 'sine', 0.56);
+        tone(1174.66, 0.74, 0.85, 'triangle', 0.32);
+        return;
+      }
+
+      if (tier === 'm15' || tier === 'm10') {
         // 10 pts · Comum: chime orgânico esmeralda limpo
         tone(523.25, 0.08, 0.42, 'sine', 0.46);
         tone(659.25, 0.36, 0.50, 'triangle', 0.48);
@@ -378,7 +388,7 @@
         return;
       }
 
-      if (tier === 'm20') {
+      if (tier === 'm25' || tier === 'm20') {
         // 20 pts · Incomum: Comboio da CP no túnel (carris acelerados + buzina suave + piano)
         noiseSweep(0.05, 1.45, 180, 900, 0.32);
         [0.12, 0.52, 0.88, 1.18].forEach(function (t0) {
@@ -394,7 +404,7 @@
         return;
       }
 
-      if (tier === 'm35') {
+      if (tier === 'm40' || tier === 'm35') {
         // 35 pts · Raro: Synthwave 84 — baixo analógico pulsante + arpejo retro + flash neon
         [0.08, 0.34, 0.60, 0.86, 1.12, 1.38, 1.64].forEach(function (t0, i) {
           tone(i < 4 ? 110 : 146.83, t0, 0.24, 'sawtooth', 0.22, null, 620);
@@ -410,7 +420,7 @@
         return;
       }
 
-      if (tier === 'm50') {
+      if (tier === 'm55' || tier === 'm50') {
         // 50 pts · Épico: Buraco Negro -> Sucção crescente -> Pausa silenciosa -> Supernova!
         tone(44, 0.05, 2.05, 'sine', 0.72, 140);
         noiseSweep(0.15, 1.95, 220, 1800, 0.42);
@@ -447,7 +457,7 @@
         return;
       }
 
-      if (tier === 'm80') {
+      if (tier === 'm105' || tier === 'm80') {
         // 80 pts · Lendário (Fórmula 1): 5 bips oficiais -> pausa tensa -> LIGHTS OUT + Motor V10 + Acorde Campeão!
         [0.25, 0.78, 1.31, 1.84, 2.37].forEach(function (bt) {
           tone(440, bt, 0.28, 'square', 0.24, null, 1600);
@@ -467,7 +477,7 @@
         return;
       }
 
-      if (tier === 'm100') {
+      if (tier === 'm150' || tier === 'm100') {
         // 100 pts · Transcendente (Eclipse em 3 Atos): Sub cinematográfico + Pad crescendo + Harpa + Explosão Coral!
         // Ato 1 (0.0s - 2.2s): Drone profundo da lua a aproximar-se + pulsos celestiais
         tone(42, 0.0, 4.10, 'sine', 0.80, 148);

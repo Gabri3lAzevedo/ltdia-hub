@@ -1,4 +1,4 @@
-/* assets/css/rewards.css — LTDIA Hub v5.5.8 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
+/* assets/css/rewards.css — LTDIA Hub v5.6.0 · Scrollbars Sem Setas, 8 Temas Exclusivos, Marcos Coloridos/Tracejados, Índice Colorido + Glitch & Cutscene Sol's RNG */
 
 /* ==================== SCROLLBARS MODERNOS (ZERO SETAS NO CHROME + FINO NO FIREFOX) ==================== */
 @supports not selector(::-webkit-scrollbar) {
@@ -2734,3 +2734,52 @@ html:not(.dark-mode) .rw-live-card-preview[class*="rw-banner-"] .rw-mini-tag {
     white-space: nowrap;
   }
 }
+
+
+/* ==================== v5.6.0 · 1.ª FAÍSCA (5 PTS), ESCALA 5→150, MOLDURA FAÍSCA CIANO & GRELHA 4×2 ==================== */
+@keyframes rwPulseSpark {
+  0%, 100% { box-shadow: 0 0 0 2px #38bdf8, 0 0 9px rgba(56, 189, 248, 0.48); }
+  50% { box-shadow: 0 0 0 2.5px #7dd3fc, 0 0 15px rgba(34, 211, 238, 0.72); }
+}
+.rw-frame-spark { animation: rwPulseSpark 3.0s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rw-frame-spark { animation: none !important; box-shadow: 0 0 0 2px #38bdf8; }
+}
+
+.rw-rarity-pill.r-spark {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+html:not(.dark-mode) .rw-rarity-pill.r-spark {
+  background: rgba(2, 132, 199, 0.14);
+  color: #075985;
+  border-color: rgba(2, 132, 199, 0.44);
+}
+
+.rw-ms-card[data-ms="5"]   { --ms-c: #38bdf8; }
+.rw-ms-card[data-ms="15"]  { --ms-c: #10b981; }
+.rw-ms-card[data-ms="25"]  { --ms-c: #06b6d4; }
+.rw-ms-card[data-ms="40"]  { --ms-c: #6366f1; }
+.rw-ms-card[data-ms="55"]  { --ms-c: #d946ef; }
+.rw-ms-card[data-ms="67"]  { --ms-c: #f59e0b; }
+.rw-ms-card[data-ms="105"] { --ms-c: #f97316; }
+.rw-ms-card[data-ms="150"] { --ms-c: #eab308; }
+
+/* 8 Marcos permanentes formam grelha simétrica 4×2 em desktop (sem cartão órfão) */
+@media (min-width: 720px) {
+  .rw-milestone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rw-ms-card[data-ms="100"] {
+    grid-column: auto;
+  }
+}
+
+.rw-rng-overlay.tier-m5   { --rng-c: #38bdf8; --rng-c2: #22d3ee; }
+.rw-rng-overlay.tier-m15  { --rng-c: #10b981; --rng-c2: #34d399; }
+.rw-rng-overlay.tier-m25  { --rng-c: #06b6d4; --rng-c2: #38bdf8; }
+.rw-rng-overlay.tier-m40  { --rng-c: #6366f1; --rng-c2: #ff2a85; }
+.rw-rng-overlay.tier-m55  { --rng-c: #d946ef; --rng-c2: #a855f7; }
+.rw-rng-overlay.tier-m105 { --rng-c: #ef4444; --rng-c2: #fbbf24; }
+.rw-rng-overlay.tier-m150 { --rng-c: #a855f7; --rng-c2: #38bdf8; }

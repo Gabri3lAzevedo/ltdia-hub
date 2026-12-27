@@ -521,7 +521,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/css/rewards.css?v=558">
+  <link rel="stylesheet" href="assets/css/rewards.css?v=560">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
@@ -616,7 +616,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
-  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/utils.js?v=560"></script>
   <script src="assets/js/supabase-client.js?v=556"></script>
   <script src="assets/js/sync.js"></script>
   <script>
@@ -1680,6 +1680,61 @@
           }
         });
 
+        const __simLoadedAt = Date.now();
+        const __seenHistLen = {};
+        try {
+          __seenHistLen[sim.storageKey] = window.PortalSync.readLocalAttempts(sim.storageKey).length;
+        } catch (e) {}
+
+        function __parseAttemptTsMs(raw) {
+          if (!raw || typeof raw !== 'object') return NaN;
+          if (typeof raw.id === 'number' && raw.id > 1500000000000) return raw.id;
+          const s = String(raw.terminada || raw.iniciada || raw.completed_at || '').trim();
+          const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+          if (m) {
+            return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10), m[4] ? parseInt(m[4], 10) : 12, m[5] ? parseInt(m[5], 10) : 0, m[6] ? parseInt(m[6], 10) : 0).getTime();
+          }
+          const t = Date.parse(s);
+          return Number.isFinite(t) ? t : NaN;
+        }
+
+        function __trackSimStorageForRewards(key, rawValue) {
+          if (key !== sim.storageKey || typeof rawValue !== 'string') return;
+          if (!window.PortalRewards || typeof window.PortalRewards.trackSimulatorAttempt !== 'function') return;
+          try {
+            const parsed = JSON.parse(rawValue);
+            const arr = Array.isArray(parsed)
+              ? parsed
+              : (parsed && (Array.isArray(parsed.history) ? parsed.history : (Array.isArray(parsed.attempts) ? parsed.attempts : (Array.isArray(parsed.tentativas) ? parsed.tentativas : (Array.isArray(parsed.historico) ? parsed.historico : null)))));
+            if (!arr || arr.length === 0) return;
+            const prevLen = Number(__seenHistLen[key]) || 0;
+            if (arr.length <= prevLen) return;
+            __seenHistLen[key] = arr.length;
+            const last = arr[arr.length - 1] || {};
+            const norm = window.PortalSync && typeof window.PortalSync.normalizeAttempt === 'function'
+              ? window.PortalSync.normalizeAttempt(last, typeof sim.numPerguntas === 'number' ? sim.numPerguntas : 0)
+              : null;
+            const totalQ = Number((norm && norm.total) || last.total || last.totalQuestions || sim.numPerguntas || 0);
+            const pct = norm && Number.isFinite(norm.pct)
+              ? norm.pct
+              : Number(last.percentagem != null ? last.percentagem : (last.pct != null ? last.pct : last.percent));
+            const durSec = Number((norm && norm.tempoSeg != null ? norm.tempoSeg : null) || last.tempoSeg || last.durationSec || last.elapsedSec || Math.round((Date.now() - __simLoadedAt) / 1000));
+            const firstTs = arr.length >= 2 ? __parseAttemptTsMs(arr[0]) : NaN;
+            const firstAttemptAgeHours = Number.isFinite(firstTs) ? ((Date.now() - firstTs) / 3600000) : 0;
+            if (Number.isFinite(pct)) {
+              window.PortalRewards.trackSimulatorAttempt({
+                simId: (sim && sim.id) || key,
+                courseId: (sim && sim.courseId) || '',
+                pct: pct,
+                totalQuestions: totalQ,
+                durationSec: durSec,
+                isFirstAttempt: arr.length === 1,
+                firstAttemptAgeHours: firstAttemptAgeHours,
+              });
+            }
+          } catch (e) {}
+        }
+
         // Ponte segura postMessage entre iframe sandboxed (origem opaca) e o wrapper do portal
         window.addEventListener('message', function (e) {
           if (e.source !== els.frame.contentWindow || !e.data || typeof e.data !== 'object') return;
@@ -1733,7 +1788,7 @@
             if (op === 'set' && allowedKeys.has(k)) {
               const v = String(e.data.value == null ? '' : e.data.value);
               try { localStorage.setItem(k, v); } catch (err) {}
-              if (k === sim.storageKey) scheduleSync();
+              if (k === sim.storageKey) { scheduleSync(); __trackSimStorageForRewards(k, v); }
               if (k === 'moodle_sim_dark_mode') checkTheme();
             } else if (op === 'remove' && allowedKeys.has(k)) {
               try { localStorage.removeItem(k); } catch (err) {}
@@ -1819,39 +1874,9 @@
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
               window.addEventListener(ev, markSimActivity, { passive: true });
             });
-            const __simLoadedAt = Date.now();
-            const __seenHistLen = {};
             window.addEventListener('message', function (ev) {
               if (ev.source !== els.frame.contentWindow) return;
               markSimActivity();
-              const d = ev.data;
-              if (d && d.type === 'ltdia-sim-storage' && d.op === 'set' && typeof d.value === 'string' && window.PortalRewards && typeof window.PortalRewards.trackSimulatorAttempt === 'function') {
-                try {
-                  const parsed = JSON.parse(d.value);
-                  const arr = Array.isArray(parsed) ? parsed : (parsed && (Array.isArray(parsed.history) ? parsed.history : (Array.isArray(parsed.attempts) ? parsed.attempts : null)));
-                  if (arr && arr.length > 0) {
-                    const prevLen = __seenHistLen[d.key] || 0;
-                    if (arr.length > prevLen) {
-                      __seenHistLen[d.key] = arr.length;
-                      const last = arr[arr.length - 1] || {};
-                      const totalQ = Number(last.total || last.totalQuestions || last.n || last.max || 0);
-                      const score = Number(last.correct != null ? last.correct : (last.score != null ? last.score : NaN));
-                      let pct = Number(last.pct != null ? last.pct : (last.percent != null ? last.percent : NaN));
-                      if (!Number.isFinite(pct) && Number.isFinite(score) && totalQ > 0) pct = (score / totalQ) * 100;
-                      const durSec = Number(last.durationSec || last.elapsedSec || last.timeSec || Math.round((Date.now() - __simLoadedAt) / 1000));
-                      if (Number.isFinite(pct)) {
-                        window.PortalRewards.trackSimulatorAttempt({
-                          simId: (sim && sim.id) || d.key,
-                          courseId: (sim && sim.courseId) || '',
-                          pct: pct,
-                          totalQuestions: totalQ,
-                          durationSec: durSec,
-                        });
-                      }
-                    }
-                  }
-                } catch (e) {}
-              }
             });
             pCh.subscribe(function (status) {
               if (status === 'SUBSCRIBED' && !simAway && !document.hidden) trackSimPresence();
@@ -1940,8 +1965,8 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js?v=558"></script>
-  <script src="assets/js/focus-audio.js?v=552"></script>
-  <script src="assets/js/rewards.js?v=558"></script>
+  <script src="assets/js/version.js?v=560"></script>
+  <script src="assets/js/focus-audio.js?v=560"></script>
+  <script src="assets/js/rewards.js?v=560"></script>
 </body>
 </html>
