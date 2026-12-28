@@ -778,15 +778,33 @@
     const nowMs = Date.now();
     const cutoff = nowMs - 48 * 60 * 60 * 1000;
     const launchCutoff = nowMs - 14 * 24 * 60 * 60 * 1000;
+    const epochMs = window.PortalPodium && typeof window.PortalPodium.getCachedPointsEpochMs === 'function'
+      ? window.PortalPodium.getCachedPointsEpochMs()
+      : null;
     const priorityTypes = new Set(['perfeito', 'guia', 'marco', 'coop', 'ideia', 'aviso', 'resumos', 'testes', 'exame', 'powerpoint']);
-    const items = (Array.isArray(state.feed) ? state.feed : []).filter(function (it) {
+    const achievementTypes = new Set(['perfeito', 'guia', 'marco', 'coop']);
+    const rawItems = (Array.isArray(state.feed) ? state.feed : []).filter(function (it) {
       if (!it || !priorityTypes.has(it.action_type)) return false;
       const ts = it.created_at ? Date.parse(it.created_at) : 0;
       if (it.context_label === 'season2_launch_v57') return ts >= launchCutoff;
+      if (Number.isFinite(epochMs) && ts < epochMs) return false;
       return ts >= cutoff;
+    });
+
+    const hasRealAchievement = rawItems.some(function (it) {
+      return it.context_label !== 'season2_launch_v57' && achievementTypes.has(it.action_type);
+    });
+    const ordered = rawItems.slice().sort(function (a, b) {
+      if (!hasRealAchievement) {
+        const aLaunch = a.context_label === 'season2_launch_v57' ? 1 : 0;
+        const bLaunch = b.context_label === 'season2_launch_v57' ? 1 : 0;
+        if (bLaunch !== aLaunch) return bLaunch - aLaunch;
+      }
+      return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
     }).slice(0, 6);
+
     return {
-      items: items,
+      items: ordered,
       reactions: Array.isArray(state.feedReactions) ? state.feedReactions.slice() : [],
     };
   }

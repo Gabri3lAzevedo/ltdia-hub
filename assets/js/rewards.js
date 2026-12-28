@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.7.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.7.2 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -427,7 +427,7 @@
     { id: 'semcalc', label: 'Sem Calculadora, Sem Formulário', cat: 'podium', rarity: 'podium', unlock: 'top1_only' },
     { id: 'notagit', label: 'Fatal: Not a Git Repository', cat: 'podium', rarity: 'podium', unlock: 'top1_only' },
 
-    // 15 Títulos Secretos (11 anteriores + 4 novos escolhidos)
+    // 17 Títulos Secretos (15 anteriores + 2 novos da Temporada 2)
     { id: 'sec_noturno', label: 'Noturno das 03:00', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Estuda ou conclui um teste/bloco de madrugada (01:00–05:00).' },
     { id: 'sec_anomalias', label: 'Rei das Anomalias', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Conclui 3 ou mais simuladores diferentes de F.A.D.' },
     { id: 'sec_ic19', label: '200 km/h na IC19', cat: 'secret', rarity: 'secret', unlock: 'secret', hint: 'Termina um simulador com ≥ 90% em menos de 3 minutos.' },

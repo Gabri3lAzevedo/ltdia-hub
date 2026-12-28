@@ -258,6 +258,7 @@
     adminKpiUsers: document.getElementById('admin-kpi-users'),
     adminKpiAttempts: document.getElementById('admin-kpi-attempts'),
     adminKpiAverage: document.getElementById('admin-kpi-average'),
+    adminKpiAverageSub: document.getElementById('admin-kpi-average-sub'),
     adminKpiActive: document.getElementById('admin-kpi-active'),
     adminTabBtns: document.querySelectorAll('.admin-tab-btn'),
     adminSearchInput: document.getElementById('admin-search-input'),
@@ -1397,6 +1398,7 @@
           });
           if (!state.user || state.user.id !== expectedUid) return;
           window.PortalRewards.syncFromLeaderboard(board, state.profile, state.publicProfiles);
+          renderHubPulseBar();
         } catch (e) {}
       };
       window.PortalRewards.initForUser(state.user, state.profile, state.publicProfiles, {
@@ -3419,6 +3421,7 @@
 
     const q = (state.admin.search || '').trim().toLowerCase();
     const filtered = list.filter(function (g) {
+      if (!g || g.isTemplate || g.guideId === 'template' || g.guideId === '_template') return false;
       if (!q) return true;
       return `${g.guideId || ''} ${g.courseId || ''} ${g.title || ''}`.toLowerCase().includes(q);
     });
@@ -3500,6 +3503,9 @@
         window.PortalMaterials ? window.PortalMaterials.fetchAllMaterials().catch(function () { return state.materials; }) : Promise.resolve(state.materials),
         window.PortalDB.client.from('chat_messages').select('user_id, created_at').order('created_at', { ascending: false }).limit(80).then(function (r) { return r.data || []; }).catch(function () { return []; }),
         fetchCourseNotices(),
+        window.PortalPodium && typeof window.PortalPodium.fetchStudyPointsSummary === 'function'
+          ? window.PortalPodium.fetchStudyPointsSummary(true).catch(function () { return []; })
+          : Promise.resolve([]),
       ]);
       state.admin.profiles = data.profiles;
       state.admin.attempts = data.attempts;
@@ -3537,14 +3543,20 @@
     }
   }
 
+  function isLegacyGuideAttempt(a) {
+    if (!a) return true;
+    const sid = String(a.simulator_id || '');
+    const sk = String(a.storage_key || '');
+    if (/ultimate[-_\s]?guia|ultimate[-_\s]?exame|mat_teste3_ultimate/i.test(sid + ' ' + sk)) return true;
+    const simObj = (state.simulators || []).find(function (x) { return x.id === sid; });
+    if (simObj && (/ultimate\s+guia/i.test(simObj.titulo || '') || /ultimate[-_\s]?exame/i.test(simObj.ficheiro || ''))) return true;
+    return false;
+  }
+
   function renderAdminPanel() {
     const profiles = state.admin.profiles;
     const attempts = (state.admin.attempts || []).filter(function (a) {
-      const sid = String((a && a.simulator_id) || '');
-      if (/ultimate[-_\s]?guia|ultimate[-_\s]?exame/i.test(sid)) return false;
-      const simObj = (state.simulators || []).find(function (x) { return x.id === sid; });
-      if (simObj && (/ultimate\s+guia/i.test(simObj.titulo || '') || /ultimate[-_\s]?exame/i.test(simObj.ficheiro || ''))) return false;
-      return true;
+      return !isLegacyGuideAttempt(a);
     });
 
     updateAdminLiveKpiOnly();
@@ -3552,11 +3564,42 @@
     els.adminKpiUsers.textContent = String(profiles.length);
     els.adminKpiAttempts.textContent = String(attempts.length);
 
-    if (attempts.length > 0) {
-      const avg = Math.round(attempts.reduce(function (acc, a) { return acc + (a.pct || 0); }, 0) / attempts.length);
-      els.adminKpiAverage.textContent = `${avg}% (${formatGrade20(avg)}/20)`;
-    } else {
-      els.adminKpiAverage.textContent = '—';
+    // 4.º KPI: Pontos Temporada 2 da Turma (com contagem de quem já atingiu a 1.ª Faísca >= 5 pts)
+    const epochMsNow = window.PortalPodium && typeof window.PortalPodium.getCachedPointsEpochMs === 'function'
+      ? window.PortalPodium.getCachedPointsEpochMs()
+      : null;
+    const preSimIdsNow = window.PortalPodium && window.PortalPodium.PRE_V560_SIM_IDS
+      ? window.PortalPodium.PRE_V560_SIM_IDS
+      : null;
+    const studySumNow = window.PortalPodium && typeof window.PortalPodium.getCachedStudySummary === 'function'
+      ? window.PortalPodium.getCachedStudySummary()
+      : [];
+
+    let totalT2Pts = 0;
+    let sparkCount = 0;
+    let topLeader = null;
+    for (let i = 0; i < profiles.length; i++) {
+      const st2 = U.countContributions(profiles[i], {
+        materials: state.materials,
+        simulators: state.simulators,
+        ideas: state.featureIdeas,
+        pointsEpochMs: epochMsNow,
+        preV560SimIds: preSimIdsNow,
+        studySummary: studySumNow,
+      });
+      const pts2 = Number(st2 && st2.totalPts) || 0;
+      totalT2Pts = (U.roundPts ? U.roundPts(totalT2Pts + pts2) : (totalT2Pts + pts2));
+      if (pts2 >= 5) sparkCount += 1;
+      if (pts2 > 0 && (!topLeader || pts2 > topLeader.pts)) {
+        topLeader = { name: profiles[i].display_name, pts: pts2 };
+      }
+    }
+    const fmtP = function (v) { return U.formatPts ? U.formatPts(v) : String(v); };
+    els.adminKpiAverage.textContent = `${fmtP(totalT2Pts)} ${totalT2Pts === 1 ? 'pt' : 'pts'}`;
+    if (els.adminKpiAverageSub) {
+      els.adminKpiAverageSub.textContent = topLeader
+        ? `${sparkCount}/${profiles.length} na 1.ª Faísca · Líder: ${topLeader.name} (${fmtP(topLeader.pts)})`
+        : `${sparkCount}/${profiles.length} na 1.ª Faísca (5+ pts)`;
     }
 
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -3725,10 +3768,19 @@
             simulators: state.simulators,
             ideas: state.featureIdeas,
           });
+          const t2Stats = U.countContributions(p, {
+            materials: state.materials,
+            simulators: state.simulators,
+            ideas: state.featureIdeas,
+            pointsEpochMs: epochMsNow,
+            preV560SimIds: preSimIdsNow,
+            studySummary: studySumNow,
+          });
           const pPpts = cStats.ppts;
           const pRes = cStats.resumos;
           const pSims = cStats.sims;
           const contribPts = cStats.totalPts;
+          const t2Pts = t2Stats.totalPts;
           const liveEntry = liveByUid.get(String(p.id).toLowerCase()) || null;
           const isMe = Boolean(myUidLower && String(p.id).toLowerCase() === myUidLower);
 
@@ -3767,9 +3819,11 @@
             count: userAttCount,
             uniqueSims,
             contribPts,
+            t2Pts,
             pPptsCount: pPpts.length,
             pResCount: pRes.length,
-            pSimsCount: pSims.length,
+            pSimsCount: cStats.simsCount,
+            pIdeasCount: cStats.ideasCount,
             lastAt,
             lastMs,
             isOnline,
@@ -3799,7 +3853,7 @@
                 <th>Aluno</th>
                 <th>Estado</th>
                 <th>Tentativas</th>
-                <th>Contribuições</th>
+                <th>Pontos Totais (Contribuições)</th>
                 <th>Última Atividade</th>
                 <th></th>
               </tr>
@@ -3823,8 +3877,10 @@
                 if (r.pPptsCount) parts.push(`${r.pPptsCount} PPT`);
                 if (r.pResCount) parts.push(`${r.pResCount} Res`);
                 if (r.pSimsCount) parts.push(`${r.pSimsCount} T+E`);
+                if (r.pIdeasCount) parts.push(`${r.pIdeasCount} ${r.pIdeasCount === 1 ? 'Ideia' : 'Ideias'}`);
+                parts.push(`T2: ${fmtP(r.t2Pts)} pts`);
                 const contribHtml = r.contribPts > 0
-                  ? `<div class="admin-contrib-cell"><span class="admin-contrib-pts">${r.contribPts} ${r.contribPts === 1 ? 'pt' : 'pts'}</span>${parts.length ? `<span class="sidebar-user-handle">${escapeHtml(parts.join(' · '))}</span>` : ''}</div>`
+                  ? `<div class="admin-contrib-cell"><span class="admin-contrib-pts">${fmtP(r.contribPts)} ${r.contribPts === 1 ? 'pt' : 'pts'}</span>${parts.length ? `<span class="sidebar-user-handle">${escapeHtml(parts.join(' · '))}</span>` : ''}</div>`
                   : '<span class="admin-contrib-pts is-zero">0 pts</span>';
 
                 return `
@@ -4424,14 +4480,23 @@
                 <th>Data</th>
                 <th>Colega</th>
                 <th>Ideia</th>
+                <th>Temporada</th>
                 <th>Pontos</th>
                 <th>Ações</th>
               </tr>
             </thead>
             <tbody>
               ${ideas.length === 0 ? `
-                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Ainda não foram atribuídos pontos por ideias.</td></tr>
+                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Ainda não foram atribuídos pontos por ideias.</td></tr>
               ` : ideas.map(function (it) {
+                const epMs = window.PortalPodium && typeof window.PortalPodium.getCachedPointsEpochMs === 'function'
+                  ? window.PortalPodium.getCachedPointsEpochMs()
+                  : null;
+                const itTs = it.created_at ? Date.parse(it.created_at) : 0;
+                const isT2 = !Number.isFinite(epMs) || (Number.isFinite(itTs) && itTs >= epMs);
+                const seasonBadge = isT2
+                  ? '<span class="badge badge-tipo-pratica" title="Conta para o Pódio atual da Temporada 2">Temporada 2 · Ativa</span>'
+                  : '<span class="badge" style="opacity:0.74;" title="Registo da Temporada 1 (histórico — não soma na Temporada 2)">Temporada 1 · Histórico</span>';
                 return `
                   <tr>
                     <td>${escapeHtml(formatDateTimePt(it.created_at))}</td>
@@ -4440,7 +4505,8 @@
                       <strong>${escapeHtml(it.titulo)}</strong>
                       ${it.descricao ? `<div class="sidebar-user-handle">${escapeHtml(it.descricao)}</div>` : ''}
                     </td>
-                    <td><span class="badge badge-tipo-exame">+${it.points} pts</span></td>
+                    <td>${seasonBadge}</td>
+                    <td><span class="badge badge-tipo-exame"${isT2 ? '' : ' style="opacity:0.55;"'}>+${it.points} pts</span></td>
                     <td>
                       <button type="button" class="btn btn-danger-outline btn-xs" data-delete-idea-id="${escapeHtml(it.id)}">Remover</button>
                     </td>
@@ -4532,7 +4598,7 @@
   function openStudentDetail(userId) {
     const p = state.admin.profiles.find(function (x) { return x.id === userId; });
     if (!p) return;
-    const userAtts = state.admin.attempts.filter(function (a) { return a.user_id === userId; });
+    const userAtts = state.admin.attempts.filter(function (a) { return a.user_id === userId && !isLegacyGuideAttempt(a); });
 
     const simById = new Map();
     for (let i = 0; i < state.simulators.length; i++) {

@@ -1,4 +1,4 @@
-// assets/js/focus-audio.js — Sintetizador Web Audio API v5.7.0 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
+// assets/js/focus-audio.js — Sintetizador Web Audio API v5.7.2 (Pomodoro + Fanfarras Full Dopamine · 0 KB)
 (function () {
   'use strict';
 
@@ -41,24 +41,6 @@
     const now = ac.currentTime;
 
     try {
-      if (id === 'tibetan') {
-        const freqs = [220, 443.2, 668.5];
-        freqs.forEach(function (f, i) {
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          const amp = (v * 0.24) / (i + 1);
-          gain.gain.setValueAtTime(0.0008, now);
-          gain.gain.exponentialRampToValueAtTime(amp, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 3.2 - i * 0.45);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 3.3);
-        });
-        return;
-      }
 
       if (id === 'piano') {
         const notes = [261.63, 329.63, 392.0, 493.88, 523.25];
