@@ -421,6 +421,53 @@
     return invokePublisher({ action: 'delete_material', materialId });
   }
 
+  let supportsTelemetryRpc = true;
+
+  function logUsageEvents(events, useKeepalive) {
+    if (!supportsTelemetryRpc || navigator.onLine === false || !Array.isArray(events) || events.length === 0) return;
+    if (useKeepalive && cachedAccessToken) {
+      try {
+        fetch(`${SUPABASE_URL}/rest/v1/rpc/log_usage_events`, {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${cachedAccessToken}`,
+          },
+          body: JSON.stringify({ p_events: events }),
+        }).catch(function () {});
+      } catch (e) {}
+      return;
+    }
+    try {
+      client.rpc('log_usage_events', { p_events: events }).then(function (res) {
+        if (res && res.error && /log_usage_events|does not exist|schema cache|404/i.test(res.error.message || '')) {
+          supportsTelemetryRpc = false;
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  async function fetchUsageEvents(days, limit) {
+    if (!supportsTelemetryRpc || navigator.onLine === false) return [];
+    try {
+      const { data, error } = await client.rpc('get_admin_usage_events', {
+        p_days: Number(days) || 14,
+        p_limit: Number(limit) || 1500,
+      });
+      if (error) {
+        if (/get_admin_usage_events|does not exist|schema cache|404/i.test(error.message || '')) {
+          supportsTelemetryRpc = false;
+        }
+        return [];
+      }
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
   window.PortalDB = {
     client,
     normalizeUsername,
@@ -447,5 +494,7 @@
     leavePresence,
     getRecentPresence,
     logPulseEvent,
+    logUsageEvents,
+    fetchUsageEvents,
   };
 })();

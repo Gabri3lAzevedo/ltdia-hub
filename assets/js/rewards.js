@@ -1,4 +1,4 @@
-// assets/js/rewards.js — LTDIA Hub v5.7.2 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
+// assets/js/rewards.js — LTDIA Hub v5.8.0 · Cutscenes Progressivas Sol's RNG, Raridade Unificada, Banners Públicos, Inspeção de Colegas (Zero Spoilers), Chat Top 3, 15 Secretos, FX dos 8 Temas Exclusivos & Micro-sons UI
 (function () {
   'use strict';
 
@@ -3667,6 +3667,7 @@
     ensureModalDom();
     renderRewardsModal();
     document.getElementById('rewards-studio-modal').classList.remove('hidden');
+    if (window.PortalTelemetry) window.PortalTelemetry.track('ui_open', { targetId: 'rewards', targetLabel: 'Recompensas (' + activeModalTab + ')' });
     if (typeof _standingRefreshHook === 'function' && (!standing.updatedAt || (Date.now() - standing.updatedAt) > 20000)) {
       try { _standingRefreshHook(); } catch (e) {}
     }

@@ -12,7 +12,7 @@
   const SESSION_SECTION_KEY = 'portal_session_section';
   const SESSION_ADMIN_TAB_KEY = 'portal_session_admin_tab';
   const SESSION_ADMIN_RETURN_KEY = 'portal_session_admin_return';
-  const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'courses', 'ideas', 'guides', 'publish']);
+  const VALID_ADMIN_TABS = new Set(['students', 'materials', 'simulators', 'activity', 'usage', 'courses', 'ideas', 'guides', 'publish']);
 
   const SEM2_DEFAULT_START_ISO = '2027-01-12T00:00:00';
   const UPCOMING_EXAM_HORIZON_DAYS = 7;
@@ -562,12 +562,16 @@
     const course = state.screen === 'course' && state.activeCourseId
       ? state.courses.find(function (c) { return c.id === state.activeCourseId; })
       : null;
-    window.PortalCommunity.updatePresence({
+    const pMeta = {
       screen: state.screen,
       courseId: course ? course.id : null,
       courseSigla: course ? course.sigla : null,
       section: course ? state.activeSection : null,
-    });
+    };
+    window.PortalCommunity.updatePresence(pMeta);
+    if (window.PortalTelemetry && typeof window.PortalTelemetry.trackScreen === 'function') {
+      window.PortalTelemetry.trackScreen(pMeta);
+    }
   }
 
   function formatRelativeActivityPt(isoStr) {
@@ -865,6 +869,7 @@
     if (!window.PortalPodium || !els.podiumModal || !els.podiumModalBody) return;
     els.podiumModalBody.innerHTML = '<div class="empty-state"><p>A calcular o pódio da turma...</p></div>';
     els.podiumModal.classList.remove('hidden');
+    if (window.PortalTelemetry) window.PortalTelemetry.track('ui_open', { targetId: 'podium', targetLabel: 'Pódio' });
 
     let studySummary = [];
     try {
@@ -1401,6 +1406,9 @@
           renderHubPulseBar();
         } catch (e) {}
       };
+      if (window.PortalTelemetry && typeof window.PortalTelemetry.init === 'function') {
+        window.PortalTelemetry.init(state.user.id, state.profile);
+      }
       window.PortalRewards.initForUser(state.user, state.profile, state.publicProfiles, {
         refreshStanding: refreshRewardsStandingNow,
       });
@@ -1497,7 +1505,9 @@
     updateNotifBadges(0);
     state.admin.loaded = false;
     state.admin.profiles = [];
+    if (window.PortalTelemetry && typeof window.PortalTelemetry.reset === 'function') window.PortalTelemetry.reset();
     state.admin.attempts = [];
+    state.admin.usageEvents = [];
 
     closeMobileSidebar();
     setScreen('auth');
@@ -3497,7 +3507,7 @@
     els.adminContent.innerHTML = '<div class="empty-state"><p>A carregar dados da turma...</p></div>';
 
     try {
-      const [data, ideas, freshMats, recentChatsRes, freshNotices] = await Promise.all([
+      const [data, ideas, freshMats, recentChatsRes, freshNotices, _studyRes, usageRows] = await Promise.all([
         window.PortalDB.fetchAdminOverview(),
         window.PortalPodium ? window.PortalPodium.fetchFeatureIdeas().catch(function () { return []; }) : Promise.resolve([]),
         window.PortalMaterials ? window.PortalMaterials.fetchAllMaterials().catch(function () { return state.materials; }) : Promise.resolve(state.materials),
@@ -3506,9 +3516,13 @@
         window.PortalPodium && typeof window.PortalPodium.fetchStudyPointsSummary === 'function'
           ? window.PortalPodium.fetchStudyPointsSummary(true).catch(function () { return []; })
           : Promise.resolve([]),
+        window.PortalDB && typeof window.PortalDB.fetchUsageEvents === 'function'
+          ? window.PortalDB.fetchUsageEvents(30, 2000).catch(function () { return []; })
+          : Promise.resolve([]),
       ]);
       state.admin.profiles = data.profiles;
       state.admin.attempts = data.attempts;
+      state.admin.usageEvents = Array.isArray(usageRows) ? usageRows : [];
       state.admin.recentChats = Array.isArray(recentChatsRes) ? recentChatsRes : [];
       state.featureIdeas = Array.isArray(ideas) ? ideas : [];
       if (Array.isArray(freshMats)) state.materials = freshMats;
@@ -3631,12 +3645,18 @@
       materials: 'Filtrar material por título, cadeira, grupo ou autor...',
       simulators: 'Filtrar simulador por título, cadeira ou teste...',
       activity: 'Filtrar atividade por aluno ou simulador...',
+      usage: 'Filtrar aluno, cadeira ou recurso...',
       courses: 'Filtrar cadeira por sigla, nome ou semestre...',
       ideas: 'Filtrar ideia ou colega...',
       guides: 'Filtrar guia por cadeira ou título...',
     };
     els.adminSearchInput.placeholder = searchPlaceholders[state.admin.tab] || 'Filtrar...';
     els.adminSearchInput.classList.toggle('hidden', state.admin.tab === 'publish');
+
+    if (state.admin.tab === 'usage') {
+      renderAdminUsageTab();
+      return;
+    }
 
     if (state.admin.tab === 'guides') {
       renderAdminGuidesTab();
@@ -3868,8 +3888,8 @@
                 } else if (r.isToday) {
                   statusPill = '<span class="status-pill is-today" title="Esteve no site hoje (desde as 00:00)"><span class="status-dot"></span>Hoje</span>';
                 }
-                const whereSub = (r.isOnline || r.isRecent) && r.whereLabel
-                  ? `<span class="status-where">${escapeHtml(r.whereLabel)}</span>`
+                const whereSub = r.whereLabel
+                  ? `<span class="status-where" title="${escapeHtml((r.isOnline || r.isRecent ? 'Agora em ' : 'Último local: ') + r.whereLabel)}">${escapeHtml((r.isOnline || r.isRecent ? '' : 'Últ.: ') + r.whereLabel)}</span>`
                   : '';
                 const statusHtml = `<div class="status-cell">${statusPill}${whereSub}</div>`;
 
@@ -4593,6 +4613,317 @@
       resetBtn.disabled = false;
       resetBtn.textContent = prevTxt;
     }
+  }
+
+  function formatUsageEventStep(ev) {
+    const t = ev && ev.event_type;
+    const cid = ev && ev.course_id ? String(ev.course_id).toUpperCase() : '';
+    const secMap = { powerpoint: 'PPT', resumos: 'Resumos', testes: 'Testes', exame: 'Exame', guia: 'Guia', hub: 'Hub', material: 'Material', simulador: 'Simulador' };
+    const secLbl = ev && ev.section ? (secMap[ev.section] || ev.section) : '';
+    const lbl = ev && ev.target_label ? String(ev.target_label) : '';
+    if (t === 'material_open') return { icon: '📄', text: lbl || 'Material', cls: 'is-mat' };
+    if (t === 'sim_open') return { icon: '🧪', text: 'Abriu: ' + (lbl || ev.target_id || 'Simulador'), cls: 'is-sim' };
+    if (t === 'sim_submit') {
+      const pct = ev.meta && Number.isFinite(Number(ev.meta.pct)) ? (' (' + ev.meta.pct + '%)') : '';
+      return { icon: '✅', text: 'Submeteu: ' + (lbl || 'Simulador') + pct, cls: 'is-sim' };
+    }
+    if (t === 'guide_open') return { icon: '📘', text: 'Guia: ' + (lbl || ev.target_id || 'Ultimate Guia'), cls: 'is-guide' };
+    if (t === 'guide_block') return { icon: '⚡', text: lbl || 'Bloco concluído', cls: 'is-guide' };
+    if (t === 'ui_open') return { icon: '✨', text: lbl || ev.target_id || 'Painel', cls: '' };
+    if (t === 'section_view') return { icon: '📂', text: (cid && secLbl ? (cid + ' · ' + secLbl) : (lbl || secLbl || 'Secção')), cls: '' };
+    if (t === 'course_open') return { icon: '📚', text: cid || lbl || 'Cadeira', cls: '' };
+    if (t === 'screen_view') return { icon: '🏠', text: lbl || 'Hub', cls: '' };
+    return { icon: '•', text: lbl || t || '', cls: '' };
+  }
+
+  function groupUsageSessions(events) {
+    const bySid = new Map();
+    const list = Array.isArray(events) ? events : [];
+    for (let i = 0; i < list.length; i++) {
+      const ev = list[i];
+      if (!ev || !ev.session_id) continue;
+      if (!bySid.has(ev.session_id)) bySid.set(ev.session_id, []);
+      bySid.get(ev.session_id).push(ev);
+    }
+    const sessions = [];
+    bySid.forEach(function (evs, sid) {
+      const ordered = evs.slice().sort(function (a, b) {
+        return (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0);
+      });
+      const first = ordered[0];
+      const last = ordered[ordered.length - 1];
+      const startMs = Date.parse(first.created_at) || 0;
+      const endMs = Date.parse(last.created_at) || startMs;
+      let durSec = Math.max(0, Math.round((endMs - startMs) / 1000));
+      let endReportedDur = 0;
+      ordered.forEach(function (e) {
+        if (e.event_type === 'session_end' && Number.isFinite(Number(e.duration_sec))) {
+          endReportedDur = Math.max(endReportedDur, Number(e.duration_sec));
+        }
+      });
+      if (endReportedDur > durSec) durSec = endReportedDur;
+
+      const trailSteps = [];
+      for (let j = 0; j < ordered.length; j++) {
+        const e = ordered[j];
+        if (e.event_type === 'session_start' || e.event_type === 'session_end') continue;
+        const step = formatUsageEventStep(e);
+        const prev = trailSteps[trailSteps.length - 1];
+        if (prev && prev.text === step.text && prev.icon === step.icon) continue;
+        trailSteps.push(step);
+      }
+      const meaningfulActions = trailSteps.filter(function (s) { return s.text !== 'Hub'; }).length;
+      const isQuick = meaningfulActions === 0 && durSec < 25;
+
+      sessions.push({
+        sid: sid,
+        userId: first.user_id,
+        displayName: first.display_name || 'Colega',
+        isMobile: Boolean(first.is_mobile),
+        startAt: first.created_at,
+        startMs: startMs,
+        durSec: durSec,
+        trail: trailSteps,
+        meaningfulActions: meaningfulActions,
+        isQuick: isQuick,
+      });
+    });
+    return sessions.sort(function (a, b) { return b.startMs - a.startMs; });
+  }
+
+  function buildStudentJourneyHtml(userId) {
+    const allEvs = Array.isArray(state.admin.usageEvents) ? state.admin.usageEvents : [];
+    const mine = allEvs.filter(function (e) { return e && e.user_id === userId; });
+    const sessions = groupUsageSessions(mine).slice(0, 8);
+    if (sessions.length === 0) {
+      return `
+        <details class="student-journey-box">
+          <summary class="student-journey-summary">
+            <span>🧭 Percurso Recente (últimos 30 dias)</span>
+            <span class="field-hint">Sem registos desde a v5.8</span>
+          </summary>
+          <p class="field-hint" style="margin:0.55rem 0 0;">Os próximos acessos (cadeiras, materiais, simuladores e guias abertos) vão aparecer aqui automaticamente agrupados por visita.</p>
+        </details>
+      `;
+    }
+    return `
+      <details class="student-journey-box" open>
+        <summary class="student-journey-summary">
+          <span>🧭 Percurso Recente (${sessions.length} ${sessions.length === 1 ? 'visita' : 'visitas'})</span>
+          <span class="field-hint">Clica para recolher/expandir</span>
+        </summary>
+        <div class="journey-sessions-list">
+          ${sessions.map(function (s) {
+            const devLbl = s.isMobile ? '📱 Mobile' : '💻 PC';
+            const durTxt = s.durSec > 0 ? formatDuration(s.durSec) : '< 5s';
+            const statusTag = s.isQuick
+              ? '<span class="journey-tag-quick">Só espreitou (0 cliques)</span>'
+              : `<span class="journey-tag-active">${s.meaningfulActions} ${s.meaningfulActions === 1 ? 'ação' : 'ações'}</span>`;
+            const trailHtml = s.trail.length > 0
+              ? s.trail.slice(0, 12).map(function (st, idx) {
+                  return `${idx > 0 ? '<span class="journey-arrow" aria-hidden="true">→</span>' : ''}<span class="journey-chip ${st.cls}" title="${escapeHtml(st.text)}">${st.icon} ${escapeHtml(st.text)}</span>`;
+                }).join('')
+              : '<span class="field-hint">Abriu apenas o ecrã inicial sem navegar</span>';
+            return `
+              <div class="journey-session-card">
+                <div class="journey-session-head">
+                  <div class="journey-session-meta">
+                    <strong>${escapeHtml(formatDateTimePt(s.startAt))}</strong>
+                    <span>· ${devLbl}</span>
+                    <span>· ${escapeHtml(durTxt)}</span>
+                  </div>
+                  ${statusTag}
+                </div>
+                <div class="journey-trail">${trailHtml}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </details>
+    `;
+  }
+
+  function renderAdminUsageTab() {
+    if (!els.adminContent) return;
+    if (typeof state.admin.usageHideMod !== 'boolean') state.admin.usageHideMod = true;
+    if (!state.admin.usageDays) state.admin.usageDays = 14;
+
+    const allEvs = Array.isArray(state.admin.usageEvents) ? state.admin.usageEvents : [];
+    const days = Number(state.admin.usageDays) || 14;
+    const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
+    const q = (state.admin.search || '').trim().toLowerCase();
+
+    const filteredEvs = allEvs.filter(function (e) {
+      if (!e) return false;
+      if (state.admin.usageHideMod && e.role === 'admin') return false;
+      const ts = Date.parse(e.created_at) || 0;
+      if (ts < cutoffMs) return false;
+      if (q) {
+        const hay = `${e.display_name || ''} ${e.username || ''} ${e.course_id || ''} ${e.section || ''} ${e.target_label || ''} ${e.event_type || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sessions = groupUsageSessions(filteredEvs);
+    const realSessions = sessions.filter(function (s) { return !s.isQuick; });
+    const quickSessions = sessions.filter(function (s) { return s.isQuick; });
+    const mobileSessions = sessions.filter(function (s) { return s.isMobile; });
+
+    // Funil de Simuladores: sim_open vs sim_submit
+    const simFunnelMap = new Map();
+    const secCounts = new Map();
+    const matCounts = new Map();
+
+    for (let i = 0; i < filteredEvs.length; i++) {
+      const e = filteredEvs[i];
+      if (e.event_type === 'sim_open' || e.event_type === 'sim_submit') {
+        const k = e.target_id || e.target_label || 'sim';
+        if (!simFunnelMap.has(k)) {
+          simFunnelMap.set(k, { label: e.target_label || k, course: (e.course_id || '').toUpperCase(), opens: 0, submits: 0 });
+        }
+        const row = simFunnelMap.get(k);
+        if (e.event_type === 'sim_open') row.opens += 1;
+        else row.submits += 1;
+      } else if (e.event_type === 'section_view' || e.event_type === 'guide_open') {
+        const lbl = e.event_type === 'guide_open'
+          ? ('📘 Guia · ' + (e.course_id ? e.course_id.toUpperCase() : (e.target_label || 'Guia')))
+          : ((e.course_id ? e.course_id.toUpperCase() + ' · ' : '') + (e.section || 'Secção'));
+        secCounts.set(lbl, (secCounts.get(lbl) || 0) + 1);
+      } else if (e.event_type === 'material_open') {
+        const lbl = (e.course_id ? '[' + e.course_id.toUpperCase() + '] ' : '') + (e.target_label || 'Material');
+        matCounts.set(lbl, (matCounts.get(lbl) || 0) + 1);
+      }
+    }
+
+    const funnelRows = Array.from(simFunnelMap.values()).sort(function (a, b) {
+      return (b.opens - a.opens) || (b.submits - a.submits);
+    }).slice(0, 8);
+    const topSecs = Array.from(secCounts.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+    const topMats = Array.from(matCounts.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+
+    const recentActions = filteredEvs.filter(function (e) {
+      return e.event_type !== 'session_start' && e.event_type !== 'session_end';
+    }).slice(0, 35);
+
+    els.adminContent.innerHTML = `
+      <div class="usage-stack">
+        <div class="usage-toolbar">
+          <div class="usage-toolbar-group">
+            <label class="usage-toggle-lbl">
+              <input id="usage-hide-mod-cb" type="checkbox" ${state.admin.usageHideMod ? 'checked' : ''}>
+              <span>Ocultar MOD (só turma)</span>
+            </label>
+          </div>
+          <div class="usage-toolbar-group">
+            ${[7, 14, 30].map(function (d) {
+              return `<button type="button" class="btn btn-xs ${days === d ? 'btn-primary' : 'btn-outline'}" data-usage-days="${d}">${d} dias</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="usage-kpi-strip">
+          <article class="kpi-card">
+            <span class="kpi-label">Visitas (${days}d)</span>
+            <strong class="kpi-value">${sessions.length}</strong>
+            <span class="kpi-sub">${mobileSessions.length} mobile · ${sessions.length - mobileSessions.length} PC</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Sessões Reais</span>
+            <strong class="kpi-value">${realSessions.length}</strong>
+            <span class="kpi-sub">com cliques ou estudo</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Só Espreitaram</span>
+            <strong class="kpi-value">${quickSessions.length}</strong>
+            <span class="kpi-sub">0 cliques (&lt; 25s)</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Eventos Registados</span>
+            <strong class="kpi-value">${filteredEvs.length}</strong>
+            <span class="kpi-sub">retenção automática 30d</span>
+          </article>
+        </div>
+
+        <div class="usage-grid-2">
+          <section class="usage-card">
+            <h4 class="usage-card-title"><span>🎯 Funil de Simuladores (Abertos vs. Concluídos)</span></h4>
+            ${funnelRows.length === 0 ? '<p class="field-hint">Ainda sem aberturas de simuladores neste período.</p>' : `
+              <div class="usage-rank-list">
+                ${funnelRows.map(function (r) {
+                  const rate = r.opens > 0 ? Math.min(100, Math.round((r.submits / r.opens) * 100)) : 0;
+                  return `
+                    <div class="usage-rank-row">
+                      <span class="usage-rank-label" title="${escapeHtml(r.label)}">${r.course ? `<strong>${escapeHtml(r.course)}</strong> · ` : ''}${escapeHtml(r.label)}</span>
+                      <span class="usage-rank-val">${r.opens} ab. · ${r.submits} concl. (${rate}%)</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <section class="usage-card">
+            <h4 class="usage-card-title"><span>📂 Secções & Materiais Mais Abertos</span></h4>
+            ${topSecs.length === 0 && topMats.length === 0 ? '<p class="field-hint">Ainda sem navegações registadas neste período.</p>' : `
+              <div class="usage-rank-list">
+                ${topSecs.slice(0, 4).map(function (pair) {
+                  return `<div class="usage-rank-row"><span class="usage-rank-label">${escapeHtml(pair[0])}</span><span class="usage-rank-val">${pair[1]}×</span></div>`;
+                }).join('')}
+                ${topMats.slice(0, 4).map(function (pair) {
+                  return `<div class="usage-rank-row"><span class="usage-rank-label" title="${escapeHtml(pair[0])}">📄 ${escapeHtml(pair[0])}</span><span class="usage-rank-val">${pair[1]}×</span></div>`;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+
+        <section class="usage-card">
+          <h4 class="usage-card-title"><span>🧭 Navegação Recente da Turma (${recentActions.length})</span><span class="field-hint">Clica num aluno em "Alunos → Ver detalhe" para o percurso completo</span></h4>
+          ${recentActions.length === 0 ? '<p class="field-hint">Ainda sem eventos para os filtros selecionados (se acabaste de instalar a v5.8.0, executa fase32_telemetria_v580.sql no Supabase).</p>' : `
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Quando</th>
+                    <th>Colega</th>
+                    <th>Ação</th>
+                    <th>Disp.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recentActions.map(function (e) {
+                    const step = formatUsageEventStep(e);
+                    return `
+                      <tr>
+                        <td>${escapeHtml(formatDateTimePt(e.created_at))}</td>
+                        <td><strong>${escapeHtml(e.display_name || 'Colega')}</strong></td>
+                        <td><span class="journey-chip ${step.cls}">${step.icon} ${escapeHtml(step.text)}</span></td>
+                        <td>${e.is_mobile ? '📱' : '💻'}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </section>
+      </div>
+    `;
+
+    const modCb = els.adminContent.querySelector('#usage-hide-mod-cb');
+    if (modCb) {
+      modCb.addEventListener('change', function () {
+        state.admin.usageHideMod = modCb.checked;
+        renderAdminUsageTab();
+      });
+    }
+    els.adminContent.querySelectorAll('[data-usage-days]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.admin.usageDays = Number(btn.getAttribute('data-usage-days')) || 14;
+        renderAdminUsageTab();
+      });
+    });
   }
 
   function openStudentDetail(userId) {

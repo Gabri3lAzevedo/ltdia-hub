@@ -617,7 +617,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js?v=560"></script>
-  <script src="assets/js/supabase-client.js?v=570"></script>
+  <script src="assets/js/supabase-client.js?v=580"></script>
+  <script src="assets/js/telemetry.js?v=580"></script>
   <script src="assets/js/sync.js"></script>
   <script>
     (function () {
@@ -723,6 +724,15 @@
         }
 
         const title = cleanTitle(sim.titulo);
+        if (window.PortalTelemetry) {
+          window.PortalTelemetry.init(userId);
+          window.PortalTelemetry.track('sim_open', {
+            courseId: sim.courseId || null,
+            section: String(sim.tipo || '').toLowerCase() === 'exame' ? 'exame' : 'testes',
+            targetId: sim.id,
+            targetLabel: title,
+          });
+        }
         document.title = `${title} · LTDIA Hub`;
         const backBtn = document.getElementById("back-btn");
         if (backBtn && sim.courseId) {
@@ -1722,6 +1732,15 @@
             const firstTs = arr.length >= 2 ? __parseAttemptTsMs(arr[0]) : NaN;
             const firstAttemptAgeHours = Number.isFinite(firstTs) ? ((Date.now() - firstTs) / 3600000) : 0;
             if (Number.isFinite(pct)) {
+              if (window.PortalTelemetry) {
+                window.PortalTelemetry.track('sim_submit', {
+                  courseId: (sim && sim.courseId) || null,
+                  section: String((sim && sim.tipo) || '').toLowerCase() === 'exame' ? 'exame' : 'testes',
+                  targetId: (sim && sim.id) || key,
+                  targetLabel: title,
+                  meta: { pct: Math.round(pct), total: totalQ },
+                });
+              }
               window.PortalRewards.trackSimulatorAttempt({
                 simId: (sim && sim.id) || key,
                 courseId: (sim && sim.courseId) || '',
@@ -1965,8 +1984,8 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js?v=572"></script>
+  <script src="assets/js/version.js?v=580"></script>
   <script src="assets/js/focus-audio.js?v=572"></script>
-  <script src="assets/js/rewards.js?v=572"></script>
+  <script src="assets/js/rewards.js?v=580"></script>
 </body>
 </html>

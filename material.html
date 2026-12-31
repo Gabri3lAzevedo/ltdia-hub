@@ -625,7 +625,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="assets/js/utils.js?v=560"></script>
-  <script src="assets/js/supabase-client.js?v=570"></script>
+  <script src="assets/js/supabase-client.js?v=580"></script>
+  <script src="assets/js/telemetry.js?v=580"></script>
   <script src="assets/js/sync.js"></script>
   <script>
     (function () {
@@ -760,6 +761,16 @@
         }
 
         const ext = String(item.file_ext || '').toLowerCase();
+        if (window.PortalTelemetry) {
+          window.PortalTelemetry.init(userId);
+          window.PortalTelemetry.track('material_open', {
+            courseId: item.course_id || null,
+            section: item.section || 'material',
+            targetId: String(item.id),
+            targetLabel: item.titulo || item.filename || 'Material',
+            meta: { ext: ext, embed: Boolean(isEmbedDrawer) },
+          });
+        }
         if (item.section) {
           window.__viewerSection = String(item.section).toLowerCase();
           if (window.__viewerSection === 'resumos' && window.__applyViewerPrefs) {
@@ -1659,6 +1670,6 @@
     })();
   </script>
   <script src="assets/js/pwa.js"></script>
-  <script src="assets/js/version.js?v=572"></script>
+  <script src="assets/js/version.js?v=580"></script>
 </body>
 </html>
