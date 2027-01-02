@@ -1,7 +1,7 @@
 /* LTDIA Hub Service Worker (v5.8.0 · Real Offline Mode + Stale-While-Revalidate Simuladores) */
 'use strict';
 
-const CACHE_NAME = 'ltdia-hub-v5.8.0';
+const CACHE_NAME = 'ltdia-hub-v5.9.4-cs24';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const CORE_SHELL = [
   './assets/fonts/inter-var.woff2',
   './assets/css/tokens.css?v=4',
   './assets/css/style.css?v=580',
-  './assets/css/rewards.css?v=571',
+  './assets/css/rewards.css?v=594',
   './assets/js/pwa.js',
   './assets/js/utils.js?v=560',
   './assets/js/prefs.js?v=570',
@@ -22,8 +22,8 @@ const CORE_SHELL = [
   './assets/js/publisher.js?v=4170',
   './assets/js/materials.js?v=4161',
   './assets/js/podium.js?v=570',
-  './assets/js/focus-audio.js?v=572',
-  './assets/js/rewards.js?v=580',
+  './assets/js/focus-audio.js?v=594',
+  './assets/js/rewards.js?v=594',
   './assets/js/community.js?v=572',
   './assets/js/season-welcome.js?v=571',
   './assets/js/app.js?v=580',
