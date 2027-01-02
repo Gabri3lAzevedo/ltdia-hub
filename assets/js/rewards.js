@@ -1142,12 +1142,12 @@
     if (confettiRaf) cancelAnimationFrame(confettiRaf);
     const ctx2d = canvas.getContext('2d');
     if (!ctx2d) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = w;
+    canvas.height = h;
+    ctx2d.setTransform(1, 0, 0, 1, 0, 0);
 
     const palettes = {
       secret: ['#c084fc', '#f0abfc', '#38bdf8', '#f472b6', '#ffffff'],
@@ -1156,7 +1156,7 @@
       milestone: ['#22d3ee', '#38bdf8', '#22c55e', '#fbbf24', '#a855f7'],
     };
     const colors = palettes[kind] || palettes.milestone;
-    const count = w <= 640 ? 64 : 120;
+    const count = w <= 640 ? 40 : 68;
     const parts = [];
     for (let i = 0; i < count; i++) {
       const fromLeft = i % 2 === 0;
@@ -1196,23 +1196,22 @@
         if (elapsed > 1400) p.life -= 1.5 * dt;
         if (p.life > 0 && p.y < h + 40) {
           alive = true;
-          ctx2d.save();
+          const cos = Math.cos(p.rot);
+          const sin = Math.sin(p.rot);
           ctx2d.globalAlpha = Math.max(0, Math.min(1, p.life));
-          ctx2d.translate(p.x, p.y);
-          ctx2d.rotate(p.rot);
+          ctx2d.setTransform(cos, sin, -sin, cos, p.x, p.y);
           ctx2d.fillStyle = p.color;
           if (p.shape === 'circle') {
-            ctx2d.beginPath();
-            ctx2d.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-            ctx2d.fill();
+            const s = p.size * 0.72;
+            ctx2d.fillRect(-s * 0.5, -s * 0.5, s, s);
           } else {
-            ctx2d.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+            ctx2d.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
           }
-          ctx2d.restore();
         }
       }
+      ctx2d.setTransform(1, 0, 0, 1, 0, 0);
       ctx2d.globalAlpha = 1;
-      if (alive && elapsed < 3600) confettiRaf = requestAnimationFrame(frame);
+      if (alive && elapsed < 3200) confettiRaf = requestAnimationFrame(frame);
       else { ctx2d.clearRect(0, 0, w, h); confettiRaf = null; }
     }
     confettiRaf = requestAnimationFrame(frame);
@@ -3112,6 +3111,11 @@
     const wrap = document.getElementById('rw-celebrate-backdrop');
     if (wrap) wrap.classList.add('hidden');
     if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+    const cfCv = document.getElementById('rw-confetti-canvas');
+    if (cfCv) {
+      const c2 = cfCv.getContext('2d');
+      if (c2) { c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cfCv.width, cfCv.height); }
+    }
     celebrationActive = false;
     if (celebrationQueue.length > 0) setTimeout(showNextCelebration, 260);
   }

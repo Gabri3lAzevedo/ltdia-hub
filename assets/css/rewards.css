@@ -950,20 +950,19 @@ html[data-custom-glow="on"] body::after {
   45% { transform: translateY(-7px) scale(1.1); }
 }
 @keyframes rwCardBreathSecret {
-  0%, 100% { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.78), 0 0 38px rgba(192, 132, 252, 0.42); }
-  50% { box-shadow: 0 22px 75px rgba(0, 0, 0, 0.82), 0 0 60px rgba(232, 121, 249, 0.68); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
 }
 @keyframes rwCardBreathAura {
-  0%, 100% { box-shadow: 0 22px 70px rgba(0, 0, 0, 0.78), 0 0 42px rgba(245, 158, 11, 0.48); }
-  50% { box-shadow: 0 22px 75px rgba(0, 0, 0, 0.82), 0 0 64px rgba(56, 189, 248, 0.62); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
 }
 
 .rw-celebrate-backdrop {
   position: fixed;
   inset: 0;
   z-index: 140;
-  background: rgba(3, 5, 12, 0.84);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 5, 12, 0.90);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -977,6 +976,8 @@ html[data-custom-glow="on"] body::after {
   height: 100%;
   pointer-events: none;
   z-index: 141;
+  will-change: transform;
+  transform: translateZ(0);
 }
 .rw-celebrate-card {
   position: relative;
@@ -1008,6 +1009,7 @@ html[data-custom-glow="on"] body::after {
 }
 .rw-celebrate-card.kind-secret {
   border-color: #c084fc;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.78), 0 0 46px rgba(192, 132, 252, 0.50);
   animation: rwPopIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards, rwCardBreathSecret 2.8s ease-in-out 0.45s infinite;
 }
 .rw-celebrate-card.kind-secret::before {
@@ -1016,6 +1018,7 @@ html[data-custom-glow="on"] body::after {
 }
 .rw-celebrate-card.kind-aura67 {
   border-color: #f59e0b;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.78), 0 0 48px rgba(245, 158, 11, 0.52);
   animation: rwPopIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards, rwCardBreathAura 2.8s ease-in-out 0.45s infinite;
 }
 .rw-celebrate-card.kind-aura67::before {
