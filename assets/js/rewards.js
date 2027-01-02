@@ -1278,26 +1278,32 @@
     drawGlowDot(ctx, 0, 0, outerR * 1.45, colB || colA, alpha * 0.46);
     drawGlowDot(ctx, 0, 0, outerR * 0.92, colA, alpha * 0.72);
 
-    // Feixes anamórficos cruzados (lens flare cinematográfico)
+    // Feixes anamórficos cruzados (polígonos diamante sem createLinearGradient por frame!)
     const fs = flareScale == null ? 1.0 : flareScale;
     if (fs > 0.05) {
       const fLen = outerR * (1.75 + 0.55 * fs);
       const fThick = Math.max(2, outerR * 0.052);
       const drawFlareBar = function (ang, len, thick, col, a) {
-        ctx.save();
-        ctx.rotate(ang);
-        const fg = ctx.createLinearGradient(-len, 0, len, 0);
-        fg.addColorStop(0, col + '00');
-        fg.addColorStop(0.45, col);
-        fg.addColorStop(0.5, '#ffffff');
-        fg.addColorStop(0.55, col);
-        fg.addColorStop(1, col + '00');
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const nx = -sa, ny = ca;
         ctx.globalAlpha = a;
-        ctx.fillStyle = fg;
+        ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+        ctx.moveTo(ca * len, sa * len);
+        ctx.lineTo(nx * thick, ny * thick);
+        ctx.lineTo(-ca * len, -sa * len);
+        ctx.lineTo(-nx * thick, -ny * thick);
+        ctx.closePath();
         ctx.fill();
-        ctx.restore();
+        ctx.globalAlpha = a * 0.9;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(ca * len * 0.62, sa * len * 0.62);
+        ctx.lineTo(nx * thick * 0.36, ny * thick * 0.36);
+        ctx.lineTo(-ca * len * 0.62, -sa * len * 0.62);
+        ctx.lineTo(-nx * thick * 0.36, -ny * thick * 0.36);
+        ctx.closePath();
+        ctx.fill();
       };
       drawFlareBar(rot * 0.25, fLen * 1.15, fThick * 1.35, colA, alpha * 0.65);
       drawFlareBar(rot * 0.25 + Math.PI / 2, fLen * 0.95, fThick * 1.15, colB || colA, alpha * 0.58);
@@ -1547,6 +1553,7 @@
         try { window.PortalFocusAudio.duckAmbient(false); } catch (e) {}
       }
     }
+    if (document.body) document.body.classList.remove('has-rw-cutscene');
     const ov = document.getElementById('rw-rng-overlay');
     if (ov) {
       ov.onclick = null;
@@ -1603,6 +1610,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', 'Cutscene: ' + String(ev.title || kickerTxt));
     ov.className = 'rw-rng-overlay tier-' + tier + (isGold ? ' is-gold' : '');
+    if (document.body) document.body.classList.add('has-rw-cutscene');
     if (tier === 'm67') {
       // Fake-out clássico: arranca 100% disfarçado de Marco Comum 15 pts (ciano/esmeralda)!
       ov.style.setProperty('--rng-c', '#10b981');
@@ -1907,6 +1915,8 @@
     let lightsLitCount = 0;
     let lightsOutDone = false;
     let m67Phase = 'fake'; // fake | stutter | glitch | intense | blackout | burst
+    let fakeBadgeCached = null;
+    let lastFakeTxtMs = 0;
     let postGlintTimer = 0;
     let preTremorTimer = 0;
 
@@ -2295,12 +2305,13 @@
         }
       }
 
-      // Corrupção do texto fake do m67 caractere a caractere!
+      // Corrupção do texto fake do m67 (throttle ~12 Hz + elemento em cache!)
       if (tier === 'm67' && (m67Phase === 'glitch' || m67Phase === 'intense')) {
-        const fb = document.getElementById('rw-rng-fake-badge');
-        if (fb) {
+        if (!fakeBadgeCached) fakeBadgeCached = document.getElementById('rw-rng-fake-badge');
+        if (fakeBadgeCached && realMs - lastFakeTxtMs >= 85) {
+          lastFakeTxtMs = realMs;
           const gp = (realMs - cfg.glitchStart) / (cfg.silenceStart - cfg.glitchStart);
-          fb.textContent = corruptString('MARCO COMUM · 15 PTS', 'AURA DO STOR 67', Math.max(0, Math.min(1, gp)));
+          fakeBadgeCached.textContent = corruptString('MARCO COMUM · 15 PTS', 'AURA DO STOR 67', Math.max(0, Math.min(1, gp)));
         }
       }
 
